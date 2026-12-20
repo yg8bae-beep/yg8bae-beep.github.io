@@ -1,86 +1,56 @@
-/* MXM Lab Tools — shared shell: theme toggle, copy helper, toast. No network calls. */
+/* MAXIMUM MOBILITY — group site: scroll progress, reveal, active nav. No network calls. */
 (function () {
-  'use strict';
-  var STORAGE_KEY = 'sot-theme';
+  var doc = document.documentElement;
+  doc.classList.add('js');
 
-  function currentTheme() {
-    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  var bar = document.getElementById('progress-bar');
+
+  function onScroll() {
+    var max = doc.scrollHeight - window.innerHeight;
+    var y = window.scrollY || window.pageYOffset || 0;
+    var p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+    if (bar) bar.style.width = (p * 100).toFixed(2) + '%';
   }
+  var raf = 0;
+  window.addEventListener('scroll', function () {
+    if (raf) return;
+    raf = window.requestAnimationFrame(function () { raf = 0; onScroll(); });
+  }, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
 
-  function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    var btns = document.querySelectorAll('[data-theme-toggle]');
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-      btns[i].setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-    }
-  }
-
-  function initTheme() {
-    var btns = document.querySelectorAll('[data-theme-toggle]');
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].addEventListener('click', function () {
-        var next = currentTheme() === 'dark' ? 'light' : 'dark';
-        try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
-        applyTheme(next);
+  var items = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
       });
-    }
-    applyTheme(currentTheme());
-  }
-
-  var toastTimer = null;
-  function toast(msg) {
-    var el = document.getElementById('sot-toast');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'sot-toast';
-      el.className = 'toast';
-      el.setAttribute('role', 'status');
-      el.setAttribute('aria-live', 'polite');
-      document.body.appendChild(el);
-    }
-    el.textContent = msg;
-    el.classList.add('show');
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
-  }
-
-  function copyText(text) {
-    return new Promise(function (resolve) {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(function () { resolve(true); }, function () { resolve(fallbackCopy(text)); });
-      } else {
-        resolve(fallbackCopy(text));
-      }
-    });
-  }
-
-  function fallbackCopy(text) {
-    try {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      return ok;
-    } catch (e) { return false; }
-  }
-
-  function initYear() {
-    var els = document.querySelectorAll('[data-year]');
-    var y = String(new Date().getFullYear());
-    for (var i = 0; i < els.length; i++) els[i].textContent = y;
-  }
-
-  window.SOT = { toast: toast, copyText: copyText, currentTheme: currentTheme };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { initTheme(); initYear(); });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
   } else {
-    initTheme(); initYear();
+    items.forEach(function (el) { el.classList.add('in'); });
   }
+
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a[data-nav]'));
+  var sections = navLinks.map(function (a) {
+    return document.getElementById(a.getAttribute('data-nav'));
+  }).filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    var setActive = function (id) {
+      navLinks.forEach(function (a) {
+        if (a.getAttribute('data-nav') === id) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) setActive(e.target.id); });
+    }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  var years = document.querySelectorAll('[data-year]');
+  for (var i = 0; i < years.length; i++) years[i].textContent = String(new Date().getFullYear());
 })();

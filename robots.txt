@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yg8bae-beep.github.io/mxm-lab-tools/sitemap.xml
+Sitemap: https://yg8bae-beep.github.io/sitemap.xml
