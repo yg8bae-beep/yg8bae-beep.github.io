@@ -23,4 +23,4 @@ Marpple Shop lists **10 live titles** (6 originals with the enlarged front-chest
 Hand-written static HTML/CSS/JS. No frameworks, no cookies, no analytics, no third-party requests.
 The free web utility portal lives at `/mxm-lab-tools/` (URL kept stable).
 
-Contact: https://github.com/yg8bae-beep/mxm-lab-tools/issues
+Contact: https://github.com/yg8bae-beep/yg8bae-beep.github.io/issues
