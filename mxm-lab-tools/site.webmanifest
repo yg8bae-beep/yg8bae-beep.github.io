@@ -1,7 +1,7 @@
 {
   "name": "MAXIMUM MOBILITY Tools — Free Business Calculators",
   "short_name": "MAXIMUM MOBILITY Tools",
-  "description": "Free, private business calculators and an invoice generator for freelancers, e-commerce sellers and rental hosts.",
+  "description": "Free, private business calculators and an invoice generator for freelancers, e-commerce sellers, small businesses and rental hosts.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

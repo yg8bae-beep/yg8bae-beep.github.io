@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small Business Break-Even &amp; Rent Ratio Calculator — Free | MAXIMUM MOBILITY Tools</title>
+<meta name="description" content="Find the monthly revenue, sales per day and break-even point your shop needs to cover rent and fixed costs — plus your rent-to-revenue ratio. Free, no signup.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://yg8bae-beep.github.io/mxm-lab-tools/tools/smallbiz-break-even-rent-ratio-calculator/">
+<meta name="theme-color" content="#0f766e">
+<meta name="author" content="MAXIMUM MOBILITY">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MAXIMUM MOBILITY Tools">
+<meta property="og:title" content="Small Business Break-Even &amp; Rent Ratio Calculator — Free | MAXIMUM MOBILITY Tools">
+<meta property="og:description" content="Find the monthly revenue, sales per day and break-even point your shop needs to cover rent and fixed costs — plus your rent-to-revenue ratio. Free, no signup.">
+<meta property="og:url" content="https://yg8bae-beep.github.io/mxm-lab-tools/tools/smallbiz-break-even-rent-ratio-calculator/">
+<meta property="og:image" content="https://yg8bae-beep.github.io/mxm-lab-tools/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Small Business Break-Even &amp; Rent Ratio Calculator — Free | MAXIMUM MOBILITY Tools">
+<meta name="twitter:description" content="Find the monthly revenue, sales per day and break-even point your shop needs to cover rent and fixed costs — plus your rent-to-revenue ratio. Free, no signup.">
+<meta name="twitter:image" content="https://yg8bae-beep.github.io/mxm-lab-tools/assets/og-image.png">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('sot-theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<!-- MAXIMUM MOBILITY Tools — Google AdSense (disabled so the site makes zero external requests until you turn ads on).
+     After AdSense approves this site: run  python3 enable_ads.py ca-pub-XXXXXXXXXXXXXXXX  to activate it here. -->
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html" aria-label="MAXIMUM MOBILITY Tools home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span>MAXIMUM MOBILITY <span class="muted">Tools</span></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="../../index.html#tools">All tools</a><a href="../../tools/freelance-hourly-tax-calculator/">Hourly &amp; Tax</a><a href="../../tools/ecommerce-roas-fee-calculator/">ROAS &amp; Fees</a><a href="../../tools/short-term-rental-break-even-calculator/">Rental Break-Even</a><a href="../../tools/quarterly-tax-take-home-estimator/">Quarterly Tax</a><a href="../../tools/smallbiz-break-even-rent-ratio-calculator/" aria-current="page">Break-Even &amp; Rent</a><a href="../../tools/invoice-receipt-generator/">Invoice</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><div class="wrap"><a href="../../index.html">Home</a><span aria-hidden="true">/</span><a href="../../index.html#tools">Tools</a><span aria-hidden="true">/</span><span aria-current="page">Small Business Break-Even &amp; Rent Ratio Calculator</span></div></nav>
+
+<section class="page-head">
+  <div class="wrap">
+    <span class="eyebrow">Small business &amp; offline retail</span>
+    <h1>Small Business Break-Even &amp; Rent Ratio Calculator</h1>
+    <p class="lede">Find out how many sales a day your shop needs to cover rent and fixed costs — and whether your rent is too high for the revenue you expect. Enter your numbers; the result updates instantly in your browser.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="calc">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Your numbers</h2>
+          <button class="btn btn-sm btn-ghost" id="b-reset" type="button">Reset to example</button>
+        </div>
+        <div class="panel-body">
+          <div class="presets" role="group" aria-label="Example presets">
+            <button class="preset" type="button" data-preset="retail">Retail store</button>
+            <button class="preset" type="button" data-preset="coffee">Coffee shop</button>
+            <button class="preset" type="button" data-preset="salon">Salon / studio</button>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="b-currency">Currency</label>
+              <select id="b-currency">
+                <option value="USD" selected>USD — US dollar</option>
+                <option value="EUR">EUR — Euro</option>
+                <option value="GBP">GBP — British pound</option>
+                <option value="CAD">CAD — Canadian dollar</option>
+                <option value="AUD">AUD — Australian dollar</option>
+                <option value="SGD">SGD — Singapore dollar</option>
+                <option value="INR">INR — Indian rupee</option>
+                <option value="JPY">JPY — Japanese yen</option>
+                <option value="KRW">KRW — Korean won</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="b-rent">Monthly rent <span class="hint">storefront or space</span></label>
+              <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="b-rent" type="number" inputmode="decimal" min="0" step="50" value="3000"></div>
+            </div>
+            <div class="field">
+              <label for="b-other-fixed">Other monthly fixed costs <span class="hint">wages, utilities</span></label>
+              <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="b-other-fixed" type="number" inputmode="decimal" min="0" step="50" value="4000"></div>
+            </div>
+            <div class="field">
+              <label for="b-price">Average sale price <span class="hint">per sale / ticket</span></label>
+              <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="b-price" type="number" inputmode="decimal" min="0" step="0.5" value="45"></div>
+            </div>
+            <div class="field">
+              <label for="b-var-pct">Variable cost <span class="hint">% of sale price</span></label>
+              <div class="input-wrap has-suffix"><input id="b-var-pct" type="number" inputmode="decimal" min="0" max="100" step="1" value="30"><span class="affix suffix">%</span></div>
+            </div>
+            <div class="field">
+              <label for="b-var-fixed">Variable cost <span class="hint">fixed per sale</span></label>
+              <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="b-var-fixed" type="number" inputmode="decimal" min="0" step="0.05" value="1.5"></div>
+            </div>
+            <div class="field">
+              <label for="b-days">Open days <span class="hint">per month</span></label>
+              <div class="input-wrap has-suffix"><input id="b-days" type="number" inputmode="numeric" min="1" max="31" step="1" value="26"><span class="affix suffix">days</span></div>
+            </div>
+            <div class="field">
+              <label for="b-target">Target monthly profit <span class="hint">owner pay</span></label>
+              <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="b-target" type="number" inputmode="decimal" min="0" step="100" value="5000"></div>
+            </div>
+            <div class="field" style="grid-column:1/-1">
+              <label for="b-revenue">Expected monthly revenue <span class="hint">to test your rent ratio and profit</span></label>
+              <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="b-revenue" type="number" inputmode="decimal" min="0" step="100" value="25000"></div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <p class="small muted" style="margin:0">Fixed costs are paid whether or not you sell anything (rent, wages, utilities, insurance, software). Variable costs move with each sale — cost of goods as a percentage of price plus any fixed cost per sale such as card fees or packaging. Nothing you type leaves this page.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Break-even &amp; profit</h2>
+          <span class="badge badge-accent">Live result</span>
+        </div>
+        <div class="panel-body">
+          <div class="result-hero" id="b-hero">
+            <span class="rlabel">Break-even revenue per month</span>
+            <div class="rvalue" id="b-be-revenue">$10,500.00</div>
+            <div class="rsub" id="b-hero-sub">≈ 234 sales a month · 9 sales a day across 26 open days</div>
+          </div>
+
+          <div class="verdict good" id="b-verdict" role="status">At $25,000.00 expected monthly revenue you are $14,500.00 above break-even — about $9,666.67 profit a month.</div>
+
+          <div class="kpis">
+            <div class="kpi"><span class="k">Break-even sales / month</span><span class="v" id="b-be-units">234</span></div>
+            <div class="kpi"><span class="k">Break-even sales / day</span><span class="v" id="b-be-day">9</span></div>
+            <div class="kpi"><span class="k">Contribution per sale</span><span class="v" id="b-contrib">$30.00</span></div>
+            <div class="kpi"><span class="k">Contribution margin</span><span class="v" id="b-margin">66.7%</span></div>
+            <div class="kpi"><span class="k">Total monthly fixed costs</span><span class="v" id="b-total-fixed">$7,000.00</span></div>
+            <div class="kpi"><span class="k">Sales / day for target profit</span><span class="v" id="b-target-day">16</span></div>
+            <div class="kpi"><span class="k">Revenue needed for target profit</span><span class="v" id="b-target-rev">$18,000.00</span></div>
+            <div class="kpi"><span class="k">Expected monthly profit</span><span class="v" id="b-exp-profit">$9,666.67</span></div>
+            <div class="kpi"><span class="k">Expected profit margin</span><span class="v" id="b-exp-margin">38.7%</span></div>
+          </div>
+
+          <div class="fieldset-title" style="margin-top:4px">Where each expected revenue dollar goes</div>
+          <div class="split" aria-hidden="true">
+            <i id="b-split-profit" style="background:#0f766e;width:38.7%"></i><i id="b-split-fixed" style="background:#f59e0b;width:28.0%"></i><i id="b-split-var" style="background:#94a3b8;width:33.3%"></i>
+          </div>
+          <div class="legend">
+            <span><b style="background:#0f766e"></b>Profit <strong id="b-share-profit">38.7%</strong></span>
+            <span><b style="background:#f59e0b"></b>Fixed costs <strong id="b-share-fixed">28.0%</strong></span>
+            <span><b style="background:#94a3b8"></b>Variable costs <strong id="b-share-var">33.3%</strong></span>
+          </div>
+
+          <ul class="breakdown">
+            <li><span>Expected monthly revenue</span><span id="b-b-revenue">$25,000.00</span></li>
+            <li><span>Variable costs <span class="muted" id="b-b-var-lbl">(30% + $1.50/sale)</span></span><span id="b-b-var">−$8,333.33</span></li>
+            <li><span>Rent</span><span id="b-b-rent">−$3,000.00</span></li>
+            <li><span>Other fixed costs</span><span id="b-b-other">−$4,000.00</span></li>
+            <li class="total"><span>Expected monthly profit</span><span id="b-b-profit">$9,666.67</span></li>
+          </ul>
+
+          <div class="result-actions">
+            <button class="btn btn-sm btn-primary" id="b-copy" type="button">Copy summary</button>
+            <button class="btn btn-sm" id="b-print" type="button">Print / Save PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <div class="panel-head"><h2>Rent ratio — is your rent too high for your revenue?</h2><span class="badge">Rent ÷ expected revenue</span></div>
+      <div class="panel-body">
+        <div class="result-hero" id="b-rent-hero">
+          <span class="rlabel">Rent ratio at expected revenue</span>
+          <div class="rvalue" id="b-rent-ratio">12.0%</div>
+          <div class="rsub" id="b-rent-sub">Monthly rent $3,000.00 ÷ expected revenue $25,000.00</div>
+        </div>
+        <div class="verdict warn" id="b-rent-verdict" role="status">Watch zone: rent is 12.0% of expected revenue — above the 10% guideline many retail and café businesses use. Revenue of $30,000.00 a month would bring it to 10%.</div>
+        <div class="gauge" role="img" aria-label="Rent ratio gauge showing your rent as a share of expected revenue against 10% and 15% benchmarks">
+          <div class="fill" id="b-rent-fill" style="width:40.0%"></div>
+          <div class="marker" style="left:33.33%"></div>
+          <div class="marker" style="left:50%;opacity:.45"></div>
+        </div>
+        <div class="gauge-scale"><span>0%</span><span>10%</span><span>20%</span><span>30%</span></div>
+        <p class="small muted" style="margin:4px 0 14px">Bar = your rent ratio · black lines = 10% (healthy) and 15% (upper limit) benchmarks. Retail and cafés usually aim for 6–10%; some service businesses can carry 10–15%.</p>
+        <div class="kpis">
+          <div class="kpi"><span class="k">Monthly rent</span><span class="v" id="b-rent-kpi">$3,000.00</span></div>
+          <div class="kpi"><span class="k">Rent ratio at break-even revenue</span><span class="v" id="b-rent-at-be">28.6%</span></div>
+          <div class="kpi"><span class="k">Revenue for a 10% rent ratio</span><span class="v" id="b-rev-10">$30,000.00</span></div>
+          <div class="kpi"><span class="k">Revenue for a 15% rent ratio</span><span class="v" id="b-rev-15">$20,000.00</span></div>
+        </div>
+        <p class="small muted" style="margin:0">The rent ratio at break-even is high by definition — at break-even there is no profit left. The benchmark applies to the revenue you actually expect to run at.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <div class="panel-head"><h2>If your rent changes</h2><span class="badge">Sensitivity</span></div>
+      <div class="panel-body" style="padding-top:8px">
+        <div class="table-wrap" style="border:0">
+          <table class="tbl">
+            <thead><tr><th>Scenario</th><th class="num">Monthly rent</th><th class="num">Total fixed costs</th><th class="num">Break-even revenue</th><th class="num">Sales / day needed</th><th class="num">Rent ratio</th></tr></thead>
+            <tbody id="b-sens"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="prose">
+      <h2>How this calculator works</h2>
+      <p>A shop has two kinds of cost. <strong>Fixed costs</strong> arrive every month whether or not a customer walks in: rent, wages, utilities, insurance, software, loan payments. <strong>Variable costs</strong> arrive with each sale: the cost of the goods, card-processing fees, packaging and delivery. The difference between the sale price and the variable cost is the <strong>contribution per sale</strong> — the money each sale hands over toward the fixed costs.</p>
+      <div class="formula">Variable cost per sale  = sale price × variable % + fixed cost per sale
+Contribution per sale   = sale price − variable cost per sale
+Contribution margin     = contribution per sale ÷ sale price
+Total monthly fixed     = rent + other fixed costs
+Break-even sales        = total monthly fixed ÷ contribution per sale
+Break-even revenue      = break-even sales × sale price
+Break-even sales / day  = break-even sales ÷ open days per month
+Target sales            = (total monthly fixed + target profit) ÷ contribution per sale
+Target revenue          = target sales × sale price
+Expected monthly profit = expected revenue − variable costs at that revenue − total monthly fixed
+Rent ratio              = monthly rent ÷ expected monthly revenue
+Revenue for a 10% ratio = monthly rent ÷ 0.10   (use ÷ 0.15 for 15%)</div>
+      <p>The tool rounds sales counts <strong>up</strong> to the next whole sale, because you cannot sell a third of an item or serve a third of a customer. Revenue figures are exact decimals of the formula, so a break-even of 233.3 sales is shown as 234 sales a month.</p>
+      <p>The <strong>rent ratio</strong> is the share of revenue that goes to rent. It is the single cost most small businesses can renegotiate or relocate to change, which is why it gets its own benchmark. A common rule of thumb for retail stores and cafés is to keep rent at or below 10% of revenue; some service businesses (salons, studios, clinics) can carry 10–15%. Treat those numbers as a starting point, not a law — in busy city-centre locations a higher ratio can still work if the location brings the sales.</p>
+
+      <h2>Worked example</h2>
+      <p>A small retail store pays <strong>$3,000</strong> a month in rent and <strong>$4,000</strong> in other fixed costs (staff, utilities, insurance, software). The average sale is <strong>$45</strong>; goods cost <strong>30%</strong> of the price plus <strong>$1.50</strong> per sale in card fees and packaging. It is open <strong>26 days</strong> a month, wants <strong>$5,000</strong> of monthly profit, and expects <strong>$25,000</strong> of monthly revenue:</p>
+      <ul>
+        <li>Variable cost per sale: $45 × 30% + $1.50 = $15.00 → contribution per sale <strong>$30.00</strong> (a <strong>66.7%</strong> margin)</li>
+        <li>Total monthly fixed costs: $3,000 + $4,000 = <strong>$7,000</strong></li>
+        <li>Break-even sales: $7,000 ÷ $30.00 = 233.3 → <strong>234 sales a month</strong> (9 a day across 26 open days) = <strong>$10,500</strong> of revenue</li>
+        <li>Target profit: ($7,000 + $5,000) ÷ $30.00 = 400 sales → <strong>$18,000</strong> of revenue, or 16 sales a day</li>
+        <li>At $25,000 expected revenue (555.6 sales): variable costs $8,333.33, fixed costs $7,000 → profit <strong>$9,666.67</strong> (a 38.7% margin)</li>
+        <li>Rent ratio: $3,000 ÷ $25,000 = <strong>12.0%</strong> — in the watch zone; revenue of <strong>$30,000</strong> a month would bring it down to 10%</li>
+      </ul>
+      <p>If the rent rises 20% to $3,600, break-even revenue rises from $10,500 to $11,400 and the rent ratio at the same expected revenue rises to 14.4%. The sensitivity table shows the full set of rent scenarios.</p>
+
+      <h2>How to use the result</h2>
+      <ul>
+        <li><strong>Compare the daily number with your foot traffic.</strong> “234 sales a month” sounds abstract; “9 sales a day” is something you can watch at the counter and test.</li>
+        <li><strong>Keep rent under 10% of expected revenue where you can.</strong> If rent is above 15%, either negotiate the lease, raise the average sale, or plan for much higher volume before signing.</li>
+        <li><strong>Raise the average sale before cutting price.</strong> A higher average ticket lifts contribution per sale directly; a discount lowers it and pushes break-even further away.</li>
+        <li><strong>Check the target-profit line, not just break-even.</strong> Breaking even means working for nothing. Enter the owner pay you actually need as target profit.</li>
+        <li><strong>Re-run it when rent, prices or costs change.</strong> Save or print the summary and compare it with the next version.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="prose">
+      <h2>Frequently asked questions</h2>
+      <details class="faq" open>
+        <summary>What counts as a fixed cost and what counts as a variable cost?</summary>
+        <div class="faq-body"><p>Fixed costs do not change with the number of sales: rent, wages, utilities, insurance, subscriptions, loan repayments. Variable costs move with each sale: cost of goods, card-processing fees, packaging, delivery, sales commission. If a cost has both parts, put the fixed salary in fixed costs and the per-sale commission in the variable fields.</p></div>
+      </details>
+      <details class="faq">
+        <summary>What is a good rent-to-revenue ratio?</summary>
+        <div class="faq-body"><p>A common rule of thumb for retail stores and cafés is to keep rent at or below 10% of revenue, with 10–15% treated as a watch zone and above 15% as high. Service businesses such as salons, studios and clinics can sometimes carry 10–15%. Benchmarks differ by industry and location, so treat the 10% and 15% lines as guardrails and check what is normal in your sector.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Should I include my own salary in fixed costs or in target profit?</summary>
+        <div class="faq-body"><p>Either works as long as you do not count it twice. This tool treats the owner’s pay as <strong>target monthly profit</strong>, so break-even is the point where rent, staff and other bills are covered before you pay yourself. If you already pay yourself a fixed wage, add it to other fixed costs and set target profit to whatever you want left over.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Where do card-processing fees and delivery costs go?</summary>
+        <div class="faq-body"><p>They are per-sale costs, so put them in the variable cost per sale field. If your processor charges a percentage, include it in the variable percentage alongside the cost of goods; add the fixed per-transaction fee and packaging to the per-sale amount.</p></div>
+      </details>
+      <details class="faq">
+        <summary>What if my expected revenue is below break-even?</summary>
+        <div class="faq-body"><p>The tool shows the shortfall and the monthly loss. That gap is the extra revenue you need each month — or the cost you need to remove — to stop losing money. Divide the gap by your contribution per sale to see how many more sales a day it means.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Does this include income tax or VAT?</summary>
+        <div class="faq-body"><p>No. It is a pre-tax operating break-even. Income tax is charged on profit, not on revenue, so add an expected tax allowance to target profit if you want a post-tax owner-pay figure. Sales taxes and VAT collected from customers and remitted to the authority should not be counted as revenue. This tool is not tax advice.</p></div>
+      </details>
+      <div class="callout warn">
+        <p><strong>Disclaimer:</strong> This calculator gives educational estimates from the numbers you enter. Rent levels, costs and industry benchmarks vary by location, sector and lease terms. It is not financial, tax or legal advice — confirm lease commitments and tax treatment with a qualified adviser before making decisions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ad-slot" data-ad="tool-leaderboard" aria-hidden="true"></div>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="upsell">
+      <div>
+        <span class="badge badge-accent">From MAXIMUM MOBILITY</span>
+        <h3>Want these numbers tracked live for your shop?</h3>
+        <p>MAXIMUM MOBILITY builds custom single-file web apps for small businesses — a QR smart menu, a quote &amp; booking OS or an owner profit dashboard like the live demos at our B2B web app studio (custom builds from 300,000 KRW). If stock is the part that slips, <strong>MAXIMUM MOBILITY Inventory OS</strong> keeps products, suppliers, reorder points and stock value in one offline file — $29 once, with a free Lite edition.</p>
+      </div>
+      <div class="upsell-actions">
+        <a class="btn btn-primary" href="https://yg8bae-beep.github.io/b2b/" target="_blank" rel="noopener">Open B2B web app studio →</a>
+        <a class="btn" href="https://5583612668625.gumroad.com/l/inventory-os" target="_blank" rel="noopener">Get Inventory OS — $29</a>
+        <a class="btn" href="https://5583612668625.gumroad.com/l/inventory-lite" target="_blank" rel="noopener">Free Inventory Lite</a>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:10px">Disclosure: The B2B web app studio and MAXIMUM MOBILITY Inventory OS / Inventory Lite are products and services from MAXIMUM MOBILITY, which runs this site. This free calculator works on its own and does not require an upgrade.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="section-head"><h2>More free tools</h2></div>
+    <div class="grid grid-3">
+      <a class="card tool-card" href="../../tools/quarterly-tax-take-home-estimator/index.html"><h3>Quarterly Tax &amp; Take-Home Estimator</h3><p>Estimated tax per quarter, monthly set-aside and take-home pay for freelancers and sole proprietors.</p><span class="go">Open tool →</span></a>
+      <a class="card tool-card" href="../../tools/ecommerce-roas-fee-calculator/index.html"><h3>ROAS &amp; Fee Calculator</h3><p>What each online order keeps after marketplace, payment, shipping and return costs.</p><span class="go">Open tool →</span></a>
+      <a class="card tool-card" href="../../tools/invoice-receipt-generator/index.html"><h3>Invoice &amp; Receipt Generator</h3><p>A clean, watermark-free invoice or receipt in your browser, ready to print or save as PDF.</p><span class="go">Open tool →</span></a>
+    </div>
+  </div>
+</section>
+
+<script src="../../assets/tool-breakeven.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Small Business Break-Even & Rent Ratio Calculator",
+      "url": "https://yg8bae-beep.github.io/mxm-lab-tools/tools/smallbiz-break-even-rent-ratio-calculator/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Free small business break-even and rent ratio calculator: fixed and variable costs, break-even revenue, sales per day needed, target profit and rent-to-revenue ratio.",
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+      "isPartOf": {"@id": "https://yg8bae-beep.github.io/mxm-lab-tools/#website"}
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://yg8bae-beep.github.io/mxm-lab-tools/"},
+        {"@type": "ListItem", "position": 2, "name": "Small Business Break-Even & Rent Ratio Calculator", "item": "https://yg8bae-beep.github.io/mxm-lab-tools/tools/smallbiz-break-even-rent-ratio-calculator/"}
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "What counts as a fixed cost and what counts as a variable cost?", "acceptedAnswer": {"@type": "Answer", "text": "Fixed costs do not change with sales: rent, wages, utilities, insurance, subscriptions. Variable costs move with each sale: cost of goods, card fees, packaging and delivery."}},
+        {"@type": "Question", "name": "What is a good rent-to-revenue ratio?", "acceptedAnswer": {"@type": "Answer", "text": "A common guideline for retail stores and cafés is rent at or below 10% of revenue, with 10–15% a watch zone and above 15% high. Service businesses can sometimes carry 10–15%."}},
+        {"@type": "Question", "name": "Should I include my own salary in fixed costs or in target profit?", "acceptedAnswer": {"@type": "Answer", "text": "Either works if you do not count it twice. This tool treats owner pay as target monthly profit, so break-even covers rent, staff and other bills before paying you."}},
+        {"@type": "Question", "name": "Where do card-processing fees and delivery costs go?", "acceptedAnswer": {"@type": "Answer", "text": "They are per-sale costs: put the percentage in the variable percentage alongside cost of goods, and the fixed per-transaction fee and packaging in the variable cost per sale."}}
+      ]
+    }
+  ]
+}
+</script>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="../../index.html" aria-label="MAXIMUM MOBILITY Tools home">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span>MAXIMUM MOBILITY <span class="muted">Tools</span></span>
+        </a>
+        <p class="blurb">Free, fast, private calculators and generators for freelancers, e-commerce sellers, small businesses and short-term rental hosts. Everything runs in your browser — no signup, no uploads, no popups.</p>
+        <p class="small muted" style="margin:6px 0 0">MAXIMUM MOBILITY · <strong>Digital Tools</strong></p>
+      </div>
+      <div>
+        <h4>Free tools</h4>
+        <ul><li><a href="../../tools/freelance-hourly-tax-calculator/">Freelance Hourly &amp; Tax Calculator</a></li><li><a href="../../tools/ecommerce-roas-fee-calculator/">E-commerce ROAS &amp; Fee Calculator</a></li><li><a href="../../tools/short-term-rental-break-even-calculator/">Short-Term Rental Break-Even Calculator</a></li><li><a href="../../tools/quarterly-tax-take-home-estimator/">Quarterly Tax &amp; Take-Home Estimator</a></li><li><a href="../../tools/smallbiz-break-even-rent-ratio-calculator/">SmallBiz Break-Even &amp; Rent Ratio Calculator</a></li><li><a href="../../tools/invoice-receipt-generator/">Clean Invoice &amp; Receipt Generator</a></li></ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="../../about/index.html">About</a></li>
+          <li><a href="../../methodology/index.html">Methodology &amp; Sources</a></li>
+          <li><a href="../../contact/index.html">Contact</a></li>
+          <li><a href="https://yg8bae-beep.github.io/" target="_blank" rel="noopener">MAXIMUM MOBILITY group ↗</a></li>
+          <li><a href="https://github.com/yg8bae-beep/yg8bae-beep.github.io/issues" target="_blank" rel="noopener">GitHub Issues ↗</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="../../privacy/index.html">Privacy Policy</a></li>
+          <li><a href="../../terms/index.html">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> MAXIMUM MOBILITY. All rights reserved.</span>
+      <span>Free tools · No signup · No tracking of your inputs</span>
+    </div>
+    <p class="disclaimer">MAXIMUM MOBILITY Tools provides estimates for educational purposes only — not financial, tax, legal or accounting advice. Results depend on the numbers you enter; verify rates and rules with official sources before making decisions. Some links lead to paid products from MAXIMUM MOBILITY, which runs this site.</p>
+  </div>
+</footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

@@ -38,7 +38,7 @@
       <span>MAXIMUM MOBILITY <span class="muted">Tools</span></span>
     </a>
     <nav class="nav" aria-label="Primary">
-      <a href="../index.html#tools">All tools</a><a href="../tools/freelance-hourly-tax-calculator/">Hourly & Tax</a><a href="../tools/ecommerce-roas-fee-calculator/">ROAS & Fees</a><a href="../tools/short-term-rental-break-even-calculator/">Rental Break-Even</a><a href="../tools/invoice-receipt-generator/">Invoice</a><a href="../about/index.html">About</a><a href="../contact/index.html">Contact</a>
+      <a href="../index.html#tools">All tools</a><a href="../tools/freelance-hourly-tax-calculator/">Hourly &amp; Tax</a><a href="../tools/ecommerce-roas-fee-calculator/">ROAS &amp; Fees</a><a href="../tools/short-term-rental-break-even-calculator/">Rental Break-Even</a><a href="../tools/quarterly-tax-take-home-estimator/">Quarterly Tax</a><a href="../tools/smallbiz-break-even-rent-ratio-calculator/">Break-Even &amp; Rent</a><a href="../tools/invoice-receipt-generator/">Invoice</a><a href="../about/index.html">About</a><a href="../contact/index.html">Contact</a>
     </nav>
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
       <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -108,7 +108,7 @@ Break-even ROAS = selling price ÷ net profit per order</div>
 <section class="section">
   <div class="wrap">
     <div class="prose">
-      <h2>Freelance rate, rental and invoicing formulas</h2>
+      <h2>Freelance, tax, break-even, rental and invoicing formulas</h2>
       <h3>Freelance Hourly &amp; Tax Calculator</h3>
       <div class="formula">Billable hours / year   = billable hours per week × (52 − weeks off)
 Pre-tax profit needed   = take-home goal ÷ (1 − effective tax rate)
@@ -117,6 +117,31 @@ Recommended revenue     = revenue floor × (1 + risk buffer)
 Recommended hourly rate = recommended revenue ÷ billable hours per year
 Tax set-aside / year    = (recommended revenue − business expenses) × tax rate</div>
       <p>Tax is modelled as a single flat rate on profit after expenses, covering income tax plus self-employment or social contributions. It does not compute progressive brackets. See the <a href="../tools/freelance-hourly-tax-calculator/index.html">tool page</a> for details.</p>
+
+      <h3>Quarterly Tax &amp; Take-Home Estimator</h3>
+      <div class="formula">Net profit                 = gross revenue − business deductions
+Income tax                 = net profit × income tax rate
+Self-employment / social   = net profit × self-employment or social rate
+Total estimated annual tax = income tax + self-employment / social
+Estimated tax per quarter  = total estimated tax ÷ 4
+Monthly set-aside          = total estimated tax ÷ 12
+Set-aside % of gross       = total estimated tax ÷ gross revenue
+Take-home                  = net profit − total estimated tax
+Still to set aside         = total estimated tax − already paid or set aside
+Per remaining quarter      = still to set aside ÷ quarters remaining</div>
+      <p>Both rates are flat effective percentages supplied by the user and applied to net profit; the tool does not model progressive brackets, credits or country-specific rules. See the <a href="../tools/quarterly-tax-take-home-estimator/index.html">tool page</a> for details.</p>
+
+      <h3>Small Business Break-Even &amp; Rent Ratio Calculator</h3>
+      <div class="formula">Variable cost per sale  = sale price × variable % + fixed cost per sale
+Contribution per sale   = sale price − variable cost per sale
+Total monthly fixed     = rent + other fixed costs
+Break-even sales        = total monthly fixed ÷ contribution per sale
+Break-even revenue      = break-even sales × sale price
+Break-even sales / day  = break-even sales ÷ open days per month
+Expected monthly profit = expected revenue − variable costs at that revenue − total fixed costs
+Rent ratio              = monthly rent ÷ expected monthly revenue
+Revenue for a 10% ratio = monthly rent ÷ 0.10   (÷ 0.15 for 15%)</div>
+      <p>Sales counts are rounded up to the next whole sale for display; revenue figures use the unrounded formula. The 10% and 15% rent-ratio lines are general small-business guardrails, not an industry standard — confirm what is normal for your sector and location. See the <a href="../tools/smallbiz-break-even-rent-ratio-calculator/index.html">tool page</a> for details.</p>
 
       <h3>Short-Term Rental Break-Even Calculator</h3>
       <div class="formula">Gross per stay        = nightly rate × stay length + cleaning fee
@@ -146,6 +171,7 @@ Balance due = total − amount already paid</div>
       <h2 id="update-log">Update log</h2>
       <ul>
         <li><strong>2026-12-20</strong> — Initial publication of MAXIMUM MOBILITY Tools: four tools, fee presets reviewed against provider pricing pages, methodology published.</li>
+        <li><strong>2026-12-20</strong> — Added the Quarterly Tax &amp; Take-Home Estimator and the Small Business Break-Even &amp; Rent Ratio Calculator (six tools total); formulas and assumptions published above.</li>
       </ul>
 
       <div class="callout">
@@ -177,12 +203,12 @@ Balance due = total − amount already paid</div>
           <span class="brand-mark" aria-hidden="true">M</span>
           <span>MAXIMUM MOBILITY <span class="muted">Tools</span></span>
         </a>
-        <p class="blurb">Free, fast, private calculators and generators for freelancers, e-commerce sellers and short-term rental hosts. Everything runs in your browser — no signup, no uploads, no popups.</p>
+        <p class="blurb">Free, fast, private calculators and generators for freelancers, e-commerce sellers, small businesses and short-term rental hosts. Everything runs in your browser — no signup, no uploads, no popups.</p>
         <p class="small muted" style="margin:6px 0 0">MAXIMUM MOBILITY · <strong>Digital Tools</strong></p>
       </div>
       <div>
         <h4>Free tools</h4>
-        <ul><li><a href="../tools/freelance-hourly-tax-calculator/">Freelance Hourly & Tax Calculator</a></li><li><a href="../tools/ecommerce-roas-fee-calculator/">E-commerce ROAS & Fee Calculator</a></li><li><a href="../tools/short-term-rental-break-even-calculator/">Short-Term Rental Break-Even Calculator</a></li><li><a href="../tools/invoice-receipt-generator/">Clean Invoice & Receipt Generator</a></li></ul>
+        <ul><li><a href="../tools/freelance-hourly-tax-calculator/">Freelance Hourly &amp; Tax Calculator</a></li><li><a href="../tools/ecommerce-roas-fee-calculator/">E-commerce ROAS &amp; Fee Calculator</a></li><li><a href="../tools/short-term-rental-break-even-calculator/">Short-Term Rental Break-Even Calculator</a></li><li><a href="../tools/quarterly-tax-take-home-estimator/">Quarterly Tax &amp; Take-Home Estimator</a></li><li><a href="../tools/smallbiz-break-even-rent-ratio-calculator/">SmallBiz Break-Even &amp; Rent Ratio Calculator</a></li><li><a href="../tools/invoice-receipt-generator/">Clean Invoice &amp; Receipt Generator</a></li></ul>
       </div>
       <div>
         <h4>Company</h4>
