@@ -70,9 +70,19 @@
         {"@type": "Question", "name": "운행을 시작하고 싶은 예비 라이더는 어떻게 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "상담 및 지역·운행 조건 확인 → 검증 협력 지사 매칭 → 지사 소속 계약 및 바이크 출고 순서입니다. 라이더는 맥시멈 모빌리티와 직접 계약하지 않고, 매칭된 협력 지사 소속으로 계약·정산이 이뤄집니다."}},
         {"@type": "Question", "name": "유지비·보험·세금은 누가 부담하나요?", "acceptedAnswer": {"@type": "Answer", "text": "리스·렌탈료, 보험, 유지비, 세금·정산 조건은 협력 지사와의 계약 조건에 따라 달라집니다. 계약 전에 반드시 조건을 확인하시고, 손익 시뮬레이터는 참고용으로만 사용해 주세요."}},
         {"@type": "Question", "name": "정비와 출고는 어떻게 지원되나요?", "acceptedAnswer": {"@type": "Answer", "text": "가락동 본부 인프라를 기반으로 출고·차량 배정, 정기 정비, 정산 관리 노하우까지 원스톱으로 지원합니다. 세부 지원 범위는 지사 제휴 조건에 따라 협의합니다."}},
-        {"@type": "Question", "name": "매장 위치와 운영 시간·휴무는 어떻게 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "서울 송파구 송이로21길 41 (가락동)에 있습니다. 점심 13:00 전후, 매월 넷째 주 토요일 휴무입니다. 방문 전 문의 채널로 일정을 확인해 주세요."}},
+        {"@type": "Question", "name": "매장 위치와 운영 시간·휴무는 어떻게 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "가락동 센터는 서울 송파구 송이로21길 41 1층 101호(가락동 50-7 토브마스터클래스, 경찰병원역 2번 출구 508m 도보 8분)에 있습니다. 점심시간 13:00 전후 1시간, 매월 넷째 주 토요일 정기 휴무입니다. 대여·리스 거점은 서울 송파구 송이로15길 8-1(가락본동)입니다. 방문 전 문의 채널로 일정을 확인해 주세요."}},
+        {"@type": "Question", "name": "정비·시승은 어디서 받나요?", "acceptedAnswer": {"@type": "Answer", "text": "가락동 센터에서 상업용·배달용 스쿠터(PCX·NMAX 등)와 전기 이륜차 정비, 겨울철 배터리·소모품 관리를 지원합니다. 블루샤크(BLUESHARK) 송파구 공식 협력점으로 보증수리·일반수리·보험처리·시승차·전시차 보유를 갖추고 있습니다. 카카오맵 https://place.map.kakao.com/1161787771 에서 위치를 확인할 수 있습니다."}},
         {"@type": "Question", "name": "문의는 어디로 남기나요?", "acceptedAnswer": {"@type": "Answer", "text": "https://yg8bae-beep.github.io/issues 공개 이슈 트래커로 접수합니다. 개인 휴대폰 번호나 개인 이메일은 게시하지 않습니다. 공개 게시판이므로 실명·전화번호·이메일 등 개인정보는 남기지 마세요."}}
       ]
+    },
+    {
+      "@type": "AutomotiveBusiness",
+      "@id": "https://yg8bae-beep.github.io/mobility/#center",
+      "name": "MAXIMUM MOBILITY 가락동 센터",
+      "description": "상업용·배달용 스쿠터(PCX·NMAX 등) 및 전기 이륜차 정비·시승 센터 — 블루샤크(BLUESHARK) 송파구 공식 협력점.",
+      "address": {"@type": "PostalAddress", "streetAddress": "송이로21길 41 1층 101호", "addressLocality": "송파구", "addressRegion": "서울", "addressCountry": "KR"},
+      "hasMap": "https://place.map.kakao.com/1161787771",
+      "parentOrganization": {"@id": "https://yg8bae-beep.github.io/#org"}
     }
   ]
 }
@@ -94,9 +104,10 @@
     <nav class="nav" aria-label="섹션">
       <a href="#principles" data-nav="principles"><i>01</i><span>원칙</span></a>
       <a href="#process" data-nav="process"><i>02</i><span>프로세스</span></a>
-      <a href="#simulator" data-nav="simulator"><i>03</i><span>손익계산</span></a>
-      <a href="#faq" data-nav="faq"><i>04</i><span>FAQ</span></a>
-      <a href="#contact" data-nav="contact"><i>05</i><span>문의</span></a>
+      <a href="#center" data-nav="center"><i>03</i><span>센터</span></a>
+      <a href="#simulator" data-nav="simulator"><i>04</i><span>손익계산</span></a>
+      <a href="#faq" data-nav="faq"><i>05</i><span>FAQ</span></a>
+      <a href="#contact" data-nav="contact"><i>06</i><span>문의</span></a>
     </nav>
     <a class="head-cta" href="/issues">B2B 문의 <span aria-hidden="true">↗</span></a>
   </div>
@@ -117,7 +128,7 @@
         <a class="btn btn-lg" href="#process">2트랙 프로세스 보기 <span aria-hidden="true">↓</span></a>
         <a class="btn btn-lg" href="/issues">B2B 문의 <span aria-hidden="true">↗</span></a>
       </div>
-      <p class="hero-note">※ 개인 단독 리스·렌탈 접수 불가 · 모든 계약은 검증된 협력 지사(B2B)를 통해서만 진행됩니다.</p>
+      <p class="hero-note">※ 개인 단독 리스·렌탈 접수 불가 · 모든 계약은 검증된 협력 지사(B2B)를 통해서만 진행됩니다.<br>가락동 센터 — 서울 송파구 송이로21길 41 1층 101호 · 대여·리스 거점 — 서울 송파구 송이로15길 8-1</p>
     </div>
     <figure class="hero-logo">
       <picture>
@@ -261,11 +272,80 @@
   </div>
 </section>
 
-<!-- 03 — SIMULATOR -->
-<section class="section" id="simulator" aria-labelledby="simulator-title">
+<!-- 03 — GARAGE CENTER -->
+<section class="section" id="center" aria-labelledby="center-title">
   <div class="wrap">
     <header class="sec-head reveal">
       <span class="sec-idx">03</span>
+      <h2 id="center-title" class="sec-kicker">가락동 센터 인프라 · 정비/시승 스펙</h2>
+      <span class="sec-rule" aria-hidden="true"></span>
+      <span class="sec-meta">GARAGE / SERVICE / TEST RIDE</span>
+    </header>
+    <p class="sec-intro reveal">가락동 본부의 실제 현장 인프라입니다. <b>상업용·배달용 스쿠터(PCX · NMAX 등)와 전기 이륜차</b>의 정비·시승·출고를 한 자리에서 지원합니다.</p>
+
+    <div class="center-grid">
+      <article class="center-card reveal">
+        <div class="c-top"><span class="c-idx">CENTER 01</span><span class="c-micro">SERVICE / TEST RIDE</span></div>
+        <h3>가락동 센터</h3>
+        <p class="c-addr">서울 송파구 송이로21길 41 <b>1층 101호</b></p>
+        <dl class="c-kv">
+          <div><dt>도로명</dt><dd>가락동 50-7 · 토브마스터클래스</dd></div>
+          <div><dt>지하철</dt><dd>경찰병원역 2번 출구 508m · 도보 8분</dd></div>
+          <div><dt>운영</dt><dd>점심시간 13:00 전후 1시간 · 매월 넷째 주 토요일 정기 휴무</dd></div>
+        </dl>
+        <a class="btn btn-gold btn-sm" href="https://place.map.kakao.com/1161787771" target="_blank" rel="noopener">카카오맵에서 보기 <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <article class="center-card reveal">
+        <div class="c-top"><span class="c-idx">CENTER 02</span><span class="c-micro">LEASE / RENTAL BASE</span></div>
+        <h3>대여·리스 거점</h3>
+        <p class="c-addr">서울 송파구 송이로15길 8-1</p>
+        <dl class="c-kv">
+          <div><dt>지역</dt><dd>가락본동</dd></div>
+          <div><dt>등록</dt><dd>운송장비 대여업 등록 거점</dd></div>
+          <div><dt>안내</dt><dd>방문 전 문의 채널로 일정 확인</dd></div>
+        </dl>
+        <a class="btn btn-sm" href="/issues">방문·대여 문의 <span aria-hidden="true">↗</span></a>
+      </article>
+    </div>
+
+    <div class="network reveal">
+      <div class="net-head">
+        <span class="net-tag">OFFICIAL NETWORK</span>
+        <h3>블루샤크(BLUESHARK) <span class="gold">송파구 공식 협력점</span></h3>
+        <p>보증수리·일반수리·보험처리·시승차·전시차 보유 — 공식 네트워크를 통해 정비·출고를 지원합니다.</p>
+      </div>
+      <ul class="net-chips" aria-label="블루샤크 송파구 공식 협력점 서비스">
+        <li>보증수리</li>
+        <li>일반수리</li>
+        <li>보험처리</li>
+        <li>시승차 보유</li>
+        <li>전시차 보유</li>
+      </ul>
+    </div>
+
+    <div class="cap-grid">
+      <article class="cap reveal"><span class="cap-num">01</span><h4>스쿠터·전기 이륜차 정비</h4><p>상업용·배달용 스쿠터(PCX · NMAX 등)와 전기 이륜차 정비를 현장에서 처리합니다.</p></article>
+      <article class="cap reveal"><span class="cap-num">02</span><h4>겨울철 배터리·소모품 관리</h4><p>겨울철 배터리와 소모품 상태를 점검·관리해 운행 공백을 줄입니다.</p></article>
+      <article class="cap reveal"><span class="cap-num">03</span><h4>빠른 출고 대응</h4><p>가락동 센터와 대여·리스 거점을 기반으로 출고·정비를 신속하게 대응합니다.</p></article>
+      <article class="cap reveal"><span class="cap-num">04</span><h4>시승차·전시차 보유</h4><p>블루샤크 송파구 공식 협력점에서 시승차·전시차를 확인할 수 있습니다.</p></article>
+    </div>
+
+    <blockquote class="review reveal">
+      <div class="review-stars" aria-label="카카오맵 평점 4.0">★★★★<span>☆</span> <b>4.0</b> <small>카카오맵</small></div>
+      <p>“빠르고 정확한 진단, 빠른 수리, 알기 쉬운 설명, 합리적인 가격”</p>
+      <footer>맥시멈 모빌리티 가락동 센터 · 카카오맵 현장 평가</footer>
+    </blockquote>
+
+    <p class="track-note reveal"><b>안내:</b> 전화번호는 게시하지 않습니다. 방문·정비·시승 문의는 <a href="/issues">문의 채널</a> 또는 현장 방문으로 안내해 드립니다. 방문 전 문의 채널로 일정을 확인해 주세요.</p>
+  </div>
+</section>
+
+<!-- 04 — SIMULATOR -->
+<section class="section section-alt" id="simulator" aria-labelledby="simulator-title">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="sec-idx">04</span>
       <h2 id="simulator-title" class="sec-kicker">실전 2026 현장형 손익 시뮬레이터</h2>
       <span class="sec-rule" aria-hidden="true"></span>
       <span class="sec-meta">OFFLINE JS / NO DATA LEAVES BROWSER</span>
@@ -346,14 +426,14 @@
   </div>
 </section>
 
-<!-- 04 — FAQ -->
-<section class="section section-alt" id="faq" aria-labelledby="faq-title">
+<!-- 05 — FAQ -->
+<section class="section" id="faq" aria-labelledby="faq-title">
   <div class="wrap">
     <header class="sec-head reveal">
-      <span class="sec-idx">04</span>
+      <span class="sec-idx">05</span>
       <h2 id="faq-title" class="sec-kicker">자주 묻는 질문 (FAQ)</h2>
       <span class="sec-rule" aria-hidden="true"></span>
-      <span class="sec-meta">8 QUESTIONS</span>
+      <span class="sec-meta">9 QUESTIONS</span>
     </header>
 
     <div class="faq-list reveal">
@@ -383,21 +463,25 @@
       </details>
       <details>
         <summary><span class="faq-q">Q7</span><span>매장 위치와 운영 시간·휴무는 어떻게 되나요?</span><span class="faq-mark" aria-hidden="true">+</span></summary>
-        <div class="faq-a"><p>서울 송파구 송이로21길 41 (가락동)에 있습니다. 점심 13:00 전후, 매월 넷째 주 토요일 휴무입니다. 방문 전 <a href="/issues">문의 채널</a>로 일정을 확인해 주세요.</p></div>
+        <div class="faq-a"><p>가락동 센터는 <b>서울 송파구 송이로21길 41 1층 101호</b>(가락동 50-7 토브마스터클래스, 경찰병원역 2번 출구 508m 도보 8분)에 있습니다. 점심시간 13:00 전후 1시간, 매월 넷째 주 토요일 정기 휴무입니다. 대여·리스 거점은 서울 송파구 송이로15길 8-1(가락본동)입니다. 방문 전 <a href="/issues">문의 채널</a>로 일정을 확인해 주세요.</p></div>
       </details>
       <details>
-        <summary><span class="faq-q">Q8</span><span>문의는 어디로 남기나요?</span><span class="faq-mark" aria-hidden="true">+</span></summary>
-        <div class="faq-a"><p><a href="/issues">https://yg8bae-beep.github.io/issues</a> 공개 이슈 트래커로 접수합니다. 개인 휴대폰 번호나 개인 이메일은 게시하지 않습니다. 공개 게시판이므로 실명·전화번호·이메일 등 개인정보는 남기지 마세요.</p></div>
+        <summary><span class="faq-q">Q8</span><span>정비·시승은 어디서 받나요?</span><span class="faq-mark" aria-hidden="true">+</span></summary>
+        <div class="faq-a"><p>가락동 센터에서 상업용·배달용 스쿠터(PCX · NMAX 등)와 전기 이륜차 정비, 겨울철 배터리·소모품 관리를 지원합니다. <b>블루샤크(BLUESHARK) 송파구 공식 협력점</b>으로 보증수리·일반수리·보험처리·시승차·전시차 보유를 갖추고 있습니다. <a href="https://place.map.kakao.com/1161787771" target="_blank" rel="noopener">카카오맵에서 위치 보기 ↗</a></p></div>
+      </details>
+      <details>
+        <summary><span class="faq-q">Q9</span><span>문의는 어디로 남기나요?</span><span class="faq-mark" aria-hidden="true">+</span></summary>
+        <div class="faq-a"><p><a href="/issues">https://yg8bae-beep.github.io/issues</a> 공개 이슈 트래커로 접수합니다. 개인 휴대폰 번호나 개인 이메일, 매장 전화번호는 게시하지 않습니다. 공개 게시판이므로 실명·전화번호·이메일 등 개인정보는 남기지 마세요.</p></div>
       </details>
     </div>
   </div>
 </section>
 
-<!-- 05 — CONTACT -->
+<!-- 06 — CONTACT -->
 <section class="section contact" id="contact" aria-labelledby="contact-title">
   <div class="wrap">
     <header class="sec-head reveal">
-      <span class="sec-idx">05</span>
+      <span class="sec-idx">06</span>
       <h2 id="contact-title" class="sec-kicker">문의 · CONTACT</h2>
       <span class="sec-rule" aria-hidden="true"></span>
       <span class="sec-meta">GITHUB ISSUES / PUBLIC TRACKER</span>
@@ -413,10 +497,12 @@
         <p class="micro">※ Issues are public — 실명·전화번호·이메일 등 개인정보는 남기지 마세요. 지사 제휴는 지역·희망 출고 규모를, 라이더 연계는 희망 지역·운행 조건만 적어 주세요.</p>
       </div>
       <div class="loc-card reveal">
-        <h4>LOCATION / 가락동 본부</h4>
+        <h4>LOCATION / 가락동 센터</h4>
         <dl>
-          <div><dt>위치</dt><dd>서울 송파구 송이로21길 41 (가락동)</dd></div>
-          <div><dt>점심시간</dt><dd>점심 13:00 전후</dd></div>
+          <div><dt>센터 위치</dt><dd>서울 송파구 송이로21길 41 1층 101호 (가락동 50-7 토브마스터클래스)<small>경찰병원역 2번 출구 508m · 도보 8분 — <a href="https://place.map.kakao.com/1161787771" target="_blank" rel="noopener">카카오맵 보기 ↗</a></small></dd></div>
+          <div><dt>대여·리스 거점</dt><dd>서울 송파구 송이로15길 8-1 (가락본동)</dd></div>
+          <div><dt>공식 협력점</dt><dd>블루샤크(BLUESHARK) 송파구 공식 협력점</dd></div>
+          <div><dt>점심시간</dt><dd>점심 13:00 전후 1시간</dd></div>
           <div><dt>정기 휴무</dt><dd>매월 넷째 주 토요일</dd></div>
           <div><dt>문의</dt><dd><a href="/issues">yg8bae-beep.github.io/issues ↗</a></dd></div>
         </dl>
@@ -440,6 +526,7 @@
         <h5>Mobility B2B</h5>
         <a href="#principles">핵심 원칙 3축</a>
         <a href="#process">2트랙 프로세스</a>
+        <a href="#center">가락동 센터</a>
         <a href="#simulator">2026 손익 시뮬레이터</a>
         <a href="#faq">FAQ</a>
         <a href="#contact">문의</a>

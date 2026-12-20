@@ -617,6 +617,193 @@ h1 .h1-en {
   color: var(--ink-2);
 }
 .track-note b { color: var(--ink); }
+.track-note a { color: var(--gold); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- garage center ---------- */
+.center-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 28px);
+  align-items: stretch;
+}
+.center-card {
+  display: flex;
+  flex-direction: column;
+  border: var(--rule) solid var(--line-2);
+  border-top: 12px solid var(--gold);
+  background: var(--surface);
+  padding: clamp(20px, 2.4vw, 30px);
+}
+.center-card:nth-child(2) { border-top-color: var(--ink-2); }
+.c-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.c-idx {
+  font-family: var(--mono);
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  color: var(--gold);
+}
+.c-micro {
+  font-family: var(--mono);
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  text-align: right;
+}
+.center-card h3 {
+  margin: 0 0 6px;
+  font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.c-addr {
+  margin: 0 0 16px;
+  font-size: clamp(1.02rem, 1.5vw, 1.2rem);
+  font-weight: 900;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.c-addr b { color: var(--gold); }
+.c-kv { margin: 0 0 20px; border-top: var(--rule) solid var(--line-2); }
+.c-kv > div {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: var(--rule) solid var(--line);
+}
+.c-kv dt {
+  padding-top: 3px;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+}
+.c-kv dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.center-card .btn { margin-top: auto; align-self: flex-start; }
+
+.network {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(16px, 2.4vw, 28px);
+  align-items: center;
+  margin-top: clamp(16px, 2.4vw, 28px);
+  border: var(--rule) solid var(--line-2);
+  border-left: 12px solid var(--gold);
+  background: var(--surface);
+  padding: clamp(20px, 2.4vw, 30px);
+}
+.net-tag {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  background: var(--gold);
+  color: var(--dark-ink);
+  font-family: var(--mono);
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.network h3 {
+  margin: 0 0 8px;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.network p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.net-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.net-chips li {
+  padding: 10px 14px;
+  border: 3px solid var(--gold);
+  background: #1A1B12;
+  font-weight: 900;
+  font-size: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.cap-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.8vw, 20px);
+  margin-top: clamp(16px, 2.4vw, 28px);
+}
+.cap {
+  border: var(--rule) solid var(--line-2);
+  border-top: 10px solid var(--gold);
+  background: var(--surface);
+  padding: 18px 18px 20px;
+}
+.cap-num {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+}
+.cap h4 {
+  margin: 0 0 8px;
+  font-size: clamp(1.08rem, 1.6vw, 1.3rem);
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.cap p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+
+.review {
+  margin: clamp(16px, 2.4vw, 28px) 0 0;
+  border: var(--rule) solid var(--line-2);
+  background: var(--surface);
+  padding: clamp(20px, 2.6vw, 32px);
+}
+.review-stars {
+  font-size: 22px;
+  letter-spacing: 2px;
+  font-weight: 900;
+  color: var(--gold);
+}
+.review-stars span { color: var(--line-2); }
+.review-stars b { margin-left: 8px; font-family: var(--mono); font-size: 20px; }
+.review-stars small {
+  margin-left: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.review p {
+  margin: 10px 0 8px;
+  font-size: clamp(1.3rem, 2.6vw, 2.1rem);
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.review footer { font-size: 13px; font-weight: 800; color: var(--ink-2); }
 
 /* ---------- simulator ---------- */
 .sim {
@@ -967,6 +1154,7 @@ h1 .h1-en {
 .loc-card dt { font-weight: 900; font-size: 13px; letter-spacing: 0.02em; padding-top: 2px; }
 .loc-card dd { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.5; }
 .loc-card dd small { display: block; font-weight: 700; font-size: 13px; color: #2A2410; }
+.loc-card dd a { color: inherit; font-weight: 900; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
 
 /* ---------- footer ---------- */
 .site-foot { padding: clamp(40px, 5.6vw, 68px) 0 28px; background: var(--bg); }
@@ -1037,6 +1225,10 @@ h1 .h1-en {
   .hero-logo figcaption { max-width: 320px; }
   .principles { grid-template-columns: 1fr; }
   .tracks { grid-template-columns: 1fr; }
+  .center-grid { grid-template-columns: 1fr; }
+  .network { grid-template-columns: 1fr; }
+  .net-chips { justify-content: flex-start; }
+  .cap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sim { grid-template-columns: 1fr; }
   .sim-out { border-left: none; border-top: var(--rule) solid var(--line-2); }
   .foot-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1051,6 +1243,8 @@ h1 .h1-en {
   body { font-size: 17px; }
   .sec-meta { white-space: normal; }
   .field-grid { grid-template-columns: 1fr; }
+  .cap-grid { grid-template-columns: 1fr; }
+  .c-kv > div { grid-template-columns: 64px 1fr; gap: 10px; }
   .out-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .faq-a { padding-left: 0; padding-right: 4px; }
   .faq-list summary { padding-right: 4px; gap: 12px; }
