@@ -1,4 +1,4 @@
-/* MXM Lab Tools — Short-Term Rental Break-Even Calculator. Runs 100% in the browser. */
+/* MAXIMUM MOBILITY Tools — Short-Term Rental Break-Even Calculator. Runs 100% in the browser. */
 (function () {
   'use strict';
   var SYMBOLS = { USD: '$', EUR: '€', GBP: '£', CAD: 'CA$', AUD: 'A$', JPY: '¥', KRW: '₩' };
@@ -220,7 +220,7 @@
     var r = compute(s);
     var cur = s.currency;
     return [
-      'Short-term rental break-even — MXM Lab Tools',
+      'Short-term rental break-even — MAXIMUM MOBILITY Tools',
       'Nightly rate: ' + fmt(s.rate, cur) + ' · Cleaning fee: ' + fmt(s.cleanFee, cur) + ' · Avg stay: ' + s.stay + ' nights',
       'Platform fee: ' + s.fee + '% · Management fee: ' + s.mgmt + '%',
       'Cleaning cost: ' + fmt(s.cleanCost, cur) + ' · Supplies: ' + fmt(s.supplies, cur) + ' per stay',

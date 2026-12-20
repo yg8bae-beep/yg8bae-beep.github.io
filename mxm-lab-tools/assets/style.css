@@ -1,4 +1,4 @@
-/* MXM Lab Tools — shared styles. Zero external requests, system fonts only. */
+/* MAXIMUM MOBILITY Tools — shared styles. Zero external requests, system fonts only. */
 *,*::before,*::after{box-sizing:border-box}
 :root{
   --bg:#f5f7fa; --bg-elev:#ffffff; --bg-soft:#eef1f6; --bg-inset:#f8fafc;

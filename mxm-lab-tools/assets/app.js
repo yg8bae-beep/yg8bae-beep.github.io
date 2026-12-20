@@ -1,4 +1,4 @@
-/* MXM Lab Tools — shared shell: theme toggle, copy helper, toast. No network calls. */
+/* MAXIMUM MOBILITY Tools — shared shell: theme toggle, copy helper, toast. No network calls. */
 (function () {
   'use strict';
   var STORAGE_KEY = 'sot-theme';

@@ -1,4 +1,4 @@
-/* MXM Lab Tools — Clean Invoice & Receipt Generator. Runs 100% in the browser. */
+/* MAXIMUM MOBILITY Tools — Clean Invoice & Receipt Generator. Runs 100% in the browser. */
 (function () {
   'use strict';
   var SYMBOLS = { USD: '$', EUR: '€', GBP: '£', CAD: 'CA$', AUD: 'A$', SGD: 'S$', INR: '₹', JPY: '¥', KRW: '₩' };
@@ -411,7 +411,7 @@
     if (state.type !== 'receipt' && t.paid > 0) lines.push('Paid: ' + fmt(t.paid, cur) + ' | Balance due: ' + fmt(t.balance, cur));
     if (state.pay) lines.push('', 'Payment: ' + state.pay);
     if (state.terms) lines.push('Terms: ' + state.terms);
-    lines.push('', 'Made with MXM Lab Tools — Free Invoice & Receipt Generator');
+    lines.push('', 'Made with MAXIMUM MOBILITY Tools — Free Invoice & Receipt Generator');
     return lines.join('\n');
   }
 

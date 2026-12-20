@@ -1,4 +1,4 @@
-/* MXM Lab Tools — Freelance Hourly & Tax Calculator. Runs 100% in the browser. */
+/* MAXIMUM MOBILITY Tools — Freelance Hourly & Tax Calculator. Runs 100% in the browser. */
 (function () {
   'use strict';
   var SYMBOLS = { USD: '$', EUR: '€', GBP: '£', CAD: 'CA$', AUD: 'A$', SGD: 'S$', INR: '₹', JPY: '¥', KRW: '₩' };
@@ -152,7 +152,7 @@
     var r = compute(s);
     var cur = s.currency;
     return [
-      'Freelance rate plan — MXM Lab Tools',
+      'Freelance rate plan — MAXIMUM MOBILITY Tools',
       'Take-home goal: ' + fmt(s.income, cur) + ' / year',
       'Business expenses: ' + fmt(s.expenses, cur) + ' / year',
       'Effective tax rate: ' + s.tax + '%',

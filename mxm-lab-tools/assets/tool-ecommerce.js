@@ -1,4 +1,4 @@
-/* MXM Lab Tools — E-commerce ROAS & Fee Calculator. Runs 100% in the browser. */
+/* MAXIMUM MOBILITY Tools — E-commerce ROAS & Fee Calculator. Runs 100% in the browser. */
 (function () {
   'use strict';
   var SYMBOLS = { USD: '$', EUR: '€', GBP: '£', CAD: 'CA$', AUD: 'A$', INR: '₹', JPY: '¥', KRW: '₩' };
@@ -246,7 +246,7 @@
     var r = compute(s);
     var cur = s.currency;
     return [
-      'E-commerce unit economics — MXM Lab Tools',
+      'E-commerce unit economics — MAXIMUM MOBILITY Tools',
       'Platform: ' + ($('e-platform-label').textContent || 'Custom'),
       'Selling price: ' + fmt(s.price, cur),
       'Marketplace fee: ' + fmt(r.mktFee, cur) + ' | Payment fee: ' + fmt(r.payFee, cur),

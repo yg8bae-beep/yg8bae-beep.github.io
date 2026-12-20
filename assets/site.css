@@ -475,7 +475,7 @@ h1 {
 }
 table { width: 100%; border-collapse: collapse; }
 .idx-table { min-width: 960px; }
-.cat-table { min-width: 700px; }
+.cat-table { min-width: 840px; }
 thead th {
   background: var(--surface-2);
   text-align: left;
@@ -701,7 +701,7 @@ td a:hover { color: var(--gold); border-color: var(--gold); }
 .plate-row h4 { margin: 0 0 6px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--ink); }
 .plate-row p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
 
-/* ---------- MXM Lab sub-blocks ---------- */
+/* ---------- Digital tools sub-blocks ---------- */
 .sub { margin-top: clamp(44px, 5vw, 64px); }
 .sub-head {
   display: flex;
