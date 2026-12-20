@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MOMENT COFFEE · QR 스마트 메뉴판</title>
-<meta name="description" content="QR 스마트 메뉴판 데모 — 다국어(한/영/일) 전환, 옵션 선택, 테이블 장바구니 주문, 직원 호출. SOLOPS LAB">
+<meta name="description" content="QR 스마트 메뉴판 데모 — 다국어(한/영/일) 전환, 옵션 선택, 테이블 장바구니 주문, 직원 호출. MAXIMUM MOBILITY">
 <meta name="theme-color" content="#221B15">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23221B15'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' font-weight='700' fill='%23E8C9A8' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
 <style>
@@ -344,7 +344,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
 
   <footer class="app-foot">
     <button type="button" class="owner-link" id="ownerBtn">사장님 모드</button>
-    <span id="footCredit">스마트 메뉴판 · Powered by SOLOPS LAB</span>
+    <span id="footCredit">스마트 메뉴판 · Powered by MAXIMUM MOBILITY</span>
   </footer>
 </div>
 
@@ -594,7 +594,7 @@ const I18N = {
     call: { staff: "직원 호출", water: "물 리필", bill: "계산 요청" },
     callShort: { staff: "직원", water: "물", bill: "계산" },
     callSent: "직원에게 전달했습니다", wifiTag: "Wi-Fi", owner: "사장님 모드",
-    powered: "스마트 메뉴판 · Powered by SOLOPS LAB", free: "무료",
+    powered: "스마트 메뉴판 · Powered by MAXIMUM MOBILITY", free: "무료",
     ownerIntro: "매장 정보와 메뉴를 여기서 바로 수정할 수 있습니다. 저장한 내용은 이 브라우저에 자동으로 보관됩니다.",
     ownerNote: "TIP — ‘매장 정보’는 위 입력칸에서, 메뉴·가격·옵션·다국어 문구는 아래 JSON에서 바꾸면 5분 안에 다른 매장 메뉴판으로 변신합니다. 이미지는 img 값에 사진 URL을 넣으면 교체됩니다.",
     quickEdit: "매장 정보 빠른 수정", storeName: "매장명", tagline: "한 줄 소개", tel: "전화번호", addr: "주소", wifiSsid: "Wi-Fi 이름", wifiPw: "Wi-Fi 비밀번호", tableNo: "기본 테이블 번호",
@@ -616,7 +616,7 @@ const I18N = {
     call: { staff: "Call staff", water: "Water", bill: "Bill" },
     callShort: { staff: "Staff", water: "Water", bill: "Bill" },
     callSent: "Sent to the staff", wifiTag: "Wi-Fi", owner: "Owner mode",
-    powered: "Smart Menu · Powered by SOLOPS LAB", free: "Free",
+    powered: "Smart Menu · Powered by MAXIMUM MOBILITY", free: "Free",
     ownerIntro: "Edit store info and the menu right here. Changes are saved in this browser automatically.",
     ownerNote: "TIP — Edit store info above, and change menu, prices, options and translations in the JSON below. Swap any img value with a photo URL to replace images.",
     quickEdit: "Quick store settings", storeName: "Store name", tagline: "Tagline", tel: "Phone", addr: "Address", wifiSsid: "Wi-Fi name", wifiPw: "Wi-Fi password", tableNo: "Default table",
@@ -638,7 +638,7 @@ const I18N = {
     call: { staff: "店員呼び出し", water: "お水", bill: "お会計" },
     callShort: { staff: "店員", water: "水", bill: "会計" },
     callSent: "スタッフに伝えました", wifiTag: "Wi-Fi", owner: "オーナーモード",
-    powered: "スマートメニュー · Powered by SOLOPS LAB", free: "無料",
+    powered: "スマートメニュー · Powered by MAXIMUM MOBILITY", free: "無料",
     ownerIntro: "店舗情報とメニューをここで直接編集できます。変更はこのブラウザに自動保存されます。",
     ownerNote: "TIP — 店舗情報は上の入力欄、メニュー・価格・オプション・多言語は下のJSONで変更できます。img値に写真URLを入れると画像を差し替えられます。",
     quickEdit: "店舗情報の編集", storeName: "店名", tagline: "キャッチコピー", tel: "電話番号", addr: "住所", wifiSsid: "Wi-Fi名", wifiPw: "Wi-Fiパスワード", tableNo: "基本テーブル番号",
@@ -652,7 +652,7 @@ const I18N = {
 /* ============================================================
    3. STATE & STORAGE
    ============================================================ */
-const K = { cfg: "solops.menu.config.v1", cart: "solops.menu.cart.v1", orders: "solops.menu.orders.v1", calls: "solops.menu.calls.v1" };
+const K = { cfg: "maximummobility.menu.config.v1", cart: "maximummobility.menu.cart.v1", orders: "maximummobility.menu.orders.v1", calls: "maximummobility.menu.calls.v1" };
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const clone = (o) => JSON.parse(JSON.stringify(o));

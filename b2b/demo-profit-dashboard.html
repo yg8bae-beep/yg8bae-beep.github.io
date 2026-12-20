@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SOLOPS 사장님 수익 대시보드 — 일일 매출·원가·배달수수료·순이익 자동 계산</title>
+<title>MAXIMUM MOBILITY 사장님 수익 대시보드 — 일일 매출·원가·배달수수료·순이익 자동 계산</title>
 <meta name="description" content="소상공인 사장님용 일일 매출·원가·배달수수료·순이익 자동 계산 대시보드. 채널별 수익성, 일별 추이 차트, 단건 마진 계산기, CSV 내보내기/불러오기. 오프라인 단일 파일.">
 <meta name="theme-color" content="#0E9F6E">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E9F6E'/%3E%3Cpath d='M36 8L16 36h13l-3 20 22-30H34z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 /* ==========================================================================
-   SOLOPS 사장님 수익 대시보드 — single-file offline profit dashboard
+   MAXIMUM MOBILITY 사장님 수익 대시보드 — single-file offline profit dashboard
    ========================================================================== */
 :root{
   --bg:#F2F5FA; --surface:#FFFFFF; --surface-2:#F7F9FC; --surface-3:#EEF2F8;
@@ -263,7 +263,7 @@ html[data-theme="dark"] .toast{background:#E8EEFA;color:#0F172A}
   <div class="tb-in">
     <div class="brand">
       <span class="brand-mark"><svg viewBox="0 0 24 24" fill="#fff"><path d="M14.5 2L5 14h5.6L9.8 22 20 9.6h-5.9z"/></svg></span>
-      <div><b>사장님 수익 대시보드</b><small id="storeLabel">모먼트 커피</small></div>
+      <div><b>MAXIMUM MOBILITY</b><small id="storeLabel">모먼트 커피</small></div>
     </div>
     <nav class="tabs" id="viewTabs" aria-label="메뉴">
       <button type="button" data-view="dash" class="on">대시보드</button>
@@ -503,7 +503,7 @@ html[data-theme="dark"] .toast{background:#E8EEFA;color:#0F172A}
 /* ==========================================================================
    1. HELPERS & CONSTANTS
    ========================================================================== */
-const K = "solops.profit.v1";
+const K = "maximummobility.profit.v1";
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -961,13 +961,13 @@ function exportCsv() {
   recs.forEach((r) => {
     lines.push([r.date, r.sales.hall, r.sales.delivery, r.sales.takeout, r.sales.other, r.cogs, r.deliveryAd, r.packaging, r.labor, r.other, r.memo || ""].map(csvCell).join(","));
   });
-  downloadText("\ufeff" + lines.join("\r\n"), "solops_profit_" + todayISO() + ".csv", "text/csv;charset=utf-8");
+  downloadText("\ufeff" + lines.join("\r\n"), "maximum_mobility_profit_" + todayISO() + ".csv", "text/csv;charset=utf-8");
   toast(recs.length + "건의 장부 기록을 CSV로 내보냈습니다.");
 }
 
 function downloadCsvTemplate() {
   const sample = [todayISO(), 450000, 520000, 130000, 0, 380000, 35000, 32000, 190000, 0, "예시 행 — 삭제하고 사용하세요"];
-  downloadText("\ufeff" + [CSV_HEAD.map(csvCell).join(","), sample.map(csvCell).join(",")].join("\r\n"), "solops_profit_template.csv", "text/csv;charset=utf-8");
+  downloadText("\ufeff" + [CSV_HEAD.map(csvCell).join(","), sample.map(csvCell).join(",")].join("\r\n"), "maximum_mobility_profit_template.csv", "text/csv;charset=utf-8");
   toast("CSV 양식을 내려받았습니다.");
 }
 

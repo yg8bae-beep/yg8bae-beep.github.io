@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SOLOPS Quote OS — 실시간 견적 계산기 · 예약·상담 접수</title>
+<title>MAXIMUM MOBILITY 견적·예약 OS — 실시간 견적 계산기 · 예약·상담 접수</title>
 <meta name="description" content="서비스업(인테리어·청소·수리·모빌리티·에이전시)용 실시간 견적 계산기 + 예약·상담 접수 웹앱. 견적서 인쇄/PDF, 접수 관리, CSV 내보내기. 오프라인 단일 파일.">
 <meta name="theme-color" content="#080B16">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236D5EFC'/%3E%3Cpath d='M36 8L16 36h13l-3 20 22-30H34z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 /* ==========================================================================
-   SOLOPS Quote OS — single-file offline quote calculator + booking OS
+   MAXIMUM MOBILITY 견적·예약 OS — single-file offline quote calculator + booking OS
    ========================================================================== */
 :root{
   --bg:#070a15; --bg-2:#0b1020; --surface:#10162b; --surface-2:#151d36; --surface-3:#1c2645;
@@ -325,7 +325,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="tb-in">
     <div class="brand">
       <span class="brand-mark"><svg viewBox="0 0 24 24" fill="#fff"><path d="M14.5 2L5 14h5.6L9.8 22 20 9.6h-5.9z"/></svg></span>
-      <div><b>SOLOPS QUOTE OS</b><small>실시간 견적 계산 · 예약·상담 접수</small></div>
+      <div><b>MAXIMUM MOBILITY</b><small>견적·예약 OS · 실시간 견적 계산 · 예약·상담 접수</small></div>
     </div>
     <div class="tb-mid">
       <label for="presetSelect">업종 템플릿</label>
@@ -441,7 +441,7 @@ function roundTo(n, unit) { return Math.round(n / unit) * unit; }
 
 const PRESETS = {
   interior: {
-    id: "interior", label: "인테리어", company: "솔로옵스 인테리어",
+    id: "interior", label: "인테리어", company: "MAXIMUM MOBILITY 인테리어",
     headline: "우리 집 리모델링, 30초 만에 견적 확인하세요.",
     sub: "평수와 공사 범위, 자재 등급만 고르면 예상 비용과 공사 기간을 바로 계산해 드립니다.",
     tags: ["무료 실측 상담", "계약금 30%", "하자보증 1년"],
@@ -487,7 +487,7 @@ const PRESETS = {
   },
 
   cleaning: {
-    id: "cleaning", label: "입주·이사 청소", company: "솔로옵스 클린",
+    id: "cleaning", label: "입주·이사 청소", company: "MAXIMUM MOBILITY 클린",
     headline: "입주 청소 견적, 평수만 알면 바로 나옵니다.",
     sub: "청소 종류와 오염도, 추가 항목을 선택하면 소요 시간과 인원까지 자동으로 계산됩니다.",
     tags: ["전문 장비·약품", "당일 예약 가능", "만족도 보장"],
@@ -531,7 +531,7 @@ const PRESETS = {
   },
 
   repair: {
-    id: "repair", label: "수리 · 설비", company: "솔로옵스 수리",
+    id: "repair", label: "수리 · 설비", company: "MAXIMUM MOBILITY 수리",
     headline: "고장 난 곳, 방문 전에 예상 비용부터 확인하세요.",
     sub: "작업 종류와 예상 소요 시간을 고르면 출장비·인건비·부품비를 투명하게 안내해 드립니다.",
     tags: ["당일 방문", "출장비 포함", "부품 실비"],
@@ -581,7 +581,7 @@ const PRESETS = {
   },
 
   mobility: {
-    id: "mobility", label: "모빌리티 (바이크 B2B)", company: "솔로옵스 모빌리티",
+    id: "mobility", label: "모빌리티 (바이크 B2B)", company: "MAXIMUM MOBILITY 모빌리티",
     headline: "B2B 바이크 리스·렌탈, 대수와 기간만 넣으면 월 비용이 나옵니다.",
     sub: "배달 지사·물류 파트너를 위한 단체 바이크 렌탈 견적. 플랜과 기간에 따라 월 렌탈료가 자동 계산됩니다.",
     tags: ["검증된 지사 협력", "정비·보험 플랜", "월 단위 청구"],
@@ -631,7 +631,7 @@ const PRESETS = {
   },
 
   agency: {
-    id: "agency", label: "마케팅 에이전시", company: "솔로옵스 마케팅",
+    id: "agency", label: "마케팅 에이전시", company: "MAXIMUM MOBILITY 마케팅",
     headline: "월 마케팅 비용, 기간과 패키지만 고르면 끝.",
     sub: "운영 기간과 패키지, 추가 제작물을 선택하면 월 운영비와 총 계약 금액을 바로 보여드립니다.",
     tags: ["전담 매니저", "월간 리포트", "광고비 별도"],
@@ -669,13 +669,13 @@ const PRESETS = {
 /* ==========================================================================
    2. STATE
    ========================================================================== */
-const K = "solops.quoteos.v1";
+const K = "maximummobility.quoteos.v1";
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
 const DEFAULT_COMPANY = {
-  name: "SOLOPS LAB", owner: "", phone: "", email: "",
+  name: "MAXIMUM MOBILITY", owner: "", phone: "", email: "",
   regNo: "000-00-00000", address: "서울특별시 ○○구 ○○로 00, 2층"
 };
 
@@ -944,7 +944,7 @@ function renderDoc() {
     monthlyBox +
     '<div class="doc-note"><div class="doc-box"><h3>결제 및 진행 조건</h3><ul>' + terms + "</ul></div>" +
     '<div class="doc-box"><h3>유의사항</h3><ul><li>본 견적서는 ' + esc(d.issued) + " 기준이며 유효기간(" + esc(d.valid) + ") 내 계약 시 금액이 확정됩니다.</li><li>현장 상황·자재 수급에 따라 최종 금액이 조정될 수 있으며, 추가 비용은 사전 합의 후 진행합니다.</li><li>모든 금액은 부가세(VAT) 포함 기준으로 표시되어 있습니다.</li></ul></div></div>" +
-    '<div class="doc-foot">' + [c.name, c.address, c.phone, c.email].filter(Boolean).map(esc).join(" · ") + '<br><span class="doc-stamp">본 견적서는 SOLOPS Quote OS로 발급되었습니다 · ' + esc(d.no) + "</span></div>";
+    '<div class="doc-foot">' + [c.name, c.address, c.phone, c.email].filter(Boolean).map(esc).join(" · ") + '<br><span class="doc-stamp">본 견적서는 MAXIMUM MOBILITY 견적·예약 OS로 발급되었습니다 · ' + esc(d.no) + "</span></div>";
 }
 
 /* ==========================================================================
@@ -1121,7 +1121,7 @@ function exportCsv() {
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url; a.download = "solops_bookings_" + todayISO(0) + ".csv";
+  a.href = url; a.download = "maximum_mobility_bookings_" + todayISO(0) + ".csv";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
   toast("접수 내역 CSV를 내려받았습니다.");
