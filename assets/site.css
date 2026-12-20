@@ -819,8 +819,8 @@ td a:hover { color: var(--gold); }
 }
 .foot-top {
   display: grid;
-  grid-template-columns: 1.5fr repeat(3, 1fr);
-  gap: 32px;
+  grid-template-columns: 1.4fr 1fr 1.3fr 1fr 1fr;
+  gap: 32px 24px;
   padding-bottom: 40px;
   border-bottom: 6px solid var(--line-2);
 }

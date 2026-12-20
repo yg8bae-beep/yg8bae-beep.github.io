@@ -262,8 +262,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- Responsive ---------- */
+.site-legal{max-width:1240px;margin:0 auto;padding:0 22px 34px;display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;align-items:center;font-size:11.5px;font-weight:700;color:var(--text-3)}
+.site-legal a{color:var(--text-2);text-decoration:none}
+.site-legal a:hover{text-decoration:underline}
 @media (max-width:980px){
   .layout{grid-template-columns:1fr;padding:16px 14px 120px;gap:18px}
+  .site-legal{padding:0 14px 104px}
   .summary{position:static}
   .mobilebar{display:flex}
   .hero h1{font-size:25px}
@@ -295,7 +299,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media print{
   @page{size:A4;margin:11mm}
   html,body{background:#fff!important;color:#111!important;background-image:none!important}
-  .topbar,.layout,.mobilebar,.toast,.modal:not(#docModal),#docModal .modal-backdrop,#docModal .modal-head{display:none!important}
+  .topbar,.layout,.mobilebar,.toast,.site-legal,.modal:not(#docModal),#docModal .modal-backdrop,#docModal .modal-head{display:none!important}
   #docModal{position:static!important;display:block!important;padding:0!important;inset:auto!important}
   #docModal .modal-card{position:static!important;display:block!important;max-height:none!important;max-width:none!important;width:auto!important;border:none!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;overflow:visible!important}
   #docModal .modal-body{overflow:visible!important;padding:0!important;background:#fff!important;display:block!important}
@@ -380,6 +384,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     </div>
   </aside>
 </main>
+
+<footer class="site-legal">
+  <a href="/mxm-lab-tools/privacy/">개인정보처리방침</a><span aria-hidden="true">·</span><a href="/mxm-lab-tools/terms/">이용약관</a><span aria-hidden="true">·</span><a href="/b2b/">MAXIMUM MOBILITY B2B</a>
+</footer>
 
 <!-- Mobile sticky bar -->
 <div class="mobilebar" id="mobilebar">

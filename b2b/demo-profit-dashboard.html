@@ -76,6 +76,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 /* ---------- Layout ---------- */
 .wrap{max-width:1220px;margin:0 auto;padding:22px 22px 70px}
+.site-legal{max-width:1220px;margin:0 auto;padding:0 22px 34px;display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;align-items:center;font-size:11.5px;font-weight:700;color:var(--text-3)}
+.site-legal a{color:var(--text-2);text-decoration:none}
+.site-legal a:hover{text-decoration:underline}
 .view{display:none;animation:fade .2s ease}
 .view.on{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -496,6 +499,10 @@ html[data-theme="dark"] .toast{background:#E8EEFA;color:#0F172A}
     </div>
   </div>
 </div>
+
+<footer class="site-legal">
+  <a href="/mxm-lab-tools/privacy/">개인정보처리방침</a><span aria-hidden="true">·</span><a href="/mxm-lab-tools/terms/">이용약관</a><span aria-hidden="true">·</span><a href="/b2b/">MAXIMUM MOBILITY B2B</a>
+</footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
