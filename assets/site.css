@@ -481,7 +481,6 @@ td a:hover { color: var(--gold); }
 .table-note a { color: var(--gold); font-weight: 800; text-decoration: none; border-bottom: 3px solid var(--gold); }
 
 /* ---------- division/intro blocks ---------- */
-#partners, #catalog { background: var(--bg-2); }
 
 /* ---------- core business / partner solutions separation (2026-12-20) ---------- */
 .hero-core {
@@ -589,7 +588,6 @@ td a:hover { color: var(--gold); }
 }
 .tag-partner { border-color: var(--line-2); color: var(--ink-2); }
 
-/* ---------- other operations — subordinate partner-support strip ---------- */
 .other-ops {
   padding-block: clamp(36px, 4.5vw, 56px);
   background: var(--bg);

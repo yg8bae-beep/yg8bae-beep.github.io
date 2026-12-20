@@ -1,50 +1,43 @@
-# MAXIMUM MOBILITY — official site
+# MAXIMUM MOBILITY — official site (core business only)
 
-Bold single-brand homepage at **https://yg8bae-beep.github.io/**.
+**https://yg8bae-beep.github.io/**
 
-One brand, two core lines of work — plus one separate catalog:
-- **Mobility B2B (core ①)** — bike B2B lease & rental infrastructure (branch-network supply). Dedicated site: `/mobility/`
-- **Goods (core ②)** — official moto technical wear & goods store on Marpple Shop (`https://marpple.shop/kr/mxmsupplyco/`), comic SD artwork, and technical goods lines
-- **Partner & Merchant Solutions (separate catalog)** — *Independent digital tools & templates built for partner merchants and small operators.* Free portal `mxm-lab-tools`, Gumroad catalogue, offline solutions, studio archive, the B2B web app studio at `/b2b/`, KDP print, stock and stickers. Kept apart from the core business: not part of the bike lease & rental operation or the official goods line.
+This repository is the **core-business-only** site: bike B2B lease & rental through a verified
+branch network, the Garak-dong centre, and official moto technical wear & goods on Marpple Shop.
 
-## Business structure on the root homepage (`/`)
+## Pages
 
-- **The root homepage is 100% core business** — bike B2B lease & rental (`/mobility/`) and official moto goods (Marpple Shop). No digital program is listed at the same level as the core lines.
-- Header nav order (core only): `01 Mobility B2B` → `/mobility/`, `02 Official Goods` → `#supply`, `00 Index` → `#index`, `03 Contact` → `#contact`. The gold header CTA and the first hero button both go to `/mobility/`.
-- Hero: **Bike B2B lease & rental. Official moto goods.** with two core-business chips (01 Bike B2B Lease & Rental · 02 Moto Technical Wear & Goods), then two buttons: `Mobility B2B — Lease & Rental` (gold → `/mobility/`) and `Official Goods Store` (→ Marpple Shop). No calculators / free tools / Gumroad links in the hero.
-- Section order in the page: Hero → 01 `#mobility` → 02 `#supply` → 00 `#index` (Core business index, 5 units, rows 01–05 only) → 03 Contact → **S Other operations — Independent Partner Support Tools** (a small, muted, subordinate strip with four text links) → footer.
-- **Partner & Merchant Solutions — `https://yg8bae-beep.github.io/partners/`** (`/partners/index.html`): the full separate catalog — partner note banner, free web tools (A), Gumroad catalogue (B), offline solutions (C), studio archive (D), B2B web app studio (E). Linked from the footer (`Other operations — support tools ↗`), the muted `#support` strip and `/b2b/`.
-- The former Digital division on the homepage is retired. `/b2b/` hub kicker, hero note and footer carry the **Partner & Merchant Solutions / Other operations** label and link to `/partners/`.
+- `/` — root homepage (100% core business)
+  - Hero: **Bike B2B lease & rental. Official moto goods.**
+  - Header nav (core only): `01 Mobility B2B` → `/mobility/`, `02 Official Goods` → `#supply`,
+    `00 Index` → `#index`, `03 Contact` → `#contact`. Header CTA and hero button → `/mobility/`.
+  - Section order: Hero → 01 `#mobility` → 02 `#supply` (official goods, 10 live titles) →
+    00 `#index` (core business index, 5 units) → 03 Contact → footer.
+  - No digital tools, calculators, web-app demos or partner catalogue links anywhere.
+- `/mobility/` — Mobility B2B dedicated site (ko): 3 principles, 2-track process, Garak-dong centre
+  info, 2026 lease & rental break-even simulator (inputs stay in browser localStorage), FAQ,
+  GitHub Issues contact. Dark `#0F1114` / gold `#E5B935`, true original stencil logo.
+- `/issues/` — contact hub (public GitHub Issues tracker).
+- `/privacy/` — Privacy Policy (this site; no accounts, no cookies, no analytics, no third-party requests).
+- `/terms/` — Terms of Use (B2B information only, no offer, simulator estimates).
+- `/404.html` — not-found page (core links only).
 
-## Mobility B2B — `/mobility/`
+## Separation lock (2026-12-20 — "완전 이원화")
 
-- Dedicated Korean site for the B2B bike lease & rental division: **https://yg8bae-beep.github.io/mobility/**
-- Single brand **MAXIMUM MOBILITY (EST. 2023)** — dark `#0F1114` / gold `#E5B935`, true original stencil logo (`mobility/assets/logo.png`, built from `TRUE_ORIGINAL_HEX_KNOCKOUT_4500x4500.png`).
-- Content: hero with the **개인 단독 리스·렌탈 불가 · B2B 전용** badge, 3 operating principles, 2-track process (partner branch vs. prospective rider), offline **2026 lease & rental break-even simulator** (monthly/daily fee, orders, running cost; inputs stay in localStorage), FAQ (FAQPage JSON-LD) and GitHub Issues contact.
-- No personal name, phone number or email is published. Location note: 서울 송파구 송이로21길 41 (가락동) · 점심 13:00 전후 · 매월 넷째 주 토요일 휴무.
-- Contact hub: **https://yg8bae-beep.github.io/issues** (`issues/index.html`) links to the public GitHub Issues tracker.
-- Linked from the group home navigation, hero, `#mobility` section card, group index and footer.
+- The digital-studio content that used to share this domain (`/mxm-lab-tools/`, `/partners/`, `/b2b/` —
+  free web tools, B2B web app demos, OS catalogue) was **removed from this repository** and rebuilt as
+  a standalone site at `downloads/independent_digital_studio/site/` under the separate brand
+  **MXM Digital Lab** (own palette, logo, Privacy/Terms/Contact, no main-business links).
+- This site contains **zero** links or mentions of `/mxm-lab-tools/`, `/partners/`, `/b2b/`, Gumroad,
+  or any digital tool. Do not re-add them here; deploy digital work to the separate studio address.
 
-## Portal theme & favicons — unified to the core dark/gold mark (2026-12-20)
+## Technical
 
-- `/mxm-lab-tools/` (13 pages) now uses the core palette: background `#0F1114`, card `#16191F`, accent gold `#E5B935`, ink `#F7F5EF`. The default theme is **dark** (`<html data-theme="dark">`, storage key `mm-theme`); the optional light toggle stays on the same gold family (`#8A6500` accent on cream) — no teal anywhere.
-- Portal header/footer brand mark = official stencil logo (`mxm-lab-tools/assets/brand-logo-128.png`, built from `TRUE_ORIGINAL_HEX_KNOCKOUT_4500x4500.png`), same `Helvetica Neue / Liberation Sans` type as the group site, gold rule under the header. Portal OG image regenerated (`mxm-lab-tools/assets/og-image.png`, 1200×630 dark + gold + official mark).
-- **Favicons**: every page — root, `/partners/`, `/issues/`, `/b2b/` (+ 3 demo apps), `/mobility/`, and all 13 `/mxm-lab-tools/` pages — links the same official stencil-logo icon set: `favicon.svg`, `favicon-32.png`, `favicon-16.png`, `apple-touch-icon.png` (180×180) plus `/favicon.ico` and `/mxm-lab-tools/favicon.ico`. Generated by `deploy/_tools/make_official_icons.py`; root and portal copies are byte-identical. The old teal M / green-purple demo data-URI favicons are gone.
-
-## Partner & Merchant Solutions — `/b2b/` (separate catalog)
-
-- Hub: **https://yg8bae-beep.github.io/b2b/** — bold MAXIMUM MOBILITY showcase & launcher for three single-file web apps (30만 원~ custom builds)
-- Live demos (same single HTML files that are sold; personal contact details scrubbed, enquiries via GitHub Issues only):
-  - `b2b/demo-qr-menu.html` — QR Smart Menu
-  - `b2b/demo-quote-booking.html` — Quote & Booking OS
-  - `b2b/demo-profit-dashboard.html` — Owner Profit Dashboard
-- Linked from the homepage footer and the subordinate `#support` strip, from `/#partners`-style links replaced by `/partners/`, and from `/b2b/`.
-
-Official stencil logo: `assets/brand-logo.jpg` (original), `assets/brand-logo.png` (transparent, header/footer/favicon) and `assets/brand-logo-lg.webp` / `brand-logo-800.png` (hero). Goods showcase uses only front-chest visuals with the **true original hex crest** (`TRUE_ORIGINAL_HEX_KNOCKOUT`): the giant front-chest lookbook (`goods-lookbook-crest.jpg`), the official bold logo card (`logo-card.jpg`) and the comic SD posters (`comic-poster-01/10/11/12.jpg`). The re-drawn F09 hex crest and back-print artwork G01–G08 are never used.
-
-Marpple Shop lists **10 live titles** (6 originals with the enlarged front-chest print + 4 new bold titles): `26228355` Wordmark Bold Hoodie, `26228340` BIKE TECHNICIAN Bold Sweatshirt, `26228321` RIDER DIVISION Bold Tee, `26228313` SEOUL MOTO GARAGE Bold Tee, plus `26227952`, `26227801`, `26227681`, `26227645`, `26227621`, `26227588`. All fronts are printed large on the chest.
-
-Hand-written static HTML/CSS/JS. No frameworks, no cookies, no analytics, no third-party requests.
-The free web utility portal lives at `/mxm-lab-tools/` (URL kept stable).
-
-Contact: https://github.com/yg8bae-beep/yg8bae-beep.github.io/issues
+- Hand-written static HTML/CSS/JS. No frameworks, no cookies, no analytics, no third-party requests.
+- Favicons: official stencil-logo icon set (`favicon.svg`, `favicon-16/32/48.png`, `favicon.ico`,
+  `apple-touch-icon.png`, `icon-192/512.png`) built from `TRUE_ORIGINAL_HEX_KNOCKOUT_4500x4500.png`.
+- Goods showcase uses only front-chest visuals with the true original hex crest
+  (`goods-lookbook-crest.jpg`, `logo-card.jpg`, `comic-poster-01/10/11/12.jpg`).
+- Marpple Shop lists 10 live titles (`26228355`, `26228340`, `26228321`, `26228313`, `26227952`,
+  `26227801`, `26227681`, `26227645`, `26227621`, `26227588`).
+- No personal name, phone number or email is published. Contact: https://github.com/yg8bae-beep/yg8bae-beep.github.io/issues
