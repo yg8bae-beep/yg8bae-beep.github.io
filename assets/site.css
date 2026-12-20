@@ -16,8 +16,8 @@
   --gold: #F0C63D;
   --gold-2: #E5B935;
   --dark-ink: #0F1114;
-  --sans: "Helvetica Neue", "Liberation Sans", Helvetica, Arial, sans-serif;
-  --mono: ui-monospace, "SF Mono", "Liberation Mono", Menlo, Consolas, monospace;
+  --sans: "Pretendard", "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "맑은 고딕", "Nanum Gothic", "Liberation Sans", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Liberation Mono", Menlo, Consolas, "Noto Sans Mono CJK KR", monospace;
   --maxw: 1320px;
   --pad: clamp(18px, 4vw, 44px);
   --rule: 4px;
@@ -41,7 +41,9 @@ body {
   color: var(--ink);
   font-family: var(--sans);
   font-size: 18px;
-  line-height: 1.55;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -207,27 +209,37 @@ img { max-width: 100%; height: auto; }
 }
 h1 {
   margin: 0 0 22px;
-  font-size: clamp(3.2rem, 10.5vw, 9.6rem);
+  font-size: clamp(2.7rem, 6.8vw, 6.6rem);
   font-weight: 900;
-  line-height: 0.84;
-  letter-spacing: -0.055em;
-  text-transform: uppercase;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   color: var(--ink);
 }
 h1 .gold { color: var(--gold); }
 .hero-lede {
   max-width: 34ch;
-  margin: 0 0 28px;
+  margin: 0 0 24px;
   font-size: clamp(1.3rem, 2.4vw, 2rem);
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.35;
   letter-spacing: -0.02em;
   color: var(--ink);
 }
 .hero-sub {
   max-width: 52ch;
-  margin: 0 0 30px;
+  margin: 0 0 24px;
   font-size: 18px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.hero-sub b { color: var(--ink); font-weight: 900; }
+.hero-note {
+  margin: 20px 0 0;
+  max-width: 56ch;
+  padding-top: 12px;
+  border-top: 3px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.6;
   color: var(--ink-2);
 }
@@ -275,9 +287,8 @@ h1 .gold { color: var(--gold); }
   color: var(--ink);
   font-weight: 900;
   font-size: 15px;
-  letter-spacing: 0.05em;
-  line-height: 1.2;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
   text-decoration: none;
   white-space: nowrap;
   transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease);
@@ -374,7 +385,7 @@ h1 .gold { color: var(--gold); }
   font-size: 20px;
   font-weight: 900;
   letter-spacing: 0.01em;
-  text-transform: uppercase;
+  line-height: 1.3;
   color: var(--ink);
 }
 .sec-h1 { line-height: 1.25; }
@@ -652,12 +663,11 @@ td a:hover { color: var(--gold); }
 .div-grid > .kv { grid-column: 1 / -1; margin: 0; }
 .div-title h3 {
   margin: 0 0 16px;
-  font-size: clamp(2.1rem, 5.6vw, 5.2rem);
+  font-size: clamp(2rem, 4.8vw, 4.4rem);
   overflow-wrap: break-word;
   font-weight: 900;
-  line-height: 0.86;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .gold { color: var(--gold); }
@@ -668,13 +678,13 @@ td a:hover { color: var(--gold); }
   letter-spacing: 0.01em;
   color: var(--ink-2);
 }
-.div-copy p { margin: 0 0 16px; font-size: 17px; line-height: 1.65; color: var(--ink-2); }
+.div-copy p { margin: 0 0 16px; font-size: 17px; line-height: 1.8; color: var(--ink-2); }
 .div-copy p:last-child { margin-bottom: 0; }
 .div-copy .lead {
   margin-bottom: 20px;
   font-size: clamp(1.15rem, 1.8vw, 1.45rem);
   font-weight: 800;
-  line-height: 1.35;
+  line-height: 1.55;
   color: var(--ink);
 }
 
@@ -702,14 +712,13 @@ td a:hover { color: var(--gold); }
 }
 .chain-box strong {
   display: block;
-  font-size: clamp(1.3rem, 2.4vw, 2rem);
+  font-size: clamp(1.25rem, 2.2vw, 1.8rem);
   font-weight: 900;
-  line-height: 0.95;
+  line-height: 1.2;
   letter-spacing: -0.03em;
-  text-transform: uppercase;
   margin-bottom: 8px;
 }
-.chain-box p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.chain-box p { margin: 0; font-size: 15px; line-height: 1.65; color: var(--ink-2); }
 .chain-arrow {
   display: grid;
   place-items: center;
@@ -735,7 +744,7 @@ td a:hover { color: var(--gold); }
   text-transform: uppercase;
   color: var(--gold);
 }
-.kv dd { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+.kv dd { margin: 0; font-size: 16px; line-height: 1.65; color: var(--ink-2); }
 .kv-compact > div { grid-template-columns: 104px 1fr; padding: 12px 0; }
 .kv-compact dd { font-size: 15px; }
 
@@ -871,12 +880,12 @@ td a:hover { color: var(--gold); }
   margin: 0 0 16px;
   font-size: clamp(1.7rem, 3.2vw, 2.9rem);
   font-weight: 900;
-  line-height: 0.96;
-  letter-spacing: -0.035em;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
   color: var(--ink);
   text-wrap: balance;
 }
-.panel-copy { max-width: 58ch; margin: 0 0 22px; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
+.panel-copy { max-width: 58ch; margin: 0 0 22px; font-size: 17px; line-height: 1.75; color: var(--ink-2); }
 .metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -956,14 +965,13 @@ td a:hover { color: var(--gold); }
 }
 .contact h3 {
   margin: 0;
-  font-size: clamp(2.8rem, 6vw, 5.4rem);
+  font-size: clamp(2.4rem, 5.2vw, 4.8rem);
   font-weight: 900;
-  line-height: 0.86;
-  letter-spacing: -0.05em;
-  text-transform: uppercase;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
 }
 .contact .gold { color: var(--dark-ink); text-decoration: underline; text-decoration-thickness: 8px; text-underline-offset: 8px; }
-.contact-lede { max-width: 52ch; margin: 0 0 24px; font-size: clamp(1.15rem, 1.8vw, 1.4rem); font-weight: 700; line-height: 1.5; }
+.contact-lede { max-width: 52ch; margin: 0 0 24px; font-size: clamp(1.15rem, 1.8vw, 1.4rem); font-weight: 700; line-height: 1.65; }
 .contact-cta { margin: 0 0 18px; }
 .contact .btn-gold { background: var(--dark-ink); border-color: var(--dark-ink); color: var(--gold); }
 .contact .btn-gold:hover { background: #1A1D22; }
@@ -993,7 +1001,7 @@ td a:hover { color: var(--gold); }
   text-transform: uppercase;
   color: var(--gold);
 }
-.foot-col a { font-size: 16px; font-weight: 700; color: var(--ink-2); text-decoration: none; transition: color 0.18s var(--ease); }
+.foot-col a { font-size: 16px; font-weight: 700; line-height: 1.5; color: var(--ink-2); text-decoration: none; transition: color 0.18s var(--ease); }
 .foot-col a:hover { color: var(--gold); }
 .foot-bottom {
   display: flex;
@@ -1004,9 +1012,24 @@ td a:hover { color: var(--gold); }
   font-weight: 800;
   font-size: 13px;
   letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--ink-2);
 }
+
+/* ---------- Korean legal pages (privacy / terms) ---------- */
+.legal-body { margin-top: clamp(24px, 3.6vw, 44px); max-width: 78ch; }
+.legal-body h2 {
+  margin: 34px 0 10px;
+  font-size: clamp(1.15rem, 1.7vw, 1.35rem);
+  font-weight: 900;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.legal-body ul { margin: 0 0 16px; padding-left: 1.25em; }
+.legal-body li { margin: 0 0 6px; font-size: 16px; line-height: 1.75; color: var(--ink-2); }
+.legal-body a { color: var(--gold); font-weight: 800; text-decoration: none; border-bottom: 2px solid var(--gold); }
+.legal-body a:hover { color: var(--ink); border-color: var(--ink); }
+.legal-body strong { color: var(--ink); }
 
 /* ---------- reveal ---------- */
 .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.55s var(--ease), transform 0.55s var(--ease); }

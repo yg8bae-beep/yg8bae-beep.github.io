@@ -17,8 +17,8 @@
   --gold-2: #F0C63D;
   --danger: #D9694F;
   --dark-ink: #0F1114;
-  --kr: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Helvetica Neue", Arial, sans-serif;
-  --sans: "Helvetica Neue", "Liberation Sans", Helvetica, Arial, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --kr: "Pretendard", "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "맑은 고딕", "Nanum Gothic", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Helvetica Neue", "Liberation Sans", Helvetica, Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Liberation Mono", Menlo, Consolas, monospace;
   --maxw: 1320px;
   --pad: clamp(18px, 4vw, 44px);
@@ -43,7 +43,7 @@ body {
   color: var(--ink);
   font-family: var(--kr);
   font-size: 18px;
-  line-height: 1.6;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
