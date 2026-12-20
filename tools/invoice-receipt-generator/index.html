@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Invoice & Receipt Generator — No Signup, No Watermark | MXM Lab Tools</title>
+<meta name="description" content="Make a clean invoice or receipt with your logo, line items, tax and discount. Free, no signup, no watermark — print or save PDF in your browser.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://yg8bae-beep.github.io/mxm-lab-tools/tools/invoice-receipt-generator/">
+<meta name="theme-color" content="#0f766e">
+<meta name="author" content="MXM Lab">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MXM Lab Tools">
+<meta property="og:title" content="Free Invoice & Receipt Generator — No Signup, No Watermark | MXM Lab Tools">
+<meta property="og:description" content="Make a clean invoice or receipt with your logo, line items, tax and discount. Free, no signup, no watermark — print or save PDF in your browser.">
+<meta property="og:url" content="https://yg8bae-beep.github.io/mxm-lab-tools/tools/invoice-receipt-generator/">
+<meta property="og:image" content="https://yg8bae-beep.github.io/mxm-lab-tools/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Invoice & Receipt Generator — No Signup, No Watermark | MXM Lab Tools">
+<meta name="twitter:description" content="Make a clean invoice or receipt with your logo, line items, tax and discount. Free, no signup, no watermark — print or save PDF in your browser.">
+<meta name="twitter:image" content="https://yg8bae-beep.github.io/mxm-lab-tools/assets/og-image.png">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('sot-theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<!-- MXM Lab Tools — Google AdSense (disabled so the site makes zero external requests until you turn ads on).
+     After AdSense approves this site: run  python3 enable_ads.py ca-pub-XXXXXXXXXXXXXXXX  to activate it here. -->
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html" aria-label="MXM Lab Tools home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span>MXM Lab <span class="muted">Tools</span></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="../../index.html#tools">All tools</a><a href="../../tools/freelance-hourly-tax-calculator/">Hourly & Tax</a><a href="../../tools/ecommerce-roas-fee-calculator/">ROAS & Fees</a><a href="../../tools/short-term-rental-break-even-calculator/">Rental Break-Even</a><a href="../../tools/invoice-receipt-generator/" aria-current="page">Invoice</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><div class="wrap"><a href="../../index.html">Home</a><span aria-hidden="true">/</span><a href="../../index.html#tools">Tools</a><span aria-hidden="true">/</span><span aria-current="page">Clean Invoice &amp; Receipt Generator</span></div></nav>
+
+<section class="page-head">
+  <div class="wrap">
+    <span class="eyebrow">Freelancers &amp; small businesses</span>
+    <h1>Clean Invoice &amp; Receipt Generator</h1>
+    <p class="lede">Make a professional invoice or receipt in your browser — your logo, line items, tax, discount and payment details — then print or save a watermark-free PDF. No signup, no email, no upload.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="inv-layout">
+      <div class="inv-form">
+        <div class="panel" style="margin-bottom:16px">
+          <div class="panel-head">
+            <h2>Document</h2>
+            <div class="seg" role="group" aria-label="Document type">
+              <button type="button" id="inv-type-invoice" aria-pressed="true">Invoice</button>
+              <button type="button" id="inv-type-receipt" aria-pressed="false">Receipt</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="field-grid">
+              <div class="field">
+                <label for="inv-number">Number</label>
+                <input id="inv-number" type="text" value="INV-0001" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="inv-currency">Currency</label>
+                <select id="inv-currency">
+                  <option value="USD" selected>USD $</option>
+                  <option value="EUR">EUR €</option>
+                  <option value="GBP">GBP £</option>
+                  <option value="CAD">CAD CA$</option>
+                  <option value="AUD">AUD A$</option>
+                  <option value="SGD">SGD S$</option>
+                  <option value="INR">INR ₹</option>
+                  <option value="JPY">JPY ¥</option>
+                  <option value="KRW">KRW ₩</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="inv-issue">Issue date</label>
+                <input id="inv-issue" type="date">
+              </div>
+              <div class="field" id="inv-due-field">
+                <label for="inv-due">Due date</label>
+                <input id="inv-due" type="date">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:16px">
+          <div class="panel-head"><h2>Your business</h2></div>
+          <div class="panel-body">
+            <div class="field-grid">
+              <div class="field">
+                <label for="inv-biz-name">Business or your name</label>
+                <input id="inv-biz-name" type="text" value="Northwind Studio" autocomplete="organization">
+              </div>
+              <div class="field">
+                <label for="inv-biz-email">Email</label>
+                <input id="inv-biz-email" type="email" value="hello@northwind.studio" autocomplete="email">
+              </div>
+              <div class="field">
+                <label for="inv-biz-phone">Phone</label>
+                <input id="inv-biz-phone" type="text" value="+1 (503) 555-0142" autocomplete="tel">
+              </div>
+              <div class="field">
+                <label for="inv-logo">Logo <span class="hint">optional</span></label>
+                <input id="inv-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="padding:8px;min-height:42px">
+              </div>
+            </div>
+            <div class="field" style="margin-top:13px">
+              <label for="inv-biz-address">Address</label>
+              <textarea id="inv-biz-address" rows="2" autocomplete="street-address">123 Harbor Lane
+Portland, OR 97209</textarea>
+            </div>
+            <div id="inv-logo-row" style="display:none;gap:10px;align-items:center;margin-top:8px">
+              <span class="badge badge-good">Logo added</span>
+              <button class="btn btn-sm btn-ghost" type="button" id="inv-logo-remove">Remove logo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:16px">
+          <div class="panel-head"><h2 id="inv-client-heading">Bill to</h2></div>
+          <div class="panel-body">
+            <div class="field-grid">
+              <div class="field">
+                <label for="inv-client-name">Client name</label>
+                <input id="inv-client-name" type="text" value="Brightline Dental">
+              </div>
+              <div class="field">
+                <label for="inv-client-email">Client email</label>
+                <input id="inv-client-email" type="email" value="office@brightlinedental.com">
+              </div>
+            </div>
+            <div class="field" style="margin-top:13px">
+              <label for="inv-client-address">Client address</label>
+              <textarea id="inv-client-address" rows="2">88 Market Street
+Portland, OR 97205</textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:16px">
+          <div class="panel-head"><h2>Line items</h2><button class="btn btn-sm" type="button" id="inv-add-item">+ Add item</button></div>
+          <div class="panel-body">
+            <table class="inv-items">
+              <thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th style="text-align:right">Amount</th><th></th></tr></thead>
+              <tbody id="inv-items"></tbody>
+            </table>
+
+            <div class="divider"></div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="inv-tax">Tax rate</label>
+                <div class="input-wrap has-suffix"><input id="inv-tax" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="8"><span class="affix suffix">%</span></div>
+              </div>
+              <div class="field">
+                <label for="inv-disc-type">Discount</label>
+                <div style="display:flex;gap:8px">
+                  <select id="inv-disc-type" style="width:96px">
+                    <option value="pct" selected>Percent</option>
+                    <option value="amt">Fixed</option>
+                  </select>
+                  <input id="inv-disc-val" type="number" inputmode="decimal" min="0" step="0.01" value="5" aria-label="Discount value">
+                </div>
+              </div>
+              <div class="field">
+                <label for="inv-shipping">Shipping / other charge</label>
+                <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="inv-shipping" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+              </div>
+              <div class="field">
+                <label for="inv-paid">Amount already paid</label>
+                <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="inv-paid" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Notes &amp; payment</h2></div>
+          <div class="panel-body">
+            <div class="field" style="margin-bottom:13px">
+              <label for="inv-notes">Notes to the client</label>
+              <textarea id="inv-notes" rows="2">Thank you for your business!</textarea>
+            </div>
+            <div class="field" style="margin-bottom:13px">
+              <label for="inv-pay">Payment details or link</label>
+              <textarea id="inv-pay" rows="2">Bank transfer: Northwind Studio · Account 000-000000
+Or pay online: https://pay.example.com/northwind-studio</textarea>
+            </div>
+            <div class="field">
+              <label for="inv-terms">Payment terms</label>
+              <textarea id="inv-terms" rows="2">Payment due within 14 days of the issue date.</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="invoice-stage">
+        <div class="stage-bar no-print">
+          <button class="btn btn-sm btn-primary" type="button" id="inv-print">Download / Print PDF</button>
+          <button class="btn btn-sm" type="button" id="inv-copy">Copy as text</button>
+          <button class="btn btn-sm" type="button" id="inv-new">New invoice</button>
+        </div>
+        <p class="small muted no-print" style="margin:0 0 10px">“Download / Print PDF” opens your browser’s print dialog — choose <strong>Save as PDF</strong> to download the invoice. It prints without a watermark. Your data is saved only in this browser.</p>
+        <div class="invoice-paper" id="inv-paper" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="prose">
+      <h2>What makes an invoice a proper invoice</h2>
+      <p>An invoice is a formal request for payment. Whether you are a freelancer sending your first invoice to a local client or a small business billing across borders, a clean invoice answers the same few questions without making the client hunt for them:</p>
+      <ul>
+        <li><strong>Who is invoicing:</strong> your business or legal name, address and contact details. A logo is optional but makes the document recognizable.</li>
+        <li><strong>Who is being billed:</strong> the client’s legal or trading name, address and billing email.</li>
+        <li><strong>What it is for:</strong> a unique invoice number, issue date and — for invoices — a due date and payment terms.</li>
+        <li><strong>What was supplied:</strong> each item or service with quantity, rate and line amount.</li>
+        <li><strong>What is owed:</strong> subtotal, any discount, tax with its rate, extra charges and the total. If part was paid already, show the balance due.</li>
+        <li><strong>How to pay:</strong> bank details, payment link or the payment method you accept.</li>
+      </ul>
+      <p>A <strong>receipt</strong> is proof that payment already happened. Switch the document type to Receipt to change the heading and label the client as “Received from”, with a PAID stamp and no due date.</p>
+
+      <h2>How this generator works</h2>
+      <p>Everything you type is rendered live onto the paper preview using the formulas below. Nothing is sent to a server: the page is static HTML, CSS and JavaScript, so your client names, addresses and bank details stay in this browser tab and its local storage.</p>
+      <div class="formula">Line amount   = quantity × rate
+Subtotal      = sum of all line amounts
+Discount      = percent of subtotal  OR  the fixed amount you enter
+Tax           = (subtotal − discount) × tax rate
+Total         = subtotal − discount + tax + shipping / other charge
+Balance due   = total − amount already paid</div>
+      <p>The tax rate accepts any flat percentage, so it works for VAT, GST, sales tax or no tax at all. Tax is applied to the discounted subtotal and not to the shipping / other charge line — if your tax rules treat shipping as taxable, add it to a line item instead.</p>
+      <p>Your draft is saved automatically in this browser (localStorage), so you can close the tab and come back later on the same device. Clearing browser data removes it; print or save the PDF for your records. Use <strong>New invoice</strong> to start a fresh document with the next number while keeping your business details.</p>
+
+      <h2>Tips for getting paid faster</h2>
+      <ul>
+        <li><strong>Number invoices consistently</strong> (INV-0001, INV-0002…) — it makes bookkeeping and tax filing far easier.</li>
+        <li><strong>Put the due date on the invoice</strong> and repeat the terms, e.g. “Payment due within 14 days”.</li>
+        <li><strong>Make paying one click away:</strong> add a payment link or clear bank details right on the document.</li>
+        <li><strong>Send a receipt</strong> once paid, especially if the client needs proof for their own accounts.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="prose">
+      <h2>Frequently asked questions</h2>
+      <details class="faq" open>
+        <summary>Is it really free, and is there a watermark?</summary>
+        <div class="faq-body"><p>Yes — unlimited invoices and receipts, no account, and no watermark or branding on the PDF. The PDF is produced by your browser’s print-to-PDF function from the preview on the right, so it contains exactly what you see.</p></div>
+      </details>
+      <details class="faq">
+        <summary>How do I save the invoice as a PDF?</summary>
+        <div class="faq-body"><p>Click <strong>Download / Print PDF</strong> and choose <strong>Save as PDF</strong> (or “Microsoft Print to PDF” on Windows) as the printer destination. The page is laid out for A4 with 14&nbsp;mm margins; only the invoice sheet is printed.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Where is my invoice data stored?</summary>
+        <div class="faq-body"><p>In this browser’s local storage only. It never leaves your device. Because it is device-bound, it will not sync to another computer or phone — save the PDF for your records and clear the data when you no longer need the draft.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Can I add my logo?</summary>
+        <div class="faq-body"><p>Yes. Upload a PNG, JPEG, WebP or SVG in “Your business”. The image is read in your browser and embedded in the preview — it is never uploaded. Keep it small (under about 300 KB) for the fastest printing.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Does this handle VAT, GST or sales tax?</summary>
+        <div class="faq-body"><p>The tax field accepts any flat rate and prints the rate next to the amount, which covers VAT, GST and sales tax. It does not calculate different rates per line or reverse-charge rules — for complex tax situations check with your accountant or use invoicing software that supports your jurisdiction.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Can I invoice in another currency?</summary>
+        <div class="faq-body"><p>Yes — choose from nine currencies and the amounts, symbol and format update everywhere on the invoice. No exchange-rate conversion is performed.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Is a generated invoice legally valid?</summary>
+        <div class="faq-body"><p>Rules differ by country. In many places a compliant invoice must include your legal name, tax or business registration number and tax details. This tool gives you a clean, complete template, but you are responsible for adding whatever your local rules require and for keeping copies as long as required.</p></div>
+      </details>
+      <div class="callout warn">
+        <p><strong>Disclaimer:</strong> This generator is a free formatting tool provided for general information, not legal, tax or accounting advice. Requirements for invoices, receipts and record-keeping vary by country and industry — confirm them with your tax authority or a qualified adviser.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ad-slot" data-ad="tool-leaderboard" aria-hidden="true"></div>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="upsell">
+      <div>
+        <span class="badge badge-accent">From MXM Lab</span>
+        <h3>Manage quotes, clients and follow-ups too?</h3>
+        <p>MXM Lab Invoice OS is an offline invoicing, quote and client portal toolkit with overdue tracking and a 30-prompt B2B outreach playbook — $19 once. MXM Lab Invoice Lite is a free version you can try first.</p>
+      </div>
+      <div class="upsell-actions">
+        <a class="btn btn-primary" href="https://5583612668625.gumroad.com/l/clientflow-os" target="_blank" rel="noopener">Get MXM Lab Invoice OS — $19</a>
+        <a class="btn" href="https://5583612668625.gumroad.com/l/clientflow-lite" target="_blank" rel="noopener">Free Lite version</a>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:10px">Disclosure: MXM Lab Invoice OS and MXM Lab Invoice Lite are products from MXM Lab, the studio behind this site. This free generator works on its own and does not require an upgrade.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="section-head"><h2>More free tools</h2></div>
+    <div class="grid grid-3">
+      <a class="card tool-card" href="../../tools/freelance-hourly-tax-calculator/index.html"><h3>Freelance Hourly &amp; Tax Calculator</h3><p>The hourly and day rate you need to fund your take-home goal after expenses and tax.</p><span class="go">Open tool →</span></a>
+      <a class="card tool-card" href="../../tools/ecommerce-roas-fee-calculator/index.html"><h3>ROAS &amp; Fee Calculator</h3><p>What each online order keeps after marketplace, payment, shipping and return costs.</p><span class="go">Open tool →</span></a>
+      <a class="card tool-card" href="../../tools/short-term-rental-break-even-calculator/index.html"><h3>Rental Break-Even Calculator</h3><p>The occupancy and nightly rate a short-term rental needs to cover its costs.</p><span class="go">Open tool →</span></a>
+    </div>
+  </div>
+</section>
+
+<script src="../../assets/tool-invoice.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Clean Invoice & Receipt Generator",
+      "url": "https://yg8bae-beep.github.io/mxm-lab-tools/tools/invoice-receipt-generator/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Free browser-based invoice and receipt generator with logo, line items, tax, discount and watermark-free print/PDF output. No signup.",
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+      "isPartOf": {"@id": "https://yg8bae-beep.github.io/mxm-lab-tools/#website"}
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://yg8bae-beep.github.io/mxm-lab-tools/"},
+        {"@type": "ListItem", "position": 2, "name": "Clean Invoice & Receipt Generator", "item": "https://yg8bae-beep.github.io/mxm-lab-tools/tools/invoice-receipt-generator/"}
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "Is it really free, and is there a watermark?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, unlimited invoices and receipts with no account and no watermark. The PDF is produced by your browser's print-to-PDF function from the preview."}},
+        {"@type": "Question", "name": "Where is my invoice data stored?", "acceptedAnswer": {"@type": "Answer", "text": "In this browser's local storage only. It never leaves your device and does not sync to other devices."}},
+        {"@type": "Question", "name": "Does this handle VAT, GST or sales tax?", "acceptedAnswer": {"@type": "Answer", "text": "The tax field accepts any flat rate and prints the rate next to the amount, covering VAT, GST and sales tax. It does not handle per-line rates or reverse-charge rules."}},
+        {"@type": "Question", "name": "Can I add my logo?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Upload a PNG, JPEG, WebP or SVG in Your business. The image is read in your browser and never uploaded."}}
+      ]
+    }
+  ]
+}
+</script>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="../../index.html" aria-label="MXM Lab Tools home">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span>MXM Lab <span class="muted">Tools</span></span>
+        </a>
+        <p class="blurb">Free, fast, private calculators and generators for freelancers, e-commerce sellers and short-term rental hosts. Everything runs in your browser — no signup, no uploads, no popups.</p>
+        <p class="small muted" style="margin:6px 0 0">Powered by <strong>MAXIMUM MOBILITY</strong></p>
+      </div>
+      <div>
+        <h4>Free tools</h4>
+        <ul><li><a href="../../tools/freelance-hourly-tax-calculator/">Freelance Hourly & Tax Calculator</a></li><li><a href="../../tools/ecommerce-roas-fee-calculator/">E-commerce ROAS & Fee Calculator</a></li><li><a href="../../tools/short-term-rental-break-even-calculator/">Short-Term Rental Break-Even Calculator</a></li><li><a href="../../tools/invoice-receipt-generator/">Clean Invoice & Receipt Generator</a></li></ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="../../about/index.html">About</a></li>
+          <li><a href="../../methodology/index.html">Methodology &amp; Sources</a></li>
+          <li><a href="../../contact/index.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="../../privacy/index.html">Privacy Policy</a></li>
+          <li><a href="../../terms/index.html">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> MXM Lab · Powered by MAXIMUM MOBILITY. All rights reserved.</span>
+      <span>Free tools · No signup · No tracking of your inputs</span>
+    </div>
+    <p class="disclaimer">MXM Lab Tools provides estimates for educational purposes only — not financial, tax, legal or accounting advice. Results depend on the numbers you enter; verify rates and rules with official sources before making decisions. Some links lead to paid products from MXM Lab, the tools studio of MAXIMUM MOBILITY that runs this site.</p>
+  </div>
+</footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

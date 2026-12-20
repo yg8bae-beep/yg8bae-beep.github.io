@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-commerce ROAS & Fee Calculator — Free Profit & Break-Even Tool | MXM Lab Tools</title>
+<meta name="description" content="See true profit per order after Etsy, Shopify or Amazon fees, shipping and returns — plus your break-even ROAS and ad profit. Free, no signup.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://yg8bae-beep.github.io/mxm-lab-tools/tools/ecommerce-roas-fee-calculator/">
+<meta name="theme-color" content="#0f766e">
+<meta name="author" content="MXM Lab">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MXM Lab Tools">
+<meta property="og:title" content="E-commerce ROAS & Fee Calculator — Free Profit & Break-Even Tool | MXM Lab Tools">
+<meta property="og:description" content="See true profit per order after Etsy, Shopify or Amazon fees, shipping and returns — plus your break-even ROAS and ad profit. Free, no signup.">
+<meta property="og:url" content="https://yg8bae-beep.github.io/mxm-lab-tools/tools/ecommerce-roas-fee-calculator/">
+<meta property="og:image" content="https://yg8bae-beep.github.io/mxm-lab-tools/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="E-commerce ROAS & Fee Calculator — Free Profit & Break-Even Tool | MXM Lab Tools">
+<meta name="twitter:description" content="See true profit per order after Etsy, Shopify or Amazon fees, shipping and returns — plus your break-even ROAS and ad profit. Free, no signup.">
+<meta name="twitter:image" content="https://yg8bae-beep.github.io/mxm-lab-tools/assets/og-image.png">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>(function(){try{var t=localStorage.getItem('sot-theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<!-- MXM Lab Tools — Google AdSense (disabled so the site makes zero external requests until you turn ads on).
+     After AdSense approves this site: run  python3 enable_ads.py ca-pub-XXXXXXXXXXXXXXXX  to activate it here. -->
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html" aria-label="MXM Lab Tools home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span>MXM Lab <span class="muted">Tools</span></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="../../index.html#tools">All tools</a><a href="../../tools/freelance-hourly-tax-calculator/">Hourly & Tax</a><a href="../../tools/ecommerce-roas-fee-calculator/" aria-current="page">ROAS & Fees</a><a href="../../tools/short-term-rental-break-even-calculator/">Rental Break-Even</a><a href="../../tools/invoice-receipt-generator/">Invoice</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><div class="wrap"><a href="../../index.html">Home</a><span aria-hidden="true">/</span><a href="../../index.html#tools">Tools</a><span aria-hidden="true">/</span><span aria-current="page">E-commerce ROAS &amp; Fee Calculator</span></div></nav>
+
+<section class="page-head">
+  <div class="wrap">
+    <span class="eyebrow">E-commerce &amp; marketplace sellers</span>
+    <h1>E-commerce ROAS &amp; Fee Calculator</h1>
+    <p class="lede">Find out what each order really keeps after marketplace fees, payment processing, shipping, packaging and returns — then see the ROAS you need to break even and whether your ads are actually making money.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="calc">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Your numbers</h2>
+          <button class="btn btn-sm btn-ghost" id="e-reset" type="button">Reset to example</button>
+        </div>
+        <div class="panel-body">
+          <div class="fieldset-title">Platform fee preset — <span id="e-platform-label">Etsy</span></div>
+          <div class="presets" role="group" aria-label="Platform presets">
+            <button class="preset" type="button" data-epreset="etsy" aria-pressed="true">Etsy</button>
+            <button class="preset" type="button" data-epreset="shopify">Shopify</button>
+            <button class="preset" type="button" data-epreset="amazon">Amazon FBA</button>
+            <button class="preset" type="button" data-epreset="ebay">eBay</button>
+            <button class="preset" type="button" data-epreset="tiktok">TikTok Shop</button>
+            <button class="preset" type="button" data-epreset="gumroad">Gumroad</button>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="e-currency">Currency</label>
+              <select id="e-currency">
+                <option value="USD" selected>USD — US dollar</option>
+                <option value="EUR">EUR — Euro</option>
+                <option value="GBP">GBP — British pound</option>
+                <option value="CAD">CAD — Canadian dollar</option>
+                <option value="AUD">AUD — Australian dollar</option>
+                <option value="INR">INR — Indian rupee</option>
+                <option value="JPY">JPY — Japanese yen</option>
+                <option value="KRW">KRW — Korean won</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="e-price">Selling price <span class="hint">per order</span></label>
+              <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="e-price" type="number" inputmode="decimal" min="0" step="0.01" value="49.99"></div>
+            </div>
+            <div class="field">
+              <label for="e-cogs">Product cost (COGS)</label>
+              <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="e-cogs" type="number" inputmode="decimal" min="0" step="0.10" value="14"></div>
+            </div>
+            <div class="field">
+              <label for="e-ship">Shipping you pay</label>
+              <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="e-ship" type="number" inputmode="decimal" min="0" step="0.10" value="5.20"></div>
+            </div>
+            <div class="field">
+              <label for="e-other">Packaging &amp; other <span class="hint">per order</span></label>
+              <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="e-other" type="number" inputmode="decimal" min="0" step="0.10" value="1.00"></div>
+            </div>
+            <div class="field">
+              <label for="e-returns">Return / refund rate</label>
+              <div class="input-wrap has-suffix"><input id="e-returns" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="3"><span class="affix suffix">%</span></div>
+            </div>
+            <div class="field">
+              <label for="e-orders">Orders <span class="hint">per month</span></label>
+              <input id="e-orders" type="number" inputmode="numeric" min="0" step="1" value="150">
+            </div>
+            <div class="field">
+              <label for="e-adspend">Ad spend <span class="hint">per month</span></label>
+              <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="e-adspend" type="number" inputmode="decimal" min="0" step="10" value="1200"></div>
+            </div>
+            <div class="field">
+              <label for="e-adrev">Revenue from ads <span class="hint">per month, attributed</span></label>
+              <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="e-adrev" type="number" inputmode="decimal" min="0" step="100" value="4800"></div>
+            </div>
+            <div class="field">
+              <label for="e-sub">Platform subscription <span class="hint">per month</span></label>
+              <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="e-sub" type="number" inputmode="decimal" min="0" step="1" value="0"></div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="fieldset-title">Fee rates <span style="text-transform:none;letter-spacing:0;font-weight:500">— edit for your plan or category</span></div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="e-mkt-pct">Marketplace / referral fee</label>
+              <div class="input-wrap has-suffix"><input id="e-mkt-pct" type="number" inputmode="decimal" min="0" max="60" step="0.1" value="6.5"><span class="affix suffix">%</span></div>
+            </div>
+            <div class="field">
+              <label for="e-mkt-fixed">Fixed listing fee <span class="hint">per order</span></label>
+              <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="e-mkt-fixed" type="number" inputmode="decimal" min="0" step="0.01" value="0.20"></div>
+            </div>
+            <div class="field">
+              <label for="e-pay-pct">Payment processing</label>
+              <div class="input-wrap has-suffix"><input id="e-pay-pct" type="number" inputmode="decimal" min="0" max="20" step="0.1" value="3"><span class="affix suffix">%</span></div>
+            </div>
+            <div class="field">
+              <label for="e-pay-fixed">Payment fixed fee <span class="hint">per order</span></label>
+              <div class="input-wrap has-affix"><span class="affix cur-sym">$</span><input id="e-pay-fixed" type="number" inputmode="decimal" min="0" step="0.01" value="0.25"></div>
+            </div>
+          </div>
+          <p class="small muted" style="margin:12px 0 0">Preset rates are estimates last reviewed December 2026 and vary by category, plan and country. Always check the platform's current pricing page — <a href="../../methodology/index.html#fees">sources and review dates</a>.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Unit economics &amp; ROAS</h2>
+          <span class="badge badge-accent">Live result</span>
+        </div>
+        <div class="panel-body">
+          <div class="result-hero" id="e-hero">
+            <span class="rlabel">Net profit per order</span>
+            <div class="rvalue" id="e-net">$23.09</div>
+            <div class="rsub"><strong id="e-margin">46.2%</strong> margin on a <span id="e-price-echo">$49.99</span> sale · Break-even ROAS <strong id="e-beroas-top">2.16x</strong></div>
+          </div>
+
+          <div class="verdict good" id="e-verdict" role="status">Profitable: every sale earns $23.09 and ads return $1,017.20 in profit this month.</div>
+
+          <div class="kpis">
+            <div class="kpi"><span class="k">Break-even ROAS</span><span class="v" id="e-beroas">2.16x</span></div>
+            <div class="kpi"><span class="k">Your ROAS</span><span class="v" id="e-roas">4.00x</span></div>
+            <div class="kpi"><span class="k">ACoS (ad spend ÷ ad revenue)</span><span class="v" id="e-acos">25.0%</span></div>
+            <div class="kpi"><span class="k">Max profitable CPA per order</span><span class="v" id="e-maxcpa">$23.09</span></div>
+            <div class="kpi"><span class="k">Monthly profit after ads &amp; subscription</span><span class="v" id="e-monthly">$2,263.69</span></div>
+            <div class="kpi"><span class="k">Profit on ad-attributed sales</span><span class="v" id="e-adprofit">$1,017.20</span></div>
+            <div class="kpi"><span class="k">Monthly gross profit before ads</span><span class="v" id="e-gross">$3,463.69</span></div>
+            <div class="kpi"><span class="k">ROAS for a 20% net margin on ad revenue</span><span class="v" id="e-targetroas">3.82x</span></div>
+          </div>
+
+          <div class="fieldset-title" style="margin-top:4px">Where the sale price goes</div>
+          <div class="split" aria-hidden="true">
+            <i id="e-s-mkt" style="background:#f59e0b"></i><i id="e-s-pay" style="background:#fbbf24"></i><i id="e-s-cogs" style="background:#64748b"></i><i id="e-s-ship" style="background:#94a3b8"></i><i id="e-s-other" style="background:#cbd5e1"></i><i id="e-s-ret" style="background:#f87171"></i><i id="e-s-net" style="background:#0f766e"></i>
+          </div>
+          <div class="legend">
+            <span><b style="background:#f59e0b"></b>Marketplace <strong id="e-l-mkt">$3.45</strong></span>
+            <span><b style="background:#fbbf24"></b>Payment <strong id="e-l-pay">$1.75</strong></span>
+            <span><b style="background:#64748b"></b>COGS <strong id="e-l-cogs">$14.00</strong></span>
+            <span><b style="background:#94a3b8"></b>Shipping <strong id="e-l-ship">$5.20</strong></span>
+            <span><b style="background:#cbd5e1"></b>Other <strong id="e-l-other">$1.00</strong></span>
+            <span><b style="background:#f87171"></b>Returns <strong id="e-l-ret">$1.50</strong></span>
+            <span><b style="background:#0f766e"></b>Profit <strong id="e-l-net">$23.09</strong></span>
+          </div>
+
+          <ul class="breakdown">
+            <li><span>Selling price</span><span id="e-b-price">$49.99</span></li>
+            <li><span>Marketplace fee</span><span id="e-b-mkt">−$3.45</span></li>
+            <li><span>Payment processing fee</span><span id="e-b-pay">−$1.75</span></li>
+            <li><span>Product cost + shipping + packaging</span><span id="e-b-cost">−$20.20</span></li>
+            <li><span>Expected return / refund reserve</span><span id="e-b-ret">−$1.50</span></li>
+            <li class="total"><span>Net profit per order</span><span id="e-b-net">$23.09</span></li>
+          </ul>
+
+          <div class="result-actions">
+            <button class="btn btn-sm btn-primary" id="e-copy" type="button">Copy summary</button>
+            <button class="btn btn-sm" id="e-print" type="button">Print / Save PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <div class="panel-head"><h2>What profit looks like at different ROAS levels</h2><span class="badge">At your monthly ad spend</span></div>
+      <div class="panel-body" style="padding-top:8px">
+        <div class="table-wrap" style="border:0">
+          <table class="tbl">
+            <thead><tr><th>ROAS</th><th class="num">Ad revenue</th><th class="num">Profit after ad spend</th><th>Verdict</th></tr></thead>
+            <tbody id="e-ladder"></tbody>
+          </table>
+        </div>
+        <p class="small muted" style="margin:12px 0 0">Profit after ad spend = ad revenue × your per-order margin − ad spend. It assumes every ad-attributed dollar carries the same fee and cost structure as the order above.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="prose">
+      <h2>How this calculator works</h2>
+      <p>Online sellers usually know their selling price and their product cost. What erodes profit is everything in between: marketplace commissions, payment processing, shipping you absorb, packaging and the quiet cost of returns. This calculator subtracts all of them to give you a true <strong>net profit per order</strong>, then converts that number into the two figures that decide whether paid traffic works: your <strong>break-even ROAS</strong> and your <strong>maximum profitable cost per acquisition (CPA)</strong>.</p>
+      <div class="formula">Marketplace fee      = selling price × marketplace % + fixed listing fee
+Payment fee          = selling price × payment % + fixed payment fee
+Return reserve       = selling price × return rate
+Net profit / order   = selling price − marketplace fee − payment fee
+                       − COGS − shipping − packaging − return reserve
+Margin               = net profit per order ÷ selling price
+Break-even ROAS      = selling price ÷ net profit per order
+Max profitable CPA   = net profit per order
+Profit after ad spend = ad revenue × margin − ad spend
+Target ROAS for 20% margin = 1 ÷ (margin − 0.20)</div>
+      <p><strong>Break-even ROAS</strong> is the revenue-to-ad-spend ratio at which advertising profit is exactly zero. If a $49.99 order keeps $23.09 after fees and costs, you can spend at most $23.09 to acquire that order — a ROAS of $49.99 ÷ $23.09 = <strong>2.16x</strong>. Anything above 2.16x makes money; anything below loses money, even though revenue is still coming in.</p>
+      <p><strong>ROAS vs ACoS:</strong> ROAS (return on ad spend) is revenue ÷ ad spend. ACoS (advertising cost of sales, the term Amazon uses) is ad spend ÷ ad revenue. A 4.00x ROAS and a 25% ACoS describe the same campaign.</p>
+      <p><strong>Assumptions to know:</strong> the return reserve assumes a refunded sale loses the full selling price and that marketplace and payment fees are not returned to you — conservative, and close to reality on most platforms. Shipping charged to the customer should be included in the selling price. Monthly subscription fees (for example a Shopify or Amazon Professional plan) are subtracted once a month, not per order.</p>
+
+      <h2>Worked example</h2>
+      <p>An Etsy seller ships a <strong>$49.99</strong> product that costs <strong>$14.00</strong> to make, <strong>$5.20</strong> to ship and <strong>$1.00</strong> to pack, with a <strong>3%</strong> return rate. They sell <strong>150 orders</strong> a month and spend <strong>$1,200</strong> on ads that the platform attributes to <strong>$4,800</strong> in revenue:</p>
+      <ul>
+        <li>Etsy transaction fee 6.5% + $0.20 listing = <strong>$3.45</strong>; payment processing 3% + $0.25 = <strong>$1.75</strong></li>
+        <li>Return reserve: $49.99 × 3% = <strong>$1.50</strong></li>
+        <li>Net profit per order: $49.99 − $3.45 − $1.75 − $14.00 − $5.20 − $1.00 − $1.50 = <strong>$23.09</strong> (46.2% margin)</li>
+        <li>Break-even ROAS: $49.99 ÷ $23.09 = <strong>2.16x</strong>; most you can pay per order = <strong>$23.09</strong></li>
+        <li>Monthly gross profit: $23.09 × 150 = <strong>$3,463.69</strong>; after $1,200 of ads = <strong>$2,263.69</strong></li>
+        <li>Ad-attributed sales: $4,800 × 46.2% = $2,217.20 of margin − $1,200 spend = <strong>$1,017.20</strong> profit — a <strong>4.00x</strong> ROAS and <strong>25.0% ACoS</strong></li>
+      </ul>
+      <p>Switch the preset to Shopify (2.9% + $0.30 payment fee and a $39 monthly plan) and the same product keeps more per order but pays a fixed subscription; switch to Amazon FBA (15% referral) and the margin drops sharply — which is exactly the kind of comparison this tool is for.</p>
+
+      <h2>How to use the result</h2>
+      <ul>
+        <li><strong>Set your ad platform's target ROAS above your break-even ROAS</strong>, not at it. Many sellers aim for a 2x buffer: a 2.16x break-even suggests a 3–4x target.</li>
+        <li><strong>Compare every channel with the same numbers.</strong> Changing the preset shows how much margin the marketplace takes before you even run ads.</li>
+        <li><strong>Check the product, not the average.</strong> A blended ROAS hides loss-making SKUs; run the numbers for your worst seller too.</li>
+        <li><strong>Raise price or cut cost before cutting ad spend.</strong> A $1 cost reduction improves margin on every order, every month.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="prose">
+      <h2>Frequently asked questions</h2>
+      <details class="faq" open>
+        <summary>What is a good ROAS?</summary>
+        <div class="faq-body"><p>One that sits above your break-even ROAS with room to spare. There is no universal number: a 4x ROAS can be losing money at a 15% margin and highly profitable at a 60% margin. That is why this tool starts from your per-order economics instead of an industry average.</p></div>
+      </details>
+      <details class="faq">
+        <summary>How do the platform presets work?</summary>
+        <div class="faq-body"><p>Each preset fills the marketplace fee percentage, fixed listing fee, payment processing percentage and fixed fee with typical 2026 values for that platform. Fees differ by category, country, seller plan and order value, so every field stays editable and you should confirm against the platform's official pricing page. The <a href="../../methodology/index.html#fees">methodology page</a> lists the sources and review date.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Does the calculator include shipping charged to the customer?</summary>
+        <div class="faq-body"><p>Yes, if you enter the total selling price including customer-paid shipping. The “shipping you pay” field is your out-of-pocket carrier cost. Marketplace and payment fees are calculated on the selling price you enter.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Why is my return cost the full selling price?</summary>
+        <div class="faq-body"><p>As a conservative estimate, the tool assumes a returned order loses the whole selling price while the fees you paid are not refunded. If your platform refunds fees or you recover part of the product cost, lower the return rate or reduce the reserve by adjusting the numbers — but keep a buffer.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Is ROAS the same as ROI?</summary>
+        <div class="faq-body"><p>No. ROAS is revenue divided by ad spend and ignores product costs. ROI compares net profit to the money invested. This calculator shows both views: the ROAS ratios for planning ad targets, and the actual profit after fees, costs and returns.</p></div>
+      </details>
+      <details class="faq">
+        <summary>What does “target ROAS for a 20% net margin on ad revenue” mean?</summary>
+        <div class="faq-body"><p>It is the ROAS at which ads leave you 20 cents of profit per dollar of ad revenue. If your product margin is below 20%, no ROAS can reach that target — here it is shown as “Not achievable”.</p></div>
+      </details>
+      <details class="faq">
+        <summary>Is my data saved or uploaded?</summary>
+        <div class="faq-body"><p>Only to this browser (localStorage) so your numbers are still there next time. Nothing is uploaded and there is no account.</p></div>
+      </details>
+      <div class="callout warn">
+        <p><strong>Disclaimer:</strong> Results are educational estimates based on the numbers and fee rates you enter. Fee schedules, tax treatment and advertising attribution change and vary by category and country. This is not financial, tax or legal advice — verify current rates with the platform and consult a tax professional before making business decisions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ad-slot" data-ad="tool-leaderboard" aria-hidden="true"></div>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="upsell">
+      <div>
+        <span class="badge badge-accent">From MXM Lab</span>
+        <h3>Want the full margin, landed cost and price-testing system?</h3>
+        <p>MXM Lab Ecom Pro adds editable fee tables, a currency + import duty + landed-cost simulator and a price A/B test lab with CSV export — $29 once, fully offline. MXM Lab Ecom Lite is a free quick version.</p>
+      </div>
+      <div class="upsell-actions">
+        <a class="btn btn-primary" href="https://5583612668625.gumroad.com/l/ecommargin-pro" target="_blank" rel="noopener">Get MXM Lab Ecom Pro — $29</a>
+        <a class="btn" href="https://5583612668625.gumroad.com/l/ecommargin-lite" target="_blank" rel="noopener">Free Lite version</a>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:10px">Disclosure: MXM Lab Ecom Pro and MXM Lab Ecom Lite are products from MXM Lab, the studio behind this site. This free calculator works on its own and does not require an upgrade.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="section-head"><h2>More free tools</h2></div>
+    <div class="grid grid-3">
+      <a class="card tool-card" href="../../tools/freelance-hourly-tax-calculator/index.html"><h3>Freelance Hourly &amp; Tax Calculator</h3><p>The hourly and day rate you need to fund your take-home goal after expenses and tax.</p><span class="go">Open tool →</span></a>
+      <a class="card tool-card" href="../../tools/short-term-rental-break-even-calculator/index.html"><h3>Rental Break-Even Calculator</h3><p>The occupancy and nightly rate a short-term rental needs to cover its costs.</p><span class="go">Open tool →</span></a>
+      <a class="card tool-card" href="../../tools/invoice-receipt-generator/index.html"><h3>Invoice &amp; Receipt Generator</h3><p>A clean, watermark-free invoice or receipt in your browser, ready to print or save as PDF.</p><span class="go">Open tool →</span></a>
+    </div>
+  </div>
+</section>
+
+<script src="../../assets/tool-ecommerce.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "E-commerce ROAS & Fee Calculator",
+      "url": "https://yg8bae-beep.github.io/mxm-lab-tools/tools/ecommerce-roas-fee-calculator/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Free calculator for e-commerce sellers: true net profit per order after marketplace, payment, shipping and return costs, plus break-even ROAS and ad profit.",
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+      "isPartOf": {"@id": "https://yg8bae-beep.github.io/mxm-lab-tools/#website"}
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://yg8bae-beep.github.io/mxm-lab-tools/"},
+        {"@type": "ListItem", "position": 2, "name": "E-commerce ROAS & Fee Calculator", "item": "https://yg8bae-beep.github.io/mxm-lab-tools/tools/ecommerce-roas-fee-calculator/"}
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "What is a good ROAS?", "acceptedAnswer": {"@type": "Answer", "text": "One that sits above your break-even ROAS with room to spare. A 4x ROAS can lose money at a 15% margin and be very profitable at a 60% margin."}},
+        {"@type": "Question", "name": "Is ROAS the same as ROI?", "acceptedAnswer": {"@type": "Answer", "text": "No. ROAS is revenue divided by ad spend and ignores product costs. ROI compares net profit to the money invested."}},
+        {"@type": "Question", "name": "What is break-even ROAS?", "acceptedAnswer": {"@type": "Answer", "text": "The revenue-to-ad-spend ratio at which advertising profit is exactly zero: selling price divided by net profit per order."}},
+        {"@type": "Question", "name": "Is my data saved or uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "Only to this browser's local storage so your numbers are still there next time. Nothing is uploaded and there is no account."}}
+      ]
+    }
+  ]
+}
+</script>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="../../index.html" aria-label="MXM Lab Tools home">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span>MXM Lab <span class="muted">Tools</span></span>
+        </a>
+        <p class="blurb">Free, fast, private calculators and generators for freelancers, e-commerce sellers and short-term rental hosts. Everything runs in your browser — no signup, no uploads, no popups.</p>
+        <p class="small muted" style="margin:6px 0 0">Powered by <strong>MAXIMUM MOBILITY</strong></p>
+      </div>
+      <div>
+        <h4>Free tools</h4>
+        <ul><li><a href="../../tools/freelance-hourly-tax-calculator/">Freelance Hourly & Tax Calculator</a></li><li><a href="../../tools/ecommerce-roas-fee-calculator/">E-commerce ROAS & Fee Calculator</a></li><li><a href="../../tools/short-term-rental-break-even-calculator/">Short-Term Rental Break-Even Calculator</a></li><li><a href="../../tools/invoice-receipt-generator/">Clean Invoice & Receipt Generator</a></li></ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="../../about/index.html">About</a></li>
+          <li><a href="../../methodology/index.html">Methodology &amp; Sources</a></li>
+          <li><a href="../../contact/index.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="../../privacy/index.html">Privacy Policy</a></li>
+          <li><a href="../../terms/index.html">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> MXM Lab · Powered by MAXIMUM MOBILITY. All rights reserved.</span>
+      <span>Free tools · No signup · No tracking of your inputs</span>
+    </div>
+    <p class="disclaimer">MXM Lab Tools provides estimates for educational purposes only — not financial, tax, legal or accounting advice. Results depend on the numbers you enter; verify rates and rules with official sources before making decisions. Some links lead to paid products from MXM Lab, the tools studio of MAXIMUM MOBILITY that runs this site.</p>
+  </div>
+</footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

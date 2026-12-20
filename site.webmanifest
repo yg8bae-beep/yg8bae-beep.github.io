@@ -1,0 +1,13 @@
+{
+  "name": "MXM Lab Tools — Free Business Calculators",
+  "short_name": "MXM Lab Tools",
+  "description": "Free, private business calculators and an invoice generator for freelancers, e-commerce sellers and rental hosts.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#0f766e",
+  "icons": [
+    {"src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
