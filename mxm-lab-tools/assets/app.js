@@ -1,10 +1,10 @@
 /* MAXIMUM MOBILITY Tools — shared shell: theme toggle, copy helper, toast. No network calls. */
 (function () {
   'use strict';
-  var STORAGE_KEY = 'sot-theme';
+  var STORAGE_KEY = 'mm-theme';
 
   function currentTheme() {
-    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
   }
 
   function applyTheme(theme) {

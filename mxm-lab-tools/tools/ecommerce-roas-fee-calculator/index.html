@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="See true profit per order after Etsy, Shopify or Amazon fees, shipping and returns — plus your break-even ROAS and ad profit. Free, no signup.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://yg8bae-beep.github.io/mxm-lab-tools/tools/ecommerce-roas-fee-calculator/">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#0F1114">
 <meta name="author" content="MAXIMUM MOBILITY">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MAXIMUM MOBILITY Tools">
@@ -23,9 +23,12 @@
 <meta name="twitter:description" content="See true profit per order after Etsy, Shopify or Amazon fees, shipping and returns — plus your break-even ROAS and ad profit. Free, no signup.">
 <meta name="twitter:image" content="https://yg8bae-beep.github.io/mxm-lab-tools/assets/og-image.png">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../assets/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="../../site.webmanifest">
 <link rel="stylesheet" href="../../assets/style.css">
-<script>(function(){try{var t=localStorage.getItem('sot-theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('mm-theme');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){}})();</script>
 <!-- MAXIMUM MOBILITY Tools — Google AdSense (disabled so the site makes zero external requests until you turn ads on).
      After AdSense approves this site: run  python3 enable_ads.py ca-pub-XXXXXXXXXXXXXXXX  to activate it here. -->
 </head>
@@ -34,7 +37,7 @@
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="../../index.html" aria-label="MAXIMUM MOBILITY Tools home">
-      <span class="brand-mark" aria-hidden="true">M</span>
+      <img class="brand-logo" src="../../assets/brand-logo-128.png" alt="" width="38" height="38">
       <span>MAXIMUM MOBILITY <span class="muted">Tools</span></span>
     </a>
     <nav class="nav" aria-label="Primary">
@@ -179,7 +182,7 @@
 
           <div class="fieldset-title" style="margin-top:4px">Where the sale price goes</div>
           <div class="split" aria-hidden="true">
-            <i id="e-s-mkt" style="background:#f59e0b"></i><i id="e-s-pay" style="background:#fbbf24"></i><i id="e-s-cogs" style="background:#64748b"></i><i id="e-s-ship" style="background:#94a3b8"></i><i id="e-s-other" style="background:#cbd5e1"></i><i id="e-s-ret" style="background:#f87171"></i><i id="e-s-net" style="background:#0f766e"></i>
+            <i id="e-s-mkt" style="background:#f59e0b"></i><i id="e-s-pay" style="background:#fbbf24"></i><i id="e-s-cogs" style="background:#64748b"></i><i id="e-s-ship" style="background:#94a3b8"></i><i id="e-s-other" style="background:#cbd5e1"></i><i id="e-s-ret" style="background:#f87171"></i><i id="e-s-net" style="background:#E5B935"></i>
           </div>
           <div class="legend">
             <span><b style="background:#f59e0b"></b>Marketplace <strong id="e-l-mkt">$3.45</strong></span>
@@ -188,7 +191,7 @@
             <span><b style="background:#94a3b8"></b>Shipping <strong id="e-l-ship">$5.20</strong></span>
             <span><b style="background:#cbd5e1"></b>Other <strong id="e-l-other">$1.00</strong></span>
             <span><b style="background:#f87171"></b>Returns <strong id="e-l-ret">$1.50</strong></span>
-            <span><b style="background:#0f766e"></b>Profit <strong id="e-l-net">$23.09</strong></span>
+            <span><b style="background:#E5B935"></b>Profit <strong id="e-l-net">$23.09</strong></span>
           </div>
 
           <ul class="breakdown">
@@ -376,11 +379,11 @@ Target ROAS for 20% margin = 1 ÷ (margin − 0.20)</div>
     <div class="footer-grid">
       <div>
         <a class="brand" href="../../index.html" aria-label="MAXIMUM MOBILITY Tools home">
-          <span class="brand-mark" aria-hidden="true">M</span>
+          <img class="brand-logo" src="../../assets/brand-logo-128.png" alt="" width="38" height="38">
           <span>MAXIMUM MOBILITY <span class="muted">Tools</span></span>
         </a>
         <p class="blurb">Free, fast, private calculators and generators for freelancers, e-commerce sellers, small businesses and short-term rental hosts. Everything runs in your browser — no signup, no uploads, no popups.</p>
-        <p class="small muted" style="margin:6px 0 0">MAXIMUM MOBILITY · <strong>Digital Tools</strong></p>
+        <p class="small muted" style="margin:6px 0 0">MAXIMUM MOBILITY · <strong>Independent Partner Support Tools</strong></p>
       </div>
       <div>
         <h4>Free tools</h4>
