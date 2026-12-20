@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SOLOPS Quote OS — 실시간 견적 계산기 · 예약·상담 접수</title>
+<meta name="description" content="서비스업(인테리어·청소·수리·모빌리티·에이전시)용 실시간 견적 계산기 + 예약·상담 접수 웹앱. 견적서 인쇄/PDF, 접수 관리, CSV 내보내기. 오프라인 단일 파일.">
+<meta name="theme-color" content="#080B16">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236D5EFC'/%3E%3Cpath d='M36 8L16 36h13l-3 20 22-30H34z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+/* ==========================================================================
+   SOLOPS Quote OS — single-file offline quote calculator + booking OS
+   ========================================================================== */
+:root{
+  --bg:#070a15; --bg-2:#0b1020; --surface:#10162b; --surface-2:#151d36; --surface-3:#1c2645;
+  --border:#222d4d; --border-soft:#19233d; --line:#263254;
+  --text:#eef1ff; --text-2:#a6b0d0; --text-3:#6c7899;
+  --accent:#6d5efc; --accent-2:#9a8bff; --accent-3:#38bdf8; --accent-ink:#ffffff;
+  --accent-soft:rgba(109,94,252,.14); --accent-line:rgba(109,94,252,.42);
+  --grad:linear-gradient(135deg,#6d5efc 0%,#9a8bff 55%,#c084fc 100%);
+  --good:#34d399; --good-soft:rgba(52,211,153,.13);
+  --warn:#fbbf24; --warn-soft:rgba(251,191,36,.13);
+  --bad:#fb7185; --bad-soft:rgba(251,113,133,.13);
+  --info:#60a5fa; --info-soft:rgba(96,165,250,.13);
+  --shadow:0 24px 60px rgba(0,0,0,.45); --shadow-sm:0 8px 22px rgba(0,0,0,.28);
+  --r:18px; --r-sm:12px;
+  --font:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font); background:var(--bg); color:var(--text); font-size:14px; line-height:1.55;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; min-height:100vh;
+  background-image:
+    radial-gradient(900px 520px at 88% -8%, rgba(109,94,252,.22), transparent 62%),
+    radial-gradient(760px 460px at -8% 22%, rgba(56,189,248,.10), transparent 60%),
+    radial-gradient(700px 500px at 60% 110%, rgba(192,132,252,.10), transparent 60%);
+  background-attachment:fixed;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+table{border-collapse:collapse;width:100%}
+::selection{background:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.hide{display:none!important}
+
+/* ---------- Topbar ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(7,10,21,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border-soft)}
+.tb-in{max-width:1240px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.brand-mark{width:36px;height:36px;border-radius:11px;background:var(--grad);display:grid;place-items:center;box-shadow:0 8px 22px rgba(109,94,252,.4);flex:0 0 auto}
+.brand-mark svg{width:20px;height:20px}
+.brand b{display:block;font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.brand small{display:block;font-size:10.5px;color:var(--text-3);font-weight:600;margin-top:1px}
+.tb-mid{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tb-mid label{font-size:11px;font-weight:800;color:var(--text-3);letter-spacing:.04em}
+#presetSelect{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:9px 34px 9px 12px;font-weight:800;font-size:13px;color:var(--text);appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a6b0d0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}
+.tb-actions{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:9px 14px;font-weight:800;font-size:13px;transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 10px 26px rgba(109,94,252,.35)}
+.btn-primary:hover{filter:brightness(1.07);background:var(--grad)}
+.btn-soft{background:var(--surface-2);border-color:var(--border)}
+.btn-soft:hover{background:var(--surface-3)}
+.btn-sm{padding:7px 11px;font-size:12px;border-radius:10px}
+.btn-lg{height:52px;font-size:15px;border-radius:15px;width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.badge-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--accent);color:#fff;font-size:11px;font-weight:800}
+
+/* ---------- Layout ---------- */
+.layout{max-width:1240px;margin:0 auto;padding:24px 22px 60px;display:grid;grid-template-columns:minmax(0,1fr) 386px;gap:24px;align-items:start}
+.builder{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* ---------- Hero ---------- */
+.hero{padding:8px 2px 6px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--accent-2);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;padding:5px 11px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent-2);display:inline-block}
+.hero h1{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.18;margin-top:12px}
+.hero p{color:var(--text-2);font-size:14px;margin-top:8px;max-width:560px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.hero-tag{font-size:11.5px;font-weight:700;color:var(--text-2);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 10px}
+.hero-tag b{color:var(--text)}
+
+/* ---------- Panels ---------- */
+.panel{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--r);padding:18px 20px 20px;box-shadow:var(--shadow-sm)}
+.panel-head{display:flex;align-items:center;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+.step-n{width:24px;height:24px;border-radius:8px;background:var(--accent-soft);color:var(--accent-2);font-weight:800;font-size:12px;display:grid;place-items:center;border:1px solid var(--accent-line);flex:0 0 auto}
+.panel-head h2{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.panel-hint{margin-left:auto;font-size:11.5px;color:var(--text-3);font-weight:600}
+
+/* qty control */
+.qty-row{display:flex;align-items:center;gap:12px}
+.qty-btn{width:42px;height:42px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);font-size:20px;font-weight:700;display:grid;place-items:center;color:var(--text);flex:0 0 auto;padding:0}
+.qty-btn:hover{background:var(--surface-3)}
+.qty-display{display:flex;align-items:baseline;gap:4px;min-width:92px;justify-content:center}
+.qty-display b{font-size:30px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.qty-display span{font-size:13px;color:var(--text-2);font-weight:700}
+.qty-range{flex:1;min-width:60px;accent-color:var(--accent);height:28px}
+.qty-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--text-3);margin-top:6px;padding-left:54px;padding-right:54px}
+
+/* option cards */
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px}
+.opt-card{position:relative;text-align:left;background:var(--surface-2);border:1.5px solid var(--border);border-radius:14px;padding:12px 13px;transition:.14s;display:flex;flex-direction:column;gap:4px;min-height:78px}
+.opt-card:hover{border-color:var(--accent-line);background:var(--surface-3)}
+.opt-card.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px rgba(109,94,252,.14)}
+.opt-card .oc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.opt-card b{font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+.opt-card .oc-badge{font-size:10.5px;font-weight:800;border-radius:7px;padding:2px 6px;background:var(--surface-3);color:var(--text-2);white-space:nowrap}
+.opt-card.on .oc-badge{background:var(--accent);color:#fff}
+.opt-card .oc-note{font-size:11.5px;color:var(--text-3);line-height:1.4}
+.opt-card .oc-price{font-size:11.5px;font-weight:800;color:var(--accent-2);margin-top:2px}
+.opt-card .oc-check{position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:6px;border:1.5px solid var(--border);display:grid;place-items:center;background:var(--surface)}
+.opt-card.on .oc-check{background:var(--accent);border-color:var(--accent)}
+.opt-card .oc-check svg{width:12px;height:12px;opacity:0}
+.opt-card.on .oc-check svg{opacity:1}
+.opt-card.multi.on .oc-check{border-radius:5px}
+.sel-group + .sel-group{margin-top:16px}
+.sel-group-label{font-size:12px;font-weight:800;color:var(--text-2);letter-spacing:.02em;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.sel-group-label em{font-style:normal;font-size:10.5px;color:var(--text-3);font-weight:700;background:var(--surface-2);border:1px solid var(--border-soft);padding:1px 6px;border-radius:6px}
+
+/* ---------- Summary ---------- */
+.summary{position:sticky;top:86px;align-self:start}
+.sum-card{background:linear-gradient(180deg,#131a33 0%,#0e1428 100%);border:1px solid var(--border);border-radius:22px;padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.sum-card::before{content:"";position:absolute;right:-60px;top:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(109,94,252,.35),transparent 68%);pointer-events:none}
+.sum-eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--accent-2);text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.sum-total{font-size:35px;font-weight:800;letter-spacing:-.035em;line-height:1.12;margin-top:8px;font-variant-numeric:tabular-nums;background:linear-gradient(135deg,#fff 30%,#b9adff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sum-sub{font-size:12px;color:var(--text-3);font-weight:600;margin-top:5px}
+.sum-monthly{margin-top:10px;background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:700;color:var(--accent-2);display:flex;justify-content:space-between;gap:10px}
+.sum-monthly b{color:#fff;font-variant-numeric:tabular-nums}
+.sum-lines{margin-top:16px;border-top:1px solid var(--border-soft);padding-top:10px;max-height:230px;overflow:auto}
+.sum-line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:12.5px}
+.sum-line .sl-name{color:var(--text-2);min-width:0}
+.sum-line .sl-name small{display:block;color:var(--text-3);font-size:11px;line-height:1.4;margin-top:1px}
+.sum-line .sl-amt{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum-line.total{border-top:1px dashed var(--border);margin-top:6px;padding-top:10px;font-size:14px}
+.sum-line.total .sl-name{color:var(--text);font-weight:800}
+.sum-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sum-meta .chip{font-size:11px;font-weight:800;border-radius:9px;padding:5px 9px;background:var(--surface-2);border:1px solid var(--border-soft);color:var(--text-2)}
+.sum-meta .chip b{color:var(--text)}
+.sum-card .btn-lg{margin-top:9px}
+.sum-card .btn-primary.btn-lg{margin-top:16px}
+.sum-note{font-size:11px;color:var(--text-3);text-align:center;margin-top:12px;line-height:1.5}
+
+/* ---------- Mobile bar ---------- */
+.mobilebar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(10,14,28,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--border);padding:10px 14px calc(10px + env(safe-area-inset-bottom));align-items:center;gap:10px}
+.mobilebar .mb-total{flex:1;min-width:0}
+.mobilebar .mb-total small{display:block;font-size:10.5px;color:var(--text-3);font-weight:700}
+.mobilebar .mb-total b{font-size:19px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mobilebar .btn{flex:0 0 auto}
+
+/* ---------- Modals ---------- */
+.modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.modal-backdrop{position:absolute;inset:0;background:rgba(3,5,12,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.modal-card{position:relative;background:var(--bg-2);border:1px solid var(--border);border-radius:22px;box-shadow:0 40px 100px rgba(0,0,0,.6);width:min(940px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-card.book-card{width:min(620px,100%)}
+.modal-card.admin-card{width:min(860px,100%)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border-soft);flex:0 0 auto}
+.modal-head b{font-size:15px;font-weight:800}
+.modal-head .mh-actions{display:flex;align-items:center;gap:8px}
+.icon-x{width:34px;height:34px;border-radius:50%;border:none;background:var(--surface-2);color:var(--text-2);font-size:18px;display:grid;place-items:center;line-height:1;flex:0 0 auto}
+.icon-x:hover{background:var(--surface-3)}
+.modal-body{overflow:auto;padding:18px;-webkit-overflow-scrolling:touch}
+
+/* ---------- Quote document ---------- */
+.doc-body{background:#151a2c;display:flex;justify-content:center;padding:20px}
+.doc-paper{background:#ffffff;color:#14161f;width:100%;max-width:800px;padding:42px 46px 36px;border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.35);font-size:13px;line-height:1.5}
+.doc-top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-bottom:2px solid #14161f;padding-bottom:16px}
+.doc-brand{display:flex;align-items:center;gap:10px}
+.doc-brand .db-mark{width:38px;height:38px;border-radius:10px;background:#6d5efc;display:grid;place-items:center;flex:0 0 auto}
+.doc-brand .db-mark svg{width:21px;height:21px}
+.doc-brand b{font-size:18px;font-weight:800;letter-spacing:-.02em;display:block;line-height:1.2;color:#14161f}
+.doc-brand small{font-size:10.5px;color:#6b7280;font-weight:700;letter-spacing:.02em}
+.doc-title{text-align:right}
+.doc-title h1{font-size:26px;font-weight:800;letter-spacing:.02em;color:#14161f;line-height:1.1}
+.doc-title span{font-size:10.5px;letter-spacing:.22em;color:#6b7280;font-weight:800}
+.doc-meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:11.5px;color:#374151}
+.doc-meta b{color:#14161f}
+.doc-parties{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.doc-box{border:1px solid #d9dce5;border-radius:8px;padding:12px 14px;background:#fafbff}
+.doc-box h3{font-size:10.5px;font-weight:800;color:#6b7280;letter-spacing:.08em;margin-bottom:6px;text-transform:uppercase}
+.doc-box p{font-size:12px;color:#1f2937;line-height:1.6}
+.doc-box p b{color:#111827}
+.doc-table{margin-top:18px;width:100%;border-collapse:collapse}
+.doc-table th{background:#f1f2fa;color:#374151;font-size:10.5px;font-weight:800;letter-spacing:.03em;text-align:left;padding:8px 10px;border-top:1px solid #14161f;border-bottom:1px solid #cfd3e0}
+.doc-table td{padding:9px 10px;border-bottom:1px solid #e5e7ef;vertical-align:top;font-size:12px;color:#1f2937}
+.doc-table td.r,.doc-table th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.doc-table td .d-sub{display:block;font-size:10.5px;color:#6b7280;margin-top:1px;line-height:1.45}
+.doc-table td.nm{font-weight:700;color:#111827;width:24%}
+.doc-total-wrap{display:flex;justify-content:flex-end;margin-top:12px}
+.doc-totals{width:min(340px,100%)}
+.doc-totals .dt-row{display:flex;justify-content:space-between;padding:5px 2px;font-size:12.5px;color:#374151;font-variant-numeric:tabular-nums}
+.doc-totals .dt-row.grand{border-top:2px solid #14161f;margin-top:5px;padding-top:9px;font-size:17px;font-weight:800;color:#14161f}
+.doc-totals .dt-row.range{font-size:11.5px;color:#6b7280;border-top:1px dashed #cfd3e0;margin-top:5px;padding-top:7px}
+.doc-note{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.doc-note .doc-box{background:#fff}
+.doc-note ul{margin:0;padding-left:16px;font-size:11.5px;color:#374151;line-height:1.65}
+.doc-foot{margin-top:18px;border-top:1px solid #cfd3e0;padding-top:12px;text-align:center;font-size:10.5px;color:#6b7280;line-height:1.6}
+.doc-stamp{display:inline-block;margin-top:6px;font-size:10.5px;color:#6d5efc;font-weight:800;letter-spacing:.02em}
+
+/* ---------- Booking modal ---------- */
+.bk-quote-strip{background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.bk-quote-strip small{display:block;font-size:11px;color:var(--text-3);font-weight:700}
+.bk-quote-strip b{font-size:19px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bk-quote-strip .bq-tag{font-size:11px;font-weight:800;color:var(--accent-2);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:4px 8px;white-space:nowrap}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld.full{grid-column:1 / -1}
+.fld label{font-size:11.5px;font-weight:800;color:var(--text-2)}
+.fld label em{color:var(--bad);font-style:normal}
+.fld input,.fld select,.fld textarea{background:var(--surface);border:1.5px solid var(--border);border-radius:11px;padding:11px 12px;font-size:13.5px;width:100%;outline:none;color:var(--text)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--accent)}
+.fld textarea{min-height:84px;resize:vertical}
+.fld.err input,.fld.err select{border-color:var(--bad)}
+.consent{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:var(--text-2);margin-top:14px;line-height:1.5}
+.consent input{width:17px;height:17px;accent-color:var(--accent);margin-top:1px;flex:0 0 auto}
+.form-error{background:var(--bad-soft);border:1px solid rgba(251,113,133,.4);color:#ffb3c0;border-radius:11px;padding:9px 12px;font-size:12.5px;font-weight:700;margin-top:12px;display:none}
+.form-error.show{display:block}
+.bk-success{text-align:center;padding:8px 4px 4px}
+.bk-ok{width:64px;height:64px;border-radius:50%;background:var(--good-soft);color:var(--good);display:grid;place-items:center;margin:0 auto 12px}
+.bk-ok svg{width:30px;height:30px}
+.bk-success h3{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.bk-success .bk-no{font-family:var(--mono);font-size:26px;font-weight:800;color:var(--accent-2);margin-top:6px;letter-spacing:.02em}
+.bk-success p{font-size:13px;color:var(--text-2);margin-top:8px;line-height:1.55}
+.bk-receipt{background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;padding:12px 14px;margin-top:16px;text-align:left;font-size:12.5px}
+.bk-receipt .rc-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--border-soft)}
+.bk-receipt .rc-row:last-child{border-bottom:none}
+.bk-receipt .rc-row span:first-child{color:var(--text-3);font-weight:700}
+.bk-receipt .rc-row span:last-child{font-weight:700;text-align:right}
+
+/* ---------- Admin ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;padding:12px 14px}
+.kpi small{display:block;font-size:11px;color:var(--text-3);font-weight:700}
+.kpi b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:3px;font-variant-numeric:tabular-nums}
+.adm-sec{margin-top:18px}
+.adm-sec h3{font-size:14px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.adm-sec h3 .adm-count{font-size:11px;font-weight:800;background:var(--surface-3);color:var(--text-2);padding:2px 8px;border-radius:99px}
+.adm-row{background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;padding:12px 14px;margin-bottom:9px}
+.adm-row .ar-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.adm-row .ar-no{font-family:var(--mono);font-size:11.5px;font-weight:800;color:var(--accent-2)}
+.adm-row .ar-name{font-weight:800;font-size:14px}
+.adm-row .ar-tag{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--surface-3);color:var(--text-2)}
+.adm-row .ar-status{margin-left:auto}
+.adm-row select{background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:5px 8px;font-size:12px;font-weight:700}
+.adm-row .ar-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text-2);margin-top:7px}
+.adm-row .ar-meta b{color:var(--text)}
+.adm-row .ar-memo{font-size:12px;color:var(--text-3);margin-top:5px;line-height:1.5}
+.adm-empty{font-size:12.5px;color:var(--text-3);padding:12px 2px}
+.adm-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.brand-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.brand-grid .fld.full{grid-column:1/-1}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);background:rgba(20,26,48,.98);border:1px solid var(--border);color:#fff;padding:11px 16px;border-radius:13px;font-size:13px;font-weight:700;z-index:120;opacity:0;pointer-events:none;transition:.25s;max-width:min(430px,88vw);text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr;padding:16px 14px 120px;gap:18px}
+  .summary{position:static}
+  .mobilebar{display:flex}
+  .hero h1{font-size:25px}
+  .tb-in{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .tb-mid{margin-left:0;order:3;width:100%}
+  .tb-mid label{display:none}
+  #presetSelect{width:100%}
+  .tb-actions{margin-left:auto}
+  .kpis{grid-template-columns:1fr 1fr}
+  .brand-grid{grid-template-columns:1fr 1fr}
+  .doc-body{padding:8px}
+  .doc-paper{padding:24px 20px 22px}
+  .doc-parties,.doc-note{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .modal{padding:0}
+  .modal-card{border-radius:18px;max-height:94vh;width:100%}
+  .doc-card{height:100%;max-height:100%;border-radius:0}
+  .doc-paper{border-radius:0;box-shadow:none}
+}
+@media (max-width:520px){
+  .hero h1{font-size:23px}
+  .panel{padding:15px 14px 16px}
+  .sum-total{font-size:31px}
+  .doc-table th:nth-child(3),.doc-table td:nth-child(3){display:none}
+  .qty-display b{font-size:26px}
+}
+
+/* ---------- Print: only the quote document ---------- */
+@media print{
+  @page{size:A4;margin:11mm}
+  html,body{background:#fff!important;color:#111!important;background-image:none!important}
+  .topbar,.layout,.mobilebar,.toast,.modal:not(#docModal),#docModal .modal-backdrop,#docModal .modal-head{display:none!important}
+  #docModal{position:static!important;display:block!important;padding:0!important;inset:auto!important}
+  #docModal .modal-card{position:static!important;display:block!important;max-height:none!important;max-width:none!important;width:auto!important;border:none!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;overflow:visible!important}
+  #docModal .modal-body{overflow:visible!important;padding:0!important;background:#fff!important;display:block!important}
+  .doc-paper{box-shadow:none!important;border-radius:0!important;padding:0!important;max-width:none!important;width:auto!important;margin:0!important;font-size:11.5px}
+  .doc-paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .doc-table{page-break-inside:auto;margin-top:10px}
+  .doc-table tr{page-break-inside:avoid}
+  .doc-paper{font-size:10.5px;line-height:1.42}
+  .doc-top{padding-bottom:10px}
+  .doc-title h1{font-size:22px}
+  .doc-meta{margin-top:8px}
+  .doc-parties,.doc-note{margin-top:10px;gap:8px;grid-template-columns:1fr 1fr}
+  .doc-box{padding:8px 10px}
+  .doc-table th{padding:6px 8px}
+  .doc-table td{padding:5px 8px;font-size:10.5px}
+  .doc-total-wrap{margin-top:8px}
+  .doc-totals .dt-row{padding:3px 2px}
+  .doc-totals .dt-row.grand{padding-top:6px;font-size:15px}
+  .doc-foot{margin-top:10px;padding-top:8px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= TOPBAR ================= -->
+<header class="topbar">
+  <div class="tb-in">
+    <div class="brand">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="#fff"><path d="M14.5 2L5 14h5.6L9.8 22 20 9.6h-5.9z"/></svg></span>
+      <div><b>SOLOPS QUOTE OS</b><small>실시간 견적 계산 · 예약·상담 접수</small></div>
+    </div>
+    <div class="tb-mid">
+      <label for="presetSelect">업종 템플릿</label>
+      <select id="presetSelect" aria-label="업종 템플릿"></select>
+    </div>
+    <div class="tb-actions">
+      <button type="button" class="btn btn-soft btn-sm" id="adminBtn">접수 관리 <span class="badge-n" id="adminCount">0</span></button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= MAIN ================= -->
+<main class="layout">
+  <section class="builder">
+    <div class="hero">
+      <span class="eyebrow"><i></i><span id="heroEyebrow">무료 견적 계산기</span></span>
+      <h1 id="heroTitle"></h1>
+      <p id="heroSub"></p>
+      <div class="hero-tags" id="heroTags"></div>
+    </div>
+
+    <div class="panel" id="qtyPanel">
+      <div class="panel-head">
+        <span class="step-n">1</span>
+        <h2 id="qtyTitle">규모</h2>
+        <span class="panel-hint" id="qtyRateNote"></span>
+      </div>
+      <div class="qty-row">
+        <button type="button" class="qty-btn" id="qtyMinus" aria-label="감소">−</button>
+        <div class="qty-display"><b id="qtyVal">32</b><span id="qtyUnit">평</span></div>
+        <button type="button" class="qty-btn" id="qtyPlus" aria-label="증가">+</button>
+        <input type="range" id="qtyRange" class="qty-range" aria-label="규모 조절">
+      </div>
+      <div class="qty-scale"><span id="qtyMinLbl"></span><span id="qtyMaxLbl"></span></div>
+    </div>
+
+    <div id="groups"></div>
+  </section>
+
+  <!-- Summary -->
+  <aside class="summary" id="summary" aria-live="polite">
+    <div class="sum-card">
+      <div class="sum-eyebrow"><span id="sumEyebrow">예상 견적</span></div>
+      <div class="sum-total" id="sumTotal">₩0</div>
+      <div class="sum-sub" id="sumRange"></div>
+      <div class="sum-monthly hide" id="sumMonthly"></div>
+      <div class="sum-lines" id="sumLines"></div>
+      <div class="sum-meta" id="sumMeta"></div>
+      <button type="button" class="btn btn-primary btn-lg" id="docBtn">견적서 발급 · 인쇄</button>
+      <button type="button" class="btn btn-soft btn-lg" id="bookBtn">상담 · 예약 접수</button>
+      <p class="sum-note" id="sumNote">결제 없이 30초 · 부담 없이 상담받으세요.</p>
+    </div>
+  </aside>
+</main>
+
+<!-- Mobile sticky bar -->
+<div class="mobilebar" id="mobilebar">
+  <div class="mb-total"><small id="mTotalLabel">예상 견적 · VAT 포함</small><b id="mTotal">₩0</b></div>
+  <button type="button" class="btn btn-primary btn-sm" id="mDocBtn">견적서</button>
+  <button type="button" class="btn btn-soft btn-sm" id="mBookBtn">예약 접수</button>
+</div>
+
+<!-- ================= DOC MODAL ================= -->
+<div class="modal" id="docModal" role="dialog" aria-modal="true" aria-label="견적서 미리보기">
+  <div class="modal-backdrop" data-modal-close="docModal"></div>
+  <div class="modal-card doc-card">
+    <div class="modal-head">
+      <b>견적서 미리보기</b>
+      <div class="mh-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="docPrintBtn">인쇄 / PDF 저장</button>
+        <button type="button" class="icon-x" data-modal-close="docModal" aria-label="닫기">×</button>
+      </div>
+    </div>
+    <div class="modal-body doc-body">
+      <div class="doc-paper" id="docPaper"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= BOOK MODAL ================= -->
+<div class="modal" id="bookModal" role="dialog" aria-modal="true" aria-label="상담 · 예약 접수">
+  <div class="modal-backdrop" data-modal-close="bookModal"></div>
+  <div class="modal-card book-card">
+    <div class="modal-head">
+      <b id="bookHeadTitle">상담 · 예약 접수</b>
+      <button type="button" class="icon-x" data-modal-close="bookModal" aria-label="닫기">×</button>
+    </div>
+    <div class="modal-body" id="bookBody"></div>
+  </div>
+</div>
+
+<!-- ================= ADMIN MODAL ================= -->
+<div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-label="접수 관리">
+  <div class="modal-backdrop" data-modal-close="adminModal"></div>
+  <div class="modal-card admin-card">
+    <div class="modal-head">
+      <b>접수 관리 · 사장님 화면</b>
+      <button type="button" class="icon-x" data-modal-close="adminModal" aria-label="닫기">×</button>
+    </div>
+    <div class="modal-body" id="adminBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==========================================================================
+   1. PRESETS — 업종 템플릿 (가격·옵션·계산 로직)
+   ========================================================================== */
+function won(n) { return "₩" + Math.round(Number(n) || 0).toLocaleString("ko-KR"); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function roundTo(n, unit) { return Math.round(n / unit) * unit; }
+
+const PRESETS = {
+  interior: {
+    id: "interior", label: "인테리어", company: "솔로옵스 인테리어",
+    headline: "우리 집 리모델링, 30초 만에 견적 확인하세요.",
+    sub: "평수와 공사 범위, 자재 등급만 고르면 예상 비용과 공사 기간을 바로 계산해 드립니다.",
+    tags: ["무료 실측 상담", "계약금 30%", "하자보증 1년"],
+    qty: { label: "시공 면적", unit: "평", min: 10, max: 80, step: 1, "default": 32, rate: 850000, rateNote: "평당 기본 공사비 ₩850,000" },
+    singles: [
+      { id: "scope", label: "공사 범위", options: [
+        { id: "all", label: "전체 올수리", note: "주방·욕실·도배·바닥·전기", mult: 1.0 },
+        { id: "kb", label: "주방 + 욕실", note: "부분 리모델링", mult: 0.58 },
+        { id: "wall", label: "도배 · 장판", note: "빠른 부분 시공", mult: 0.30 }
+      ]},
+      { id: "grade", label: "자재 등급", options: [
+        { id: "basic", label: "기본", note: "국산 실속 자재", mult: 0.9 },
+        { id: "premium", label: "프리미엄", note: "수입·국산 혼합", mult: 1.0, "default": true },
+        { id: "lux", label: "하이엔드", note: "수입 명품 자재", mult: 1.28 }
+      ]}
+    ],
+    multis: [
+      { id: "demo", label: "철거 · 폐기물 처리", price: 1200000, note: "폐기물 운반 포함" },
+      { id: "elec", label: "전기 증설", price: 1800000, note: "분전함·콘센트 추가" },
+      { id: "light", label: "조명 교체", price: 900000, note: "간접등·스포트" },
+      { id: "storage", label: "붙박이 수납장", price: 2400000, note: "신발장·드레스룸" },
+      { id: "bath", label: "욕실 특수 방수", price: 1100000, note: "2중 방수 + 배수 보강" }
+    ],
+    totalLabel: "예상 견적 (VAT 포함)",
+    note: "결제 없이 30초 · 부담 없이 상담받으세요.",
+    spread: 0.06,
+    calc(inp) {
+      const q = inp.qty;
+      const sc = this.singles[0].options.find((o) => o.id === inp.single.scope);
+      const gr = this.singles[1].options.find((o) => o.id === inp.single.grade);
+      const per = roundTo(this.qty.rate * sc.mult * gr.mult, 1000);
+      const base = per * q;
+      const lines = [{ name: "기본 공사비", detail: q + "평 × 평당 " + won(per) + " (" + sc.label + " · " + gr.label + ")", qty: q + "평", unit: per, amount: base }];
+      this.multis.forEach((m) => { if (inp.multi[m.id]) lines.push({ name: m.label, detail: m.note || "", qty: "1식", unit: m.price, amount: m.price }); });
+      const subtotal = lines.reduce((s, l) => s + l.amount, 0);
+      let duration, crew;
+      if (sc.id === "all") { duration = q <= 22 ? "약 4주" : q <= 36 ? "약 5~6주" : q <= 50 ? "약 7주" : "약 8~10주"; crew = "3~4인"; }
+      else if (sc.id === "kb") { duration = q <= 30 ? "약 2~3주" : "약 3~4주"; crew = "2~3인"; }
+      else { duration = q <= 30 ? "약 3~5일" : "약 5~7일"; crew = "2인"; }
+      return { lines: lines, subtotal: subtotal, duration: duration, crew: crew };
+    },
+    terms: ["계약금 30% (착수 시) / 잔금 70% (준공 후)", "공사 기간은 현장 실측 후 ±1주 조정될 수 있습니다.", "하자보증 1년 · 자재 변경 시 견적이 변동됩니다."]
+  },
+
+  cleaning: {
+    id: "cleaning", label: "입주·이사 청소", company: "솔로옵스 클린",
+    headline: "입주 청소 견적, 평수만 알면 바로 나옵니다.",
+    sub: "청소 종류와 오염도, 추가 항목을 선택하면 소요 시간과 인원까지 자동으로 계산됩니다.",
+    tags: ["전문 장비·약품", "당일 예약 가능", "만족도 보장"],
+    qty: { label: "청소 면적", unit: "평", min: 15, max: 70, step: 1, "default": 28, rate: 14000, rateNote: "평당 ₩14,000 · 최소 15평" },
+    singles: [
+      { id: "type", label: "청소 유형", options: [
+        { id: "movein", label: "입주 청소", note: "새집 · 공사 먼지 제거", mult: 1.0 },
+        { id: "moveout", label: "이사 청소", note: "짐을 뺀 뒤 전체 청소", mult: 1.12 },
+        { id: "living", label: "거주 청소", note: "생활 중 부분·정기", mult: 0.78 }
+      ]},
+      { id: "level", label: "오염도", options: [
+        { id: "normal", label: "기본", note: "일반적인 오염", mult: 1.0 },
+        { id: "special", label: "특수", note: "반려동물 · 심한 오염", mult: 1.25 }
+      ]}
+    ],
+    multis: [
+      { id: "ac", label: "에어컨 분해 청소", price: 120000, note: "벽걸이 1대 기준" },
+      { id: "sash", label: "새시 · 창틀 집중", price: 90000, note: "창틀·유리 포함" },
+      { id: "balcony", label: "베란다 확장 청소", price: 80000, note: "1곳 기준" },
+      { id: "mold", label: "곰팡이 제거", price: 150000, note: "욕실·벽면 약품 처리" },
+      { id: "fridge", label: "냉장고 내부", price: 70000, note: "1대 기준" }
+    ],
+    totalLabel: "예상 견적 (VAT 포함)",
+    note: "결제 없이 30초 · 당일 예약도 가능합니다.",
+    spread: 0.05,
+    calc(inp) {
+      const q = inp.qty;
+      const ty = this.singles[0].options.find((o) => o.id === inp.single.type);
+      const lv = this.singles[1].options.find((o) => o.id === inp.single.level);
+      const per = Math.round(this.qty.rate * ty.mult * lv.mult);
+      let base = per * q;
+      if (base < 280000) base = 280000;
+      const lines = [{ name: "기본 청소비", detail: q + "평 × 평당 " + won(per) + " (" + ty.label + " · " + lv.label + ")", qty: q + "평", unit: per, amount: base }];
+      this.multis.forEach((m) => { if (inp.multi[m.id]) lines.push({ name: m.label, detail: m.note || "", qty: "1식", unit: m.price, amount: m.price }); });
+      const subtotal = lines.reduce((s, l) => s + l.amount, 0);
+      const hours = Math.max(2, Math.round(q / 9) + 2 + (lv.id === "special" ? 1 : 0));
+      const crew = q <= 25 ? "2명" : q <= 45 ? "3명" : "4명";
+      return { lines: lines, subtotal: subtotal, duration: "약 " + hours + "시간", crew: crew };
+    },
+    terms: ["예약금 20% (계좌 입금) / 잔금 당일 결제", "작업 시간은 현장 오염도에 따라 ±1시간 차이날 수 있습니다.", "청소 후 24시간 이내 미흡한 부분은 1회 무상 재방문합니다."]
+  },
+
+  repair: {
+    id: "repair", label: "수리 · 설비", company: "솔로옵스 수리",
+    headline: "고장 난 곳, 방문 전에 예상 비용부터 확인하세요.",
+    sub: "작업 종류와 예상 소요 시간을 고르면 출장비·인건비·부품비를 투명하게 안내해 드립니다.",
+    tags: ["당일 방문", "출장비 포함", "부품 실비"],
+    qty: { label: "예상 작업 시간", unit: "시간", min: 1, max: 8, step: 1, "default": 2, rate: 55000, rateNote: "시간당 인건비 ₩55,000 · 출장비 별도" },
+    singles: [
+      { id: "urgency", label: "방문 유형", options: [
+        { id: "normal", label: "예약 방문", note: "평일 09~18시", mult: 1.0 },
+        { id: "day", label: "당일 긴급", note: "2시간 내 방문", mult: 1.3 },
+        { id: "night", label: "야간 · 주말", note: "18시 이후 · 토일", mult: 1.5 }
+      ]},
+      { id: "job", label: "대표 작업", options: [
+        { id: "leak", label: "누수 · 배관", note: "수도꼭지·배관 보수", price: 180000 },
+        { id: "electric", label: "전기 · 차단기", note: "차단기·콘센트·배선", price: 150000 },
+        { id: "appliance", label: "가전 설치 · 이전", note: "에어컨·세탁기 등", price: 120000 },
+        { id: "door", label: "도어락 · 문 수리", note: "문·잠금장치", price: 110000 },
+        { id: "wall", label: "도배 · 벽면 보수", note: "부분 보수", price: 200000 },
+        { id: "other", label: "기타 (상담)", note: "방문 후 견적", price: 0 }
+      ]}
+    ],
+    multis: [
+      { id: "parts", label: "부품 · 자재 (예상)", price: 100000, note: "실비 정산 · 잔액 환불" },
+      { id: "disinfect", label: "소독 · 방역", price: 80000, note: "누수 후 곰팡이 예방" },
+      { id: "inspect", label: "정기 점검", price: 60000, note: "추가 1곳 점검" }
+    ],
+    totalLabel: "예상 견적 (VAT 포함)",
+    note: "방문 전 예상 비용 안내 · 추가 비용은 사전 동의 후 진행합니다.",
+    spread: 0.08,
+    calc(inp) {
+      const q = inp.qty;
+      const ur = this.singles[0].options.find((o) => o.id === inp.single.urgency);
+      const job = this.singles[1].options.find((o) => o.id === inp.single.job);
+      const callout = 60000;
+      const labor = q * this.qty.rate;
+      const lines = [
+        { name: "출장비", detail: "방문 기본", qty: "1식", unit: callout, amount: callout },
+        { name: "인건비", detail: q + "시간 × 시간당 " + won(this.qty.rate), qty: q + "시간", unit: this.qty.rate, amount: labor }
+      ];
+      if (job.price) lines.push({ name: "작업비 · " + job.label, detail: job.note || "", qty: "1식", unit: job.price, amount: job.price });
+      const core = callout + labor + job.price;
+      const surcharge = roundTo(core * (ur.mult - 1), 1000);
+      if (surcharge > 0) lines.push({ name: ur.label + " 할증", detail: "기본 비용 × " + ur.mult, qty: "1식", unit: surcharge, amount: surcharge });
+      this.multis.forEach((m) => { if (inp.multi[m.id]) lines.push({ name: m.label, detail: m.note || "", qty: "1식", unit: m.price, amount: m.price }); });
+      const subtotal = lines.reduce((s, l) => s + l.amount, 0);
+      return { lines: lines, subtotal: subtotal, duration: "약 " + Math.max(1, Math.round(q * 0.8)) + "시간 작업", crew: "1~2인" };
+    },
+    terms: ["현장 작업 완료 후 카드·현금 결제", "부품·자재는 실비로 정산하며 잔액은 환불됩니다.", "작업 후 7일 이내 동일 증상 재발 시 무상 재방문합니다."]
+  },
+
+  mobility: {
+    id: "mobility", label: "모빌리티 (바이크 B2B)", company: "솔로옵스 모빌리티",
+    headline: "B2B 바이크 리스·렌탈, 대수와 기간만 넣으면 월 비용이 나옵니다.",
+    sub: "배달 지사·물류 파트너를 위한 단체 바이크 렌탈 견적. 플랜과 기간에 따라 월 렌탈료가 자동 계산됩니다.",
+    tags: ["검증된 지사 협력", "정비·보험 플랜", "월 단위 청구"],
+    qty: { label: "렌탈 대수", unit: "대", min: 1, max: 50, step: 1, "default": 10, rate: 390000, rateNote: "대당 월 기본 ₩390,000" },
+    singles: [
+      { id: "plan", label: "플랜", options: [
+        { id: "basic", label: "일반 플랜", note: "차량 제공 · 기본 정비", mult: 1.0 },
+        { id: "care", label: "풀케어", note: "정비 + 보험 + 타이어", mult: 1.22 },
+        { id: "premium", label: "비즈니스", note: "풀케어 + 대차 + 우천 키트", mult: 1.34 }
+      ]},
+      { id: "term", label: "계약 기간", options: [
+        { id: "m3", label: "3개월", note: "단기", mult: 1.06, months: 3 },
+        { id: "m6", label: "6개월", note: "기본", mult: 1.0, months: 6, "default": true },
+        { id: "m12", label: "12개월", note: "인기", mult: 0.94, months: 12 },
+        { id: "m24", label: "24개월", note: "최저가", mult: 0.88, months: 24 }
+      ]}
+    ],
+    multis: [
+      { id: "bag", label: "배달 가방", monthly: 15000, note: "대당 월" },
+      { id: "mount", label: "거치대", monthly: 9000, note: "대당 월" },
+      { id: "rain", label: "우천 세트", monthly: 12000, note: "대당 월" },
+      { id: "helmet", label: "헬멧", monthly: 8000, note: "대당 월" }
+    ],
+    totalLabel: "계약 총액 (VAT 포함)",
+    note: "월 렌탈료는 매월 청구됩니다 · 보증금은 대당 ₩100,000 (계약 종료 시 반환).",
+    spread: 0.03,
+    calc(inp) {
+      const q = inp.qty;
+      const plan = this.singles[0].options.find((o) => o.id === inp.single.plan);
+      const term = this.singles[1].options.find((o) => o.id === inp.single.term);
+      const perMonthPerUnit = roundTo(this.qty.rate * plan.mult * term.mult, 1000);
+      const monthlyBase = perMonthPerUnit * q;
+      const lines = [{ name: "월 렌탈료 × " + term.months + "개월", detail: q + "대 × 대당 월 " + won(perMonthPerUnit) + " (" + plan.label + " · " + term.label + ") · 월 청구 " + won(monthlyBase), qty: term.months + "개월", unit: monthlyBase, amount: monthlyBase * term.months }];
+      let extraMonthly = 0;
+      this.multis.forEach((m) => {
+        if (inp.multi[m.id]) {
+          const amt = m.monthly * q;
+          extraMonthly += amt;
+          lines.push({ name: m.label + " × " + term.months + "개월", detail: q + "대 × 대당 월 " + won(m.monthly) + " · 월 청구 " + won(amt), qty: term.months + "개월", unit: amt, amount: amt * term.months });
+        }
+      });
+      const monthlyTotal = monthlyBase + extraMonthly;
+      const total = monthlyTotal * term.months;
+      return { lines: lines, subtotal: total, duration: term.months + "개월", crew: q + "대 공급", extra: { monthly: monthlyTotal, months: term.months, deposit: q * 100000 } };
+    },
+    terms: ["보증금 대당 ₩100,000 (계약 종료 시 차량 반환 후 환급)", "월 렌탈료는 매월 지정일에 자동 청구됩니다.", "사고·분실 시 플랜별 면책 한도가 적용됩니다."]
+  },
+
+  agency: {
+    id: "agency", label: "마케팅 에이전시", company: "솔로옵스 마케팅",
+    headline: "월 마케팅 비용, 기간과 패키지만 고르면 끝.",
+    sub: "운영 기간과 패키지, 추가 제작물을 선택하면 월 운영비와 총 계약 금액을 바로 보여드립니다.",
+    tags: ["전담 매니저", "월간 리포트", "광고비 별도"],
+    qty: { label: "운영 기간", unit: "개월", min: 1, max: 12, step: 1, "default": 3, rate: 1200000, rateNote: "월 기본 운영비 ₩1,200,000" },
+    singles: [
+      { id: "pack", label: "패키지", options: [
+        { id: "basic", label: "콘텐츠 기본", note: "월 콘텐츠 8편 + 관리", mult: 1.0 },
+        { id: "growth", label: "퍼포먼스 그로스", note: "콘텐츠 12편 + 광고 운영", mult: 1.55 },
+        { id: "full", label: "풀 퍼널", note: "콘텐츠 + 광고 + CRM 육성", mult: 2.3 }
+      ]}
+    ],
+    multis: [
+      { id: "brand", label: "브랜드 가이드", price: 1500000, note: "로고·컬러·톤앤매너" },
+      { id: "landing", label: "랜딩페이지 제작", price: 1200000, note: "전환 최적화 1페이지" },
+      { id: "video", label: "숏폼 영상 8편", price: 900000, note: "릴스·쇼츠·틱톡" },
+      { id: "crm", label: "CRM 세팅", price: 700000, note: "고객 관리 자동화" }
+    ],
+    totalLabel: "계약 총액 (VAT 포함)",
+    note: "광고 집행비는 별도이며, 월간 리포트를 제공합니다.",
+    spread: 0.05,
+    calc(inp) {
+      const q = inp.qty;
+      const pk = this.singles[0].options.find((o) => o.id === inp.single.pack);
+      const perMonth = roundTo(this.qty.rate * pk.mult, 10000);
+      const monthly = perMonth * q;
+      const lines = [{ name: "월 운영비", detail: q + "개월 × 월 " + won(perMonth) + " (" + pk.label + ")", qty: q + "개월", unit: perMonth, amount: monthly }];
+      this.multis.forEach((m) => { if (inp.multi[m.id]) lines.push({ name: m.label, detail: m.note || "", qty: "1식", unit: m.price, amount: m.price }); });
+      const subtotal = lines.reduce((s, l) => s + l.amount, 0);
+      return { lines: lines, subtotal: subtotal, duration: q + "개월", crew: "전담 1~2인", extra: { monthly: monthly, months: q } };
+    },
+    terms: ["계약금 50% (착수 시) / 잔금 50% (월별 또는 완료 시)", "광고 집행비(매체비)는 별도 청구됩니다.", "중도 해지 시 진행 월까지의 비용이 청구됩니다."]
+  }
+};
+
+/* ==========================================================================
+   2. STATE
+   ========================================================================== */
+const K = "solops.quoteos.v1";
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+const DEFAULT_COMPANY = {
+  name: "SOLOPS LAB", owner: "", phone: "", email: "",
+  regNo: "000-00-00000", address: "서울특별시 ○○구 ○○로 00, 2층"
+};
+
+function todayISO(offset) {
+  const d = new Date(); d.setDate(d.getDate() + (offset || 0));
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function yymmdd() { const d = new Date(); return String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0"); }
+function addDaysISO(iso, days) { const p = iso.split("-").map(Number); const d = new Date(p[0], p[1] - 1, p[2] + days); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function nowStamp() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function escAttr(s) { return esc(s).replace(/"/g, "&quot;"); }
+
+function defaultInputs(preset) {
+  const inp = { qty: preset.qty["default"], single: {}, multi: {} };
+  (preset.singles || []).forEach((g) => { const d = g.options.find((o) => o["default"]) || g.options[0]; inp.single[g.id] = d.id; });
+  return inp;
+}
+
+const state = {
+  presetId: "interior",
+  inputs: {},
+  company: clone(DEFAULT_COMPANY),
+  quotes: [],
+  bookings: [],
+  docQuote: null,
+  toastTimer: null
+};
+
+function seedBookings() {
+  const a = PRESETS.interior.calc(defaultInputs(PRESETS.interior));
+  const b = PRESETS.cleaning.calc(Object.assign(defaultInputs(PRESETS.cleaning), { single: { type: "movein", level: "normal" } }));
+  const mk = (preset, res, data) => {
+    const supply = res.subtotal; const vat = Math.round(supply * 0.1); const total = supply + vat;
+    return Object.assign({
+      id: "b" + Math.random().toString(36).slice(2, 8), no: data.no, status: "신규", createdAt: Date.now() - 3600 * 1000,
+      presetId: preset.id, presetLabel: preset.label,
+      quote: { total: total, monthly: res.extra && res.extra.monthly ? Math.round(res.extra.monthly * 1.1) : 0, duration: res.duration }
+    }, data);
+  };
+  state.bookings = [
+    mk(PRESETS.interior, a, { no: "001", name: "김민수", phone: "010-1234-5678", email: "", address: "서울 송파구 문정로 12", date: todayISO(2), time: "오후 1~3시", memo: "32평 아파트 전체 올수리 실측 요청드립니다.", status: "신규" }),
+    mk(PRESETS.cleaning, b, { no: "002", name: "박지영", phone: "010-9876-5432", email: "jiyoung@example.com", address: "서울 강동구 천호대로 88", date: todayISO(3), time: "오전 10~12시", memo: "이사 입주 청소, 28평, 반려견 1마리 있어요.", status: "연락완료" })
+  ];
+}
+
+function loadState() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) { saved = null; }
+  if (saved && typeof saved === "object") {
+    state.presetId = PRESETS[saved.presetId] ? saved.presetId : "interior";
+    state.inputs = saved.inputs && typeof saved.inputs === "object" ? saved.inputs : {};
+    state.company = Object.assign(clone(DEFAULT_COMPANY), saved.company || {});
+    state.quotes = Array.isArray(saved.quotes) ? saved.quotes : [];
+    state.bookings = Array.isArray(saved.bookings) ? saved.bookings : [];
+  }
+  Object.keys(PRESETS).forEach((id) => {
+    if (!state.inputs[id]) state.inputs[id] = defaultInputs(PRESETS[id]);
+    else {
+      const d = defaultInputs(PRESETS[id]);
+      const cur = state.inputs[id];
+      cur.qty = Math.min(PRESETS[id].qty.max, Math.max(PRESETS[id].qty.min, Number(cur.qty) || d.qty));
+      cur.single = Object.assign(d.single, cur.single || {});
+      cur.multi = cur.multi || {};
+      (PRESETS[id].singles || []).forEach((g) => { if (!g.options.some((o) => o.id === cur.single[g.id])) cur.single[g.id] = d.single[g.id]; });
+    }
+  });
+  if (!state.bookings.length && !state.quotes.length) seedBookings();
+}
+
+function saveState() {
+  try { localStorage.setItem(K, JSON.stringify({ presetId: state.presetId, inputs: state.inputs, company: state.company, quotes: state.quotes.slice(0, 60), bookings: state.bookings })); } catch (e) {}
+}
+
+function preset() { return PRESETS[state.presetId]; }
+function inp() { return state.inputs[state.presetId]; }
+
+function computeResult() {
+  const p = preset(); const res = p.calc(inp());
+  const supply = res.subtotal;
+  const vat = Math.round(supply * 0.1);
+  const total = supply + vat;
+  const low = Math.max(0, Math.round(total * (1 - p.spread) / 10000) * 10000);
+  const high = Math.round(total * (1 + p.spread) / 10000) * 10000;
+  let monthly = 0;
+  if (res.extra && res.extra.monthly) monthly = res.extra.monthly;
+  return Object.assign({}, res, { supply: supply, vat: vat, total: total, low: low, high: high, monthly: monthly });
+}
+
+/* ==========================================================================
+   3. RENDER — builder + summary
+   ========================================================================== */
+function renderPresetSelect() {
+  $("#presetSelect").innerHTML = Object.keys(PRESETS).map((id) => '<option value="' + id + '"' + (id === state.presetId ? " selected" : "") + ">" + esc(PRESETS[id].label) + "</option>").join("");
+}
+
+function renderHero() {
+  const p = preset();
+  $("#heroEyebrow").textContent = "무료 견적 계산기 · " + p.label;
+  $("#heroTitle").textContent = p.headline;
+  $("#heroSub").textContent = p.sub;
+  $("#heroTags").innerHTML = p.tags.map((t) => "<span class=\"hero-tag\">✓ " + esc(t) + "</span>").join("");
+}
+
+function renderQty() {
+  const p = preset(); const i = inp(); const q = p.qty;
+  $("#qtyTitle").textContent = q.label;
+  $("#qtyRateNote").textContent = q.rateNote;
+  $("#qtyVal").textContent = i.qty;
+  $("#qtyUnit").textContent = q.unit;
+  $("#qtyMinLbl").textContent = q.min + q.unit;
+  $("#qtyMaxLbl").textContent = q.max + q.unit;
+  const range = $("#qtyRange");
+  range.min = q.min; range.max = q.max; range.step = q.step; range.value = i.qty;
+  $("#qtyMinus").disabled = i.qty <= q.min;
+  $("#qtyPlus").disabled = i.qty >= q.max;
+}
+
+function optBadge(o) {
+  if (o.badge) return o.badge;
+  if (o.mult != null) { const pct = Math.round((o.mult - 1) * 100); return pct === 0 ? "기준" : (pct > 0 ? "+" + pct + "%" : pct + "%"); }
+  if (o.price) return "+" + won(o.price);
+  if (o.monthly) return "+" + won(o.monthly) + "/월";
+  return "";
+}
+
+function renderGroups() {
+  const p = preset(); const i = inp();
+  let html = ""; let n = 2;
+  (p.singles || []).forEach((g) => {
+    html += '<div class="panel" data-panel="' + esc(g.id) + '"><div class="panel-head"><span class="step-n">' + (n++) + "</span><h2>" + esc(g.label) + '</h2><span class="panel-hint">하나를 선택하세요</span></div><div class="opt-grid" role="radiogroup" aria-label="' + escAttr(g.label) + '">';
+    g.options.forEach((o) => {
+      const on = i.single[g.id] === o.id;
+      html += '<button type="button" class="opt-card' + (on ? " on" : "") + '" role="radio" aria-checked="' + on + '" data-single="' + esc(g.id) + '" data-opt="' + esc(o.id) + '">' +
+        '<span class="oc-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' +
+        '<div class="oc-top"><b>' + esc(o.label) + '</b></div>' +
+        '<span class="oc-note">' + esc(o.note || "") + "</span>" +
+        '<span class="oc-price">' + esc(optBadge(o)) + "</span></button>";
+    });
+    html += "</div></div>";
+  });
+  if ((p.multis || []).length) {
+    html += '<div class="panel" data-panel="multi"><div class="panel-head"><span class="step-n">' + (n++) + "</span><h2>추가 항목</h2><span class=\"panel-hint\">필요한 만큼 선택하세요</span></div><div class=\"opt-grid\">";
+    p.multis.forEach((m) => {
+      const on = !!i.multi[m.id];
+      const badge = m.price ? "+" + won(m.price) : ("+" + won(m.monthly) + "/월");
+      html += '<button type="button" class="opt-card multi' + (on ? " on" : "") + '" role="checkbox" aria-checked="' + on + '" data-multi="' + esc(m.id) + '">' +
+        '<span class="oc-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' +
+        '<div class="oc-top"><b>' + esc(m.label) + "</b></div>" +
+        '<span class="oc-note">' + esc(m.note || "") + "</span>" +
+        '<span class="oc-price">' + esc(badge) + "</span></button>";
+    });
+    html += "</div></div>";
+  }
+  $("#groups").innerHTML = html;
+}
+
+function renderSummary() {
+  const p = preset(); const r = computeResult();
+  $("#sumEyebrow").textContent = p.totalLabel;
+  $("#sumTotal").textContent = won(r.total);
+  $("#sumRange").textContent = "예상 범위 " + won(r.low) + " ~ " + won(r.high) + " · VAT 포함";
+  const sm = $("#sumMonthly");
+  if (r.monthly) {
+    sm.classList.remove("hide");
+    if (p.id === "mobility") sm.innerHTML = "<span>월 렌탈료 (VAT 포함)</span><b>" + won(Math.round(r.monthly * 1.1)) + " / 월</b>";
+    else sm.innerHTML = "<span>월 운영비 (VAT 포함)</span><b>" + won(Math.round(r.monthly * 1.1)) + " / 월</b>";
+  } else sm.classList.add("hide");
+
+  let lines = r.lines.map((l) => '<div class="sum-line"><span class="sl-name">' + esc(l.name) + (l.detail ? "<small>" + esc(l.detail) + "</small>" : "") + '</span><span class="sl-amt">' + won(l.amount) + "</span></div>").join("");
+  lines += '<div class="sum-line"><span class="sl-name">부가세 (10%)</span><span class="sl-amt">' + won(r.vat) + "</span></div>";
+  lines += '<div class="sum-line total"><span class="sl-name">' + esc(p.totalLabel) + '</span><span class="sl-amt">' + won(r.total) + "</span></div>";
+  $("#sumLines").innerHTML = lines;
+
+  let meta = '<span class="chip">예상 기간 <b>' + esc(r.duration) + "</b></span>";
+  if (r.crew) meta += '<span class="chip">' + (p.id === "mobility" ? "공급 " : p.id === "agency" ? "운영 " : "인원 ") + "<b>" + esc(r.crew) + "</b></span>";
+  if (r.extra && r.extra.deposit) meta += '<span class="chip">보증금 <b>' + won(r.extra.deposit) + "</b></span>";
+  meta += '<span class="chip">견적 유효 <b>14일</b></span>';
+  $("#sumMeta").innerHTML = meta;
+  $("#sumNote").textContent = p.note;
+
+  // mobile bar
+  $("#mTotalLabel").textContent = p.totalLabel;
+  $("#mTotal").textContent = won(r.total);
+}
+
+function renderAll() {
+  renderPresetSelect();
+  renderHero();
+  renderQty();
+  renderGroups();
+  renderSummary();
+  $("#docBtn").textContent = "견적서 발급 · 인쇄";
+  updateAdminCount();
+}
+
+function updateAdminCount() {
+  const active = state.bookings.filter((b) => b.status === "신규").length;
+  $("#adminCount").textContent = state.bookings.length;
+  $("#adminBtn").title = "신규 " + active + "건";
+}
+
+/* ==========================================================================
+   4. INPUT HANDLERS
+   ========================================================================== */
+function setQty(v) {
+  const q = preset().qty;
+  const val = Math.min(q.max, Math.max(q.min, Number(v) || q.min));
+  inp().qty = val;
+  saveState();
+  renderQty();
+  renderSummary();
+}
+function setSingle(groupId, optId) { inp().single[groupId] = optId; saveState(); renderGroups(); renderSummary(); }
+function toggleMulti(id) { inp().multi[id] = !inp().multi[id]; saveState(); renderGroups(); renderSummary(); }
+
+/* ==========================================================================
+   5. QUOTE DOCUMENT
+   ========================================================================== */
+function newQuoteNo() {
+  const seq = state.quotes.filter((q) => q.no.indexOf("Q-" + yymmdd()) === 0).length + 1;
+  return "Q-" + yymmdd() + "-" + String(seq).padStart(3, "0");
+}
+
+function openQuoteDoc() {
+  const p = preset(); const r = computeResult(); const c = state.company;
+  const qno = newQuoteNo();
+  const issued = todayISO(0); const valid = addDaysISO(issued, 14);
+  const quote = { no: qno, presetId: p.id, presetLabel: p.label, total: r.total, createdAt: Date.now() };
+  state.quotes.unshift(quote); state.quotes = state.quotes.slice(0, 60); saveState();
+  state.docQuote = { no: qno, issued: issued, valid: valid, res: r, preset: p };
+  renderDoc();
+  openModal("docModal");
+}
+
+function renderDoc() {
+  const d = state.docQuote; if (!d) return;
+  const p = d.preset; const r = d.res; const c = state.company;
+  const rows = r.lines.map((l) =>
+    '<tr><td class="nm">' + esc(l.name) + (l.detail ? '<span class="d-sub">' + esc(l.detail) + "</span>" : "") + '</td><td class="r">' + esc(l.qty) + '</td><td class="r">' + won(l.unit) + (l.unitNote ? ' <span style="font-weight:400;color:#6b7280">' + esc(l.unitNote) + "</span>" : "") + '</td><td class="r"><b>' + won(l.amount) + "</b></td></tr>"
+  ).join("");
+
+  let monthlyBox = "";
+  if (r.monthly) {
+    monthlyBox = '<div class="doc-box" style="margin-top:12px;background:#f1f2fa"><h3>' + (p.id === "mobility" ? "월 청구액 안내" : "월 운영비 안내") + '</h3><p><b>' + won(Math.round(r.monthly * 1.1)) + " / 월 (VAT 포함)</b> · " + (r.extra && r.extra.months ? r.extra.months + "개월" : "") + " 기준" + (r.extra && r.extra.deposit ? " · 보증금 " + won(r.extra.deposit) : "") + "</p></div>";
+  }
+  const terms = (p.terms || []).map((t) => "<li>" + esc(t) + "</li>").join("");
+
+  $("#docPaper").innerHTML =
+    '<div class="doc-top">' +
+      '<div class="doc-brand"><span class="db-mark"><svg viewBox="0 0 24 24" fill="#fff"><path d="M14.5 2L5 14h5.6L9.8 22 20 9.6h-5.9z"/></svg></span><div><b>' + esc(c.name) + '</b><small>' + esc(p.company) + " · " + esc(p.label) + "</small></div></div>" +
+      '<div class="doc-title"><h1>견적서</h1><span>QUOTATION</span></div>' +
+    "</div>" +
+    '<div class="doc-meta"><span><b>견적번호</b> ' + esc(d.no) + '</span><span><b>발급일</b> ' + esc(d.issued) + '</span><span><b>유효기간</b> ' + esc(d.valid) + '까지</span>' + (c.owner ? "<span><b>담당</b> " + esc(c.owner) + "</span>" : "") + "</div>" +
+    '<div class="doc-parties">' +
+      '<div class="doc-box"><h3>공급자 · Supplier</h3><p><b>' + esc(c.name) + "</b> (" + esc(p.company) + ")<br>" + [(c.owner ? "대표 " + esc(c.owner) : ""), (c.regNo ? "사업자등록번호 " + esc(c.regNo) : "")].filter(Boolean).join(" · ") + "<br>" + esc(c.address) + ([c.phone, c.email].filter(Boolean).length ? "<br>" + [c.phone, c.email].filter(Boolean).map(esc).join(" · ") : "") + "</p></div>" +
+      '<div class="doc-box"><h3>수신 · Client</h3><p><b>고객님 (상담 접수 시 기재)</b><br>연락처 · 방문 주소 · 희망 일정은 상담 접수 후 반영됩니다.<br>본 견적은 <b>' + esc(p.label) + "</b> 서비스 기준입니다.</p></div>" +
+    "</div>" +
+    '<table class="doc-table"><thead><tr><th>항목</th><th class="r">수량</th><th class="r">단가</th><th class="r">금액</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+    '<div class="doc-total-wrap"><div class="doc-totals">' +
+      '<div class="dt-row"><span>공급가액</span><span>' + won(r.supply) + "</span></div>" +
+      '<div class="dt-row"><span>부가세 (10%)</span><span>' + won(r.vat) + "</span></div>" +
+      '<div class="dt-row grand"><span>합계</span><span>' + won(r.total) + "</span></div>" +
+      '<div class="dt-row range"><span>예상 범위 (현장 실측 ±)</span><span>' + won(r.low) + " ~ " + won(r.high) + "</span></div>" +
+      '<div class="dt-row range" style="border-top:none;padding-top:0"><span>예상 기간</span><span>' + esc(r.duration) + (r.crew ? " · " + esc(r.crew) : "") + "</span></div>" +
+    "</div></div>" +
+    monthlyBox +
+    '<div class="doc-note"><div class="doc-box"><h3>결제 및 진행 조건</h3><ul>' + terms + "</ul></div>" +
+    '<div class="doc-box"><h3>유의사항</h3><ul><li>본 견적서는 ' + esc(d.issued) + " 기준이며 유효기간(" + esc(d.valid) + ") 내 계약 시 금액이 확정됩니다.</li><li>현장 상황·자재 수급에 따라 최종 금액이 조정될 수 있으며, 추가 비용은 사전 합의 후 진행합니다.</li><li>모든 금액은 부가세(VAT) 포함 기준으로 표시되어 있습니다.</li></ul></div></div>" +
+    '<div class="doc-foot">' + [c.name, c.address, c.phone, c.email].filter(Boolean).map(esc).join(" · ") + '<br><span class="doc-stamp">본 견적서는 SOLOPS Quote OS로 발급되었습니다 · ' + esc(d.no) + "</span></div>";
+}
+
+/* ==========================================================================
+   6. BOOKING MODAL
+   ========================================================================== */
+function openBooking() {
+  renderBookingForm();
+  openModal("bookModal");
+}
+
+function renderBookingForm() {
+  const p = preset(); const r = computeResult();
+  $("#bookHeadTitle").textContent = "상담 · 예약 접수";
+  const minDate = todayISO(0);
+  const defDate = todayISO(1);
+  const monthlyTxt = r.monthly ? " · 월 " + won(Math.round(r.monthly * 1.1)) : "";
+  $("#bookBody").innerHTML =
+    '<div class="bk-quote-strip"><div><small>선택하신 견적</small><b>' + won(r.total) + monthlyTxt + '</b><div style="font-size:11.5px;color:var(--text-3);margin-top:2px">' + esc(p.label) + " · 예상 기간 " + esc(r.duration) + '</div></div><span class="bq-tag">VAT 포함</span></div>' +
+    '<form id="bkForm" novalidate>' +
+      '<div class="form-grid">' +
+        '<div class="fld"><label for="bkName">성함 <em>*</em></label><input id="bkName" type="text" placeholder="홍길동" autocomplete="name"></div>' +
+        '<div class="fld"><label for="bkPhone">연락처 <em>*</em></label><input id="bkPhone" type="tel" placeholder="010-0000-0000" autocomplete="tel"></div>' +
+        '<div class="fld full"><label for="bkEmail">이메일 (선택)</label><input id="bkEmail" type="email" placeholder="name@example.com" autocomplete="email"></div>' +
+        '<div class="fld full"><label for="bkAddr">방문 · 시공 주소</label><input id="bkAddr" type="text" placeholder="서울시 송파구 ..."></div>' +
+        '<div class="fld"><label for="bkDate">희망 날짜 <em>*</em></label><input id="bkDate" type="date" min="' + minDate + '" value="' + defDate + '"></div>' +
+        '<div class="fld"><label for="bkTime">희망 시간대</label><select id="bkTime"><option>오전 10~12시</option><option>오후 1~3시</option><option>오후 3~5시</option><option>저녁 6~8시</option><option>시간 협의</option></select></div>' +
+        '<div class="fld full"><label for="bkMemo">문의 내용 (선택)</label><textarea id="bkMemo" placeholder="평수, 현장 상황, 요청사항 등을 적어주세요."></textarea></div>' +
+      "</div>" +
+      '<label class="consent"><input type="checkbox" id="bkConsent"><span>상담·예약 안내를 위해 입력하신 개인정보(성함·연락처·주소)를 수집·이용하는 것에 동의합니다. <em style="color:var(--text-3);font-style:normal">(상담 목적으로만 사용되며, 요청 시 즉시 삭제)</em></span></label>' +
+      '<div class="form-error" id="bkError" role="alert"></div>' +
+      '<div style="margin-top:16px"><button type="submit" class="btn btn-primary btn-lg" id="bkSubmit">상담 · 예약 신청하기</button></div>' +
+      '<p style="font-size:11.5px;color:var(--text-3);text-align:center;margin-top:10px">영업시간 내 접수 시 30분 이내에 연락드립니다. 결제는 없습니다.</p>' +
+    "</form>";
+}
+
+function submitBooking(e) {
+  if (e) e.preventDefault();
+  const name = $("#bkName").value.trim();
+  const phoneRaw = $("#bkPhone").value.trim();
+  const phone = phoneRaw.replace(/[^0-9]/g, "");
+  const email = $("#bkEmail").value.trim();
+  const addr = $("#bkAddr").value.trim();
+  const date = $("#bkDate").value;
+  const time = $("#bkTime").value;
+  const memo = $("#bkMemo").value.trim();
+  const consent = $("#bkConsent").checked;
+  const errEl = $("#bkError");
+  const errs = [];
+  if (!name) errs.push("성함을 입력해 주세요.");
+  if (!/^01[0-9]{8,9}$/.test(phone) && phone.length < 9) errs.push("연락처를 정확히 입력해 주세요. (예: 010-1234-5678)");
+  if (!date) errs.push("희망 날짜를 선택해 주세요.");
+  else if (date < todayISO(0)) errs.push("오늘 이후 날짜를 선택해 주세요.");
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.push("이메일 형식을 확인해 주세요.");
+  if (!consent) errs.push("개인정보 수집·이용 동의가 필요합니다.");
+  $$("#bkForm .fld").forEach((f) => f.classList.remove("err"));
+  if (errs.length) {
+    if (!name) $("#bkName").closest(".fld").classList.add("err");
+    if (phone.length < 9) $("#bkPhone").closest(".fld").classList.add("err");
+    if (!date) $("#bkDate").closest(".fld").classList.add("err");
+    errEl.textContent = errs.join(" ");
+    errEl.classList.add("show");
+    return;
+  }
+  const p = preset(); const r = computeResult();
+  const seq = state.bookings.filter((b) => String(b.no).length).length + 1;
+  const no = String(seq).padStart(3, "0");
+  const booking = {
+    id: "b" + Date.now(), no: no, status: "신규", createdAt: Date.now(),
+    name: name, phone: phoneRaw, email: email, address: addr, date: date, time: time, memo: memo,
+    presetId: p.id, presetLabel: p.label,
+    quote: { total: r.total, monthly: r.monthly ? Math.round(r.monthly * 1.1) : 0, duration: r.duration, lines: r.lines.map((l) => ({ name: l.name, amount: l.amount })) }
+  };
+  state.bookings.unshift(booking);
+  saveState();
+  updateAdminCount();
+  renderBookingSuccess(booking);
+  toast("예약·상담 신청이 접수되었습니다 · " + booking.presetLabel);
+}
+
+function renderBookingSuccess(b) {
+  $("#bookHeadTitle").textContent = "접수 완료";
+  const rows = b.quote.lines.slice(0, 4).map((l) => '<div class="rc-row"><span>' + esc(l.name) + "</span><span>" + won(l.amount) + "</span></div>").join("");
+  $("#bookBody").innerHTML =
+    '<div class="bk-success" id="bkSuccess">' +
+      '<div class="bk-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
+      "<h3>예약 · 상담 신청이 접수되었습니다</h3>" +
+      '<div class="bk-no" id="bkSuccessNo">BK-' + esc(yymmdd()) + "-" + esc(b.no) + "</div>" +
+      "<p>담당자가 영업시간(평일 09~18시) 내 <b>30분 이내</b>에<br>남겨주신 연락처로 연락드립니다.</p>" +
+      '<div class="bk-receipt">' +
+        '<div class="rc-row"><span>성함</span><span>' + esc(b.name) + "</span></div>" +
+        '<div class="rc-row"><span>연락처</span><span>' + esc(b.phone) + "</span></div>" +
+        '<div class="rc-row"><span>서비스</span><span>' + esc(b.presetLabel) + " · " + esc(b.quote.duration) + "</span></div>" +
+        '<div class="rc-row"><span>희망 일정</span><span>' + esc(b.date) + " " + esc(b.time) + "</span></div>" +
+        (b.address ? '<div class="rc-row"><span>주소</span><span>' + esc(b.address) + "</span></div>" : "") +
+        rows +
+        '<div class="rc-row"><span><b>예상 금액 (VAT 포함)</b></span><span><b>' + won(b.quote.total) + "</b></span></div>" +
+        (b.quote.monthly ? '<div class="rc-row"><span>월 청구액</span><span>' + won(b.quote.monthly) + " / 월</span></div>" : "") +
+      "</div>" +
+      '<div style="margin-top:16px;display:flex;gap:8px"><button type="button" class="btn btn-soft btn-lg" id="bkAnotherBtn">견적 다시 계산</button><button type="button" class="btn btn-primary btn-lg" data-modal-close="bookModal">닫기</button></div>' +
+    "</div>";
+}
+
+/* ==========================================================================
+   7. ADMIN
+   ========================================================================== */
+function openAdmin() {
+  renderAdmin();
+  openModal("adminModal");
+}
+
+const STATUSES = ["신규", "연락완료", "예약확정", "완료", "취소"];
+
+function renderAdmin() {
+  const bs = state.bookings;
+  const newCount = bs.filter((b) => b.status === "신규").length;
+  const confirmed = bs.filter((b) => b.status === "예약확정").length;
+  const totalAmount = bs.filter((b) => b.status !== "취소").reduce((s, b) => s + (b.quote ? b.quote.total : 0), 0);
+  const c = state.company;
+
+  let html = '<div class="kpis">' +
+    '<div class="kpi"><small>전체 접수</small><b>' + bs.length + "건</b></div>" +
+    '<div class="kpi"><small>신규 (연락 대기)</small><b style="color:var(--warn)">' + newCount + "건</b></div>" +
+    '<div class="kpi"><small>예약 확정</small><b style="color:var(--good)">' + confirmed + "건</b></div>" +
+    '<div class="kpi"><small>접수 견적 합계</small><b>' + won(totalAmount) + "</b></div>" +
+    "</div>";
+
+  html += '<div class="adm-sec"><h3>예약 · 상담 접수 <span class="adm-count">' + bs.length + '건</span></h3><div id="adminBookings">';
+  if (!bs.length) html += '<div class="adm-empty">아직 접수된 예약이 없습니다. 고객이 상담·예약을 신청하면 여기에 표시됩니다.</div>';
+  bs.forEach((b) => {
+    const opts = STATUSES.map((s) => '<option' + (s === b.status ? " selected" : "") + ">" + s + "</option>").join("");
+    html += '<div class="adm-row" data-bid="' + esc(b.id) + '">' +
+      '<div class="ar-top"><span class="ar-no">BK-' + esc(yymmdd()) + "-" + esc(b.no) + '</span><span class="ar-name">' + esc(b.name) + '</span><span class="ar-tag">' + esc(b.presetLabel) + '</span><span class="ar-status"><select data-status="' + esc(b.id) + '" aria-label="상태 변경">' + opts + "</select></span></div>" +
+      '<div class="ar-meta"><span>📞 <b>' + esc(b.phone) + "</b></span>" + (b.email ? "<span>✉ " + esc(b.email) + "</span>" : "") + "<span>📅 <b>" + esc(b.date) + " " + esc(b.time) + "</b></span>" + (b.address ? "<span>📍 " + esc(b.address) + "</span>" : "") + "<span>💰 <b>" + won(b.quote ? b.quote.total : 0) + "</b>" + (b.quote && b.quote.monthly ? " · 월 " + won(b.quote.monthly) : "") + "</span><span>접수 " + nowStampFrom(b.createdAt) + "</span></div>" +
+      (b.memo ? '<div class="ar-memo">“' + esc(b.memo) + "”</div>" : "") +
+      "</div>";
+  });
+  html += '</div><div class="adm-tools"><button type="button" class="btn btn-soft btn-sm" id="adminCsv">접수 내역 CSV 내보내기</button><button type="button" class="btn btn-soft btn-sm" id="adminReset">데모 데이터 초기화</button></div></div>';
+
+  html += '<div class="adm-sec"><h3>견적 발급 이력 <span class="adm-count">' + state.quotes.length + '건</span></h3>';
+  if (!state.quotes.length) html += '<div class="adm-empty">발급된 견적서가 아직 없습니다.</div>';
+  else html += state.quotes.slice(0, 8).map((q) => '<div class="adm-row" style="padding:10px 14px"><div class="ar-top" style="gap:10px"><span class="ar-no">' + esc(q.no) + '</span><span class="ar-tag">' + esc(q.presetLabel) + '</span><span style="margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums">' + won(q.total) + '</span><span style="font-size:11px;color:var(--text-3)">' + nowStampFrom(q.createdAt) + "</span></div></div>").join("");
+  html += "</div>";
+
+  html += '<div class="adm-sec"><h3>브랜드 · 견적서 정보</h3><div class="brand-grid">' +
+    '<div class="fld"><label for="coName">상호명</label><input id="coName" type="text" value="' + escAttr(c.name) + '"></div>' +
+    '<div class="fld"><label for="coOwner">대표자</label><input id="coOwner" type="text" value="' + escAttr(c.owner) + '"></div>' +
+    '<div class="fld"><label for="coPhone">전화번호</label><input id="coPhone" type="text" value="' + escAttr(c.phone) + '"></div>' +
+    '<div class="fld"><label for="coEmail">이메일</label><input id="coEmail" type="text" value="' + escAttr(c.email) + '"></div>' +
+    '<div class="fld"><label for="coReg">사업자등록번호</label><input id="coReg" type="text" value="' + escAttr(c.regNo) + '"></div>' +
+    '<div class="fld"><label for="coAddr">주소</label><input id="coAddr" type="text" value="' + escAttr(c.address) + '"></div>' +
+    '</div><div class="adm-tools"><button type="button" class="btn btn-primary btn-sm" id="coSave">브랜드 정보 저장</button></div></div>';
+
+  $("#adminBody").innerHTML = html;
+}
+
+function nowStampFrom(ts) { const d = new Date(ts); return String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+
+function saveBrand() {
+  state.company.name = $("#coName").value.trim() || state.company.name;
+  state.company.owner = $("#coOwner").value.trim() || state.company.owner;
+  state.company.phone = $("#coPhone").value.trim();
+  state.company.email = $("#coEmail").value.trim();
+  state.company.regNo = $("#coReg").value.trim();
+  state.company.address = $("#coAddr").value.trim();
+  saveState();
+  toast("브랜드 정보가 저장되었습니다. 새 견적서에 반영됩니다.");
+}
+
+function exportCsv() {
+  const head = ["접수번호", "상태", "성명", "연락처", "이메일", "업종", "희망일", "시간대", "주소", "예상금액", "월청구액", "문의내용", "접수일시"];
+  const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const rows = state.bookings.map((b) => ["BK-" + yymmdd() + "-" + b.no, b.status, b.name, b.phone, b.email || "", b.presetLabel, b.date, b.time, b.address || "", b.quote ? b.quote.total : 0, b.quote ? b.quote.monthly || 0 : 0, b.memo || "", nowStampFrom(b.createdAt)].map(q).join(","));
+  const csv = "\ufeff" + head.map(q).join(",") + "\n" + rows.join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "solops_bookings_" + todayISO(0) + ".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast("접수 내역 CSV를 내려받았습니다.");
+}
+
+/* ==========================================================================
+   8. MODAL & TOAST
+   ========================================================================== */
+function openModal(id) {
+  $$(".modal.open").forEach((m) => m.classList.remove("open"));
+  const el = document.getElementById(id);
+  if (el) el.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeModal(id) {
+  const el = id ? document.getElementById(id) : null;
+  if (el) el.classList.remove("open");
+  else $$(".modal.open").forEach((m) => m.classList.remove("open"));
+  if (!$$(".modal.open").length) document.body.style.overflow = "";
+}
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+/* ==========================================================================
+   9. EVENTS & INIT
+   ========================================================================== */
+function bindEvents() {
+  $("#presetSelect").addEventListener("change", (e) => {
+    state.presetId = e.target.value;
+    saveState();
+    renderAll();
+  });
+  $("#qtyRange").addEventListener("input", (e) => setQty(e.target.value));
+  $("#qtyMinus").addEventListener("click", () => setQty(inp().qty - preset().qty.step));
+  $("#qtyPlus").addEventListener("click", () => setQty(inp().qty + preset().qty.step));
+
+  $("#groups").addEventListener("click", (e) => {
+    const single = e.target.closest("[data-single]");
+    if (single) { setSingle(single.dataset.single, single.dataset.opt); return; }
+    const multi = e.target.closest("[data-multi]");
+    if (multi) toggleMulti(multi.dataset.multi);
+  });
+
+  $("#docBtn").addEventListener("click", openQuoteDoc);
+  $("#mDocBtn").addEventListener("click", openQuoteDoc);
+  $("#bookBtn").addEventListener("click", openBooking);
+  $("#mBookBtn").addEventListener("click", openBooking);
+  $("#docPrintBtn").addEventListener("click", () => window.print());
+  $("#adminBtn").addEventListener("click", openAdmin);
+
+  // modal close (backdrop, x buttons, data-modal-close)
+  document.addEventListener("click", (e) => {
+    const closer = e.target.closest("[data-modal-close]");
+    if (closer) closeModal(closer.dataset.modalClose);
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+  // booking form submit (delegated — form is rendered dynamically)
+  $("#bookBody").addEventListener("submit", submitBooking);
+  $("#bookBody").addEventListener("click", (e) => {
+    if (e.target.closest("#bkAnotherBtn")) closeModal("bookModal");
+  });
+
+  // admin dynamic events
+  $("#adminBody").addEventListener("change", (e) => {
+    const sel = e.target.closest("select[data-status]");
+    if (!sel) return;
+    const b = state.bookings.find((x) => x.id === sel.dataset.status);
+    if (!b) return;
+    b.status = sel.value;
+    saveState();
+    updateAdminCount();
+    toast(b.name + " 님 상태를 ‘" + b.status + "’으로 변경했습니다.");
+  });
+  $("#adminBody").addEventListener("click", (e) => {
+    if (e.target.closest("#adminCsv")) { exportCsv(); return; }
+    if (e.target.closest("#coSave")) { saveBrand(); return; }
+    if (e.target.closest("#adminReset")) {
+      try { localStorage.removeItem(K); } catch (err) {}
+      location.reload();
+    }
+  });
+}
+
+function init() {
+  loadState();
+  renderAll();
+  bindEvents();
+}
+init();
+</script>
+</body>
+</html>
