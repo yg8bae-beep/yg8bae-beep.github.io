@@ -1,4 +1,4 @@
-/* 맥시멈라이더 (MAXIMUM RIDER) v4.0.5 — 라이더 슈퍼앱 메인 (딥 블랙+골드 · 개발·운영 MXM Systems)
+/* 맥시멈라이더 (MAXIMUM RIDER) v4.0.6 — 라이더 슈퍼앱 메인 (딥 블랙+골드 · 개발·운영 MXM Systems)
  * 실시간 위치(주행/도보/대기 상태+속도) · 채팅·무전 · 음성방 · 핀 · 화장실 10인 교차인증 · 주행 분석
  * + v3 14대 풀옵션: 알림 운행 장부 · 플로팅 상태창 · 영업일(06:00) · 롱프레스 종료 · 건물 팁 투표 ·
  *   친구 비교 · 내기·미니게임 · 밥 약속 · SOS · 정비 주기 · 증거 타임라인·워터마크 ·
@@ -12,6 +12,8 @@
  * + v4.0.5: 실기기 핫픽스 — OSM 무키 다크 지도(롤스로이스 톤) · 백그라운드 위치 3단계 안내 · 하단 4등분 균등 정렬 ·
  *   채팅창 펼침 세로 확장 · 일반 전화 통화 자동 일시정지/방 알림/자동 복귀 · 전국 공용 화장실 DB ·
  *   롤스로이스급 시그니처 사운드(sound.js) · 운행 시작/종료 연동 플로팅 위젯 자동 ON/OFF
+ * + v4.0.6: 구버전 캐시 영구 초기화 핫픽스 — SW Network-First(최신 JS·CSS·HTML 우선, 오프라인 폴백) ·
+ *   SW 등록 updateViaCache:"none" + 즉시 update() · Android 앱 업데이트 첫 실행 시 WebView 캐시·SW 저장소 자동 삭제
  */
 import {
   $, $$, esc, uid, clamp, fmtInt, fmtWon, fmtKm, fmtClock, fmtAgo, fmtTime, fmtDistM,
@@ -194,7 +196,7 @@ const LS = {
   partnerInquiries: "rider_partner_inquiries_v1",
   bikeVotes: "rider_bike_votes_v1",
 };
-const APP_VERSION = "4.0.5";
+const APP_VERSION = "4.0.6";
 /* v4.0.5 어뷰징 방지: 화장실·현장 팁·안전 제보 교차인증 정식 인정 기준 = 다른 라이더 10명 이상
  *  · 지인 담합·허위 제보는 적발/다수 '아님' 신고 시 적립 혜택·인정 전액 환수 */
 const CROSS_VERIFY_NEED = 10;
@@ -843,7 +845,10 @@ async function startApp() {
 
 function registerServiceWorker() {
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    // v4.0.6: SW 스크립트의 HTTP 캐시를 무력화(updateViaCache:"none") + 즉시 update() → 구버전 캐시 잔존 차단
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+      .then((reg) => { try { reg.update(); } catch (e) { /* ignore */ } })
+      .catch(() => {});
   }
 }
 
