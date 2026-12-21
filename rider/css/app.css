@@ -24,8 +24,8 @@
   --muted: #5B5F66;
   --dim: #8A8D93;
 
-  --gold: #E5B935;
-  --gold-2: #F2CE5E;
+  --gold: #F5B82E;
+  --gold-2: #FFD166;
   --on-gold: #0F1114;
   --gold-soft: #FBF2D5;
   --gold-ink: #4A3800;
@@ -63,9 +63,9 @@
 }
 html[data-theme="dark"] {
   /* 다크(기본) — MAXIMUM MOBILITY 공식 블랙 #0F1114 + 골드 #E5B935 */
-  --bg: #0F1114;
+  --bg: #0D0F12;
   --bg-2: #0B0D10;
-  --surface: #171A1F;
+  --surface: #15181D;
   --surface-2: #1E2228;
   --surface-3: #272C34;
   --line: #2A2F37;
@@ -74,8 +74,8 @@ html[data-theme="dark"] {
   --muted: #A8ABB2;
   --dim: #777B83;
 
-  --gold: #E5B935;
-  --gold-2: #F2CE5E;
+  --gold: #F5B82E;
+  --gold-2: #FFD166;
   --on-gold: #0F1114;
   --gold-soft: rgba(229, 185, 53, .14);
   --gold-ink: #F3DB8F;
@@ -694,9 +694,25 @@ html[data-theme="dark"] #onboarding { background: linear-gradient(165deg, #0F111
 .sos-banner .sb-close { width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, .22); color: #fff; font-size: 12px; flex: 0 0 auto; display: grid; place-items: center; }
 
 /* 지도 상단 칩 */
-.map-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.map-chips { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+.map-chips::-webkit-scrollbar { display: none; }
+.map-chips > .mchip { flex: 0 0 auto; }
 .mchip { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: 13px; background: rgba(255, 255, 255, .94); color: var(--muted); font-size: 10.5px; font-weight: 800; box-shadow: var(--shadow); white-space: nowrap; }
 html[data-theme="dark"] .mchip { background: rgba(23, 27, 33, .94); }
+/* v4.0.1 지도 자동 비율 맞춤(fitBounds) 상태 칩 · 수동 모드 복귀 버튼 */
+button.mchip.fit-chip { border: 1px solid var(--gold); font-family: inherit; cursor: pointer; color: var(--gold); }
+html[data-theme="dark"] button.mchip.fit-chip { background: rgba(23, 27, 33, .94); }
+button.mchip.fit-chip.on { background: var(--gold); color: var(--on-gold); }
+button.mchip.fit-chip.manual { background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: var(--on-gold); animation: pulseGold 1.6s infinite; }
+.fab.fab-me-manual { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 0 2px rgba(229, 185, 53, .35), var(--shadow-2); }
+/* v4.0.1 드림라이더식 배달 수익 플랫폼 요약 */
+.ps-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ps-head .ps-lbl { font-size: 12px; font-weight: 800; color: var(--muted); }
+.ps-head .ps-total { font-size: 18px; font-weight: 900; color: var(--gold); letter-spacing: -.02em; }
+.ps-head .ps-sub { font-size: 11px; font-weight: 700; color: var(--muted); margin-left: auto; }
+.ps-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ps-chip { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); font-size: 11.5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.ps-chip b { color: var(--gold); font-weight: 900; }
 
 /* 14. 친구 핀 위 상태 배지 + 실시간 속도 */
 .mk-friend-wrap { width: 176px; display: flex; flex-direction: column; align-items: center; }
@@ -715,7 +731,7 @@ html[data-theme="dark"] .mchip { background: rgba(23, 27, 33, .94); }
 .mk-tip { width: 30px; height: 30px; border-radius: 10px; background: #F59E0B; display: grid; place-items: center; font-size: 15px; border: 2.5px solid #fff; box-shadow: 0 3px 8px rgba(15, 23, 42, .3); }
 .mk-tip-name { margin-top: 2px; font-size: 9.5px; font-weight: 800; background: rgba(15, 23, 42, .82); color: #fff; padding: 1px 5px; border-radius: 7px; white-space: nowrap; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
 
-/* 가계부 영업일 이동 + 입금 예정 */
+/* 가계부 영업일 이동 */
 .biz-nav { display: flex; align-items: center; gap: 6px; }
 .biz-nav-mid { flex: 1; text-align: center; min-width: 0; }
 .biz-nav-title { font-size: 13.5px; font-weight: 900; }
@@ -1048,3 +1064,190 @@ html[data-theme="dark"] .rest-geo-bar { background: var(--surface); }
 
 /* 통화 바가 떠 있을 때 토스트가 통화 바를 가리지 않도록 위로 올림 */
 html.call-open #toast-root { bottom: calc(var(--tabbar-h) + var(--safe-b) + var(--nl-inset) + 190px); }
+
+
+/* ══════════ v4.0.1: 단속 경광 반짝임 · 실시간 경찰 단속 핀 · 주유소/BSS · 배달판 가계부 ══════════ */
+.alert-flash { position: fixed; inset: 0; z-index: 1500; pointer-events: none; opacity: 0; }
+.alert-flash.on.camera { animation: alertFlashGold 0.55s ease-in-out infinite; box-shadow: inset 0 0 0 5px rgba(229, 185, 53, .95), inset 0 0 42px 10px rgba(229, 185, 53, .65); }
+.alert-flash.on.trap { animation: alertFlashRed 0.5s ease-in-out infinite; box-shadow: inset 0 0 0 5px rgba(239, 68, 68, .95), inset 0 0 42px 12px rgba(239, 68, 68, .65); }
+@keyframes alertFlashGold { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+@keyframes alertFlashRed { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.cam-alert.trap { border-color: rgba(239, 68, 68, .85) !important; box-shadow: 0 0 0 2px rgba(239, 68, 68, .35), 0 10px 26px rgba(239, 68, 68, .28) !important; }
+
+.mk-trap-wrap, .mk-place-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+.mk-trap-pulse { position: absolute; top: 2px; left: 50%; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; background: rgba(239, 68, 68, .45); animation: trapPulse 1.3s ease-out infinite; }
+@keyframes trapPulse { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.8); opacity: 0; } }
+.mk.mk-trap { position: relative; width: 42px; height: 42px; font-size: 20px; background: linear-gradient(135deg, #EF4444, #B91C1C); border: 2.5px solid #fff; box-shadow: 0 0 14px rgba(239, 68, 68, .8); }
+.mk-trap-tag, .mk-place-tag { margin-top: 3px; padding: 2px 8px; border-radius: 10px; background: rgba(15, 17, 20, .92); color: #F2CE5E; font-size: 9.5px; font-weight: 800; white-space: nowrap; box-shadow: var(--shadow); }
+.mk-trap-tag { color: #FFD7D7; border: 1px solid rgba(239, 68, 68, .7); }
+.mk.mk-place { width: 30px; height: 30px; font-size: 15px; background: linear-gradient(135deg, var(--gold), var(--gold-2)); border: 2px solid #fff; color: #0F1114; }
+.mk-place-wrap.ev .mk.mk-place { background: linear-gradient(135deg, #34D399, #10B981); }
+.mk-place-tag { color: #E5B935; }
+.mk-place-tag b { color: #fff; margin-left: 3px; }
+.mk-place-wrap.ev .mk-place-tag b { color: #A7F3D0; }
+
+button.mchip.trap-chip.on, button.mchip.overlay-chip.on, button.mchip.place-chip.on, button.mchip.near-rest-chip.on { background: var(--gold); color: var(--on-gold); }
+button.mchip.trap-chip { border: 0; font-family: inherit; cursor: pointer; color: #EF4444; }
+html[data-theme="dark"] button.mchip.trap-chip { background: rgba(23, 27, 33, .94); }
+button.mchip.trap-chip.on { color: var(--on-gold); background: linear-gradient(135deg, #EF4444, #FF7A5C); animation: pulseRed 1.8s infinite; }
+@keyframes pulseRed { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, .45); } 50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); } }
+button.mchip.overlay-chip, button.mchip.place-chip { border: 0; font-family: inherit; cursor: pointer; }
+
+/* 목표 매출 카드 */
+.goal-card { border: 1px solid rgba(229, 185, 53, .45); }
+.goal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.goal-left { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+.goal-left b { color: var(--text); font-size: 14px; }
+.goal-edit { border: 0; background: transparent; color: var(--gold); font-size: 13px; cursor: pointer; padding: 2px 4px; }
+.goal-rate { font-size: 20px; font-weight: 900; color: var(--gold); letter-spacing: -.02em; }
+.goal-bar { height: 10px; border-radius: 6px; background: var(--surface-2); overflow: hidden; margin: 8px 0 6px; border: 1px solid var(--line); }
+.goal-bar i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, #C99A1E, var(--gold), #F2CE5E); transition: width .4s ease; }
+.goal-bar i.done { background: linear-gradient(90deg, #10B981, #34D399); }
+.goal-line { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+
+/* 오배달·취소 제외 */
+.entry-item.excluded { opacity: .5; }
+.entry-item.excluded .entry-amount { text-decoration: line-through; }
+.entry-exclude { flex: 0 0 auto; height: 26px; padding: 0 8px; border-radius: 13px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-size: 10.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
+.entry-exclude.on { background: #EF4444; border-color: #EF4444; color: #fff; }
+.ps-chip.excluded { border-color: rgba(239, 68, 68, .6); color: #EF4444; }
+.ps-chip.excluded b { color: #EF4444; }
+
+/* 미니 월간 달력 */
+.mini-seg { max-width: 260px; margin: 10px auto 0; }
+.cal-card { margin-top: 10px; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.cal-title { font-size: 13.5px; font-weight: 900; text-align: center; }
+.cal-title small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+.cal-dows { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 10.5px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+.cal-dows span:first-child { color: #EF4444; }
+.cal-dows span:last-child { color: #60A5FA; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.cal-cell { min-height: 48px; border-radius: 8px; border: 1px solid transparent; background: var(--surface-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px 1px; font-family: inherit; cursor: pointer; color: var(--text); }
+.cal-cell.empty { background: transparent; cursor: default; }
+.cal-cell .cal-d { font-size: 11px; font-weight: 800; }
+.cal-cell.has { border-color: rgba(229, 185, 53, .55); background: rgba(229, 185, 53, .12); }
+.cal-cell.today { box-shadow: inset 0 0 0 2px var(--gold); }
+.cal-cell.future { opacity: .35; cursor: default; }
+.cal-cell .cal-net { font-size: 9px; font-weight: 900; color: var(--gold); line-height: 1.1; }
+.cal-cell .cal-cnt { font-size: 8.5px; font-weight: 700; color: var(--muted); }
+.cal-note { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 8px; text-align: center; }
+
+/* 단속 제보 · 마일리지 */
+.ml-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ml-lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+.ml-points { font-size: 22px; font-weight: 900; color: var(--gold); letter-spacing: -.02em; }
+.ml-points small { font-size: 12px; margin-left: 2px; }
+.ml-right { text-align: right; }
+.ml-sub { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 3px; }
+.ml-history { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.ml-row { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; }
+.ml-plus { color: var(--gold); font-weight: 900; min-width: 38px; }
+.ml-reason { flex: 1; color: var(--text); }
+.ml-time { color: var(--muted); font-size: 10.5px; }
+.ml-note { margin-top: 8px; font-size: 10.5px; line-height: 1.5; font-weight: 700; color: var(--muted); background: var(--surface-2); border-radius: 10px; padding: 7px 9px; }
+.ltm-lbl { font-size: 12px; font-weight: 800; color: var(--muted); }
+.ltm-pts { color: var(--gold); font-size: 16px; font-weight: 900; margin-left: 6px; }
+.ltm-sub { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+.trap-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.trap-row:last-child { border-bottom: 0; }
+.tr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tr-main b { font-size: 12.5px; }
+.tr-main small { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+
+/* 차종 · BSS · 주유소 */
+.veh-spec { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; padding: 9px 11px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); margin-bottom: 6px; cursor: pointer; font-family: inherit; color: var(--text); }
+.veh-spec.on { border-color: var(--gold); background: rgba(229, 185, 53, .14); }
+.veh-spec b { font-size: 12.5px; }
+.veh-spec b small { color: var(--gold); font-weight: 800; }
+.veh-spec small { font-size: 10.5px; color: var(--muted); font-weight: 700; text-align: left; }
+.place-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.place-row:last-child { border-bottom: 0; }
+.pl-ico { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); font-size: 17px; flex: 0 0 auto; }
+.pl-main { flex: 1; min-width: 140px; display: flex; flex-direction: column; }
+.pl-main b { font-size: 12.5px; }
+.pl-main small { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+.pl-price { font-size: 12px; font-weight: 900; color: var(--gold); }
+.pl-price small { font-size: 10px; font-weight: 700; color: var(--muted); }
+.pl-price.none { color: var(--muted); font-weight: 700; font-size: 11px; }
+.pl-price.low { color: #EF4444; }
+.pl-price.ok { color: #34D399; }
+.pl-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+.notice-strip.warn { background: rgba(239, 68, 68, .12); border: 1px solid rgba(239, 68, 68, .35); }
+
+
+/* ══════════ v4.0.1 킬러 기능: 돌발 제보 · 정비 센터 · 영수증 경비함 · 라운지 ══════════ */
+.mk-hazard-wrap { display: flex; flex-direction: column; align-items: center; }
+.mk.mk-hazard { width: 34px; height: 34px; font-size: 17px; background: linear-gradient(135deg, var(--gold), var(--gold-2)); border: 2px solid #fff; color: #0F1114; }
+.mk-hazard-wrap.help .mk.mk-hazard { background: linear-gradient(135deg, #EF4444, #B91C1C); box-shadow: 0 0 14px rgba(239, 68, 68, .75); }
+.mk-hazard-tag { margin-top: 3px; padding: 2px 8px; border-radius: 10px; background: rgba(15, 17, 20, .92); color: #F2CE5E; font-size: 9.5px; font-weight: 800; white-space: nowrap; box-shadow: var(--shadow); }
+button.mchip.hazard-chip { border: 0; font-family: inherit; cursor: pointer; }
+button.mchip.hazard-chip.on { background: var(--gold); color: var(--on-gold); }
+
+/* 정비 센터 · 제휴 추천 슬롯 */
+.partner-slot { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; font-size: 12px; font-weight: 700; color: var(--text); line-height: 1.5; }
+.partner-slot .badge.yellow { background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #0F1114; }
+.bike-row .pl-main b { display: flex; align-items: center; gap: 6px; }
+.bike-stars { color: var(--gold); font-size: 11px; font-weight: 900; }
+.bike-price-table { display: flex; flex-direction: column; gap: 2px; }
+.bpt-row { display: grid; grid-template-columns: 1.3fr 1fr 0.9fr; gap: 6px; align-items: center; padding: 6px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 700; }
+.bpt-row.head { background: var(--surface-2); color: var(--muted); font-size: 10.5px; font-weight: 800; }
+.bpt-row b { color: var(--gold); font-weight: 900; }
+.bpt-row small { color: var(--muted); font-size: 10px; }
+.bpt-row .muted { color: var(--dim); font-weight: 700; }
+.bike-review-feed { display: flex; flex-direction: column; gap: 8px; }
+.bike-review-row { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.bike-review-row:last-child { border-bottom: 0; }
+.br-stars { color: var(--gold); font-size: 11px; letter-spacing: -.05em; white-space: nowrap; }
+.br-main { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; }
+.br-main small { color: var(--muted); font-size: 11px; font-weight: 600; margin-top: 2px; }
+
+/* 영수증 경비함 */
+.receipt-list { display: flex; flex-direction: column; gap: 6px; }
+.receipt-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.receipt-row:last-child { border-bottom: 0; }
+.receipt-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 1px solid var(--line); flex: 0 0 auto; background: var(--surface-2); }
+.receipt-thumb.none { display: grid; place-items: center; font-size: 18px; }
+.rc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rc-main b { font-size: 12.5px; }
+.rc-main small { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+.rc-preview img { max-width: 100%; max-height: 140px; border-radius: 10px; margin-top: 6px; border: 1px solid var(--line); }
+
+/* 익명 라운지 */
+.lounge-status { font-size: 10.5px; font-weight: 800; color: var(--gold); margin: 8px 0 4px; }
+.lounge-list { height: 260px; overflow-y: auto; background: var(--surface-2); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); }
+.lounge-msg { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; }
+.lounge-msg.mine { border-color: rgba(229, 185, 53, .55); background: rgba(229, 185, 53, .10); }
+.lm-head { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--muted); font-weight: 700; }
+.lm-head b { color: var(--gold); font-size: 11.5px; }
+.lm-region { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 0 5px; font-size: 9.5px; font-weight: 800; color: var(--text); }
+.lm-time { margin-left: auto; font-size: 9.5px; }
+.lm-act { border: 0; background: transparent; color: var(--muted); font-size: 9.5px; font-weight: 800; cursor: pointer; padding: 1px 3px; font-family: inherit; }
+.lm-text { font-size: 12.5px; font-weight: 600; color: var(--text); margin-top: 2px; word-break: break-word; }
+.lounge-compose { display: flex; gap: 6px; margin-top: 8px; }
+.lounge-compose input { flex: 1; min-width: 0; height: 38px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); padding: 0 10px; font-family: inherit; font-size: 13px; }
+.lounge-compose .btn { flex: 0 0 auto; height: 38px; }
+
+/* ══════════ v4.0.1 프리미엄 폴리시 — 맥시멈 모빌리티 블랙+골드 (#0D0F12 · #F5B82E) ══════════ */
+:root { --gold-grad: linear-gradient(135deg, #F5B82E 0%, #FFD166 55%, #C88A12 100%); }
+.card { transition: border-color .22s ease, box-shadow .22s ease, transform .18s ease; }
+.btn { transition: transform .12s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease; }
+.btn:active, .chip:active, .hub-tile:active { transform: scale(.97); }
+.btn-primary { background: linear-gradient(135deg, #F5B82E 0%, #FFD166 60%, #D89A1C 100%); border: 1px solid rgba(255, 209, 102, .55); box-shadow: 0 6px 18px rgba(245, 184, 46, .22), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.card-head h3 { letter-spacing: -.02em; }
+/* 대표 정찰가(더블체크 인증) 배지 */
+.cert-badge { display: inline-flex; align-items: center; height: 19px; padding: 0 7px; border-radius: 10px; background: linear-gradient(135deg, #F5B82E, #FFD166); color: #0D0F12; font-size: 9.5px; font-weight: 900; letter-spacing: -.01em; white-space: nowrap; margin-left: 4px; }
+.cert-row { padding: 6px 8px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--line); font-size: 11.5px; font-weight: 700; margin-bottom: 5px; line-height: 1.6; }
+.cert-row b { color: var(--text); font-weight: 900; }
+.cert-price { color: var(--gold); font-weight: 900; font-size: 12.5px; }
+.cert-row small { color: var(--muted); font-size: 10px; font-weight: 700; }
+.cert-row small.cert-warn { color: #F87171; }
+.br-votes { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.br-price { color: var(--gold); font-weight: 900; }
+.bike-review-row { align-items: flex-start; }
+/* 앱 아이콘·스플래시·헤더 골드 글로우 */
+.brand-mark img { filter: drop-shadow(0 0 10px rgba(245, 184, 46, .38)); }
+.onb-logo img { filter: drop-shadow(0 0 16px rgba(245, 184, 46, .45)); }
+#topbar { background: linear-gradient(180deg, rgba(13, 15, 18, .98), rgba(13, 15, 18, .88)); border-bottom: 1px solid rgba(245, 184, 46, .16); backdrop-filter: blur(14px); }
+html[data-theme="dark"] body { background: #0D0F12; }
+html[data-theme="dark"] .card { background: linear-gradient(180deg, #1A1E24 0%, #15181D 100%); border-color: rgba(255, 255, 255, .07); box-shadow: 0 8px 22px rgba(0, 0, 0, .35); }

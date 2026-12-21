@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <title>맥시멈 라이더 — 라이더 슈퍼앱 v4.0</title>
-  <meta name="description" content="맥시멈 모빌리티 공식 라이더 앱 v4.0 — GPS 내 주변 1km/3km 화장실·건물 팁 자동 재정렬, 1:1 실시간 양방향 음성 통화(WebRTC), 친구 위치·채팅·무전, 자동 가계부, SOS. 전 기능 무료.">
-  <meta name="theme-color" content="#0F1114">
+  <title>맥시멈라이더 — 라이더 슈퍼앱 v4.0.1</title>
+  <meta name="description" content="맥시멈 모빌리티 공식 라이더 앱 v4.0.1 — 지도 자동 비율 맞춤, GPS 내 주변 1km/3km 화장실·건물 팁 자동 재정렬, 1:1 실시간 양방향 음성 통화(WebRTC), 친구 위치·채팅·무전, 드림라이더식 배달 금액 인지 자동 가계부, SOS. 전 기능 무료.">
+  <meta name="theme-color" content="#0D0F12">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="맥시멈 라이더">
+  <meta name="apple-mobile-web-app-title" content="맥시멈라이더">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icons/favicon-64.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+  <!-- v4.0.1 단속 경광 반짝임(후면 카메라·경찰 단속 접근 시) -->
+  <div id="alert-flash" class="alert-flash" aria-hidden="true"></div>
   <div id="app" data-screen="map">
     <!-- 상단 상태 바 -->
     <header id="topbar">
@@ -26,7 +28,7 @@
             <img src="icons/logo-hex-128.png" alt="MAXIMUM MOBILITY">
           </div>
           <div>
-            <div class="brand-name">맥시멈 라이더</div>
+            <div class="brand-name">맥시멈라이더</div>
             <div class="brand-tag">MAXIMUM MOBILITY</div>
           </div>
         </div>
@@ -121,6 +123,7 @@
           <div class="chat-head-btns">
             <button class="btn btn-green btn-sm" id="btn-chat-call" type="button">📞 통화</button>
             <button class="btn btn-ghost btn-sm" id="btn-room-list" type="button">방 목록</button>
+            <button class="btn btn-ghost btn-sm" id="btn-chat-lounge" type="button">🌐 라운지</button>
             <button class="btn btn-ghost btn-sm" id="btn-chat-fun" type="button">🎲 놀이</button>
             <button class="btn btn-primary btn-sm" id="btn-chat-invite" type="button">초대</button>
           </div>
@@ -250,6 +253,15 @@
         </div>
 
         <div id="ledger-panel" class="hidden">
+          <button class="btn btn-ghost btn-sm btn-block" id="lg-vehicle-btn" type="button" data-action="open-vehicle" style="margin-bottom:8px">🏍️ 차종: 내연기관 (휘발유) · ⛽ 주유소 모드</button>
+          <div class="card tight goal-card" id="lg-goal-card">
+            <div class="goal-head">
+              <div class="goal-left"><span class="goal-lbl">오늘 목표</span> <b id="lg-goal-amount">150,000원</b> <button class="goal-edit" type="button" data-action="edit-goal" id="lg-goal-edit" aria-label="목표 금액 변경">✎</button></div>
+              <span class="goal-rate" id="lg-goal-rate">0%</span>
+            </div>
+            <div class="goal-bar"><i id="lg-goal-fill" style="width:0%"></i></div>
+            <div class="goal-line" id="lg-goal-line">달성 0원 / 150,000원 · 시간당 수익 0원</div>
+          </div>
           <div class="ledger-hero">
             <div class="lh-lbl">오늘 순수익</div>
             <div class="lh-val"><span id="lg-net">0</span><small>원</small></div>
@@ -264,11 +276,19 @@
             <div class="ms"><div class="v" id="lg-avg-travel">0분</div><div class="l">평균 이동</div></div>
             <div class="ms"><div class="v" id="lg-avg-wait">0분</div><div class="l">평균 조리대기</div></div>
           </div>
+          <div class="card tight" id="lg-platforms-card" style="margin-top:10px">
+            <div id="lg-platforms"></div>
+          </div>
           <div class="btn-row">
             <button class="btn btn-primary" id="btn-add-delivery" type="button">+ 배달 기록</button>
             <button class="btn btn-ghost" id="btn-add-expense" type="button">+ 지출</button>
             <button class="btn btn-ghost" id="btn-add-mission" type="button">+ 미션 캐치</button>
           </div>
+          <div class="seg mini-seg" id="ledger-view-seg" style="margin-top:10px">
+            <button type="button" class="on" data-lv="today">오늘 내역</button>
+            <button type="button" data-lv="calendar">달력</button>
+          </div>
+          <div id="ledger-calendar" class="hidden"></div>
           <div class="card tight flat" id="biz-day-card" style="margin-top:12px">
             <div class="biz-nav">
               <button class="btn btn-ghost btn-sm" type="button" id="biz-prev" data-action="biz-shift" data-dir="-1">◀ 전날</button>
@@ -276,15 +296,27 @@
               <button class="btn btn-ghost btn-sm" type="button" id="biz-next" data-action="biz-shift" data-dir="1">오늘 ▶</button>
             </div>
           </div>
-          <div class="card tight" id="payday-card">
-            <div class="card-head"><h3>💰 입금 예정일 자동 계산</h3><span class="sub" id="lg-payday-sub">배민 +3영업일 · 쿠팡·BRP 주간→금요일</span></div>
-            <div id="lg-payday"></div>
-          </div>
-          <div class="section-title"><h2 id="ledger-day-title">오늘 내역</h2><button class="more" id="btn-ledger-export" type="button">CSV 내보내기</button></div>
+          <div class="section-title" id="ledger-day-title-row"><h2 id="ledger-day-title">오늘 내역</h2><button class="more" id="btn-ledger-export" type="button">CSV 내보내기</button></div>
           <div class="entry-list" id="ledger-list"></div>
           <div class="card tight flat" id="mission-summary">
             <div class="card-head" style="margin-bottom:4px"><h3>미션 캐치 기록</h3><span class="sub" id="lg-mission-count">0건 · 0원</span></div>
             <div class="log-list" id="mission-list"><div class="log-empty">미션을 잡으면 여기에 기록돼요.</div></div>
+          </div>
+          <div class="card tight flat" id="lg-trap-card" style="margin-top:12px">
+            <div id="ledger-trap-mini"></div>
+            <div class="btn-row" style="margin-top:8px">
+              <button class="btn btn-danger btn-sm" type="button" data-action="report-trap" id="btn-trap-report-quick">🚨 단속 제보</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-action="open-trap">제보·마일리지</button>
+            </div>
+          </div>
+          <div class="card tight flat" id="drive-trap-mileage" style="margin-top:12px"></div>
+          <div class="card tight flat" id="lg-receipt-card" style="margin-top:12px">
+            <div class="card-head" style="margin-bottom:6px"><h3>🧾 주유·정비 영수증 경비함</h3><span class="sub">종소세 증빙</span></div>
+            <div class="hint" id="lg-receipt-line">이번 달 영수증 경비를 월별로 모아 CSV·증빙 요약으로 꺼내 쓸 수 있어요.</div>
+            <div class="btn-row" style="margin-top:8px">
+              <button class="btn btn-primary btn-sm" type="button" data-action="open-receipts">🧾 영수증 경비함 열기</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-action="open-bike">🔧 정비 센터·공임 시세</button>
+            </div>
           </div>
         </div>
       </section>
@@ -293,7 +325,7 @@
       <section class="screen" id="screen-hub" aria-label="더보기 · 라이더 도구">
         <div class="hub-hero">
           <div>
-            <div class="hh-title">🏍️ 맥시멈 라이더 <span class="hh-ver">v4.0</span></div>
+            <div class="hh-title">🏍️ 맥시멈라이더 <span class="hh-ver">v4.0.1</span></div>
             <div class="hh-sub" id="hub-biz-line">영업일 · 06:00 기준</div>
           </div>
           <div class="hh-today" id="hub-today"><b>0</b>건 · <b>0</b>원</div>
@@ -345,16 +377,16 @@
       <div class="onb-logo">
         <img src="icons/icon-192.png" alt="">
         <div>
-          <div class="ol-name">맥시멈 라이더</div>
+          <div class="ol-name">맥시멈라이더</div>
           <div class="ol-sub">MAXIMUM MOBILITY · 공식 라이더 앱</div>
         </div>
       </div>
       <h1 class="onb-title">달리는 라이더를 위한<br><em>하나의 앱</em></h1>
       <p class="onb-desc">친구 위치, 채팅·무전, 음식점 핀 공유, 화장실 꿀팁, 주행 분석·수익 기록까지. <b>전 기능 100% 무료</b>로 씁니다.</p>
       <div class="onb-feats">
-        <div class="onb-feat"><div class="of-t">📍 실시간 친구 위치 · 🏍️/🚶/☕ 상태</div><div class="of-s">운행 시작하면 위치 자동 공유 · 지도 핀 위에 주행/도보/대기 상태와 속도 표시</div></div>
+        <div class="onb-feat"><div class="of-t">📍 실시간 친구 위치 · 🏍️/🚶/☕ 상태</div><div class="of-s">운행 시작하면 위치 자동 공유 · 친구들이 화면에 알맞게 자동으로 맞춰지는 지도 · 핀 위에 주행/도보/대기 상태와 속도 표시</div></div>
         <div class="onb-feat"><div class="of-t">📞 실시간 음성 통화 · 🎙 무전</div><div class="of-s">친구에게 전화처럼 1:1 양방향 통화 · 꾹 눌러 말하기 · 그룹 음성방 · 🚻 내 주변 1km/3km 화장실 자동 재정렬</div></div>
-        <div class="onb-feat"><div class="of-t">💰 자동 가계부 · 입금 예정일</div><div class="of-s">배달 완료 알림 자동 기록(선택 권한) · 영업일 06:00 기준 · 입금일 대조</div></div>
+        <div class="onb-feat"><div class="of-t">💰 자동 가계부 · 배달 금액 인지</div><div class="of-s">배민커넥트·쿠팡이츠 배달 완료 알림에서 금액·플랫폼 자동 기록(선택 권한) · 영업일 06:00 기준 오늘 수익·평균 단가·건별 내역</div></div>
         <div class="onb-feat"><div class="of-t">🆘 SOS · 내기·밥약속 · 정비 알림</div><div class="of-s">1초 긴급 도움 요청, 룰렛·사다리타기, 메뉴·식당·약속, 소모품 교체 주기까지</div></div>
       </div>
       <div class="field">

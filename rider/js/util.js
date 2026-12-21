@@ -172,11 +172,13 @@ export function vibrate(pattern) {
 }
 
 export function speak(text) {
+  // v4.0.1: 차분하고 또박또박한 서울 표준어 안내음 (ko-KR · rate 0.95 · pitch 1.0)
   try {
     if ("speechSynthesis" in window) {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "ko-KR";
-      u.rate = 1.1;
+      u.rate = 0.95;
+      u.pitch = 1.0;
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(u);
     }

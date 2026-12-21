@@ -1,5 +1,5 @@
 /* 맥시멈 라이더 v3.0 — 14대 풀옵션 핵심 로직 (순수 계산 + 정적 데이터)
- *  · 영업일(05:59 마감 · 06:00 시작) · 입금 예정일 계산
+ *  · 영업일(05:59 마감 · 06:00 시작) · 배달 완료 알림에서 금액·플랫폼 인지
  *  · 주행/도보/대기 모션 분류 · 바이크 정비 주기 · 게임/밥 로직
  *  · 배달앱 알림 파싱 · 날씨(강수) · 사진 워터마크
  */
@@ -71,58 +71,9 @@ export function weekStatsFor(weekKey, days = {}) {
   return out;
 }
 
-/* ════════════════════════ 2. 입금 예정일 자동 계산 ════════════════════════ */
-export const PAYDAY_RULES = {
-  baemin: { label: "배민 — 영업일 +3일 (주말 제외)", short: "배민 +3영업일" },
-  weekly: { label: "쿠팡이츠·BRP·협력사 — 수~화 정산 → 다음 금요일 입금", short: "주간정산 → 금요일" },
-  manual: { label: "직접 확인 — 입금일을 직접 대조해 주세요", short: "직접 확인" },
-};
-export function paydayRuleOf(app = "") {
-  const a = String(app);
-  if (a.includes("배민") || /baemin/i.test(a)) return "baemin";
-  if (a.includes("쿠팡") || /coupang/i.test(a)) return "weekly";
-  if (/BRP|비알피|협력|라이더포탈/i.test(a)) return "weekly";
-  return "manual";
-}
-/* 영업일 dayKey 에 배달한 건의 입금 예정일 계산 (공휴일 미반영) */
-export function paydayFor(app, ts, cut = 6) {
-  const rule = paydayRuleOf(app);
-  const dayKey = bizKeyFor(ts, cut);
-  const d = parseDateKey(dayKey);
-  if (rule === "baemin") {
-    let added = 0;
-    while (added < 3) {
-      d.setDate(d.getDate() + 1);
-      const dow = d.getDay();
-      if (dow !== 0 && dow !== 6) added += 1;
-    }
-    return { rule, dayKey, dateKey: dateKeyOf(d), label: `${d.getMonth() + 1}/${d.getDate()} (${WD_KR[d.getDay()]})`, short: PAYDAY_RULES[rule].short };
-  }
-  if (rule === "weekly") {
-    const dow = d.getDay(); // 0 일 ~ 6 토. 정산 주간: 수(3)~화(2)
-    const untilTue = (2 - dow + 7) % 7; // 화요일까지 남은 일수
-    d.setDate(d.getDate() + untilTue + 3); // 화요일 + 3일 = 금요일
-    return { rule, dayKey, dateKey: dateKeyOf(d), label: `${d.getMonth() + 1}/${d.getDate()} (${WD_KR[d.getDay()]})`, short: PAYDAY_RULES[rule].short };
-  }
-  return { rule, dayKey, dateKey: null, label: "직접 확인", short: PAYDAY_RULES[rule].short };
-}
-/* 건별 입금 예정 + 예정일별 그룹 (미입금·기한 지남 강조) */
-export function buildDepositSchedule(deliveries = [], cut = 6, now = Date.now()) {
-  const groups = new Map();
-  const todayBiz = bizKeyFor(now, cut);
-  for (const d of deliveries) {
-    const p = paydayFor(d.app, d.at, cut);
-    if (!p.dateKey) continue;
-    const key = `${p.dateKey}|${p.app}`;
-    if (!groups.has(key)) groups.set(key, { dateKey: p.dateKey, label: p.label, app: d.app, rule: p.rule, total: 0, count: 0, pendingCount: 0, pendingTotal: 0, doneCount: 0, overdue: false, items: [] });
-    const g = groups.get(key);
-    g.count += 1; g.total += +d.price || 0; g.items.push(d.id);
-    if (d.deposited) { g.doneCount += 1; } else { g.pendingCount += 1; g.pendingTotal += +d.price || 0; }
-  }
-  const list = Array.from(groups.values()).map((g) => ({ ...g, overdue: !g.pendingCount ? false : g.dateKey < todayBiz }));
-  list.sort((a, b) => (a.dateKey < b.dateKey ? -1 : a.dateKey > b.dateKey ? 1 : 0));
-  return { groups: list, overdueTotal: list.filter((g) => g.overdue).reduce((a, g) => a + g.pendingTotal, 0), pendingTotal: list.reduce((a, g) => a + g.pendingTotal, 0) };
-}
+/* ════════════════════════ 2. (v4.0.1 제거) 정산일 자동 계산 블록 ════════════════════════
+ * 대표님 지시: 정산일 계산·입금 확인 등은 타사 정산 사이트를 이용하므로 앱에서 전부 뺐다.
+ * 앱은 드림라이더처럼 배달 알림에서 ‘금액·플랫폼·건수’만 인지해 오늘 수익을 바로 누적·표시하는 데 집중한다. */
 
 /* ════════════════════════ 3. 바이크 정비 주기 (맥시멈 모빌리티 연계) ════════════════════════ */
 export const BIKE_CYCLES = [
@@ -306,15 +257,13 @@ export const SOS_REASON = Object.fromEntries(SOS_REASONS.map((r) => [r.value, r.
 /* ════════════════════════ 8. 배달앱 알림 파싱 (NotificationListenerService) ════════════════════════ */
 export const DELIVERY_APPS = {
   baemin: { label: "배민커넥트", short: "배민" },
-  coupang: { label: "쿠팡이츠", short: "쿠팡이츠" },
-  brp: { label: "BRP", short: "BRP" },
+  coupang: { label: "쿠팡이츠 배달파트너", short: "쿠팡이츠" },
   yogiyo: { label: "요기요", short: "요기요" },
 };
 export function detectDeliveryApp(pkg = "", text = "") {
   const p = String(pkg || "").toLowerCase();
   const t = String(text || "");
-  if (p.includes("baemin") || p.includes("woowahan") || /배민커넥트|배민오더|배민\s*배달/.test(t)) return /BRP|라이더포탈/i.test(t) ? "brp" : "baemin";
-  if (p.includes("riderportal") || p.includes("brp")) return "brp";
+  if (p.includes("baemin") || p.includes("woowahan") || /배민커넥트|배민오더|배민\s*배달/.test(t)) return "baemin";
   if (p.includes("coupang") || /쿠팡이츠/.test(t)) return "coupang";
   if (p.includes("yogiyo") || /요기요/.test(t)) return "yogiyo";
   if (/배민/.test(t)) return "baemin";
@@ -342,6 +291,62 @@ export function parseDeliveryNotification(n = {}) {
     key: String(n.id || `${n.pkg || ""}|${n.title || ""}|${n.text || ""}|${Math.round(at / 1000)}`).slice(0, 120),
   };
 }
+
+/* ════════════════════════ 11. 실시간 경찰 단속 제보 · 라이더 마일리지 (v4.0.1) ════════════════════════ */
+export const TRAP_TTL_MS = 25 * 60 * 1000;              // 제보 유효 25분 — 아무도 유지 확인을 안 하면 자연 종료
+export const TRAP_ALERT_KM = 0.3;                       // 300m 이내 접근 시 반짝임 + 차분한 음성 안내
+export const TRAP_MERGE_M = 90;                         // 같은 단속 지점으로 묶는 반경
+export const TRAP_CONFIRM_COOLDOWN_MS = 3 * 60 * 1000;  // 같은 지점 유지 확인 쿨타임 (도배 방지)
+export const TRAP_REPORT_DEBOUNCE_MS = 8000;            // 연속 탭 방지
+export const TRAP_POINTS = { new: 10, confirm: 5 };     // 새 제보 +10P · 유지 확인 +5P
+export const TRAP_KINDS = [
+  { value: "police", label: "경찰 단속", emoji: "🚨" },
+  { value: "rear", label: "후면 단속카메라", emoji: "📷" },
+  { value: "mobile", label: "이동식 단속", emoji: "🚓" },
+  { value: "etc", label: "기타 단속", emoji: "⚠️" },
+];
+export const TRAP_KIND = Object.fromEntries(TRAP_KINDS.map((k) => [k.value, k]));
+export function trapLabel(t = {}) {
+  const k = TRAP_KIND[t.kind] || TRAP_KIND.police;
+  return `${k.emoji} ${k.label} 중`;
+}
+export function trapAgoLabel(t = {}, now = Date.now()) {
+  const min = Math.max(0, Math.floor((now - (t.updatedAt || t.at || now)) / 60000));
+  return min < 1 ? "방금 확인" : `${min}분 전 확인`;
+}
+export function trapRemainMin(t = {}, now = Date.now()) {
+  return Math.max(0, Math.ceil(((t.expiresAt || 0) - now) / 60000));
+}
+
+/* ════════════════════════ 12. 차종(내연기관 / 전기스쿠터) · 공유 배터리(BSS) 규격 · 주유소 (v4.0.1) ════════════════════════ */
+export const VEHICLES = {
+  ice: { value: "ice", label: "내연기관 (휘발유)", emoji: "🏍️" },
+  ev: { value: "ev", label: "전기스쿠터 (공유 배터리)", emoji: "⚡" },
+};
+/* 국내 공유 배터리 교환(BSS) 규격 — 서로 호환되지 않음. 공식 BSS 위치 API가 없어 앱은 라이더 제보 + 공식 앱/지도 링크로만 안내한다. */
+export const BSS_SPECS = [
+  { id: "gstation", name: "쿠루 G.Station", spec: "KS 표준형", brands: "대동모빌리티 GS100 / GS100 Lite KS · 이누리 OK1 KS 등", note: "LG에너지솔루션 기반 · 전국 최대망", appUrl: "https://www.koo-roo.com/", mapQuery: "쿠루 G.Station 배터리 교환소" },
+  { id: "ostation", name: "쿠루 O.Station", spec: "구형", brands: "X10 · 구형 OK1 KooRoo 등", note: "구형 쿠루 전용 (G.Station과 비호환)", appUrl: "https://www.koo-roo.com/", mapQuery: "쿠루 O.Station 배터리 교환소" },
+  { id: "dstation", name: "DNA D-Station", spec: "디스테이션", brands: "DNA모터스 EM-1S · ED-1 등", note: "DNA모터스 전용 배터리 교환", appUrl: "https://www.dnamotors.com/", mapQuery: "DNA D-Station 배터리 교환소" },
+  { id: "nanu", name: "에임스 나누(NANU)", spec: "나누", brands: "에임스 레오 등", note: "에임스 전용 배터리 교환", appUrl: "", mapQuery: "에임스 나누 배터리 교환소" },
+  { id: "gogoro", name: "닷스테이션 (고고로 Gogoro)", spec: "고고로", brands: "고고로 2 · S2 · 비바믹스 등", note: "고고로·비바믹스 호환", appUrl: "https://www.gogoro.com/kr/", mapQuery: "고고로 닷스테이션 배터리 교환소" },
+];
+export const BSS_SPEC = Object.fromEntries(BSS_SPECS.map((b) => [b.id, b]));
+export const EXPENSE_CATS = [
+  { value: "주유", emoji: "⛽" },
+  { value: "정비", emoji: "🔧" },
+  { value: "식대", emoji: "🍚" },
+  { value: "배터리", emoji: "🔋" },
+  { value: "기타", emoji: "📝" },
+];
+export const FUEL_REPORT_MILEAGE = 5;
+export const BSS_REPORT_MILEAGE = 10;
+export const BSS_STATUS_MILEAGE = 3;
+export const BSS_STATUS = [
+  { value: "full", label: "완충 여유", emoji: "🔋", cls: "ok" },
+  { value: "low", label: "배터리 부족", emoji: "⚠️", cls: "low" },
+];
+export const BSS_STATUS_MAP = Object.fromEntries(BSS_STATUS.map((x) => [x.value, x]));
 
 /* ════════════════════════ 9. 강수(비·눈) 30분 전 예보 ════════════════════════ */
 export async function fetchPrecip(lat, lng) {

@@ -20,6 +20,10 @@ const LS_ROOMS = "rider_rooms_v2";
 const MSG_KEY = (code) => `rider_msgs_v2_${code}`;
 const PRESENCE_MS = 3000;
 const STALE_MS = 16000;
+/* v4.0.1: 운행 중인 라이더는 정지(0km/h)·화면 꺼짐·배치움으로 통신이 잠시 늦어져도 오프라인으로 보지 않는다.
+ * 자동 종료가 없으므로 위치 공유는 사용자가 운행 종료를 누를 때까지 유지된다. */
+const STALE_DRIVING_MS = 120000;
+const isOnlineAt = (m, now) => now - (m.at || 0) < (m.driving ? STALE_DRIVING_MS : STALE_MS);
 const CHUNK_CHARS = 6000;
 const VOICE_SEG_MS = 700;
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -545,7 +549,7 @@ export class RealtimeBackend {
       me: m.from === this.profile.id,
       color: m.from === this.profile.id ? "#E5B935" : colorFor(m.name || m.from),
       updatedAt: m.at || 0,
-      online: Date.now() - (m.at || 0) < STALE_MS,
+      online: isOnlineAt(m, Date.now()),
     }));
   }
 

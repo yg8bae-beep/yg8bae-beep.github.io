@@ -1,7 +1,8 @@
 /* Leaflet 지도 (v3) — 친구 라이더 실시간 위치(+상태 배지·속도), 내 위치, 화장실, 단속카메라, 공유 핀, 건물 팁, SOS */
 import { esc, initialOf, colorFor } from "./util.js";
 import { DEFAULT_CENTER } from "./sample.js";
-import { motionOfMember, TIP_CAT } from "./v3.js";
+import { motionOfMember, TIP_CAT, trapLabel, trapAgoLabel, trapRemainMin } from "./v3.js";
+import { HAZARD_KIND } from "./bike-data.js";
 
 const L = () => window.L;
 
@@ -38,6 +39,15 @@ function sosIcon(s) {
   return L().divIcon({
     className: "", iconSize: [80, 78], iconAnchor: [40, 68],
     html: `<div class="mk-sos-wrap"><div class="mk-sos-pulse"></div><div class="mk-sos">🆘</div><span class="mk-sos-name">${esc(s.name || "SOS")}</span></div>`,
+  });
+}
+
+/* v4.0.1 실시간 경찰 단속 제보 핀 — 🚨 경찰 단속 중 · N분 전 확인 · N분 남음 */
+function trapIcon(t) {
+  const tag = `${trapLabel(t)} · ${trapAgoLabel(t)} · ${trapRemainMin(t)}분 남음`;
+  return L().divIcon({
+    className: "", iconSize: [170, 86], iconAnchor: [85, 64],
+    html: `<div class="mk-trap-wrap"><div class="mk-trap-pulse"></div><div class="mk mk-trap">🚨</div><div class="mk-trap-tag">${esc(tag)}</div></div>`,
   });
 }
 
@@ -78,17 +88,61 @@ function geoIcon(f) {
   });
 }
 
-export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, onTipClick, onSosClick } = {}) {
+/* v4.0.1 자동 비율 맞춤(fitBounds) 상수 — 대표님 지시: 로그인 중인 친구들이 항상 한 화면에 알맞게 들어오도록
+ * 사용자가 직접 확대/축소/드래그하기 전까지는 노출 인원 기준으로 레벨을 알아서 조절한다. */
+const AUTO_FIT_PADDING = [64, 64];
+const AUTO_FIT_MAX_ZOOM = 16;
+const AUTO_FIT_SINGLE_ZOOM = 15;
+
+export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, onTipClick, onSosClick, onTrapClick, onPlaceClick, onHazardClick, onAutoFitChange } = {}) {
   let map = null;
-  let riderLayer, restLayer, camLayer, pinLayer, meLayer, geoLayer, tipLayer, sosLayer;
+  let riderLayer, restLayer, camLayer, pinLayer, meLayer, geoLayer, tipLayer, sosLayer, trapLayer, placeLayer, hazardLayer;
   const riderMarks = new Map(); // id -> {marker, sig}
   const restMarks = new Map();
   const pinMarks = new Map();
   const geoMarks = new Map(); // id -> {marker, circle, sig}
   const tipMarks = new Map();
   const sosMarks = new Map();
+  const trapMarks = new Map();
+  const placeMarks = new Map();
+  const hazardMarks = new Map();
   let camDrawn = false;
   let lastMe = null;   
+
+  /* ── 자동 비율 맞춤(fitBounds) 상태 ──
+   * autoFit = true  : 노출 중인 라이더(나 + 온라인/위치공유 친구) 전체가 화면에 들어오도록 자동 맞춤
+   * autoFit = false : 사용자가 직접 드래그/줌한 수동 모드 — 강제로 이동하지 않는다 (🎯/전체 맞춤으로 복귀 가능)
+   * isProgrammaticMove: fitBounds·setView 등 '코드 호출'에 의한 zoomstart/moveend 를 사용자 조작과 구분하는 가드 */
+  let autoFit = true;
+  let isProgrammaticMove = false;
+  let programmaticTimer = null;
+  let visiblePoints = []; // 현재 지도에 노출 중인 좌표 [{ id, lat, lng, me }]
+  let lastAutoSig = "";
+  let fitCount = 0;
+  let lastFit = null;
+
+  function beginProgrammaticMove() {
+    isProgrammaticMove = true;
+    if (programmaticTimer) clearTimeout(programmaticTimer);
+    // 애니메이션 종료 이벤트가 오지 않는 경우(뷰 변화 없음 등)에도 잠시 뒤 자동 해제
+    programmaticTimer = setTimeout(() => { isProgrammaticMove = false; programmaticTimer = null; }, 1500);
+  }
+  function onProgrammaticMoveEnd() {
+    if (!isProgrammaticMove) return;
+    if (programmaticTimer) clearTimeout(programmaticTimer);
+    // 같은 호출에서 동기적으로 이어지는 zoomend/moveend 까지 반영한 뒤 가드 해제
+    programmaticTimer = setTimeout(() => { isProgrammaticMove = false; programmaticTimer = null; }, 60);
+  }
+  function onUserMapMove() {
+    if (isProgrammaticMove) return; // fitBounds/setView 등 코드 호출은 사용자 조작이 아님
+    if (!autoFit) return;
+    autoFit = false;
+    if (onAutoFitChange) { try { onAutoFitChange(false, { reason: "user" }); } catch (e) { /* ignore */ } }
+  }
+  function programmatic(fn) {
+    beginProgrammaticMove();
+    try { fn(); } catch (e) { isProgrammaticMove = false; }
+  }
 
   function init(elId = "map") {
     if (map) return map;
@@ -103,15 +157,23 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
     pinLayer = L().layerGroup().addTo(map);
     restLayer = L().layerGroup().addTo(map);
     camLayer = L().layerGroup().addTo(map);
+    trapLayer = L().layerGroup().addTo(map);
+    placeLayer = L().layerGroup().addTo(map);
+    hazardLayer = L().layerGroup().addTo(map);
     riderLayer = L().layerGroup().addTo(map);
     meLayer = L().layerGroup().addTo(map);
     tipLayer = L().layerGroup().addTo(map);
     sosLayer = L().layerGroup().addTo(map);
     map.attributionControl.setPrefix(false);
+    // 사용자 직접 조작(드래그·휠/핀치/더블클릭 줌)만 수동 모드로 전환 — 코드 이동은 isProgrammaticMove 가드로 제외
+    map.on("dragstart", onUserMapMove);
+    map.on("zoomstart", onUserMapMove);
+    map.on("moveend", onProgrammaticMoveEnd);
+    map.on("zoomend", onProgrammaticMoveEnd);
     return map;
   }
 
-  function render({ members = [], restrooms = [], cameras = [], pins = [], geofences = [], tips = [], sosList = [], showCameras = true, myPos = null } = {}) {
+  function render({ members = [], restrooms = [], cameras = [], pins = [], geofences = [], tips = [], sosList = [], traps = [], hazards = [], places = [], showCameras = true, myPos = null } = {}) {
     if (!map) return;
     // ── 관심 장소(지오펜스) 반경 원 + 핀 ──
     const seenG = new Set();
@@ -142,6 +204,7 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
     }
     // ── 라이더 ──
     const seen = new Set();
+    const pts = [];
     members.forEach((m) => {
       const lat = m.me && myPos ? myPos.lat : m.lat;
       const lng = m.me && myPos ? myPos.lng : m.lng;
@@ -150,6 +213,7 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
       const id = m.id || m.from;
       seen.add(id);
       const isMe = !!m.me;
+      pts.push({ id, lat, lng, me: isMe });
       const mo = motionOfMember(m);
       const sig = JSON.stringify([Math.round(lat * 1e5), Math.round(lng * 1e5), !!m.tripActive, Math.round(m.speed || 0), mo.mode, m.name, isMe]);
       let rec = riderMarks.get(id);
@@ -171,6 +235,7 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
     for (const [id, rec] of riderMarks) {
       if (!seen.has(id)) { rec.marker.remove(); riderMarks.delete(id); }
     }
+    visiblePoints = pts; // 자동 비율 맞춤 대상 = 나 + 노출 중인 온라인 친구들
 
     // ── 공유 핀 ──
     const seenP = new Set();
@@ -249,6 +314,78 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
     });
     for (const [id, rec] of sosMarks) { if (!seenS.has(id)) { rec.marker.remove(); sosMarks.delete(id); } }
 
+    // ── 실시간 경찰 단속 제보 핀 ──
+    const seenTr = new Set();
+    const nowTr = Date.now();
+    (traps || []).forEach((t) => {
+      if (t.lat == null || t.lng == null) return;
+      if ((t.expiresAt || 0) <= nowTr) return; // 25분 지나 자동 만료된 제보는 표시하지 않음
+      seenTr.add(t.id);
+      let rec = trapMarks.get(t.id);
+      const tag = `${trapLabel(t)} · ${trapAgoLabel(t, nowTr)} · ${trapRemainMin(t, nowTr)}분 남음`;
+      if (!rec) {
+        const mk = L().marker([t.lat, t.lng], { icon: trapIcon(t), zIndexOffset: 1150 });
+        mk.on("click", () => { if (onTrapClick) onTrapClick(t.id); });
+        mk.addTo(trapLayer);
+        rec = { marker: mk, sig: "" };
+        trapMarks.set(t.id, rec);
+      }
+      const sig = `${tag}|${Math.round(t.lat * 1e5)}|${Math.round(t.lng * 1e5)}`;
+      if (rec.sig !== sig) {
+        rec.marker.setIcon(trapIcon(t));
+        rec.marker.bindTooltip(esc(tag), { direction: "top", offset: [0, -48], className: "rider-tip" });
+        rec.sig = sig;
+      }
+      rec.marker.setLatLng([t.lat, t.lng]);
+    });
+    for (const [id, rec] of trapMarks) {
+      if (!seenTr.has(id)) { rec.marker.remove(); trapMarks.delete(id); }
+    }
+
+    // ── v4.0.1 당일 현장 돌발 제보 (4시간 자동 소멸) · 친구 지원 요청 핀 ──
+    const seenHz = new Set();
+    const nowHz = Date.now();
+    (hazards || []).forEach((h) => {
+      if (h.lat == null || h.lng == null || (h.expiresAt || 0) <= nowHz) return;
+      seenHz.add(h.id);
+      let rec = hazardMarks.get(h.id);
+      const meta = h.kind === "help" ? { emoji: "🆘", label: "지원 요청", cls: "help" } : (HAZARD_KIND[h.kind] || HAZARD_KIND.etc);
+      const mins = Math.max(1, Math.ceil(((h.expiresAt || nowHz) - nowHz) / 60000));
+      const tag = `${meta.emoji} ${h.note || meta.label} · ${mins >= 60 ? `${Math.floor(mins / 60)}시간` : `${mins}분`} 남음`;
+      const icon = L().divIcon({ className: "", iconSize: [180, 82], iconAnchor: [90, 60], html: `<div class="mk-hazard-wrap ${meta.cls || ""}"><div class="mk mk-hazard">${meta.emoji}</div><div class="mk-hazard-tag">${esc(tag)}</div></div>` });
+      if (!rec) {
+        const mk = L().marker([h.lat, h.lng], { icon, zIndexOffset: 1000 });
+        mk.on("click", () => { if (onHazardClick) onHazardClick(h.id); });
+        mk.addTo(hazardLayer);
+        rec = { marker: mk, sig: "" };
+        hazardMarks.set(h.id, rec);
+      }
+      if (rec.sig !== tag) { rec.marker.setIcon(icon); rec.sig = tag; }
+      rec.marker.setLatLng([h.lat, h.lng]);
+    });
+    for (const [id, rec] of hazardMarks) { if (!seenHz.has(id)) { rec.marker.remove(); hazardMarks.delete(id); } }
+
+    // ── 주유소 · 공유 배터리(BSS) 스테이션 핀 ──
+    const seenPl = new Set();
+    (places || []).forEach((p) => {
+      if (p.lat == null || p.lng == null) return;
+      seenPl.add(p.id);
+      const isEv = p.kind === "bss";
+      const sig = JSON.stringify([p.name, p.badge, isEv, Math.round(p.lat * 1e5), Math.round(p.lng * 1e5)]);
+      const icon = L().divIcon({ className: "", iconSize: [160, 78], iconAnchor: [80, 58], html: `<div class="mk-place-wrap ${isEv ? "ev" : "fuel"}"><div class="mk mk-place">${isEv ? "🔋" : "⛽"}</div><div class="mk-place-tag">${esc((p.name || "").slice(0, 12))} <b>${esc(p.badge || "")}</b></div></div>` });
+      let rec = placeMarks.get(p.id);
+      if (!rec) {
+        const mk = L().marker([p.lat, p.lng], { icon, zIndexOffset: 500, keyboard: false });
+        mk.on("click", () => { if (onPlaceClick) onPlaceClick(p.id); });
+        mk.addTo(placeLayer);
+        rec = { marker: mk, sig: "" };
+        placeMarks.set(p.id, rec);
+      }
+      if (rec.sig !== sig) { rec.marker.setIcon(icon); rec.sig = sig; }
+      rec.marker.setLatLng([p.lat, p.lng]);
+    });
+    for (const [id, rec] of placeMarks) { if (!seenPl.has(id)) { rec.marker.remove(); placeMarks.delete(id); } }
+
     // ── 단속카메라 ──
     if (!camDrawn) {
       cameras.forEach((c) => {
@@ -260,17 +397,78 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
       camDrawn = true;
     }
     if (showCameras) camLayer.addTo(map); else map.removeLayer(camLayer);
+
+    // ── 자동 비율 맞춤: 사용자가 직접 조작하기 전까지 노출 인원 기준으로 알아서 확대/축소 ──
+    if (autoFit) applyAutoFit();
+  }
+
+  function autoSigOf(pts) {
+    if (!pts.length) return "";
+    const size = map ? map.getSize() : { x: 0, y: 0 };
+    if (pts.length === 1) return `1|${pts[0].id}|${pts[0].lat.toFixed(4)}|${pts[0].lng.toFixed(4)}|${size.x}x${size.y}`;
+    let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+    for (const p of pts) {
+      if (p.lat < minLat) minLat = p.lat; if (p.lat > maxLat) maxLat = p.lat;
+      if (p.lng < minLng) minLng = p.lng; if (p.lng > maxLng) maxLng = p.lng;
+    }
+    const ids = pts.map((p) => p.id).sort().join(",");
+    // 중심·범위는 약 100m 단위로 반올림 — 실시간/데모 틱마다 미세하게 흔들리며 재맞춤하지 않게
+    return `${pts.length}|${((minLat + maxLat) / 2).toFixed(3)}|${((minLng + maxLng) / 2).toFixed(3)}|${(maxLat - minLat).toFixed(3)}|${(maxLng - minLng).toFixed(3)}|${ids}|${size.x}x${size.y}`;
+  }
+
+  /* 내 위치 + 노출 중인 친구들의 바운딩 박스로 fitBounds.
+   * 친구가 0명이면 내 위치 중심 zoom 15, 1명 이상이면 padding [64,64]·maxZoom 16 으로 전체가 들어오게 맞춘다. */
+  function applyAutoFit({ force = false, animate = true } = {}) {
+    if (!map) return false;
+    const pts = visiblePoints;
+    if (!pts.length) return false;
+    const sig = autoSigOf(pts);
+    if (!force && sig === lastAutoSig) return false;
+    const Lf = L();
+    let targetZoom = AUTO_FIT_SINGLE_ZOOM;
+    let center = { lat: pts[0].lat, lng: pts[0].lng };
+    let bounds = null;
+    if (pts.length === 1) {
+      programmatic(() => map.setView([pts[0].lat, pts[0].lng], AUTO_FIT_SINGLE_ZOOM, { animate }));
+    } else {
+      bounds = Lf.latLngBounds(pts.map((p) => [p.lat, p.lng]));
+      try {
+        const padPoint = Lf.point(AUTO_FIT_PADDING[0] + AUTO_FIT_PADDING[1], AUTO_FIT_PADDING[0] + AUTO_FIT_PADDING[1]);
+        targetZoom = Math.min(AUTO_FIT_MAX_ZOOM, map.getBoundsZoom(bounds, false, padPoint));
+      } catch (e) { targetZoom = AUTO_FIT_MAX_ZOOM; }
+      programmatic(() => map.fitBounds(bounds, { padding: AUTO_FIT_PADDING, maxZoom: AUTO_FIT_MAX_ZOOM, animate }));
+      const c = map.getCenter();
+      center = { lat: c.lat, lng: c.lng };
+    }
+    lastAutoSig = sig;
+    fitCount += 1;
+    lastFit = {
+      at: Date.now(), count: pts.length, targetZoom, zoom: map.getZoom(), center,
+      single: pts.length === 1,
+      bounds: bounds ? { south: bounds.getSouth(), west: bounds.getWest(), north: bounds.getNorth(), east: bounds.getEast() } : null,
+    };
+    return true;
+  }
+
+  /* 🎯/전체 맞춤: 수동 모드였더라도 자동 맞춤 모드로 복귀해 방 전체를 한 화면에 맞춘다. */
+  function fitAll({ animate = true } = {}) {
+    if (!map) return false;
+    const wasManual = !autoFit;
+    autoFit = true;
+    const fitted = applyAutoFit({ force: true, animate });
+    if (onAutoFitChange) { try { onAutoFitChange(true, { resumed: wasManual, fitted }); } catch (e) { /* ignore */ } }
+    return fitted;
   }
 
   function focusMe(lat, lng, zoom) {
     if (!map) return;
-    map.setView([lat, lng], zoom || Math.max(map.getZoom(), 16), { animate: true });
+    programmatic(() => map.setView([lat, lng], zoom || Math.max(map.getZoom(), 16), { animate: true }));
   }
   function focusPin(id) {
     const rec = pinMarks.get(id);
     if (!rec) return false;
     const ll = rec.marker.getLatLng();
-    map.setView([ll.lat, ll.lng], Math.max(map.getZoom(), 16), { animate: true });
+    programmatic(() => map.setView([ll.lat, ll.lng], Math.max(map.getZoom(), 16), { animate: true }));
     setTimeout(() => rec.marker.openPopup(), 350);
     return true;
   }
@@ -278,7 +476,7 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
     const rec = geoMarks.get(id);
     if (!rec) return false;
     const ll = rec.marker.getLatLng();
-    map.setView([ll.lat, ll.lng], Math.max(map.getZoom(), 17), { animate: true });
+    programmatic(() => map.setView([ll.lat, ll.lng], Math.max(map.getZoom(), 17), { animate: true }));
     return true;
   }
   function center() {
@@ -288,13 +486,47 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
   }
   function fitPoints(points) {
     if (!map || !points || points.length < 2) return;
-    try { map.fitBounds(points, { padding: [50, 50], maxZoom: 16 }); } catch (e) { /* ignore */ }
+    programmatic(() => map.fitBounds(points, { padding: AUTO_FIT_PADDING, maxZoom: AUTO_FIT_MAX_ZOOM }));
   }
-  function setView(lat, lng, zoom = 14) { if (map) map.setView([lat, lng], zoom); }
-  function focusAt(lat, lng, zoom = 16) { if (map && lat != null && lng != null) map.setView([lat, lng], zoom, { animate: true }); }
-  function invalidate() { if (map) setTimeout(() => map.invalidateSize(), 60); }
+  function setView(lat, lng, zoom = 14) { if (map) programmatic(() => map.setView([lat, lng], zoom)); }
+  function focusAt(lat, lng, zoom = 16) { if (map && lat != null && lng != null) programmatic(() => map.setView([lat, lng], zoom, { animate: true })); }
+  function invalidate() {
+    if (!map) return;
+    setTimeout(() => {
+      map.invalidateSize();
+      // 화면이 보이기 시작해 지도 크기가 잡히면 자동 모드일 때 현재 인원 기준으로 다시 맞춘다
+      if (autoFit) { lastAutoSig = ""; applyAutoFit({ animate: false }); }
+    }, 60);
+  }
 
-  return { init, render, focusMe, focusPin, focusGeofence, focusAt, center, fitPoints, setView, invalidate, get map() { return map; }, get lastMe() { return lastMe; } };
+  function fitInfo() {
+    if (!map) return { auto: autoFit, zoom: null, center: null, count: visiblePoints.length, fitCount, points: [], viewBounds: null, bounds: null };
+    const c = map.getCenter();
+    const vb = map.getBounds();
+    let bounds = null;
+    if (visiblePoints.length >= 2) {
+      const b = L().latLngBounds(visiblePoints.map((p) => [p.lat, p.lng]));
+      bounds = { south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() };
+    }
+    return {
+      auto: autoFit,
+      zoom: map.getZoom(),
+      center: { lat: c.lat, lng: c.lng },
+      count: visiblePoints.length,
+      points: visiblePoints.map((p) => ({ id: p.id, me: !!p.me, lat: p.lat, lng: p.lng })),
+      bounds,
+      viewBounds: { south: vb.getSouth(), west: vb.getWest(), north: vb.getNorth(), east: vb.getEast() },
+      fitCount,
+      programmatic: isProgrammaticMove,
+      lastFit: lastFit ? { ...lastFit } : null,
+    };
+  }
+
+  return {
+    init, render, focusMe, focusPin, focusGeofence, focusAt, center, fitPoints, setView, invalidate,
+    fitAll, resumeAutoFit: fitAll, applyAutoFit, fitInfo,
+    get autoFit() { return autoFit; }, get map() { return map; }, get lastMe() { return lastMe; },
+  };
 }
 
 /* 미니 지도 — 핀/화장실 위치 선택 */
