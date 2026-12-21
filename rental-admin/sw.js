@@ -1,5 +1,5 @@
 /* 맥시멈모빌리티 리스·렌탈 통합관리 — 오프라인 껍데기 캐시 (네트워크 우선, 실패 시 캐시) */
-var CACHE = 'mm-rental-v2';
+var CACHE = 'mm-rental-v3';
 var SHELL = ['./', './index.html', './styles.css', './config.js', './calc.js', './api.js', './ocr.js', './app.js', './contract.html', './contract.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL).catch(function () { }); }).then(function () { return self.skipWaiting(); }));
