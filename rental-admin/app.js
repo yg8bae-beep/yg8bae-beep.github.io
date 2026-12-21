@@ -477,7 +477,7 @@
       '</div>';
     return cards +
       '<section class="panel">' +
-      '<div class="row between"><h2>🏍️ 차량 · 미수</h2><span class="hint">' + esc(S.today) + ' 기준</span></div>' +
+      '<div class="row between"><h2>🏍️ 차량 · 미수</h2><div class="row">' + (isMaster() ? '<button class="btn gold sm" data-act="add-vehicle">➕ 차량 추가</button>' : '') + '<span class="hint">' + esc(S.today) + ' 기준</span></div></div>' +
       '<div class="row mt12"><input class="input grow" id="fleetSearch" data-act="fleet-search" placeholder="🔍 차량번호 · 임차인 검색" value="' + esc(S.fleetQuery) + '" autocomplete="off"></div>' +
       '<div class="chips mt12">' + chips + '</div>' +
       '</section>' +
