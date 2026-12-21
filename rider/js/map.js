@@ -1,13 +1,17 @@
-/* Leaflet 지도 (v3) — 친구 라이더 실시간 위치(+상태 배지·속도), 내 위치, 화장실, 단속카메라, 공유 핀, 건물 팁, SOS */
+/* Leaflet 지도 (v4.0.3) — 친구 라이더 실시간 위치(+상태 배지·속도), 내 위치, 화장실, 안전운행 구간, 주유소/BSS, 공유 핀, 건물 팁, SOS */
 import { esc, initialOf, colorFor } from "./util.js";
 import { DEFAULT_CENTER } from "./sample.js";
-import { motionOfMember, TIP_CAT, trapLabel, trapAgoLabel, trapRemainMin } from "./v3.js";
+import { motionOfMember, TIP_CAT } from "./v3.js";
 import { HAZARD_KIND } from "./bike-data.js";
 
 const L = () => window.L;
 
-const TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
-const TILE_ATTR = "&copy; OpenStreetMap";
+/* v4.0.3 타일 — 다크: CartoDB DarkMatter / 라이트: CartoDB Voyager ({r} 레티나 @2x 지원) · 실패 시 OSM 폴백 */
+const TILE_DARK = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+const TILE_LIGHT = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+const TILE_OSM = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const TILE_ATTR = "&copy; OpenStreetMap &copy; CARTO";
+const TILE_ATTR_OSM = "&copy; OpenStreetMap";
 
 export function kakaoMapLink(lat, lng, name) {
   return `https://map.kakao.com/link/to/${encodeURIComponent(name || "목적지")},${lat},${lng}`;
@@ -39,15 +43,6 @@ function sosIcon(s) {
   return L().divIcon({
     className: "", iconSize: [80, 78], iconAnchor: [40, 68],
     html: `<div class="mk-sos-wrap"><div class="mk-sos-pulse"></div><div class="mk-sos">🆘</div><span class="mk-sos-name">${esc(s.name || "SOS")}</span></div>`,
-  });
-}
-
-/* v4.0.1 실시간 경찰 단속 제보 핀 — 🚨 경찰 단속 중 · N분 전 확인 · N분 남음 */
-function trapIcon(t) {
-  const tag = `${trapLabel(t)} · ${trapAgoLabel(t)} · ${trapRemainMin(t)}분 남음`;
-  return L().divIcon({
-    className: "", iconSize: [170, 86], iconAnchor: [85, 64],
-    html: `<div class="mk-trap-wrap"><div class="mk-trap-pulse"></div><div class="mk mk-trap">🚨</div><div class="mk-trap-tag">${esc(tag)}</div></div>`,
   });
 }
 
@@ -94,16 +89,15 @@ const AUTO_FIT_PADDING = [64, 64];
 const AUTO_FIT_MAX_ZOOM = 16;
 const AUTO_FIT_SINGLE_ZOOM = 15;
 
-export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, onTipClick, onSosClick, onTrapClick, onPlaceClick, onHazardClick, onAutoFitChange } = {}) {
+export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, onTipClick, onSosClick, onPlaceClick, onHazardClick, onFriendClick, onAutoFitChange } = {}) {
   let map = null;
-  let riderLayer, restLayer, camLayer, pinLayer, meLayer, geoLayer, tipLayer, sosLayer, trapLayer, placeLayer, hazardLayer;
+  let riderLayer, restLayer, camLayer, pinLayer, meLayer, geoLayer, tipLayer, sosLayer, placeLayer, hazardLayer;
   const riderMarks = new Map(); // id -> {marker, sig}
   const restMarks = new Map();
   const pinMarks = new Map();
   const geoMarks = new Map(); // id -> {marker, circle, sig}
   const tipMarks = new Map();
   const sosMarks = new Map();
-  const trapMarks = new Map();
   const placeMarks = new Map();
   const hazardMarks = new Map();
   let camDrawn = false;
@@ -127,7 +121,9 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
     // 애니메이션 종료 이벤트가 오지 않는 경우(뷰 변화 없음 등)에도 잠시 뒤 자동 해제
     programmaticTimer = setTimeout(() => { isProgrammaticMove = false; programmaticTimer = null; }, 1500);
   }
+  let userInteracting = false; // 손으로 드래그·핀치 줌하는 중 — 자동 fitBounds 절대 개입 금지
   function onProgrammaticMoveEnd() {
+    userInteracting = false;
     if (!isProgrammaticMove) return;
     if (programmaticTimer) clearTimeout(programmaticTimer);
     // 같은 호출에서 동기적으로 이어지는 zoomend/moveend 까지 반영한 뒤 가드 해제
@@ -135,6 +131,7 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
   }
   function onUserMapMove() {
     if (isProgrammaticMove) return; // fitBounds/setView 등 코드 호출은 사용자 조작이 아님
+    userInteracting = true;
     if (!autoFit) return;
     autoFit = false;
     if (onAutoFitChange) { try { onAutoFitChange(false, { reason: "user" }); } catch (e) { /* ignore */ } }
@@ -144,6 +141,41 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
     try { fn(); } catch (e) { isProgrammaticMove = false; }
   }
 
+  /* ── v4.0.3 타일 레이어: 현재 테마에 맞는 CartoDB 타일, 타일 실패 시 OSM 폴백 ── */
+  let tileLayer = null;
+  let tileTheme = null;
+  let tileFallback = false;
+  function useOsmFallback() {
+    if (!map || !tileLayer) return;
+    try { map.removeLayer(tileLayer); } catch (e) { /* ignore */ }
+    const lay = L().tileLayer(TILE_OSM, { maxZoom: 19, attribution: TILE_ATTR_OSM });
+    lay.addTo(map);
+    tileLayer = lay;
+    tileFallback = true;
+  }
+  function addTileLayer(theme) {
+    if (!map) return;
+    if (tileLayer) { try { map.removeLayer(tileLayer); } catch (e) { /* ignore */ } }
+    const url = theme === "light" ? TILE_LIGHT : TILE_DARK;
+    const lay = L().tileLayer(url, {
+      maxZoom: 20, subdomains: "abcd", attribution: TILE_ATTR,
+      updateWhenZooming: false, updateWhenIdle: true, keepBuffer: 2,
+    });
+    let errs = 0;
+    lay.on("tileerror", () => {
+      errs += 1;
+      if (errs >= 4 && tileLayer === lay) useOsmFallback();
+    });
+    lay.addTo(map);
+    tileLayer = lay; tileTheme = theme; tileFallback = false;
+  }
+  function syncTileTheme() {
+    if (!map || tileFallback) return;
+    const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    if (tileTheme === theme) return;
+    addTileLayer(theme);
+  }
+
   function init(elId = "map") {
     if (map) return map;
     map = L().map(elId, {
@@ -151,13 +183,21 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
       zoom: 15,
       zoomControl: false,
       attributionControl: true,
+      // v4.0.3: 60fps 지도 조작감 — 손가락 드래그·핀치 관성과 애니메이션을 부드럽게
+      preferCanvas: true,
+      inertia: true,
+      inertiaDeceleration: 3000,
+      inertiaMaxSpeed: 1500,
+      zoomAnimation: true,
+      fadeAnimation: true,
+      markerZoomAnimation: true,
+      tapTolerance: 15,
     });
-    L().tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTR }).addTo(map);
+    addTileLayer(document.documentElement.dataset.theme === "light" ? "light" : "dark");
     geoLayer = L().layerGroup().addTo(map);
     pinLayer = L().layerGroup().addTo(map);
     restLayer = L().layerGroup().addTo(map);
     camLayer = L().layerGroup().addTo(map);
-    trapLayer = L().layerGroup().addTo(map);
     placeLayer = L().layerGroup().addTo(map);
     hazardLayer = L().layerGroup().addTo(map);
     riderLayer = L().layerGroup().addTo(map);
@@ -167,13 +207,14 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
     map.attributionControl.setPrefix(false);
     // 사용자 직접 조작(드래그·휠/핀치/더블클릭 줌)만 수동 모드로 전환 — 코드 이동은 isProgrammaticMove 가드로 제외
     map.on("dragstart", onUserMapMove);
+    map.on("movestart", onUserMapMove);
     map.on("zoomstart", onUserMapMove);
     map.on("moveend", onProgrammaticMoveEnd);
     map.on("zoomend", onProgrammaticMoveEnd);
     return map;
   }
 
-  function render({ members = [], restrooms = [], cameras = [], pins = [], geofences = [], tips = [], sosList = [], traps = [], hazards = [], places = [], showCameras = true, myPos = null } = {}) {
+  function render({ members = [], restrooms = [], cameras = [], pins = [], geofences = [], tips = [], sosList = [], hazards = [], places = [], showCameras = true, myPos = null } = {}) {
     if (!map) return;
     // ── 관심 장소(지오펜스) 반경 원 + 핀 ──
     const seenG = new Set();
@@ -221,6 +262,7 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
         const layer = isMe ? meLayer : riderLayer;
         const mk = L().marker([lat, lng], { icon: riderIcon(m, isMe), zIndexOffset: isMe ? 1200 : 700, keyboard: false });
         mk.addTo(layer);
+        if (!isMe) mk.on("click", () => { if (onFriendClick) onFriendClick(id, m.name || "라이더"); });
         rec = { marker: mk, sig: "" };
         riderMarks.set(id, rec);
       }
@@ -314,34 +356,6 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
     });
     for (const [id, rec] of sosMarks) { if (!seenS.has(id)) { rec.marker.remove(); sosMarks.delete(id); } }
 
-    // ── 실시간 경찰 단속 제보 핀 ──
-    const seenTr = new Set();
-    const nowTr = Date.now();
-    (traps || []).forEach((t) => {
-      if (t.lat == null || t.lng == null) return;
-      if ((t.expiresAt || 0) <= nowTr) return; // 25분 지나 자동 만료된 제보는 표시하지 않음
-      seenTr.add(t.id);
-      let rec = trapMarks.get(t.id);
-      const tag = `${trapLabel(t)} · ${trapAgoLabel(t, nowTr)} · ${trapRemainMin(t, nowTr)}분 남음`;
-      if (!rec) {
-        const mk = L().marker([t.lat, t.lng], { icon: trapIcon(t), zIndexOffset: 1150 });
-        mk.on("click", () => { if (onTrapClick) onTrapClick(t.id); });
-        mk.addTo(trapLayer);
-        rec = { marker: mk, sig: "" };
-        trapMarks.set(t.id, rec);
-      }
-      const sig = `${tag}|${Math.round(t.lat * 1e5)}|${Math.round(t.lng * 1e5)}`;
-      if (rec.sig !== sig) {
-        rec.marker.setIcon(trapIcon(t));
-        rec.marker.bindTooltip(esc(tag), { direction: "top", offset: [0, -48], className: "rider-tip" });
-        rec.sig = sig;
-      }
-      rec.marker.setLatLng([t.lat, t.lng]);
-    });
-    for (const [id, rec] of trapMarks) {
-      if (!seenTr.has(id)) { rec.marker.remove(); trapMarks.delete(id); }
-    }
-
     // ── v4.0.1 당일 현장 돌발 제보 (4시간 자동 소멸) · 친구 지원 요청 핀 ──
     const seenHz = new Set();
     const nowHz = Date.now();
@@ -365,14 +379,22 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
     });
     for (const [id, rec] of hazardMarks) { if (!seenHz.has(id)) { rec.marker.remove(); hazardMarks.delete(id); } }
 
-    // ── 주유소 · 공유 배터리(BSS) 스테이션 핀 ──
+    // ── 주유소 휘발유 가격 · 공유 배터리(BSS) 스테이션 — 골드/다크 소형 뱃지 마커 ──
     const seenPl = new Set();
     (places || []).forEach((p) => {
       if (p.lat == null || p.lng == null) return;
       seenPl.add(p.id);
       const isEv = p.kind === "bss";
-      const sig = JSON.stringify([p.name, p.badge, isEv, Math.round(p.lat * 1e5), Math.round(p.lng * 1e5)]);
-      const icon = L().divIcon({ className: "", iconSize: [160, 78], iconAnchor: [80, 58], html: `<div class="mk-place-wrap ${isEv ? "ev" : "fuel"}"><div class="mk mk-place">${isEv ? "🔋" : "⛽"}</div><div class="mk-place-tag">${esc((p.name || "").slice(0, 12))} <b>${esc(p.badge || "")}</b></div></div>` });
+      const sig = JSON.stringify([p.name, p.badge, p.price || null, isEv, Math.round(p.lat * 1e5), Math.round(p.lng * 1e5)]);
+      const nm = String(p.name || (isEv ? "배터리 스테이션" : "주유소"));
+      const priceTxt = p.price ? `${Number(p.price).toLocaleString("ko-KR")}원` : "";
+      const tagHtml = isEv
+        ? `<span class="mp-ico">🔋</span><b>${esc(nm.slice(0, 11))}</b>${p.badge ? `<em>${esc(p.badge)}</em>` : ""}`
+        : (priceTxt ? `<span class="mp-ico">⛽</span><b>${esc(priceTxt)}</b>` : `<span class="mp-ico">⛽</span><b>${esc(nm.slice(0, 9))}</b>`);
+      const icon = L().divIcon({
+        className: "", iconSize: [150, 40], iconAnchor: [75, 38],
+        html: `<div class="mk-place-wrap ${isEv ? "ev" : "fuel"}"><div class="mk-place-tag">${tagHtml}</div></div>`,
+      });
       let rec = placeMarks.get(p.id);
       if (!rec) {
         const mk = L().marker([p.lat, p.lng], { icon, zIndexOffset: 500, keyboard: false });
@@ -381,25 +403,29 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
         rec = { marker: mk, sig: "" };
         placeMarks.set(p.id, rec);
       }
-      if (rec.sig !== sig) { rec.marker.setIcon(icon); rec.sig = sig; }
+      if (rec.sig !== sig) {
+        rec.marker.setIcon(icon);
+        rec.marker.bindTooltip(esc(priceTxt ? `${nm} · ${priceTxt}` : `${nm}${p.badge ? " · " + p.badge : ""}`), { direction: "top", offset: [0, -30], className: "rider-tip" });
+        rec.sig = sig;
+      }
       rec.marker.setLatLng([p.lat, p.lng]);
     });
     for (const [id, rec] of placeMarks) { if (!seenPl.has(id)) { rec.marker.remove(); placeMarks.delete(id); } }
 
-    // ── 단속카메라 ──
+    // ── 안전운행 구간(고정식 속도 안내) ──
     if (!camDrawn) {
       cameras.forEach((c) => {
         const mk = L().marker([c.lat, c.lng], { icon: camIcon(), zIndexOffset: 100, keyboard: false });
-        const typeTxt = c.type === "rear" ? "후면 단속" : c.type === "section" ? "구간 단속" : "전면 단속";
-        mk.bindPopup(`<b>${esc(c.name)}</b><br>${typeTxt} · 제한 ${c.limit}km/h`);
+        mk.bindPopup(`<b>${esc(c.name)}</b><br>안전운행 주의 구간 · 제한 ${c.limit}km/h`);
         mk.addTo(camLayer);
       });
       camDrawn = true;
     }
     if (showCameras) camLayer.addTo(map); else map.removeLayer(camLayer);
 
-    // ── 자동 비율 맞춤: 사용자가 직접 조작하기 전까지 노출 인원 기준으로 알아서 확대/축소 ──
-    if (autoFit) applyAutoFit();
+    // ── 자동 비율 맞춤: 사용자가 직접 조작하기 전까지 노출 인원 기준으로 알아서 확대/축소
+    //    (손가락으로 드래그·줌하는 중에는 절대 끼어들지 않는다) ──
+    if (autoFit && !userInteracting) applyAutoFit();
   }
 
   function autoSigOf(pts) {
@@ -420,6 +446,7 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
    * 친구가 0명이면 내 위치 중심 zoom 15, 1명 이상이면 padding [64,64]·maxZoom 16 으로 전체가 들어오게 맞춘다. */
   function applyAutoFit({ force = false, animate = true } = {}) {
     if (!map) return false;
+    if (userInteracting && !force) return false;
     const pts = visiblePoints;
     if (!pts.length) return false;
     const sig = autoSigOf(pts);
@@ -495,7 +522,7 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
     setTimeout(() => {
       map.invalidateSize();
       // 화면이 보이기 시작해 지도 크기가 잡히면 자동 모드일 때 현재 인원 기준으로 다시 맞춘다
-      if (autoFit) { lastAutoSig = ""; applyAutoFit({ animate: false }); }
+      if (autoFit && !userInteracting) { lastAutoSig = ""; applyAutoFit({ animate: false }); }
     }, 60);
   }
 
@@ -524,7 +551,7 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
 
   return {
     init, render, focusMe, focusPin, focusGeofence, focusAt, center, fitPoints, setView, invalidate,
-    fitAll, resumeAutoFit: fitAll, applyAutoFit, fitInfo,
+    fitAll, resumeAutoFit: fitAll, applyAutoFit, fitInfo, syncTileTheme,
     get autoFit() { return autoFit; }, get map() { return map; }, get lastMe() { return lastMe; },
   };
 }
@@ -532,8 +559,9 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
 /* 미니 지도 — 핀/화장실 위치 선택 */
 export function createMiniMap(elId, { lat, lng, onPick, color = "#E5B935" } = {}) {
   const start = [typeof lat === "number" ? lat : DEFAULT_CENTER[0], typeof lng === "number" ? lng : DEFAULT_CENTER[1]];
-  const map = L().map(elId, { center: start, zoom: 16, zoomControl: false, attributionControl: false });
-  L().tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTR }).addTo(map);
+  const map = L().map(elId, { center: start, zoom: 16, zoomControl: false, attributionControl: false, preferCanvas: true, fadeAnimation: false, markerZoomAnimation: false });
+  const miniUrl = document.documentElement.dataset.theme === "light" ? TILE_LIGHT : TILE_DARK;
+  L().tileLayer(miniUrl, { maxZoom: 20, subdomains: "abcd", attribution: TILE_ATTR }).addTo(map);
   const pin = L().divIcon({
     className: "", iconSize: [34, 42], iconAnchor: [17, 42],
     html: `<svg width="34" height="42" viewBox="0 0 24 30" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))"><path d="M12 1C6 1 1.5 5.6 1.5 11.3 1.5 19 12 29 12 29s10.5-10 10.5-17.7C22.5 5.6 18 1 12 1z" fill="${color}" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="11.3" r="4.2" fill="#fff"/></svg>`,

@@ -75,26 +75,70 @@ export function weekStatsFor(weekKey, days = {}) {
  * 대표님 지시: 정산일 계산·입금 확인 등은 타사 정산 사이트를 이용하므로 앱에서 전부 뺐다.
  * 앱은 드림라이더처럼 배달 알림에서 ‘금액·플랫폼·건수’만 인지해 오늘 수익을 바로 누적·표시하는 데 집중한다. */
 
-/* ════════════════════════ 3. 바이크 정비 주기 (맥시멈 모빌리티 연계) ════════════════════════ */
-export const BIKE_CYCLES = [
-  { key: "oil", name: "엔진오일", emoji: "🛢️", km: 3000, note: "출고·교체 후 3,000km" },
-  { key: "brake", name: "브레이크 패드", emoji: "🛑", km: 10000, note: "교체 후 10,000km" },
-  { key: "tire", name: "타이어", emoji: "🛞", km: 12000, note: "교체 후 12,000km" },
-];
-export function maintItems(totalKm = 0, lastService = {}) {
+/* ════════════════════════ 3. 바이크 정비 주기 (v4.0.3 차종별 권장 범위 · 주행 스타일 · 최대 유예 상한선) ════════════════════════ */
+export const MAINT_CATEGORIES = {
+  scooter125: { label: "스쿠터 125", parts: {
+    oil: { name: "엔진오일", range: [1500, 2500] },
+    mission: { name: "미션오일", range: [5000, 10000] },
+    belt: { name: "구동계·벨트", range: [15000, 20000] },
+    brake: { name: "브레이크 패드", range: [8000, 12000] },
+    tire: { name: "타이어", range: [10000, 15000] },
+  } },
+  big: { label: "빅스쿠터 300+", parts: {
+    oil: { name: "엔진오일", range: [3000, 5000] },
+    mission: { name: "미션오일", range: [6000, 12000] },
+    belt: { name: "구동계·벨트", range: [20000, 25000] },
+    brake: { name: "브레이크 패드", range: [10000, 15000] },
+    tire: { name: "타이어", range: [12000, 18000] },
+  } },
+  underbone: { label: "커브·언더본", parts: {
+    oil: { name: "엔진오일", range: [2000, 3000] },
+    mission: { name: "미션오일", range: [4000, 8000] },
+    belt: { name: "체인·구동계", range: [15000, 20000] },
+    brake: { name: "브레이크 패드", range: [8000, 12000] },
+    tire: { name: "타이어", range: [10000, 15000] },
+  } },
+  ev: { label: "전기스쿠터", parts: {
+    belt: { name: "구동계·벨트", range: [15000, 20000] },
+    brake: { name: "브레이크 패드", range: [8000, 12000] },
+    tire: { name: "타이어", range: [10000, 15000] },
+  } },
+};
+export const MAINT_GRACE = [300, 500];
+export function detectBikeCategory(bikeName = "", vehicleType = "ice") {
+  if (vehicleType === "ev") return "ev";
+  const s = String(bikeName || "");
+  if (/전기|전동|\bEV\b|GS100|EM-?1S|Q2|재피/i.test(s)) return "ev";
+  if (/커브|언더본|CT125|C125|슈퍼커브|비즈|위바이크/i.test(s)) return "underbone";
+  if (/[3-9]\d\d|1\d{3}|XMAX|TMAX|포르자|버그만|NSS|다운타운|아크|맥시|빅스쿠터/i.test(s)) return "big";
+  return "scooter125";
+}
+export function maintItems(totalKm = 0, lastService = {}, opts = {}) {
+  const cat = MAINT_CATEGORIES[opts.category] ? opts.category : "scooter125";
+  const style = opts.style === "harsh" ? "harsh" : "normal";
+  const grace = +opts.graceKm > 0 ? +opts.graceKm : 300;
+  const custom = opts.customKm || {};
   const tot = Math.max(0, +totalKm || 0);
-  return BIKE_CYCLES.map((c) => {
-    const base = Number(lastService[c.key] ?? 0) || 0;
+  const defs = MAINT_CATEGORIES[cat].parts;
+  return Object.entries(defs).map(([key, def]) => {
+    const [lo, hi] = def.range;
+    let recKm = style === "harsh" ? Math.round(lo) : Math.round((lo + hi) / 2);
+    const cst = +custom[key];
+    if (cst > 0) recKm = Math.round(cst);
+    const limitKm = recKm + grace;
+    const base = Number(lastService[key] ?? 0) || 0;
     const used = Math.max(0, tot - base);
-    const pct = clamp(used / c.km, 0, 1);
-    const remain = Math.max(0, c.km - used);
-    const level = used >= c.km ? "due" : pct >= 0.8 ? "soon" : "ok";
-    return { ...c, base, used, pct, remain, level };
+    const pct = clamp(used / limitKm, 0, 1);
+    const over = Math.max(0, used - recKm);
+    const remain = Math.max(0, recKm - used);
+    const remainToLimit = Math.max(0, limitKm - used);
+    const level = used >= limitKm ? "danger" : used >= recKm ? "warn" : "ok";
+    return { key, name: def.name, rangeLow: lo, rangeHigh: hi, recKm, limitKm, graceKm: grace, custom: cst > 0, base, used, pct, over, remain, remainToLimit, level, category: cat, style };
   });
 }
 export function maintBadge(item) {
-  if (item.level === "due") return `🔴 ${item.name} 교체 시기 (100%)`;
-  if (item.level === "soon") return `🟠 ${item.name} 교체 임박 (${Math.round(item.pct * 100)}%)`;
+  if (item.level === "danger") return `${item.name} 위험 — 최대 유예 초과`;
+  if (item.level === "warn") return `${item.name} 주의 — 권장 도달`;
   return "";
 }
 
@@ -293,32 +337,6 @@ export function parseDeliveryNotification(n = {}) {
   };
 }
 
-/* ════════════════════════ 11. 실시간 경찰 단속 제보 · 라이더 마일리지 (v4.0.1) ════════════════════════ */
-export const TRAP_TTL_MS = 25 * 60 * 1000;              // 제보 유효 25분 — 아무도 유지 확인을 안 하면 자연 종료
-export const TRAP_ALERT_KM = 0.3;                       // 300m 이내 접근 시 반짝임 + 차분한 음성 안내
-export const TRAP_MERGE_M = 90;                         // 같은 단속 지점으로 묶는 반경
-export const TRAP_CONFIRM_COOLDOWN_MS = 3 * 60 * 1000;  // 같은 지점 유지 확인 쿨타임 (도배 방지)
-export const TRAP_REPORT_DEBOUNCE_MS = 8000;            // 연속 탭 방지
-export const TRAP_POINTS = { new: 10, confirm: 5 };     // 새 제보 +10P · 유지 확인 +5P
-export const TRAP_KINDS = [
-  { value: "police", label: "경찰 단속", emoji: "🚨" },
-  { value: "rear", label: "후면 단속카메라", emoji: "📷" },
-  { value: "mobile", label: "이동식 단속", emoji: "🚓" },
-  { value: "etc", label: "기타 단속", emoji: "⚠️" },
-];
-export const TRAP_KIND = Object.fromEntries(TRAP_KINDS.map((k) => [k.value, k]));
-export function trapLabel(t = {}) {
-  const k = TRAP_KIND[t.kind] || TRAP_KIND.police;
-  return `${k.emoji} ${k.label} 중`;
-}
-export function trapAgoLabel(t = {}, now = Date.now()) {
-  const min = Math.max(0, Math.floor((now - (t.updatedAt || t.at || now)) / 60000));
-  return min < 1 ? "방금 확인" : `${min}분 전 확인`;
-}
-export function trapRemainMin(t = {}, now = Date.now()) {
-  return Math.max(0, Math.ceil(((t.expiresAt || 0) - now) / 60000));
-}
-
 /* ════════════════════════ 12. 차종(내연기관 / 전기스쿠터) · 공유 배터리(BSS) 규격 · 주유소 (v4.0.1) ════════════════════════ */
 export const VEHICLES = {
   ice: { value: "ice", label: "내연기관 (휘발유)", emoji: "🏍️" },
@@ -351,7 +369,7 @@ export const BSS_STATUS_MAP = Object.fromEntries(BSS_STATUS.map((x) => [x.value,
 
 /* ════════════════════════ 9. 강수(비·눈) 30분 전 예보 ════════════════════════ */
 export async function fetchPrecip(lat, lng) {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${Number(lat).toFixed(3)}&longitude=${Number(lng).toFixed(3)}&current=temperature_2m,precipitation,weather_code&minutely_15=precipitation,snowfall&hourly=precipitation_probability&timezone=Asia%2FSeoul&forecast_days=1`;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${Number(lat).toFixed(3)}&longitude=${Number(lng).toFixed(3)}&current=temperature_2m,precipitation,weather_code&minutely_15=precipitation,snowfall&hourly=temperature_2m,precipitation_probability,precipitation,snowfall,weather_code&timezone=Asia%2FSeoul&forecast_days=2`;
   const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error(`날씨 요청 실패 (${res.status})`);
   const j = await res.json();
@@ -369,13 +387,27 @@ export async function fetchPrecip(lat, lng) {
       break;
     }
   }
-  const probs = j?.hourly?.precipitation_probability || [];
+  const probs = (j?.hourly?.precipitation_probability || []).slice(0, 24);
+  const hTimes = j?.hourly?.time || [];
+  const hTemp = j?.hourly?.temperature_2m || [];
+  const hPrec = j?.hourly?.precipitation || [];
+  const hSnow = j?.hourly?.snowfall || [];
+  const hCode = j?.hourly?.weather_code || [];
+  const hourly = [];
+  for (let i = 0; i < hTimes.length && hourly.length < 12; i++) {
+    const t = new Date(hTimes[i]).getTime();
+    if (!(t > 0)) continue;
+    if (t + 3600000 < now) continue;
+    hourly.push({ at: t, temp: hTemp[i] != null ? +hTemp[i] : null, prob: +(probs[i] ?? 0) || 0, precip: +(hPrec[i] || 0), snow: +(hSnow[i] || 0), code: +(hCode[i] ?? 0) || 0 });
+  }
   return {
     temp: j?.current?.temperature_2m ?? null,
     nowPrecip: j?.current?.precipitation ?? 0,
+    code: j?.current?.weather_code ?? 0,
     todayMaxProb: probs.length ? Math.max(...probs.map((x) => +x || 0)) : null,
     first,
     soon: !!(first && first.minutes <= 30),
+    hourly,
     fetchedAt: now,
   };
 }

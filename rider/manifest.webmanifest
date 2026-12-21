@@ -1,7 +1,7 @@
 {
   "name": "맥시멈라이더 — 라이더 슈퍼앱",
   "short_name": "맥시멈라이더",
-  "description": "맥시멈 모빌리티 공식 라이더 앱 — 실시간 친구 위치, 채팅·무전, 화장실·건물 팁, 자동 가계부, SOS. 전 기능 무료.",
+  "description": "맥시멈라이더 — 실시간 친구 위치, 채팅·무전, 화장실·건물 팁, 주유소 가격, 운행 장부, SOS. 전 기능 무료.",
   "lang": "ko",
   "dir": "ltr",
   "id": "./",
@@ -13,8 +13,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#0F1114",
-  "theme_color": "#0F1114",
+  "background_color": "#0A0C10",
+  "theme_color": "#0A0C10",
   "categories": [
     "navigation",
     "productivity",

@@ -1,11 +1,12 @@
-/* 맥시멈 라이더 (MAXIMUM RIDER) v4.0.1 — 라이더 슈퍼앱 메인 (MAXIMUM MOBILITY 블랙+골드 공식 테마)
+/* 맥시멈라이더 (MAXIMUM RIDER) v4.0.3 — 라이더 슈퍼앱 메인 (딥 블랙+골드 · 개발·운영 MXM Systems)
  * 실시간 위치(주행/도보/대기 상태+속도) · 채팅·무전 · 음성방 · 핀 · 화장실 2인 인증 · 주행 분석
- * + v3 14대 풀옵션: 알림 자동 가계부 · 플로팅 상태창 · 영업일(06:00) · 롱프레스 종료 · 건물 팁 투표 ·
+ * + v3 14대 풀옵션: 알림 운행 장부 · 플로팅 상태창 · 영업일(06:00) · 롱프레스 종료 · 건물 팁 투표 ·
  *   친구 비교 · 내기·미니게임 · 밥 약속 · SOS · 정비 주기 · 증거 타임라인·워터마크 ·
  *   기상 알림·피크·쉼터 · 센서 모션 구분 (전 기능 무료)
  * + v3.1: GPS 반경(1km/3km/전체 · 자동 스마트 확장) 화장실·건물 팁 실시간 재정렬 · 1:1 실시간 양방향 음성 통화(WebRTC)
- * + v4.0.1: 지도 자동 비율 맞춤(fitBounds) · 드림라이더식 배달 금액 인지 자동 가계부(정산 예정일 제거) ·
- *   운행 자동 종료 없음(정지·무동작에도 GPS/위치공유/카메라 안내 유지, 종료는 사용자 롱프레스만)
+ * + v4.0.1: 지도 자동 비율 맞춤(fitBounds) · 드림라이더식 배달 금액 인지 운행 장부(정산 예정일 제거) ·
+ *   운행 자동 종료 없음(정지·무동작에도 GPS/위치공유/안전운행 구간 안내 유지, 종료는 사용자 롱프레스만)
+ * + v4.0.3: 단속 회피·과속 방조 기능 전면 제거 → 합법적 '안전운행 구간 안내'로 통일 · 주유소/BSS 기본 표시
  */
 import {
   $, $$, esc, uid, clamp, fmtInt, fmtWon, fmtKm, fmtClock, fmtAgo, fmtTime, fmtDistM,
@@ -26,12 +27,10 @@ import { CallManager } from "./call.js";
 import { createMapView, createMiniMap, kakaoMapLink, naverMapLink } from "./map.js";
 import {
   BIZ_CUTOFFS, bizKeyFor, shiftDateKey, bizDayShort, bizRangeLabel, weekKeyOf, weekRangeLabel, weekStatsFor,
-  BIKE_CYCLES, maintItems, maintBadge,
+  MAINT_CATEGORIES, MAINT_GRACE, detectBikeCategory, maintItems, maintBadge,
   MOTION_META, classifyMotion, motionOfMember, RPS_LABEL, rpsJudge, makeLadder, roulettePickIndex,
   MENU_POOL, SAMPLE_RESTAURANTS, PEAK_TIMES, currentPeak, nextPeak, fmtMin, SHELTERS,
   TIP_CATEGORIES, TIP_CAT, SOS_REASONS, SOS_REASON, parseDeliveryNotification,
-  TRAP_TTL_MS, TRAP_ALERT_KM, TRAP_MERGE_M, TRAP_CONFIRM_COOLDOWN_MS, TRAP_REPORT_DEBOUNCE_MS, TRAP_POINTS,
-  TRAP_KINDS, TRAP_KIND, trapLabel, trapAgoLabel, trapRemainMin,
   VEHICLES, BSS_SPECS, BSS_SPEC, EXPENSE_CATS, FUEL_REPORT_MILEAGE, BSS_REPORT_MILEAGE, BSS_STATUS_MILEAGE, BSS_STATUS, BSS_STATUS_MAP,
   fetchPrecip, fmtStamp, fmtStampShort, coordText, evidenceText, drawWatermark,
 } from "./v3.js";
@@ -54,18 +53,17 @@ const LS = {
   tipVotes: "rider_tip_votes_v1",
   weather: "rider_weather_v1",
   restRadius: "rider_rest_radius_v1",
-  traps: "rider_traps_v1",
   mileage: "rider_mileage_v1",
-  trapCooldown: "rider_trap_cooldown_v1",
   places: "rider_places_v1",
   hazards: "rider_hazards_v1",
   bikeReviews: "rider_bike_reviews_v1",
   bikeReports: "rider_bike_reports_v1",
   receipts: "rider_receipts_v1",
+  expenseCandidates: "rider_expense_noti_v1",
   partnerInquiries: "rider_partner_inquiries_v1",
   bikeVotes: "rider_bike_votes_v1",
 };
-const APP_VERSION = "4.0.2";
+const APP_VERSION = "4.0.3";
 /* 오피넷 무료 일반 API 키 (대표님 발급 · 일 300콜) — 설정에서 변경 가능. 30분 캐시·호출 한도·전국 평균가 폴백으로 고갈 방지 */
 const DEFAULT_OPINET_KEY = "F261221049";
 const OPINET_DAILY_LIMIT = 280;
@@ -78,12 +76,12 @@ const GEO_MAX = 1000;
 const GEO_STEP = 10;
 
 const TIPS = [
-  { icon: "🛡️", title: "안전점수 90점 이상이면 ‘안전왕’", body: "급출발 −4 · 급가속 −3 · 급정거 −5 · 주행 중 폰조작 −8점. 1초에 시속 13km/h 이상 급변하면 감지돼요." },
-  { icon: "📷", title: "후면 단속카메라·경찰 단속 300m 차분한 음성 안내", body: "오토바이는 전면보다 후면(후방·양방향·구간) 단속이 중요해요. 후면 단속카메라와 라이더 경찰 단속 제보 300m 전에 경광 반짝임과 차분한 서울 표준어 안내음(‘전방에 후면 단속 카메라가 있습니다.’)으로 알려줘요. 전면 전용 카메라는 설정에서 켤 수 있어요." },
-  { icon: "🍔", title: "음식점·픽업지 핀 공유", body: "채팅방 왼쪽 📍 버튼으로 지도에서 음식점이나 건물 입구를 찍어 보내면, 친구가 탭해서 카카오맵·네이버지도 길찾기를 바로 열 수 있어요." },
-  { icon: "🎙", title: "주행 중엔 무전 음성으로", body: "채팅 화면 아래 주황 버튼을 꾹 눌러 말하고 손을 떼면 음성 메시지가 전송돼요. 실시간 음성방에 참여하면 친구 목소리를 바로 들을 수 있어요." },
-  { icon: "🚻", title: "화장실은 2인 교차 인증", body: "상가·공용 화장실만 등록할 수 있어요. 다른 라이더 1명이 번호를 확인하면 ‘2인 인증’이 붙고, 번호가 바뀌면 재인증해요." },
-  { icon: "🛵", title: "방 코드는 친구에게만", body: "같은 방 코드를 아는 라이더만 내 위치·채팅·음성을 볼 수 있어요. 메시지는 방 코드로 암호화되어 전송돼요." },
+  { icon: "🛡", title: "안전점수 90점 이상이면 ‘안전왕’", body: "급출발·급가속·급정거·폰조작만 감점" },
+  { icon: "🛡", title: "안전운행 구간 안내", body: "제한속도·어린이보호구역·무인단속 주의 구간 안내" },
+  { icon: "◈", title: "음식점·픽업지 핀 공유", body: "핀 버튼으로 찍어 보내면 친구가 길찾기를 열어요" },
+  { icon: "◉", title: "주행 중엔 무전 음성으로", body: "버튼을 꾹 눌러 말하고 떼면 음성이 전송돼요" },
+  { icon: "◍", title: "화장실은 2인 교차 인증", body: "다른 라이더 1명이 번호를 확인하면 ‘2인 인증’" },
+  { icon: "◇", title: "방 코드는 친구에게만", body: "같은 방 코드를 아는 라이더만 위치·채팅을 봐요" },
 ];
 
 const S = {
@@ -114,17 +112,13 @@ const S = {
   today: { date: todayKey(), distanceKm: 0, maxSpeed: 0, counts: emptyCounts(), tripTimeSec: 0 },
   trip: { active: false, mode: "sim", tracker: null, sim: null, base: null, startedAt: 0, events: [] },
   ledger: { deliveries: [], expenses: [], missions: [] },
-  settings: { driveMode: "sim", autoPlay: true, showCameras: true, theme: "dark", cameraSound: true, cameraFrontAlert: false, uiSound: true, overlayOn: false, vehicleType: "ice", bssSpec: "gstation", goalAmount: 150000, opinetKey: DEFAULT_OPINET_KEY },
+  settings: { driveMode: "sim", autoPlay: true, showCameras: true, theme: "dark", cameraSound: true, uiSound: true, overlayOn: false, vehicleType: "ice", bssSpec: "gstation", goalAmount: 150000, opinetKey: DEFAULT_OPINET_KEY },
   camAlert: null,
-  /* ── v4.0.1: 실시간 경찰 단속 제보 · 마일리지 ── */
-  traps: new Map(),            // id -> { id, lat, lng, kind, createdAt, updatedAt, expiresAt, byId, byName, confirmCount }
-  trapCooldown: {},            // `${trapId}|${userId}` -> last confirm at
-  trapAlert: null,             // 300m 안에 들어온 단속 제보 알림 상태
-  trapLastReportAt: 0,
+  /* ── 라이더 제보 포인트 (주유·BSS·돌발·정비 후기 제보 보상) ── */
   mileage: { points: 0, history: [] },
   alertFlashUntil: 0,
   /* ── v4.0.1: 주유소 · 공유 배터리(BSS) 스테이션 ── */
-  placeFilter: "off",         // off | fuel | bss
+  placeFilter: "fuel",        // fuel | bss | off — 기본은 차종에 맞는 주유소/배터리 스테이션 표시
   osmStations: [],            // OSM 공개 지도에서 받아온 주유소 위치 (실패 시 빈 배열)
   placeLoadedAt: 0,
   placeLoading: false,
@@ -138,6 +132,7 @@ const S = {
   bikeReviews: [],            // 라이더 실후기·공임비 제보 [{ id, centerId, centerName, rating, text, item, price, at, byName, byId }]
   bikeReports: [],            // 라이더가 추가한 정비·출장펑크 센터 [{ id, name, addr, lat, lng, phone, kinds }]
   receipts: [],               // 영수증 경비함 [{ id, at, category, amount, memo, thumb, byName }]
+  expenseCandidates: [],      // 카드·페이 결제 알림 후보 [{ id, key, amount, merchant, category, text, at }] — 라이더가 선택 등록/제외
   partnerInquiries: [],       // 정비 센터 입점·광고 문의 접수
   bikeVotes: {},              // 공임비 더블체크 투표 (reviewId -> { agree:[byId], disagree:[byId] })
   pollTimer: null,
@@ -151,8 +146,9 @@ const S = {
   /* ── v3 추가 상태 ── */
   bizOffset: 0,
   days: {},
-  bike: { totalKm: 0, lastService: {}, history: [], notified: {} },
+  bike: { totalKm: 0, lastService: {}, history: [], notified: {}, category: "", style: "normal", graceKm: 300, customKm: {} },
   sensor: { stepsPerMin: 0, accelVar: 0, at: 0, stepsTotal: 0 },
+  steps: { date: "", count: 0, at: 0 }, // 오늘 걸음 수(가속도·GPS 도보 판별)
   motion: { mode: "offline", label: "오프라인", emoji: "⚫", speed: 0 },
   evidence: [],
   sos: { active: false, id: null, reason: null, at: 0, lastSend: 0, incoming: [] },
@@ -200,6 +196,7 @@ const mapView = createMapView({
     const m = (S.backend?.messages || []).find((x) => x.kind === "tip" && x.id === id);
     if (m) openTipDetail(m);
   },
+  onFriendClick(id, name) { openPokeSheet(id, name); },
   onSosClick(id) {
     const s = S.sos.incoming.find((x) => x.id === id);
     if (s && s.lat != null) { mapView.focusAt(s.lat, s.lng, 17); showSosBanner(s); }
@@ -207,15 +204,10 @@ const mapView = createMapView({
   /* v4.0.1: 지도 자동 비율 맞춤 상태 변경(사용자 직접 드래그/줌 → 수동 모드, 🎯/전체 맞춤 → 자동 복귀) */
   onAutoFitChange(auto, info = {}) {
     updateMapFitUi();
-    if (!auto) toast("✋ 지도를 직접 움직였어요 — 자동 맞춤 해제 (🎯 버튼으로 전체 맞춤 복귀)");
-    else if (info.resumed && info.fitted) toast("🎯 자동 맞춤으로 복귀 — 방 전체가 화면에 들어와요", "ok");
+    if (!auto) toast("지도를 직접 움직였어요 — 자동 맞춤 해제 (전체 맞춤 버튼으로 복귀)");
+    else if (info.resumed && info.fitted) toast("자동 맞춤으로 복귀 — 방 전체가 화면에 들어와요", "ok");
   },
-  onTrapClick(id) {
-    const t = S.traps.get(id);
-    if (!t) return;
-    openTrapSheet(t.kind || "police");
-  },
-  onPlaceClick() { openPlaceSheet(); },
+  onPlaceClick(id) { openPlaceDetail(id); },
   onHazardClick() { openHazardSheet(S.hazardKind || "elevator"); },
 });
 
@@ -226,7 +218,7 @@ function updateMapFitUi() {
   if (chip) {
     chip.classList.toggle("on", auto);
     chip.classList.toggle("manual", !auto);
-    const html = auto ? "🎯 자동 맞춤 ON" : "🎯 전체 맞춤으로 복귀";
+    const html = auto ? "자동 맞춤 ON" : "전체 맞춤으로 복귀";
     if (chip.innerHTML !== html) chip.innerHTML = html;
   }
   const fab = $("#fab-me");
@@ -305,6 +297,10 @@ function loadBike() {
     lastService: { ...(b.lastService || {}) },
     history: Array.isArray(b.history) ? b.history : [],
     notified: { ...(b.notified || {}) },
+    category: MAINT_CATEGORIES[b.category] ? b.category : "",
+    style: b.style === "harsh" ? "harsh" : "normal",
+    graceKm: +b.graceKm > 0 ? +b.graceKm : 300,
+    customKm: { ...(b.customKm || {}) },
   };
 }
 function saveBike() { saveJSON(LS.bike, S.bike); }
@@ -324,27 +320,81 @@ function pollNativeNotifications() {
     if (Array.isArray(arr) && arr.length) onNativeNotifications(arr);
   } catch (e) { /* ignore */ }
 }
+/* 카드·페이 결제 알림/문자에서 금액·가맹점·카테고리(주유/정비/식대) 추출 — READ_SMS 권한 없이 알림 읽기·붙여넣기만 사용 */
+function classifyExpenseCategory(text) {
+  const t = String(text || "");
+  if (/주유|주유소|칼텍스|S-?OIL|에스오일|오일뱅크|엔크린|알뜰|충전소|전기차|배터리\s*교환|G\.?Station|O\.?Station/i.test(t)) return "주유";
+  if (/정비|수리|모터스|모터샵|오토바이|바이크|타이어|엔진오일|오일\s*교환|브레이크|정비소|펑크/i.test(t)) return "정비";
+  if (/식당|김치찌개|제육|식사|점심|저녁|아침|분식|치킨|피자|국밥|카페|커피|스타벅스|메가커피|이디야|투썸|빽다방|편의점|GS25|CU|세븐일레븐|빵|베이커리|던킨|김밥|우동|라면|버거|패스트푸드|분식/i.test(t)) return "식대";
+  return "기타";
+}
+function parseCardExpenseText(text, at = Date.now()) {
+  const raw = String(text || "").replace(/\s+/g, " ").trim();
+  if (!raw) return null;
+  if (/(취소|환불)/.test(raw)) return null;
+  if (/(배달\s*완료|배달완료|정산\s*완료|적립\s*완료|광고|이벤트)/.test(raw)) return null;
+  if (!/(결제|승인|카드|체크|신용|페이|간편결제|출금|사용)/.test(raw)) return null;
+  const am = raw.match(/([\d,]{3,})\s*원/);
+  const amount = am ? parseInt(am[1].replace(/,/g, ""), 10) : 0;
+  if (!(amount > 0)) return null;
+  let rest = raw
+    .replace(/\[?Web발신\]?|\[?국외발신\]?/gi, " ")
+    .replace(/\d{2,4}\*{2,4}\d{2,4}/g, " ")
+    .replace(/\(\d{4}\)/g, " ")
+    .replace(/\b\d{1,2}\/\d{1,2}\b/g, " ")
+    .replace(/\d{1,2}:\d{2}(:\d{2})?/g, " ")
+    .replace(/([\d,]{3,})\s*원/g, " ")
+    .replace(/(일시불|할부\s*\d*개?월?|결제|승인|신용|체크|카드|간편결제|페이|출금|사용|누적|포인트|잔액)/g, " ")
+    .replace(/[0-9*#()~:,-]+/g, " ")
+    .replace(/\s+/g, " ").trim();
+  const tokens = rest.split(" ").filter((t) => t.length >= 2 && !/^(신한|삼성|국민|현대|롯데|하나|농협|BC|우리|카카오|토스|네이버)$/i.test(t));
+  let merchant = tokens.slice(0, 3).join(" ").trim().slice(0, 30) || "카드 결제";
+  const category = classifyExpenseCategory(raw);
+  return { id: uid("nx"), key: `${amount}|${merchant}|${String(at).slice(0, 13)}`, amount, merchant, category, text: raw.slice(0, 160), at };
+}
+function addReceiptFromText(parsed) {
+  if (!parsed || !(parsed.amount > 0)) return null;
+  const r = { id: uid("rc"), at: parsed.at || Date.now(), category: RECEIPT_CATS.includes(parsed.category) ? parsed.category : "기타", amount: parsed.amount, memo: String(parsed.merchant || "").slice(0, 40), thumb: "", byName: S.profile?.name || "나" };
+  S.receipts.unshift(r);
+  S.receipts = S.receipts.slice(0, 120);
+  saveExtras();
+  return r;
+}
 function onNativeNotifications(list) {
   if (!Array.isArray(list)) list = [list];
-  let added = 0;
+  let added = 0, cand = 0;
   for (const n of list) {
     const p = parseDeliveryNotification(n);
-    if (!p) continue;
-    if (S.autoSeen.has(p.key)) continue;
-    S.autoSeen.add(p.key);
-    saveJSON(LS.autoSeen, Array.from(S.autoSeen).slice(-500));
-    const at = +p.at || Date.now();
-    S.ledger.deliveries.unshift({
-      id: uid("d"), at, app: p.app, price: p.price, travelMin: 0, waitMin: 0,
-      memo: p.price ? "자동 기록 · 알림 읽기" : "금액 확인 필요 (알림에 금액 없음)",
-      auto: true, notiText: p.text,
-    });
-    added += 1;
+    if (p) {
+      if (S.autoSeen.has(p.key)) continue;
+      S.autoSeen.add(p.key);
+      saveJSON(LS.autoSeen, Array.from(S.autoSeen).slice(-500));
+      const at = +p.at || Date.now();
+      S.ledger.deliveries.unshift({
+        id: uid("d"), at, app: p.app, price: p.price, travelMin: 0, waitMin: 0,
+        memo: p.price ? "자동 기록 · 알림 읽기" : "금액 확인 필요 (알림에 금액 없음)",
+        auto: true, notiText: p.text,
+      });
+      added += 1;
+      continue;
+    }
+    // 배달 알림이 아니면 카드·페이 결제 알림 후보로 추출 (자동 등록하지 않고 라이더가 [경비 등록]/[제외] 선택)
+    const ex = parseCardExpenseText(`${n.title || ""} ${n.text || ""}`, +n.at || Date.now());
+    if (ex && !S.expenseCandidates.some((x) => x.key === ex.key)) {
+      S.expenseCandidates.unshift(ex);
+      S.expenseCandidates = S.expenseCandidates.slice(0, 30);
+      cand += 1;
+    }
   }
   if (added) {
     saveLedger();
-    toast(`📲 알림 자동 가계부: 배달 ${added}건을 기록했어요`, "ok");
+    toast(`📲 알림 운행 장부: 배달 ${added}건을 기록했어요`, "ok");
     renderLedger(); renderHub(); updateOverlayStats();
+  }
+  if (cand) {
+    saveExtras();
+    toast(`카드 결제 알림 ${cand}건 — 영수증 경비함에서 경비만 골라 등록하세요`, "ok");
+    renderReceiptSheetIfOpen();
   }
   return added;
 }
@@ -408,8 +458,11 @@ function currentActor() {
 }
 
 /* ════════════════════════ 시작 ════════════════════════ */
+function hideIntroSplash() { const sp = $("#intro-splash"); if (sp && !sp.classList.contains("out")) { sp.classList.add("out"); setTimeout(() => sp.classList.add("hidden"), 420); } }
 function init() {
   applyTheme(loadJSON(LS.settings, {})?.theme || "dark");
+  setTimeout(hideIntroSplash, 1150);
+  ["pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, hideIntroSplash, { once: true, passive: true }));
   S.profile = loadProfile();
   if (!S.profile) { showOnboarding(); return; }
   startApp();
@@ -419,7 +472,8 @@ function applyTheme(theme) {
   const t = theme === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = t;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", t === "dark" ? "#0D0F12" : "#F5F3EC");
+  if (meta) meta.setAttribute("content", t === "dark" ? "#0A0C10" : "#F5F3EC");
+  try { if (mapView && mapView.syncTileTheme) mapView.syncTileTheme(); } catch (e) { /* ignore */ }
 }
 
 /* v4.0.2: 온보딩 바이크 — 제조사 칩 → 모델 칩 선택 (+ 직접 입력) */
@@ -519,7 +573,9 @@ async function startApp() {
   if (S.appStarted) return;
   S.appStarted = true;
   if (!S.profile) S.profile = loadProfile();
-  S.settings = { driveMode: "sim", autoPlay: true, showCameras: true, theme: "dark", bizCutoff: 6, cameraSound: true, cameraFrontAlert: false, uiSound: true, overlayOn: false, vehicleType: "ice", bssSpec: "gstation", goalAmount: 150000, opinetKey: DEFAULT_OPINET_KEY, ...loadJSON(LS.settings, {}) };
+  S.settings = { driveMode: "sim", autoPlay: true, showCameras: true, theme: "dark", bizCutoff: 6, cameraSound: true, uiSound: true, overlayOn: false, vehicleType: "ice", bssSpec: "gstation", goalAmount: 150000, opinetKey: DEFAULT_OPINET_KEY, ...loadJSON(LS.settings, {}) };
+  delete S.settings.cameraFrontAlert; // v4.0.3: 전면/후면 구분 설정 제거 — 모든 고정식 안내를 안전운행 구간 안내로 통일
+  S.placeFilter = vehicleType() === "ev" ? "bss" : "fuel";
   try { S.restRadius = localStorage.getItem(LS.restRadius) || "1km"; } catch (e) { S.restRadius = "1km"; }
   applyTheme(S.settings.theme);
   S.days = loadJSON(LS.days, {}) || {};
@@ -533,12 +589,9 @@ async function startApp() {
   S.demoActorId = localStorage.getItem(LS.actor) || null;
   S.driving = localStorage.getItem(LS.driving) === "1";
   S.geofences = loadGeofences();
-  S.traps = loadTraps();
   S.mileage = loadMileage();
-  S.trapCooldown = loadJSON(LS.trapCooldown, {}) || {};
   loadPlaces();
   loadExtras();
-  pruneTraps(Date.now(), false);
   pruneHazards(Date.now(), false);
   S.geoInside = loadGeoInside();
   S.alerts = loadJSON("rider_alerts_v2", []) || [];
@@ -565,6 +618,7 @@ async function startApp() {
   renderAll();
   renderTips();
   startTimers();
+  autoShowDefaultPlaces(); // v4.0.3: 지도 열면 차종에 맞는 주유소 가격/BSS 스테이션 핀을 기본 표시
 
   if (S.mode === "demo") {
     await refreshState();
@@ -587,6 +641,8 @@ async function startApp() {
     if (joinCode) await doJoinRoom(joinCode, { silent: false });
   } catch (e) { /* ignore */ }
 
+  S.permDisclosed = !!(loadJSON("rider_perm_disclosed_v1", null)?.at);
+  maybeShowPermGate(); // v4.0.3: Android 필수 시스템 권한 게이트 (미허용 시 제한 모드 · 기본 지도/설정은 열람 가능)
   S.ready = true;
   document.documentElement.dataset.ready = "1";
 }
@@ -707,13 +763,15 @@ function onTick() {
     pollNativeSensor();
   }
   updateMyMotion();
-  // v4.0.1: 운행 중에는 정지(0km/h)·장시간 무동작이어도 GPS 감시·위치 공유·단속카메라(후방 포함) 안내를 스스로 끄지 않는다.
+  tickSteps(now);
+  if (S.screen === "drive" && S.driveTab === "drive" && S.tickCount % 2 === 0) { const se = $("#d-steps"); if (se) se.textContent = fmtInt(todayStepCount()); }
+  // v4.0.3: 운행 중에는 정지(0km/h)·장시간 무동작이어도 GPS 감시·위치 공유·안전운행 구간 안내를 스스로 끄지 않는다.
   //  운행 종료는 오직 사용자가 ‘운행 종료’를 1.5초 꼭 눌러 확인했을 때(setDriving(false))만 일어난다.
   if (S.driving) {
     if (S.geoWatchId == null) ensureGeoWatch(true);
     if (S.myPos) checkCameraAlert(S.myPos.lat, S.myPos.lng, S.myPos.speed || 0);
   }
-  if (S.tickCount % 10 === 0) { pruneTraps(now); pruneHazards(now); }
+  if (S.tickCount % 10 === 0) { pruneHazards(now); }
   if (S.tickCount % 5 === 0) {
     const bk = bizKeyFor(now, bizCutoff());
     if (bk !== S.today.date) rolloverToday(bk);
@@ -812,6 +870,7 @@ function onGeoErr(err) {
 
 /* ════════════════════════ 운행 시작 / 종료 (위치 공유 자동 연동) ════════════════════════ */
 function setDriving(on) {
+  if (on && permLocked()) { toast("운행·위치 공유는 필수 권한을 허용해야 시작할 수 있어요", "err"); openPermGate(); if (S.native) S.permGateActive = true; return; }
   on = !!on;
   if (S.driving === on) return;
   S.driving = on;
@@ -824,6 +883,7 @@ function setDriving(on) {
     if (S.native && typeof S.native.startSensor === "function") { try { S.native.startSensor(); } catch (e) { /* ignore */ } }
     toast("🟢 운행 시작 — 같은 방 친구들에게 내 위치가 자동으로 공유돼요", "ok");
     vibrate([40, 40, 40]);
+    checkShiftWeatherGear(); // v4.0.3: 운행 시작 순간 오늘 영업일 비·눈 예보 있으면 우비·방수 장비 알림 + 음성 안내
   } else {
     if (!(S.trip.active && S.trip.mode === "gps")) stopGeoWatch();
     S.myPos = null;
@@ -870,6 +930,7 @@ function updateTodayFromTracker() {
   saveToday();
 }
 function startTrip() {
+  if (permLocked()) { toast("필수 권한을 허용해야 운행 기록을 시작할 수 있어요", "err"); openPermGate(); if (S.native) S.permGateActive = true; return; }
   if (S.trip.active) return;
   const mode = S.settings.driveMode === "gps" ? "gps" : "sim";
   const base = snapshotToday();
@@ -924,16 +985,15 @@ function releaseWakeLock() {
   try { if (wakeLock) wakeLock.release(); } catch (e) { /* ignore */ }
   wakeLock = null;
 }
-/* ════════════════════════ v4.0.1: 단속 안내(후면 카메라·경찰 단속) · 반짝임 · 차분한 서울 표준어 음성 ════════════════════════ */
-function isRearLikeCamera(cam) { return !!cam && (cam.type === "rear" || cam.type === "both" || cam.type === "section"); }
-function cameraTypeLabel(cam) {
-  return cam.type === "rear" ? "후면" : cam.type === "both" ? "양방향" : cam.type === "section" ? "구간" : "전면";
-}
-function cameraAlertPhrase(cam) { return `전방에 ${cameraTypeLabel(cam)} 단속 카메라가 있습니다.`; }
+/* ════════════════════════ v4.0.3: 안전운행 구간 안내 — 제한속도·어린이보호구역·무인단속 주의 구간을 미리 알려주는 안전 안내 ════════════════════════ */
+const SAFETY_ZONE_PHRASE = "전방에 안전운행 주의 구간입니다. 속도를 줄이세요.";
+function cameraAlertPhrase() { return SAFETY_ZONE_PHRASE; }
 
 /* 차분한 두음 안내음 (과장된 효과음 대신 낮은 음량의 부드러운 사인파 두 음) */
 let calmAudioCtx = null;
-/* v4.0.1 프리미엄 사운드 — 앱 구동(이그니션) · 핵심 버튼 틱 · 경고 2톤 차임 (Web Audio 즉시 재생, 설정 ON/OFF) */
+/* v4.0.3 프리미엄 콕핏 사운드 — 맑고 세련된 크리스탈 차임 (sine 기본음 + triangle 하모닉스)
+ *  · 앱 구동: 3음계 웰컴 크리스탈 차임(C6→E6→G6, 약 0.35초) — 거친 저주파 엔진 합성음 제거
+ *  · 핵심 버튼 틱 · 확인/제보 톤 · 긴급 경고 2음 모두 같은 계열의 깨끗한 전자 톤 */
 let sfxAudioCtx = null;
 function sfxEnabled() { return S.settings.uiSound !== false; }
 function sfx(kind = "tick") {
@@ -945,42 +1005,36 @@ function sfx(kind = "tick") {
     if (sfxAudioCtx.state === "suspended") sfxAudioCtx.resume().catch(() => {});
     const ctx = sfxAudioCtx;
     const t0 = ctx.currentTime + 0.01;
-    const tone = (fr, st, dur, vol = 0.08, type = "sine", slideTo = null) => {
+    const tone = (fr, st, dur, vol = 0.08, type = "sine") => {
       const o = ctx.createOscillator(); const g = ctx.createGain();
       o.type = type; o.frequency.setValueAtTime(fr, st);
-      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, st + dur);
       g.gain.setValueAtTime(0.0001, st);
-      g.gain.exponentialRampToValueAtTime(vol, st + Math.min(0.03, dur * 0.3));
+      g.gain.exponentialRampToValueAtTime(vol, st + Math.min(0.02, dur * 0.3));
       g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
       o.connect(g); g.connect(ctx.destination); o.start(st); o.stop(st + dur + 0.02);
     };
+    /* 크리스탈 음 — 깨끗한 sine 기본음 + 은은한 triangle 2배 하모닉 */
+    const crystal = (fr, st, dur, vol = 0.06) => {
+      tone(fr, st, dur, vol, "sine");
+      tone(fr * 2, st, dur * 0.86, vol * 0.24, "triangle");
+    };
     if (kind === "ignition") {
-      // 묵직한 바이크 이그니션: 저역 럼블 + 두 번의 시동 크랭크 + 부드러운 레브 상승
-      tone(48, t0, 0.42, 0.16, "sawtooth", 72);
-      tone(60, t0 + 0.36, 0.30, 0.14, "square", 110);
-      tone(92, t0 + 0.60, 0.55, 0.12, "sawtooth", 165);
-      tone(184, t0 + 0.62, 0.50, 0.05, "triangle", 280);
-      try {
-        const len = Math.floor(ctx.sampleRate * 0.5);
-        const buf = ctx.createBuffer(1, len, ctx.sampleRate); const d = buf.getChannelData(0);
-        for (let i = 0; i < len; i += 1) d[i] = (Math.random() * 2 - 1) * (1 - i / len) * 0.5;
-        const src = ctx.createBufferSource(); src.buffer = buf;
-        const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 420;
-        const g = ctx.createGain(); g.gain.value = 0.12;
-        src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t0 + 0.02);
-      } catch (e) { /* ignore */ }
+      // 프리미엄 스마트 콕핏 웰컴 톤: 부드럽게 올라가는 3음계 크리스탈 차임 (C6 → E6 → G6, 0.35초 내외)
+      [1046.50, 1318.51, 1567.98].forEach((fr, i) => crystal(fr, t0 + i * 0.085, 0.22, 0.055));
     } else if (kind === "double") {
-      tone(1320, t0, 0.07, 0.07, "triangle"); tone(1760, t0 + 0.09, 0.10, 0.07, "triangle");
+      crystal(1318.51, t0, 0.10, 0.06); crystal(1760.0, t0 + 0.075, 0.14, 0.05);
     } else if (kind === "report") {
-      tone(980, t0, 0.06, 0.07, "triangle"); tone(1470, t0 + 0.07, 0.09, 0.06, "triangle");
+      crystal(1567.98, t0, 0.09, 0.055); crystal(2349.32, t0 + 0.07, 0.13, 0.042);
+    } else if (kind === "poke") {
+      crystal(1244.51, t0, 0.07, 0.055); crystal(1661.22, t0 + 0.06, 0.11, 0.045);
     } else if (kind === "sos") {
-      tone(880, t0, 0.12, 0.09, "square"); tone(660, t0 + 0.14, 0.18, 0.08, "square");
+      crystal(880.0, t0, 0.14, 0.075); crystal(659.25, t0 + 0.16, 0.2, 0.065);
     } else if (kind === "chime2") {
-      tone(880, t0, 0.18, 0.08, "sine"); tone(1174.66, t0 + 0.20, 0.22, 0.08, "sine");
+      crystal(1318.51, t0, 0.18, 0.06); crystal(1567.98, t0 + 0.18, 0.24, 0.05);
     } else if (kind === "tab") {
-      tone(740, t0, 0.045, 0.045, "triangle");
+      crystal(1760.0, t0, 0.06, 0.034);
     } else {
-      tone(1500, t0, 0.035, 0.05, "triangle");
+      crystal(2637.02, t0, 0.04, 0.024);
     }
     return true;
   } catch (e) { return false; }
@@ -994,16 +1048,18 @@ function playCalmChime(kind = "camera") {
     if (calmAudioCtx.state === "suspended") calmAudioCtx.resume().catch(() => {});
     const ctx = calmAudioCtx;
     const t0 = ctx.currentTime + 0.02;
-    const freqs = kind === "trap" ? [587.33, 587.33] : [659.25, 523.25];
-    freqs.forEach((fr, i) => {
-      const o = ctx.createOscillator(); const g = ctx.createGain();
-      o.type = "sine"; o.frequency.value = fr;
-      const st = t0 + i * 0.24;
-      g.gain.setValueAtTime(0.0001, st);
-      g.gain.exponentialRampToValueAtTime(0.09, st + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001, st + 0.22);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(st); o.stop(st + 0.23);
+    // 차분한 3음계 크리스탈 안내음 (A5 → G5 → E5) — sine + 은은한 triangle 하모닉
+    [880.0, 783.99, 659.25].forEach((fr, i) => {
+      [["sine", 1, 0.085], ["triangle", 2, 0.02]].forEach(([type, mul, vol]) => {
+        const o = ctx.createOscillator(); const g = ctx.createGain();
+        o.type = type; o.frequency.value = fr * mul;
+        const st = t0 + i * 0.17;
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.exponentialRampToValueAtTime(vol, st + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.26);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(st); o.stop(st + 0.27);
+      });
     });
   } catch (e) { /* ignore */ }
 }
@@ -1019,81 +1075,37 @@ function flashAlert(kind = "camera") {
   S.alertFlashKind = kind;
   const el = $("#alert-flash");
   if (el) {
-    el.classList.remove("camera", "trap", "on"); void el.offsetWidth;
+    el.classList.remove("camera", "on"); void el.offsetWidth;
     el.classList.add(kind, "on");
     clearTimeout(S.alertFlashTimer);
-    S.alertFlashTimer = setTimeout(() => { el.classList.remove("on", "camera", "trap"); S.alertFlashUntil = 0; }, 4000);
+    S.alertFlashTimer = setTimeout(() => { el.classList.remove("on", "camera"); S.alertFlashUntil = 0; }, 4000);
   }
   safeNative("flashOverlay", kind);
 }
 
 function checkCameraAlert(lat, lng, speedKmh) {
   const allCams = S.state?.cameras || SAMPLE_CAMERAS;
-  // 오토바이는 후면(후방·양방향·구간) 단속이 핵심 — 전면 전용 카메라는 설정(cameraFrontAlert)을 켜야 알림
-  const cams = allCams.filter((c) => S.settings.cameraFrontAlert || isRearLikeCamera(c));
-  const hit = nearestCamera(lat, lng, cams);
+  const hit = nearestCamera(lat, lng, allCams);
   const prev = S.camAlert;
   S.camAlert = hit ? { ...hit, speed: speedKmh || 0 } : null;
   if (hit && (!prev || prev.cam.id !== hit.cam.id)) {
-    const typeTxt = cameraTypeLabel(hit.cam);
     const dist = Math.round(hit.distKm * 1000);
-    toast(`📷 ${typeTxt} 단속카메라 ${dist}m 앞 — 제한 ${hit.cam.limit}km/h`);
+    toast(`🛡️ 전방 ${dist}m 안전운행 주의 구간 — 제한 ${hit.cam.limit}km/h`);
     vibrate([70, 45, 70]);
     flashAlert("camera");
     if (S.settings.cameraSound !== false) {
       playCalmChime("camera");
-      announce(cameraAlertPhrase(hit.cam));
-    }
-  }
-  // ── 실시간 경찰 단속 제보 300m 접근 안내 ──
-  const now = Date.now();
-  let trapHit = null;
-  for (const t of activeTraps(now)) {
-    const d = haversineKm(lat, lng, t.lat, t.lng);
-    if (d <= TRAP_ALERT_KM && (!trapHit || d < trapHit.distKm)) trapHit = { trap: t, distKm: d };
-  }
-  const prevT = S.trapAlert;
-  S.trapAlert = trapHit ? { id: trapHit.trap.id, distKm: trapHit.distKm, at: now, kind: trapHit.trap.kind } : null;
-  if (trapHit && (!prevT || prevT.id !== trapHit.trap.id)) {
-    const dist = Math.round(trapHit.distKm * 1000);
-    toast(`🚨 전방 ${dist}m ${trapLabel(trapHit.trap)} — ${trapAgoLabel(trapHit.trap, now)}`, "err");
-    vibrate([70, 45, 70]);
-    flashAlert("trap");
-    if (S.settings.cameraSound !== false) {
-      playCalmChime("trap");
-      announce("전방에 경찰 단속 구간이 있습니다.");
+      announce(SAFETY_ZONE_PHRASE);
     }
   }
 }
 
-/* ════════════════════════ v4.0.1: 실시간 경찰 단속 제보 (25분 유지·자연 만료) & 라이더 마일리지 ════════════════════════ */
-function loadTraps() {
-  const arr = loadJSON(LS.traps, []);
-  const m = new Map();
-  if (Array.isArray(arr)) arr.forEach((t) => { if (t && t.id && t.lat != null && t.lng != null && (t.expiresAt || 0) > Date.now()) m.set(t.id, { ...t }); });
-  return m;
-}
-function saveTraps() { try { saveJSON(LS.traps, Array.from(S.traps.values())); } catch (e) { /* ignore */ } }
+/* ════════════════════════ 라이더 제보 포인트 — 주유·BSS·돌발·정비 후기 제보 보상 ════════════════════════ */
 function loadMileage() {
   const m = loadJSON(LS.mileage, null);
   return { points: Math.max(0, +(m?.points || 0)), history: Array.isArray(m?.history) ? m.history.slice(0, 200) : [] };
 }
 function saveMileage() { try { saveJSON(LS.mileage, S.mileage); } catch (e) { /* ignore */ } }
-function activeTraps(now = Date.now()) {
-  return Array.from(S.traps.values()).filter((t) => (t.expiresAt || 0) > now).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-}
-function pruneTraps(now = Date.now(), notify = true) {
-  let removed = 0;
-  for (const [id, t] of Array.from(S.traps.entries())) {
-    if ((t.expiresAt || 0) <= now) { S.traps.delete(id); removed += 1; }
-  }
-  if (removed) {
-    saveTraps();
-    if (notify) toast(`🚨 단속 제보 ${removed}곳이 25분 경과로 자연 종료됐어요`);
-    if (S.screen === "map") renderMapOverlays();
-  }
-  return removed;
-}
 function awardMileage(delta, reason, extra = {}) {
   const d = Math.round(+delta || 0);
   if (!d) return 0;
@@ -1103,165 +1115,11 @@ function awardMileage(delta, reason, extra = {}) {
   saveMileage();
   return S.mileage.points;
 }
-function trapKindLabel(kind) { return (TRAP_KIND[kind] || TRAP_KIND.police).label; }
-function nearestActiveTrap(lat, lng, now = Date.now()) {
-  let best = null;
-  for (const t of activeTraps(now)) {
-    const dM = haversineKm(lat, lng, t.lat, t.lng) * 1000;
-    if (dM <= TRAP_MERGE_M && (!best || dM < best.dM)) best = { trap: t, dM };
-  }
-  return best;
-}
-/* 내 위치에서 단속 제보 — 100m 안에 진행 중인 제보가 있으면 유지 확인(+5P, 25분 연장), 없으면 새 제보(+10P) */
-function reportTrap(lat = null, lng = null, kind = "police", opts = {}) {
-  const now = Date.now();
-  const my = S.profile || {};
-  const la = lat != null ? +lat : (S.myPos ? S.myPos.lat : null);
-  const ln = lng != null ? +lng : (S.myPos ? S.myPos.lng : null);
-  if (la == null || ln == null || !isFinite(la) || !isFinite(ln)) { toast("현재 위치가 필요해요 — 운행을 시작하면 GPS와 함께 제보돼요", "err"); return { ok: false, reason: "no-pos" }; }
-  if (!opts.force && now - (S.trapLastReportAt || 0) < TRAP_REPORT_DEBOUNCE_MS) { toast("단속 제보는 잠시 후 다시 눌러주세요"); return { ok: false, reason: "debounce" }; }
-  pruneTraps(now, false);
-  const near = nearestActiveTrap(la, ln, now);
-  if (near) {
-    const t = near.trap;
-    const ckey = `${t.id}|${my.id || "me"}`;
-    const last = +(S.trapCooldown[ckey] || 0);
-    if (!opts.force && last && now - last < TRAP_CONFIRM_COOLDOWN_MS) {
-      const waitMin = Math.max(1, Math.ceil((TRAP_CONFIRM_COOLDOWN_MS - (now - last)) / 60000));
-      toast(`이 단속 지점은 이미 확인했어요 — ${waitMin}분 후 다시 가능`);
-      return { ok: false, reason: "cooldown", remainingMin: waitMin, trap: t };
-    }
-    t.expiresAt = now + TRAP_TTL_MS;
-    t.updatedAt = now;
-    t.confirmCount = (t.confirmCount || 0) + 1;
-    t.updatedByName = my.name || "라이더";
-    S.trapCooldown[ckey] = now;
-    saveJSON(LS.trapCooldown, S.trapCooldown);
-    S.trapLastReportAt = now;
-    saveTraps();
-    awardMileage(TRAP_POINTS.confirm, "단속 유지 확인", { trapId: t.id, lat: t.lat, lng: t.lng });
-    const ev = { t: "trap", action: "confirm", tid: t.id, id: uid("tc"), lat: t.lat, lng: t.lng, kind: t.kind, at: now, from: my.id, name: my.name };
-    handleV3Event(ev);
-    try { S.backend?.sendRaw?.(ev); } catch (e) { /* ignore */ }
-    toast(`🚨 단속 유지 확인 공유 (+${TRAP_POINTS.confirm}P) · 25분 연장`, "ok");
-    refreshTrapUi();
-    return { ok: true, action: "confirm", trap: t, points: S.mileage.points };
-  }
-  const t = {
-    id: uid("trap"), lat: la, lng: ln, kind: TRAP_KIND[kind] ? kind : "police",
-    createdAt: now, updatedAt: now, expiresAt: now + TRAP_TTL_MS,
-    byId: my.id, byName: my.name || "라이더", confirmCount: 0,
-  };
-  S.traps.set(t.id, t);
-  S.trapCooldown[`${t.id}|${my.id || "me"}`] = now;
-  saveJSON(LS.trapCooldown, S.trapCooldown);
-  S.trapLastReportAt = now;
-  saveTraps();
-  awardMileage(TRAP_POINTS.new, "단속 제보", { trapId: t.id, lat: la, lng: ln });
-  const ev = { t: "trap", action: "new", id: t.id, lat: la, lng: ln, kind: t.kind, at: now, from: my.id, name: my.name };
-  handleV3Event(ev);
-  try { S.backend?.sendRaw?.(ev); } catch (e) { /* ignore */ }
-  toast(`🚨 단속 제보 공유 완료 (+${TRAP_POINTS.new}P) · 25분 뒤 자동 종료`, "ok");
-  refreshTrapUi();
-  return { ok: true, action: "new", trap: t, points: S.mileage.points };
-}
-function confirmTrapById(id, opts = {}) {
-  const t = S.traps.get(id);
-  if (!t || (t.expiresAt || 0) <= Date.now()) { toast("이미 종료된 단속 제보예요"); return { ok: false, reason: "expired" }; }
-  return reportTrap(t.lat, t.lng, t.kind, opts);
-}
-function reportTrapHere() {
-  return reportTrap(S.myPos ? S.myPos.lat : null, S.myPos ? S.myPos.lng : null, S.trapReportKind || "police");
-}
-function handleTrapEvent(p) {
-  const now = Date.now();
-  const mine = p.from && S.profile && p.from === S.profile.id;
-  if (p.action === "new") {
-    if (!p.id || p.lat == null || p.lng == null) return;
-    if (S.traps.has(p.id)) return;
-    const t = { id: p.id, lat: +p.lat, lng: +p.lng, kind: p.kind || "police", createdAt: p.at || now, updatedAt: p.at || now, expiresAt: Math.max(p.at || now, now) + TRAP_TTL_MS, byId: p.from, byName: p.name || "라이더", confirmCount: 0 };
-    if ((t.expiresAt || 0) <= now) return;
-    S.traps.set(t.id, t);
-    saveTraps();
-    if (!mine) { toast(`🚨 ${p.name || "라이더"}님이 ${trapKindLabel(t.kind)} 제보를 공유했어요 · 25분 유효`); vibrate(30); }
-  } else if (p.action === "confirm") {
-    let t = S.traps.get(p.tid);
-    if (!t) {
-      if (p.lat == null || p.lng == null) return;
-      t = { id: p.tid, lat: +p.lat, lng: +p.lng, kind: p.kind || "police", createdAt: p.at || now, updatedAt: p.at || now, expiresAt: now + TRAP_TTL_MS, byId: p.from, byName: p.name || "라이더", confirmCount: 0 };
-      S.traps.set(t.id, t);
-    }
-    t.expiresAt = Math.max(now, p.at || now) + TRAP_TTL_MS;
-    t.updatedAt = Math.max(t.updatedAt || 0, p.at || now);
-    t.confirmCount = (t.confirmCount || 0) + 1;
-    t.updatedByName = p.name || t.updatedByName || "라이더";
-    saveTraps();
-    if (!mine) { toast(`🚨 ${p.name || "라이더"}님이 단속 유지를 확인했어요 · 25분 연장`); }
-  }
-  refreshTrapUi();
-}
-function refreshTrapUi() {
+/* 제보(주유·BSS·돌발·정비 후기) 공통 갱신 */
+function refreshReportUi() {
   if (S.screen === "map") renderMapOverlays();
   if (S.screen === "hub") renderHub();
-  renderTrapMileageCard();
   if (S.room) updateOverlayStats();
-}
-function trapMileageHTML() {
-  const now = Date.now();
-  const traps = activeTraps(now);
-  const rows = S.mileage.history.slice(0, 8).map((h) => `<div class="ml-row"><span class="ml-plus">+${h.delta}P</span><span class="ml-reason">${esc(h.reason)}</span><span class="ml-time">${fmtAgo(h.at)}</span></div>`).join("");
-  return `<div class="ml-head"><div><div class="ml-lbl">단속 제보 마일리지</div><div class="ml-points"><b id="trap-mileage-points">${fmtInt(S.mileage.points)}</b><small>P</small></div></div><div class="ml-right"><span class="badge yellow">진행 중 ${traps.length}곳</span><div class="ml-sub">제보 +${TRAP_POINTS.new}P · 유지 확인 +${TRAP_POINTS.confirm}P</div></div></div>
-    <div class="ml-history">${rows || `<div class="log-empty">단속 제보를 공유하면 마일리지가 쌓여요.</div>`}</div>
-    <div class="ml-note">💡 모은 마일리지는 앱 수익이 나기 시작하면 <b>라이더 리워드·수익 쉐어</b>로 돌려드릴 예정이에요. (추후 전환 예정)</div>`;
-}
-function renderTrapMileageCard() {
-  const el = $("#drive-trap-mileage");
-  if (el) el.innerHTML = trapMileageHTML();
-  const mini = $("#ledger-trap-mini");
-  if (mini) {
-    const n = activeTraps().length;
-    mini.innerHTML = `<span class="ltm-lbl">🚨 단속 제보 마일리지</span><b class="ltm-pts">${fmtInt(S.mileage.points)}P</b><span class="ltm-sub">${n ? `진행 중 ${n}곳` : "주변 단속 제보하기"} · 추후 수익 쉐어 예정</span>`;
-  }
-}
-function openTrapSheet(initialKind = "police") {
-  S.trapReportKind = TRAP_KIND[initialKind] ? initialKind : "police";
-  const now = Date.now();
-  const traps = activeTraps(now);
-  const listHTML = traps.length ? traps.map((t) => `<div class="trap-row" data-trap-id="${esc(t.id)}">
-      <div class="tr-main"><b>${esc(trapLabel(t))}</b><small>${esc(trapAgoLabel(t, now))} · ${trapRemainMin(t, now)}분 남음 · 유지 ${t.confirmCount || 0}회</small></div>
-      <button class="btn btn-ghost btn-sm" type="button" data-action="trap-confirm" data-id="${esc(t.id)}">유지 확인 (+${TRAP_POINTS.confirm}P)</button>
-    </div>`).join("")
-    : `<div class="log-empty">지금 진행 중인 단속 제보가 없어요. 도로에서 단속을 봤다면 바로 제보해 주세요.</div>`;
-  openSheet({
-    title: "🚨 실시간 경찰 단속 제보 · 마일리지",
-    desc: "경찰 단속을 25분간 같은 방 라이더와 공유해요.",
-    body: `
-      <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>🚨 지금 위치에서 단속 제보</h3><span class="sub">내 GPS 위치 기준</span></div>
-        <div class="chip-wrap" id="trap-kind-chips">${TRAP_KINDS.map((k) => `<button class="chip sm ${S.trapReportKind === k.value ? "on" : ""}" type="button" data-trap-kind="${k.value}">${k.emoji} ${esc(k.label)}</button>`).join("")}</div>
-        <button class="btn btn-danger btn-lg btn-block" type="button" id="trap-report-now" style="margin-top:10px">🚨 단속 제보하기 (+${TRAP_POINTS.new}P)</button>
-        <div class="hint" style="margin-top:6px">같은 지점은 유지 확인(+${TRAP_POINTS.confirm}P·25분 연장)으로 기록돼요.</div>
-      </div>
-      <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>진행 중인 단속</h3><span class="sub">${traps.length}곳 · 25분 후 자동 종료</span></div>
-        <div id="trap-active-list">${listHTML}</div>
-      </div>
-      <div class="card tight flat" id="trap-mileage-card">${trapMileageHTML()}</div>`,
-    onMount(el, close) {
-      el.querySelectorAll("[data-trap-kind]").forEach((b) => b.addEventListener("click", () => {
-        S.trapReportKind = b.dataset.trapKind;
-        el.querySelectorAll("[data-trap-kind]").forEach((x) => x.classList.toggle("on", x === b));
-      }));
-      el.querySelector("#trap-report-now").addEventListener("click", () => {
-        const res = reportTrapHere();
-        if (res && res.ok) { close(); setTimeout(() => openTrapSheet(res.trap?.kind || S.trapReportKind), 80); }
-      });
-    },
-  });
-}
-function openTrapReportAtCurrent() {
-  // 플로팅 위젯 ‘🚨 단속’ 원터치 제보 — 현재 GPS 위치로 바로 제보
-  const res = reportTrapHere();
-  if (res && res.ok) return res;
-  return res;
 }
 
 /* ════════════════════════ v4.0.1: 차종(내연기관/전기스쿠터) · 주유소 휘발유 가격 · 공유 배터리(BSS) 스테이션 ════════════════════════
@@ -1340,11 +1198,11 @@ function nearbyFuelStations() {
     const opinet = st.source === "opinet" && st.price ? { price: st.price, at: st.priceAt, byName: "오피넷 실시간" } : null;
     const repP = rep ? { price: rep.price, at: rep.at, byName: rep.byName || "라이더 제보" } : null;
     const bestPrice = (opinet && repP) ? ((repP.at || 0) >= (opinet.at || 0) ? repP : opinet) : (opinet || repP);
-    list.push({ id: (st.source === "opinet" ? "opi_" : "osm_") + key, key, kind: "fuel", name: st.name || "주유소", brand: st.brand || "", lat: st.lat, lng: st.lng, source: st.source || "osm", price: bestPrice?.price || null, priceAt: bestPrice?.at || null, priceBy: bestPrice?.byName || "", distKm: haversineKm(a.lat, a.lng, st.lat, st.lng) });
+    list.push({ id: (st.source === "opinet" ? "opi_" : "osm_") + key, key, kind: "fuel", name: st.name || "주유소", brand: st.brand || "", addr: st.addr || "", lat: st.lat, lng: st.lng, source: st.source || "osm", price: bestPrice?.price || null, priceAt: bestPrice?.at || null, priceBy: bestPrice?.byName || "", distKm: haversineKm(a.lat, a.lng, st.lat, st.lng) });
   }
   for (const [key, r] of Object.entries(S.fuelReports)) {
     if (seen.has(key)) continue;
-    list.push({ id: "rep_" + key, key, kind: "fuel", name: r.name || "라이더 제보 주유소", brand: "", lat: r.lat, lng: r.lng, source: "rider", price: r.price, priceAt: r.at, priceBy: r.byName || "", distKm: haversineKm(a.lat, a.lng, r.lat, r.lng) });
+    list.push({ id: "rep_" + key, key, kind: "fuel", name: r.name || "라이더 제보 주유소", brand: "", addr: r.addr || "", lat: r.lat, lng: r.lng, source: "rider", price: r.price, priceAt: r.at, priceBy: r.byName || "", distKm: haversineKm(a.lat, a.lng, r.lat, r.lng) });
   }
   return list.sort((x, y) => x.distKm - y.distKm);
 }
@@ -1371,20 +1229,56 @@ function nearbyBssStations() {
   for (const x of S.bssReports) {
     if (x.spec !== spec || x.lat == null || x.lng == null) continue;
     if (list.some((y) => y.id === x.id)) continue;
-    list.push({ ...x, kind: "bss", source: "rider", distKm: haversineKm(a.lat, a.lng, x.lat, x.lng) });
+    list.push({ ...x, addr: x.addr || "", kind: "bss", source: "rider", distKm: haversineKm(a.lat, a.lng, x.lat, x.lng) });
   }
   for (const x of list) { const stt = bssStatusOf(x); if (stt) { x.status = stt.status; x.statusAt = stt.at; x.statusByName = stt.byName; x.statusBy = stt.byId; } }
   return list.sort((x, y) => x.distKm - y.distKm);
 }
 function placeMarkersForMap() {
-  if (vehicleType() === "ev") return nearbyBssStations().filter((x) => x.distKm <= 4).slice(0, 25).map((x) => ({ id: x.id, kind: "bss", name: x.name, lat: x.lat, lng: x.lng, badge: bssStatusBadge(x), at: x.statusAt || x.at, source: x.source }));
-  return nearbyFuelStations().map((x) => ({ id: x.id, kind: "fuel", name: x.name, lat: x.lat, lng: x.lng, badge: x.price ? `${fmtInt(x.price)}원/L` : "가격 제보 없음", price: x.price, at: x.priceAt, source: x.source }));
+  if (vehicleType() === "ev") {
+    return nearbyBssStations().filter((x) => x.distKm <= 4).slice(0, 15).map((x) => ({
+      id: x.id, kind: "bss", name: x.name, lat: x.lat, lng: x.lng, badge: bssStatusBadge(x), status: x.status || "", at: x.statusAt || x.at, source: x.source,
+    }));
+  }
+  // 주변 핵심 주유소 — 가까운 순 15곳. 휘발유 가격이 있으면 지도 뱃지에 바로 가격(⛽ 1,789원) 표시
+  return nearbyFuelStations().slice(0, 15).map((x) => ({
+    id: x.id, kind: "fuel", name: x.name, lat: x.lat, lng: x.lng, price: x.price || null, badge: x.price ? `${fmtInt(x.price)}원` : "", at: x.priceAt, source: x.source,
+  }));
 }
 function bssStatusBadge(st) {
   const meta = st && st.status ? BSS_STATUS_MAP[st.status] : null;
-  if (!meta) return `${currentBssSpec().name} · 상태 제보 없음`;
-  return `${meta.emoji} ${meta.label} · ${fmtAgo(st.statusAt || st.at)}`;
+  return meta ? `${meta.emoji} ${meta.label}` : currentBssSpec().name;
 }
+/* 클릭한 주유소·배터리 스테이션 상세 — 주소·거리·길찾기 */
+function openPlaceDetail(placeId) {
+  const p = nearbyFuelStations().find((x) => x.id === placeId) || nearbyBssStations().find((x) => x.id === placeId);
+  if (!p) { openPlaceSheet(); return; }
+  const isBss = p.source === "kooroo" || "spec" in p;
+  const addr = String(p.addr || "").trim();
+  const distTxt = fmtDistM(p.distKm || 0);
+  const priceHtml = isBss
+    ? `<div class="pd-line"><span>상태</span><b>${esc(bssStatusBadge(p))}</b></div>`
+    : `<div class="pd-line"><span>휘발유</span><b>${p.price ? `${fmtInt(p.price)}원/L` : "가격 정보 없음"}</b></div>${p.price ? `<div class="hint" style="margin-top:2px">${esc(p.priceBy || (p.source === "opinet" ? "오피넷 실시간" : p.source === "rider" ? "라이더 제보" : "지도 위치"))} · ${fmtAgo(p.priceAt)}</div>` : ""}`;
+  openSheet({
+    title: `${isBss ? "🔋" : "⛽"} ${p.name}`,
+    desc: `${distTxt} · ${isBss ? currentBssSpec().name : "주유소"}`,
+    body: `<div class="card tight flat">
+        <div class="pd-line"><span>주소</span><b>${addr ? esc(addr) : "주소 정보 없음"}</b></div>
+        <div class="pd-line"><span>거리</span><b>${distTxt}</b></div>
+        ${priceHtml}
+        <div class="btn-row" style="margin-top:10px">
+          <a class="btn btn-primary btn-sm" href="${esc(kakaoMapLink(p.lat, p.lng, p.name))}" target="_blank" rel="noopener">카카오 길찾기</a>
+          <a class="btn btn-ghost btn-sm" href="${esc(naverMapLink(p.lat, p.lng, p.name))}" target="_blank" rel="noopener">네이버지도</a>
+          ${isBss ? "" : `<button class="btn btn-ghost btn-sm" type="button" data-action="fuel-to-expense" data-key="${esc(p.key || "")}" data-name="${esc(p.name)}">⛽ 주유비 기록</button>`}
+        </div>
+        <button class="btn btn-ghost btn-sm btn-block" type="button" id="pd-list" style="margin-top:8px">${isBss ? "주변 배터리 스테이션 목록" : "주변 주유소 가격 목록"} 보기</button>
+      </div>`,
+    onMount(el, close) {
+      const b = el.querySelector("#pd-list"); if (b) b.addEventListener("click", () => { close(); setTimeout(openPlaceSheet, 60); });
+    },
+  });
+}
+
 /* 오피넷 호출 — 네이티브 httpGet(httpURLConnection, CORS 없음) 우선 → 직접 fetch → 공개 CORS 프록시 순서로 시도 */
 async function opinetHttpGet(url) {
   if (S.native && typeof S.native.httpGet === "function") {
@@ -1452,7 +1346,7 @@ async function fetchOpinetAround(force = false) {
   const oil = Array.isArray(j?.RESULT?.OIL) ? j.RESULT.OIL : [];
   const stations = oil.map((o) => {
     const w = KATEC.toWgs84(+(o.GIS_X_COOR || o.GIS_X_COORDINATE), +(o.GIS_Y_COOR || o.GIS_Y_COORDINATE));
-    return { id: String(o.UNI_ID || uid("opi")), name: o.OS_NM || "주유소", brand: o.POLL_DIV_CD || "", lat: +w.lat.toFixed(6), lng: +w.lng.toFixed(6), price: +o.PRICE || null, distM: +o.DISTANCE || null, priceAt: now, source: "opinet", osm: false };
+    return { id: String(o.UNI_ID || uid("opi")), name: o.OS_NM || "주유소", brand: o.POLL_DIV_CD || "", addr: o.NEW_ADR || o.VAN_ADR || o.ADDR || "", lat: +w.lat.toFixed(6), lng: +w.lng.toFixed(6), price: +o.PRICE || null, distM: +o.DISTANCE || null, priceAt: now, source: "opinet", osm: false };
   }).filter((x) => isFinite(x.lat) && isFinite(x.lng));
   if (stations.length) {
     cache[gridKey] = { at: now, stations };
@@ -1501,7 +1395,8 @@ async function loadNearbyFuelStations(force = false) {
       const name = tags.name || tags.brand || tags.operator || "주유소";
       const key = fuelStationKey(lat, lng, name);
       if (seen.has(key)) continue; seen.add(key);
-      out.push({ id: String(el.id), name, brand: tags.brand || tags.operator || "", lat, lng, osm: true });
+      const addr = tags["addr:full"] || [tags["addr:province"], tags["addr:city"], tags["addr:district"], tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join(" ");
+      out.push({ id: String(el.id), name, brand: tags.brand || tags.operator || "", addr, lat, lng, osm: true });
     }
     S.osmStations = out;
     S.placeLoadedAt = Date.now();
@@ -1514,12 +1409,24 @@ async function loadNearbyFuelStations(force = false) {
   }
   return S.osmStations;
 }
+/* v4.0.3: 주유소 가격/BSS 스테이션 핀은 지도 열 때부터 기본 표시. 이 버튼은 '가격 목록' 시트를 연다 */
 async function toggleMapPlaces() {
   const want = vehicleType() === "ev" ? "bss" : "fuel";
-  S.placeFilter = S.placeFilter === want ? "off" : want;
-  if (S.placeFilter === want && vehicleType() === "ice") await loadNearbyFuelStations(false);
+  S.placeFilter = want;
+  if (vehicleType() === "ice") await loadNearbyFuelStations(false);
   renderMapOverlays();
-  if (S.placeFilter === want) openPlaceSheet();
+  openPlaceSheet();
+}
+/* 지도 첫 화면부터 차종에 맞는 주유소(휘발유 가격)/BSS 스테이션 핀을 기본 표시 */
+function autoShowDefaultPlaces() {
+  S.placeFilter = vehicleType() === "ev" ? "bss" : "fuel";
+  renderMapOverlays();
+  if (vehicleType() === "ice") {
+    loadNearbyFuelStations(false).then(() => {
+      if (S.screen === "map") renderMapOverlays();
+      if (placeSheetOpenNow()) renderPlaceSheet();
+    }).catch(() => {});
+  }
 }
 function reportFuelPrice(key, price, meta = {}) {
   const p = Math.round(+price || 0);
@@ -1536,7 +1443,7 @@ function reportFuelPrice(key, price, meta = {}) {
   handleV3Event(ev);
   try { S.backend?.sendRaw?.(ev); } catch (e) { /* ignore */ }
   toast(`⛽ ${rep.name} 휘발유 ${fmtInt(p)}원/L 제보 (+${FUEL_REPORT_MILEAGE}P)`, "ok");
-  refreshTrapUi();
+  refreshReportUi();
   return { ok: true, report: rep };
 }
 function reportBssStation({ name, spec, note = "" } = {}) {
@@ -1554,7 +1461,7 @@ function reportBssStation({ name, spec, note = "" } = {}) {
   handleV3Event(ev);
   try { S.backend?.sendRaw?.(ev); } catch (e) { /* ignore */ }
   toast(`🔋 ${sp.name} 스테이션 제보 (+${BSS_REPORT_MILEAGE}P)`, "ok");
-  refreshTrapUi();
+  refreshReportUi();
   return { ok: true, station: st };
 }
 function reportBssStatus(stationId, status, metaIn = {}) {
@@ -1572,7 +1479,7 @@ function reportBssStatus(stationId, status, metaIn = {}) {
   handleV3Event(ev);
   try { S.backend?.sendRaw?.(ev); } catch (e) { /* ignore */ }
   toast(`${meta.emoji} ${st.name} — ${meta.label} 제보 (+${BSS_STATUS_MILEAGE}P)`, "ok");
-  refreshTrapUi();
+  refreshReportUi();
   return { ok: true, station: { ...st, status, statusAt: now, statusBy: S.profile?.id, statusByName: S.profile?.name } };
 }
 function handlePlaceEvent(p) {
@@ -1604,7 +1511,7 @@ function handlePlaceEvent(p) {
       if (S.screen === "map") renderMapOverlays();
     }
   }
-  refreshTrapUi();
+  refreshReportUi();
 }
 function mapSearchLink(query, lat, lng) {
   return `https://map.kakao.com/link/search/${encodeURIComponent(query)}`;
@@ -1644,9 +1551,10 @@ function openVehicleSheet() {
       }));
       el.querySelector("#veh-save").addEventListener("click", () => {
         S.settings.vehicleType = veh; S.settings.bssSpec = bss;
-        S.placeFilter = "off";
+        S.placeFilter = veh === "ev" ? "bss" : "fuel";
         saveJSON(LS.settings, S.settings);
         close(); renderAll();
+        if (veh === "ice") loadNearbyFuelStations(false).then(() => { if (S.screen === "map") renderMapOverlays(); if (placeSheetOpenNow()) renderPlaceSheet(); }).catch(() => {});
         if (veh === "ev") openPlaceSheet();
         toast(veh === "ev" ? `⚡ 전기스쿠터 · ${BSS_SPEC[bss].name} 규격으로 전환했어요` : "🏍️ 내연기관 · 주유소 모드로 전환했어요", "ok");
       });
@@ -1666,6 +1574,7 @@ async function openPlaceSheet() {
   if (!ev && !S.osmStations.length) {
     await loadNearbyFuelStations(true);
     renderPlaceSheet();
+    if (S.screen === "map") renderMapOverlays();
   }
 }
 function placeSheetBody() {
@@ -1792,6 +1701,7 @@ function loadExtras() {
   S.bikeReviews = (loadJSON(LS.bikeReviews, []) || []).filter((r) => r && r.id);
   S.bikeReports = (loadJSON(LS.bikeReports, []) || []).filter((r) => r && r.id);
   S.receipts = (loadJSON(LS.receipts, []) || []).filter((r) => r && r.id);
+  S.expenseCandidates = (loadJSON(LS.expenseCandidates, []) || []).filter((r) => r && r.id && r.amount > 0);
   S.partnerInquiries = (loadJSON(LS.partnerInquiries, []) || []).filter((r) => r && r.id);
   const bv = loadJSON(LS.bikeVotes, {});
   S.bikeVotes = bv && typeof bv === "object" ? bv : {};
@@ -1802,11 +1712,12 @@ function saveExtras() {
     saveJSON(LS.bikeReviews, S.bikeReviews.slice(0, 500));
     saveJSON(LS.bikeReports, S.bikeReports.slice(0, 200));
     saveJSON(LS.receipts, S.receipts.slice(0, 120));
+    saveJSON(LS.expenseCandidates, (S.expenseCandidates || []).slice(0, 30));
     saveJSON(LS.partnerInquiries, S.partnerInquiries.slice(0, 100));
     saveJSON(LS.bikeVotes, S.bikeVotes);
   } catch (e) { /* ignore */ }
 }
-function hazardMeta(kind) { return HAZARD_KIND[kind] || HAZARD_KIND.etc; }
+function hazardMeta(kind) { return HAZARD_KIND[kind] || HAZARD_KIND.safety; }
 function activeHazards(now = Date.now()) { return Array.from(S.hazards.values()).filter((h) => (h.expiresAt || 0) > now).sort((a, b) => (b.at || 0) - (a.at || 0)); }
 function pruneHazards(now = Date.now(), notify = true) {
   let removed = 0;
@@ -1828,7 +1739,7 @@ function reportHazard(kind = "elevator", note = "", lat = null, lng = null) {
   handleV3Event(ev);
   try { S.backend?.sendRaw?.(ev); } catch (e) { /* ignore */ }
   toast(`${m.emoji} ${m.label} 제보 (+${HAZARD_REPORT_MILEAGE}P) · 4시간 뒤 자동 소멸`, "ok");
-  refreshTrapUi();
+  refreshReportUi();
   return { ok: true, hazard: h };
 }
 function handleHazardEvent(p) {
@@ -1844,13 +1755,58 @@ function handleHazardEvent(p) {
   saveHazards();
   const m = hazardMeta(h.kind);
   if (p.from !== S.profile?.id) { toast(`${m.emoji} ${p.name || "라이더"}님: ${m.label}${h.note ? " — " + h.note : ""}${p.distText ? " · " + p.distText : ""}`); vibrate([50, 40, 50]); }
-  refreshTrapUi();
+  refreshReportUi();
 }
+/* v4.0.3: 원터치 안전제보 — 내 위치에 25분 자동 만료되는 안전운행 주의구간 공유 (티맵·Waze식 합법 안전 정보, 단속 회피 표현 없음) */
+const SAFETY_QUICK_TTL_MS = 25 * 60 * 1000;
+const SAFETY_QUICK_MILEAGE = 3;
+const SAFETY_QUICK_KINDS = [
+  { id: "traffic", label: "교통안전 주의" },
+  { id: "ice", label: "노면결빙·침수" },
+  { id: "roadwork", label: "도로공사·장애물" },
+  { id: "accident", label: "사고·정체" },
+];
+function reportSafetyQuick(subId = "traffic") {
+  const k = SAFETY_QUICK_KINDS.find((x) => x.id === subId) || SAFETY_QUICK_KINDS[0];
+  const la = S.myPos?.lat ?? S.gpsLast?.lat ?? null;
+  const ln = S.myPos?.lng ?? S.gpsLast?.lng ?? null;
+  if (la == null || ln == null) { toast("현재 위치가 필요해요 — 운행을 시작하면 GPS와 함께 공유돼요", "err"); return { ok: false, reason: "no-pos" }; }
+  const now = Date.now();
+  const h = { id: uid("hz"), kind: "safety", quick: true, subkind: k.id, lat: +la, lng: +ln, note: k.label, at: now, expiresAt: now + SAFETY_QUICK_TTL_MS, from: S.profile?.id, name: S.profile?.name || "라이더" };
+  S.hazards.set(h.id, h);
+  saveHazards();
+  awardMileage(SAFETY_QUICK_MILEAGE, `안전제보 (${k.label})`, { lat: h.lat, lng: h.lng });
+  const ev = { t: "hazard", id: h.id, kind: h.kind, lat: h.lat, lng: h.lng, note: h.note, at: now, expiresAt: h.expiresAt, from: h.from, name: h.name, quick: true, subkind: k.id };
+  handleV3Event(ev);
+  try { S.backend?.sendRaw?.(ev); } catch (e) { /* ignore */ }
+  toast(`안전제보: ${k.label} (+${SAFETY_QUICK_MILEAGE}P) · 25분 뒤 자동 소멸`, "ok");
+  vibrate([30, 30, 60]);
+  refreshReportUi();
+  return { ok: true, hazard: h };
+}
+function openSafetyQuickSheet() {
+  const pos = S.myPos || S.gpsLast;
+  const posTxt = pos && pos.lat != null ? `내 위치 ${(+pos.lat).toFixed(4)}, ${(+pos.lng).toFixed(4)}` : "내 위치 확인 중 — 운행을 시작하면 GPS 기준";
+  openSheet({
+    title: "안전제보",
+    desc: "내 위치에 25분간 안전운행 주의구간을 공유해요 · 한 번 누르면 바로 등록",
+    body: `<div class="sq-pos">${esc(posTxt)} · 25분 자동 만료</div>
+      <div class="sq-grid">${SAFETY_QUICK_KINDS.map((k) => `<button class="sq-btn" type="button" data-safety-quick="${k.id}" data-allow-touch="1"><span class="sq-dot" aria-hidden="true"></span><b>${esc(k.label)}</b></button>`).join("")}</div>
+      <div class="hint" style="margin-top:10px">교통안전을 위한 안전운행 주의구간 공유입니다. +${SAFETY_QUICK_MILEAGE}P 적립 · 25분 뒤 자동 소멸.</div>`,
+    onMount(el, close) {
+      el.querySelectorAll("[data-safety-quick]").forEach((b) => b.addEventListener("click", () => {
+        const r = reportSafetyQuick(b.dataset.safetyQuick);
+        if (r && r.ok) close();
+      }));
+    },
+  });
+}
+
 function openHazardSheet(initialKind = "elevator") {
   S.hazardKind = HAZARD_KIND[initialKind] ? initialKind : "elevator";
   const now = Date.now();
   const list = activeHazards(now);
-  const rows = list.map((h) => { const m = hazardMeta(h.kind); return `<div class="trap-row" data-hazard-id="${esc(h.id)}"><div class="tr-main"><b>${m.emoji} ${esc(m.label)}${h.note ? " · " + esc(h.note) : ""}</b><small>${esc(h.name || "라이더")} · ${fmtAgo(h.at)} · ${Math.max(1, Math.ceil(((h.expiresAt || now) - now) / 60000))}분 남음 · 4시간 자동 소멸</small></div></div>`; }).join("");
+  const rows = list.map((h) => { const m = hazardMeta(h.kind); return `<div class="hazard-row" data-hazard-id="${esc(h.id)}"><div class="tr-main"><b>${m.emoji} ${esc(m.label)}${h.note ? " · " + esc(h.note) : ""}</b><small>${esc(h.name || "라이더")} · ${fmtAgo(h.at)} · ${Math.max(1, Math.ceil(((h.expiresAt || now) - now) / 60000))}분 남음 · 4시간 자동 소멸</small></div></div>`; }).join("");
   openSheet({
     title: "🚧 당일 현장 돌발 제보",
     desc: "오늘 현장 상황을 바로 공유해요.",
@@ -1921,7 +1877,7 @@ function bikeVote(reviewId, agree) {
   try { S.backend?.sendRaw?.(ev); } catch (e) { /* ignore */ }
   const c = bikeVoteCounts(reviewId);
   toast(agree ? `👍 ${rv.centerName || "센터"} ${fmtWon(rv.price)} 더블체크 (인증 ${c.agree}명)` : `가격 다름 의견 등록 (다름 ${c.disagree}명)`, "ok");
-  refreshTrapUi();
+  refreshReportUi();
   if (document.querySelector(".sheet #bike-host")) setTimeout(() => { if (document.querySelector(".sheet #bike-host")) openBikeSheet(); }, 40);
   return { ok: true, counts: c };
 }
@@ -1966,7 +1922,7 @@ function addBikeReview({ centerId, centerName, rating = 5, text = "", item = "",
   handleV3Event(ev);
   try { S.backend?.sendRaw?.(ev); } catch (e) { /* ignore */ }
   toast(`🔧 후기·공임 제보 등록 (+${BIKE_REVIEW_MILEAGE}P)`, "ok");
-  refreshTrapUi();
+  refreshReportUi();
   return { ok: true, review: rv };
 }
 function handleBikeReviewEvent(p) {
@@ -1976,7 +1932,7 @@ function handleBikeReviewEvent(p) {
   S.bikeReviews = S.bikeReviews.slice(0, 500);
   saveExtras();
   if (p.from !== S.profile?.id) toast(`🔧 ${p.byName || "라이더"}님이 ${p.centerName || "정비 센터"} 후기·공임을 공유했어요`);
-  refreshTrapUi();
+  refreshReportUi();
 }
 function requestBikeHelp(reason = "펑크") {
   if (!S.myPos) { toast("현재 위치가 필요해요 — 운행을 시작하면 GPS와 함께 지원 요청이 전송돼요", "err"); return { ok: false }; }
@@ -1988,7 +1944,7 @@ function requestBikeHelp(reason = "펑크") {
   try { S.backend?.sendRaw?.(ev); } catch (e) { /* ignore */ }
   toast(`🆘 ${reason} 지원 요청을 같은 방 라이더에게 보냈어요 — 내 GPS 위치와 함께 공유`, "ok");
   vibrate([90, 60, 90]);
-  refreshTrapUi();
+  refreshReportUi();
   return { ok: true, help: h };
 }
 function handleHelpEvent(p) {
@@ -2002,7 +1958,7 @@ function handleHelpEvent(p) {
     vibrate([90, 60, 90]);
     showAlertBanner(`🆘 ${h.name}님 ${p.reason || "지원"} 도움 요청`, "같은 방 라이더입니다. 지도에서 위치를 확인해 주세요", false);
   }
-  refreshTrapUi();
+  refreshReportUi();
 }
 function openBikeSheet() {
   const list = bikeCentersList();
@@ -2100,7 +2056,7 @@ function openPartnerInquirySheet() {
 }
 
 /* ════════════════════════ v4.0.1 킬러 기능 ③: 주유·정비 영수증 자동 월별 경비 보관함 ════════════════════════ */
-const RECEIPT_CATS = ["주유", "오일", "타이어", "수리", "기타"];
+const RECEIPT_CATS = ["주유", "정비", "식대", "오일", "타이어", "수리", "기타"];
 function receiptMonthKey(at) { const d = new Date(at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }
 function receiptsForMonth(ym) { return S.receipts.filter((r) => receiptMonthKey(r.at) === ym).sort((a, b) => b.at - a.at); }
 function receiptMonthlySummary(ym) {
@@ -2130,9 +2086,15 @@ function compressReceiptImage(file) {
     fr.readAsDataURL(file);
   });
 }
-function openReceiptBoxSheet(ym = null) {
-  const cur = ym || todayKey().slice(0, 7);
-  S.receiptMonth = cur;
+function receiptCandidatesHTML() {
+  const cands = (S.expenseCandidates || []).filter((c) => c && c.amount > 0).slice(0, 8);
+  if (!cands.length) return `<div class="hint">카드·페이 결제 알림이 오면 여기에 후보로 떠요. 아래에 결제 문자를 붙여넣어도 바로 등록돼요.</div>`;
+  return `<div class="xrc-list">${cands.map((c) => `<div class="xrc-row" data-xrc-id="${esc(c.id)}">
+      <div class="xrc-main"><b>${esc(c.merchant)}</b><small>${esc(c.category)} · ${fmtWon(c.amount)} · ${fmtAgo(c.at)}</small></div>
+      <div class="xrc-btns"><button class="btn btn-primary btn-sm" type="button" data-xrc-add="${esc(c.id)}">경비 등록</button><button class="btn btn-ghost btn-sm" type="button" data-xrc-skip="${esc(c.id)}">제외</button></div>
+    </div>`).join("")}</div>`;
+}
+function receiptSheetInnerHTML(cur) {
   const sum = receiptMonthlySummary(cur);
   const rows = sum.list.map((r) => `<div class="receipt-row" data-receipt-id="${esc(r.id)}">
       ${r.thumb ? `<img class="receipt-thumb" src="${r.thumb}" alt="영수증">` : `<div class="receipt-thumb none">🧾</div>`}
@@ -2140,10 +2102,14 @@ function openReceiptBoxSheet(ym = null) {
       <button class="entry-del" type="button" data-action="receipt-del" data-id="${esc(r.id)}" aria-label="삭제">✕</button>
     </div>`).join("");
   const catChips = RECEIPT_CATS.map((c) => `<span class="ps-chip">${c} <b>${fmtInt(sum.byCat[c] || 0)}원</b></span>`).join("");
-  openSheet({
-    title: "🧾 주유·정비 영수증 경비함 (종소세 증빙)",
-    desc: "",
-    body: `<div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>${cur.replace("-", "년 ")}월 경비 요약</h3><span class="sub">${sum.count}건 · 총 ${fmtWon(sum.total)}</span></div>
+  return `<div class="card tight flat" id="rc-quick-card">
+        <div class="card-head" style="margin-bottom:6px"><h3>카드·페이 결제 — 경비만 골라 등록</h3><span class="sub">알림 읽기 · 선택 등록</span></div>
+        <div id="rc-cands">${receiptCandidatesHTML()}</div>
+        <div class="field" style="margin:8px 0 0"><label for="rc-sms">카드 결제 문자 붙여넣기</label>
+          <textarea id="rc-sms" rows="2" placeholder="예: [Web발신] 신한카드 12,000원 일시불 오금 SK주유소 승인"></textarea></div>
+        <button class="btn btn-ghost btn-block btn-sm" type="button" id="rc-sms-parse" style="margin-top:6px">문자에서 금액·가맹점·카테고리 자동 추출해 등록</button>
+      </div>
+      <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>${cur.replace("-", "년 ")}월 경비 요약</h3><span class="sub">${sum.count}건 · 총 ${fmtWon(sum.total)}</span></div>
         <div class="ps-chips">${catChips}</div>
         <div class="btn-row" style="margin-top:8px"><button class="btn btn-ghost btn-sm" type="button" id="rc-export-csv">📤 이번 달 CSV</button><button class="btn btn-ghost btn-sm" type="button" id="rc-export-summary">📄 증빙 요약 내보내기</button></div></div>
       <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>📸 영수증 찍어서 경비 등록</h3><span class="sub">사진은 기기 안에만 저장</span></div>
@@ -2155,27 +2121,69 @@ function openReceiptBoxSheet(ym = null) {
         <div class="field"><label for="rc-memo">메모</label><input type="text" id="rc-memo" maxlength="40" placeholder="예: 오금 SK주유소"></div></div>
         <button class="btn btn-primary btn-block" type="button" id="rc-save">영수증 경비 등록</button></div>
       <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>이번 달 영수증</h3><span class="sub">${sum.count}건</span></div>
-        <div class="receipt-list">${rows || '<div class="log-empty">이 달에 등록된 영수증이 없어요. 첫 영수증을 찍어 올려보세요.</div>'}</div></div>`,
+        <div class="receipt-list">${rows || '<div class="log-empty">이 달에 등록된 영수증이 없어요. 첫 영수증을 찍어 올려보세요.</div>'}</div></div>`;
+}
+function bindReceiptCandidates(el, close, cur) {
+  el.querySelectorAll("[data-xrc-add]").forEach((b) => b.addEventListener("click", () => {
+    const c = (S.expenseCandidates || []).find((x) => x.id === b.dataset.xrcAdd);
+    if (!c) return;
+    const r = addReceiptFromText(c);
+    S.expenseCandidates = S.expenseCandidates.filter((x) => x.id !== c.id);
+    saveExtras();
+    toast(`${c.category} ${fmtWon(c.amount)} · ${c.merchant} 경비 등록`, "ok");
+    close(); renderLedger(); setTimeout(() => openReceiptBoxSheet(receiptMonthKey((r && r.at) || Date.now())), 80);
+  }));
+  el.querySelectorAll("[data-xrc-skip]").forEach((b) => b.addEventListener("click", () => {
+    S.expenseCandidates = (S.expenseCandidates || []).filter((x) => x.id !== b.dataset.xrcSkip);
+    saveExtras();
+    const box = el.querySelector("#rc-cands");
+    if (box) { box.innerHTML = receiptCandidatesHTML(); bindReceiptCandidates(el, close, cur); }
+  }));
+}
+function renderReceiptSheetIfOpen() {
+  const el = document.querySelector(".sheet #rc-sheet-root");
+  if (!el || !S._receiptClose) return;
+  const box = el.querySelector("#rc-cands");
+  if (box) { box.innerHTML = receiptCandidatesHTML(); bindReceiptCandidates(el, S._receiptClose, S.receiptMonth || todayKey().slice(0, 7)); }
+}
+function openReceiptBoxSheet(ym = null) {
+  const cur = ym || todayKey().slice(0, 7);
+  S.receiptMonth = cur;
+  openSheet({
+    title: "🧾 주유·정비 영수증 경비함 (종소세 증빙)",
+    desc: "",
+    body: `<div id="rc-sheet-root">${receiptSheetInnerHTML(cur)}</div>`,
     onMount(el, close) {
+      S._receiptClose = close;
+      const root = el.querySelector("#rc-sheet-root") || el;
       let cat = vehicleType() === "ev" ? "기타" : "주유";
       let thumb = "";
-      el.querySelectorAll("[data-rc-cat]").forEach((b) => b.addEventListener("click", () => { cat = b.dataset.rcCat; el.querySelectorAll("[data-rc-cat]").forEach((x) => x.classList.toggle("on", x === b)); }));
-      el.querySelector("#rc-file").addEventListener("change", async (e) => {
+      bindReceiptCandidates(root, close, cur);
+      const smsBtn = root.querySelector("#rc-sms-parse");
+      if (smsBtn) smsBtn.addEventListener("click", () => {
+        const parsed = parseCardExpenseText(root.querySelector("#rc-sms").value, Date.now());
+        if (!parsed) { toast("결제 문자에서 금액을 찾지 못했어요 — 금액이 든 결제 문자를 붙여넣어주세요", "err"); return; }
+        const r = addReceiptFromText(parsed);
+        toast(`${parsed.category} ${fmtWon(parsed.amount)} · ${parsed.merchant} 경비 등록`, "ok");
+        close(); renderLedger(); setTimeout(() => openReceiptBoxSheet(receiptMonthKey((r && r.at) || Date.now())), 80);
+      });
+      root.querySelectorAll("[data-rc-cat]").forEach((b) => b.addEventListener("click", () => { cat = b.dataset.rcCat; root.querySelectorAll("[data-rc-cat]").forEach((x) => x.classList.toggle("on", x === b)); }));
+      root.querySelector("#rc-file").addEventListener("change", async (e) => {
         const f = e.target.files && e.target.files[0]; if (!f) return;
         thumb = await compressReceiptImage(f).catch(() => "");
-        el.querySelector("#rc-preview").innerHTML = thumb ? `<img src="${thumb}" alt="미리보기">` : `<span class="hint">사진을 읽지 못했어요</span>`;
+        root.querySelector("#rc-preview").innerHTML = thumb ? `<img src="${thumb}" alt="미리보기">` : `<span class="hint">사진을 읽지 못했어요</span>`;
       });
-      el.querySelector("#rc-save").addEventListener("click", () => {
-        const amount = Math.round(Number(el.querySelector("#rc-amount").value));
+      root.querySelector("#rc-save").addEventListener("click", () => {
+        const amount = Math.round(Number(root.querySelector("#rc-amount").value));
         if (!(amount > 0)) { toast("금액을 입력해주세요", "err"); return; }
         const now = Date.now();
-        S.receipts.unshift({ id: uid("rc"), at: now, category: cat, amount, memo: el.querySelector("#rc-memo").value.trim().slice(0, 40), thumb: thumb || "", byName: S.profile?.name || "나" });
+        S.receipts.unshift({ id: uid("rc"), at: now, category: cat, amount, memo: root.querySelector("#rc-memo").value.trim().slice(0, 40), thumb: thumb || "", byName: S.profile?.name || "나" });
         saveExtras();
         toast(`🧾 ${cat} ${fmtWon(amount)} 영수증을 경비함에 저장했어요`, "ok");
         close(); renderLedger(); setTimeout(() => openReceiptBoxSheet(receiptMonthKey(now)), 80);
       });
-      el.querySelector("#rc-export-csv").addEventListener("click", () => exportReceiptsCSV(cur));
-      el.querySelector("#rc-export-summary").addEventListener("click", () => exportReceiptsSummary(cur));
+      root.querySelector("#rc-export-csv").addEventListener("click", () => exportReceiptsCSV(cur));
+      root.querySelector("#rc-export-summary").addEventListener("click", () => exportReceiptsSummary(cur));
     },
   });
 }
@@ -2225,8 +2233,9 @@ function loungeEnsureClient() {
       loungeMessages = loungeMessages.slice(-120);
       saveLoungeMessages(tag, loungeMessages);
       renderLoungePanel();
+      try { renderMapChat(); } catch (e) { /* ignore */ }
     },
-    onStatus(st) { loungeState = st; renderLoungePanel(); },
+    onStatus(st) { loungeState = st; renderLoungePanel(); try { renderMapChat(); } catch (e) { /* ignore */ } },
   });
   return loungeClient;
 }
@@ -2543,6 +2552,8 @@ function openGeofenceForm(existing = null) {
 /* ════════════════════════ 화면 전환 / 헤더 ════════════════════════ */
 function switchScreen(name) {
   if (!["map", "chat", "restroom", "drive", "hub"].includes(name)) name = "map";
+  if (S.permGateActive) { toast("필수 권한을 허용한 뒤 시작할 수 있어요", "err"); return; }
+  if (S.limitedMode && (name === "chat" || name === "drive")) { toast("운행·공유는 필수 권한을 허용해야 사용할 수 있어요", "err"); openPermGate(); return; }
   if (name !== "map" && S.mapToolsOpen) setMapTools(false);
   S.screen = name;
   $$(".screen").forEach((el) => el.classList.toggle("active", el.id === `screen-${name}`));
@@ -2643,17 +2654,22 @@ function toggleMapTools() { setMapTools(!S.mapToolsOpen); }
 function updateMapToolLabels() {
   const setLbl = (id, txt) => { const el = $(id); if (!el) return; const l = el.querySelector(".qt-lbl"); if (l) l.textContent = txt; else el.textContent = txt; };
   const now = Date.now();
-  const trapN = activeTraps(now).length;
-  setLbl("#map-trap-chip", trapN ? `🚨 단속 ${trapN}곳 · ${fmtInt(S.mileage.points)}P` : `🚨 단속 제보 · ${fmtInt(S.mileage.points)}P`);
   const hzN = activeHazards(now).length;
-  setLbl("#map-hazard-chip", hzN ? `🚧 돌발 ${hzN}건` : "🚧 돌발 제보");
-  setLbl("#map-near-rest-chip", S.mapRestNear ? `🚻 ${radiusLabel(restRadiusKey())} · ${restRadiusSummary().count}곳 표시 중` : "🚻 내 주변 화장실 보기");
+  setLbl("#map-hazard-chip", hzN ? `돌발 ${hzN}건` : "돌발 제보");
+  setLbl("#map-near-rest-chip", S.mapRestNear ? `${radiusLabel(restRadiusKey())} · ${restRadiusSummary().count}곳 표시 중` : "내 주변 화장실 보기");
   const ev = vehicleType() === "ev";
-  setLbl("#map-place-chip", `${vehicleLabel()} ${ev ? "배터리 스테이션" : "주유소"} ${S.placeFilter === (ev ? "bss" : "fuel") ? "표시 중" : "보기"}`);
-  setLbl("#map-overlay-chip", `🪟 플로팅 위젯 ${S.settings.overlayOn ? "ON" : "OFF"}`);
-  setLbl("#fab-cam", `📷 단속카메라 ${S.settings.showCameras ? "ON" : "OFF"}`);
+  setLbl("#map-place-chip", `${vehicleLabel()} ${ev ? "배터리 스테이션" : "주유소"} 가격 보기`);
+  setLbl("#map-overlay-chip", `플로팅 위젯 ${S.settings.overlayOn ? "ON" : "OFF"}`);
+  setLbl("#fab-cam", `안전운행 구간 ${S.settings.showCameras ? "ON" : "OFF"}`);
+  const qd = $("#q-drive"), qdl = $("#q-drive-lbl");
+  if (qd) {
+    qd.classList.toggle("on", !!S.driving);
+    const svg = S.driving ? '<svg class="ql-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>' : '<svg class="ql-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>';
+    if (qd.dataset.on !== String(!!S.driving)) { qd.dataset.on = String(!!S.driving); qd.innerHTML = svg + `<span class="ql-lbl" id="q-drive-lbl">${S.driving ? "운행 중" : "운행 시작"}</span>`; }
+    else if (qdl) qdl.textContent = S.driving ? "운행 중" : "운행 시작";
+  }
   const voiceOn = !!(S.backend?.voice && S.backend.voice.in);
-  setLbl("#fab-voice", voiceOn ? "🎙️ 음성 무전 ON" : "🎙️ 음성 무전");
+  setLbl("#fab-voice", voiceOn ? "음성 무전 ON" : "음성 무전");
   const v = $("#fab-voice"); if (v) v.classList.toggle("live", voiceOn);
   const c = $("#fab-cam"); if (c) c.classList.toggle("on", !!S.settings.showCameras);
   const r = $("#map-near-rest-chip"); if (r) r.classList.toggle("on", !!S.mapRestNear);
@@ -2902,7 +2918,8 @@ function renderMapOverlays() {
   if (!S.room) {
     empty.classList.remove("hidden");
     top.innerHTML = "";
-    bottom.innerHTML = "";
+    const mem0 = $("#map-members"); if (mem0) mem0.innerHTML = "";
+    try { renderMapChat(); } catch (e) { /* ignore */ }
   } else {
     empty.classList.add("hidden");
     const online = members.filter((m) => m.online !== undefined ? m.online : now - (m.updatedAt || 0) < 16000).length;
@@ -2911,15 +2928,18 @@ function renderMapOverlays() {
     const topHtml = `
       <div class="map-slim">
         <button class="ms-room" type="button" data-action="open-room-menu" aria-label="방 메뉴 · 초대">
-          <span class="ms-room-name">${S.room.type === "direct" ? "💬" : "👥"} ${esc(S.room.name)}</span>
+          <span class="ms-room-name">${esc(S.room.name)}</span>
           <span class="ms-room-code">${esc(S.room.code)}</span>
         </button>
-        <span class="ms-biz">📅 영업일 ${bizDayShort(S.today.date).split(" ")[0]} · ${tt.deliveries.length}건 ${fmtInt(tt.income)}원</span>
-        <button class="mchip fit-chip ${mapView.autoFit ? "on" : "manual"}" type="button" data-action="fit-all" id="map-fit-chip" title="노출 중인 라이더 전체가 화면에 들어오도록 자동 비율 맞춤">${mapView.autoFit ? "🎯 자동 맞춤 ON" : "🎯 전체 맞춤으로 복귀"}</button>
+        <span class="ms-biz">영업일 ${bizDayShort(S.today.date).split(" ")[0]} · ${tt.deliveries.length}건 ${fmtInt(tt.income)}원</span>
+        <button class="mchip fit-chip ${mapView.autoFit ? "on" : "manual"}" type="button" data-action="fit-all" id="map-fit-chip" title="노출 중인 라이더 전체가 화면에 들어오도록 자동 비율 맞춤">${mapView.autoFit ? "자동 맞춤 ON" : "전체 맞춤으로 복귀"}</button>
       </div>`;
     if (top.dataset.sig !== topHtml) { top.innerHTML = topHtml; top.dataset.sig = topHtml; }
-    bottom.innerHTML = `<div class="map-members">${members.map(memberCardHTML).join("")}</div>`;
+    const memHost = $("#map-members");
+    if (memHost) memHost.innerHTML = members.map(memberCardHTML).join("");
     updateMapToolLabels();
+    try { renderMapChat(); } catch (e) { /* ignore */ }
+    try { updateWeatherWidget(); } catch (e) { /* ignore */ }
   }
 
   const msgs = S.backend?.messages || [];
@@ -2940,7 +2960,6 @@ function renderMapOverlays() {
     geofences: S.geofences,
     tips,
     sosList,
-    traps: activeTraps(now),
     hazards: activeHazards(now),
     places: (S.placeFilter && S.placeFilter !== "off") ? placeMarkersForMap() : [],
     showCameras: !!S.settings.showCameras,
@@ -2988,7 +3007,7 @@ function renderChatHead() {
   if (inviteBtn) inviteBtn.classList.remove("hidden");
   const members = S.state?.members || [];
   const online = members.filter((m) => m.online !== undefined ? m.online : Date.now() - (m.updatedAt || 0) < 16000).length;
-  info.innerHTML = `<div class="cr-name">${S.room.type === "direct" ? "💬" : "👥"} ${esc(S.room.name)}</div>
+  info.innerHTML = `<div class="cr-name">${esc(S.room.name)}</div>
     <div class="cr-sub">코드 <b>${esc(S.room.code)}</b> · 온라인 ${online}명 · ${S.room.type === "direct" ? "1:1 방" : "단체방"}</div>`;
 }
 
@@ -3218,6 +3237,7 @@ function pickAudioMime() {
 }
 
 async function startPtt() {
+  if (permLocked()) { toast("음성 무전은 필수 권한을 허용해야 사용할 수 있어요", "err"); openPermGate(); if (S.native) S.permGateActive = true; return; }
   if (S.ptt.rec) return;
   if (!S.room) { toast("먼저 방에 참가해주세요.", "err"); return; }
   if (!S.hasChat) { toast("실시간 연결이 필요해요.", "err"); return; }
@@ -3512,6 +3532,7 @@ function renderDrive() {
   setT("#d-dist", fmtKm(S.today.distanceKm));
   setT("#d-max", Math.round(S.today.maxSpeed));
   setT("#d-time", fmtClock(S.today.tripTimeSec));
+  setT("#d-steps", fmtInt(todayStepCount()));
 
   const btn = $("#btn-trip-toggle");
   if (btn) {
@@ -3527,22 +3548,14 @@ function renderDrive() {
   const camBox = $("#cam-alert");
   if (camBox) {
     const a = S.camAlert;
-    const tr = S.trapAlert;
-    const trapT = tr ? S.traps.get(tr.id) : null;
-    if (trapT && active) {
+    if (a && active) {
       camBox.classList.remove("hidden");
-      camBox.classList.add("hot", "trap");
-      $("#cam-alert-ico").textContent = "경찰";
-      $("#cam-alert-title").textContent = `🚨 ${Math.round(tr.distKm * 1000)}m · ${trapLabel(trapT)}`;
-      $("#cam-alert-sub").textContent = `${trapAgoLabel(trapT)} · ${trapRemainMin(trapT)}분 남음 · 차분히 속도를 줄이세요`;
-    } else if (a && active) {
-      camBox.classList.remove("hidden", "trap");
-      const typeTxt = cameraTypeLabel(a.cam);
-      $("#cam-alert-ico").textContent = typeTxt;
-      $("#cam-alert-title").textContent = `${typeTxt} ${Math.round(a.distKm * 1000)}m · ${a.cam.name}`;
+      const dist = Math.round(a.distKm * 1000);
+      $("#cam-alert-ico").textContent = "안내";
+      $("#cam-alert-title").textContent = `전방 ${dist}m 안전운행 구간 · ${a.cam.name}`;
       const over = speed > a.cam.limit;
       camBox.classList.toggle("hot", over);
-      $("#cam-alert-sub").textContent = `제한 ${a.cam.limit}km/h · ${over ? "과속! 속도를 줄이세요" : "안전 속도로 통과하세요"}`;
+      $("#cam-alert-sub").textContent = `제한 ${a.cam.limit}km/h · ${over ? "속도를 줄이세요" : "안전 속도로 통과하세요"}`;
     } else camBox.classList.add("hidden");
   }
 
@@ -4009,6 +4022,27 @@ function jumpToBizDay(key) {
   setTimeout(() => { const c = $("#biz-day-card"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
 }
 
+/* v4.0.3: 오늘 걸음 수 — 가속도/GPS 도보 판별(센서) 기반, 주행·수익 요약 카드에 1줄로 표시 */
+function todayStepCount() {
+  const tk = todayKey();
+  if (!S.steps || S.steps.date !== tk) S.steps = { date: tk, count: 0, at: Date.now() };
+  const nativeTotal = +(S.sensor?.stepsTotal || 0);
+  if (nativeTotal > 0) S.steps.count = Math.max(S.steps.count, nativeTotal);
+  return Math.max(0, Math.floor(S.steps.count || 0));
+}
+function tickSteps(now) {
+  const tk = todayKey();
+  if (!S.steps || S.steps.date !== tk) S.steps = { date: tk, count: 0, at: now };
+  const dt = Math.min(3, Math.max(0, (now - (S.steps.at || now)) / 1000));
+  S.steps.at = now;
+  const rate = +S.sensor?.stepsPerMin || 0;
+  // 도보 판별(stepsPerMin>0)일 때만 — 차량 속도가 높으면 걸음으로 세지 않음
+  const speed = +(S.myPos?.speed || 0);
+  if (rate > 0 && speed < 8) S.steps.count += (rate / 60) * dt;
+  const nativeTotal = +(S.sensor?.stepsTotal || 0);
+  if (nativeTotal > 0) S.steps.count = Math.max(S.steps.count, nativeTotal);
+  return Math.floor(S.steps.count);
+}
 function renderLedger() {
   const panelDrive = $("#drive-panel");
   const panelLedger = $("#ledger-panel");
@@ -4033,7 +4067,8 @@ function renderLedger() {
   setT("#lg-avg-wait", `${avgWait}분`);
   setT("#lg-mission-count", `${t.missions.length}건 · ${fmtWon(t.missionSum)}`);
   renderGoalCard();
-  const vBtn = $("#lg-vehicle-btn"); if (vBtn) vBtn.textContent = `차종: ${vehicleType() === "ev" ? "⚡ 전기스쿠터 · " + currentBssLabel() + " 🔋" : "🏍️ 내연기관 (휘발유) · ⛽ 주유소 모드"} (변경)`;
+  const vBtn = $("#lg-vehicle-btn"); if (vBtn) vBtn.textContent = `차종: ${vehicleType() === "ev" ? "전기스쿠터 · " + currentBssLabel() : "내연기관 (휘발유) · 주유소 모드"} (변경)`;
+  setT("#lg-points-val", `${fmtInt(S.mileage?.points || 0)}P`);
 
   // 영업일 날짜 이동 (오늘↔전날·달력 날짜)
   const dayLabel = $("#biz-day-label");
@@ -4092,7 +4127,6 @@ function renderLedger() {
         <span class="lt">${fmtTime(m.at)}</span>
       </div>`).join("");
   }
-  renderTrapMileageCard();
   const rcLine = $("#lg-receipt-line");
   if (rcLine) { const ym = todayKey().slice(0, 7); const rs = receiptMonthlySummary(ym); rcLine.textContent = `이번 달(${ym.replace("-", ".")}) 영수증 ${rs.count}건 · ${fmtWon(rs.total)} · 5월 종합소득세 증빙용 CSV·요약 내보내기`; }
   const hub = $("#hub-today");
@@ -4387,10 +4421,10 @@ function exportLedgerCSV() {
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url; a.download = `맥시멈라이더_가계부_${todayKey()}.csv`;
+  a.href = url; a.download = `맥시멈라이더_운행장부_${todayKey()}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
-  toast("가계부 CSV를 내려받았어요", "ok");
+  toast("운행 장부 CSV를 내려받았어요", "ok");
 }
 
 /* ════════════════════════ 설정 ════════════════════════ */
@@ -4437,22 +4471,18 @@ function openSettings() {
           <input type="checkbox" id="st-uisound" ${S.settings.uiSound !== false ? "checked" : ""}>
           <span class="cr-txt">효과음</span>
         </label>
-        <label class="check-row" style="margin-bottom:6px">
-          <input type="checkbox" id="st-camsound" ${S.settings.cameraSound !== false ? "checked" : ""}>
-          <span class="cr-txt">단속 음성 안내</span>
-        </label>
         <label class="check-row" style="margin-bottom:8px">
-          <input type="checkbox" id="st-camfront" ${S.settings.cameraFrontAlert ? "checked" : ""}>
-          <span class="cr-txt">전면 카메라 알림</span>
+          <input type="checkbox" id="st-camsound" ${S.settings.cameraSound !== false ? "checked" : ""}>
+          <span class="cr-txt">안전운행 음성 안내</span>
         </label>
         <div class="btn-row" style="margin-bottom:8px">
-          <button class="btn btn-ghost btn-sm" type="button" id="st-vehicle">🏍️ 차종: ${vehicleLabel()} · ${vehicleType() === "ev" ? esc(currentBssLabel()) : "주유소"}</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="st-vehicle">차종: ${vehicleLabel()} · ${vehicleType() === "ev" ? esc(currentBssLabel()) : "주유소"}</button>
           <button class="btn btn-ghost btn-sm" type="button" id="st-overlay">🪟 플로팅: ${S.settings.overlayOn ? "ON" : "OFF"}</button>
         </div>
       </div>
 
       <div class="card tight flat" style="margin-bottom:12px">
-        <div class="card-head" style="margin-bottom:6px"><h3>영업일·가계부</h3></div>
+        <div class="card-head" style="margin-bottom:6px"><h3>영업일·운행 장부</h3></div>
         <div class="field" style="margin-bottom:0">
           <label for="st-cutoff">영업일 시작</label>
           <select id="st-cutoff">
@@ -4465,7 +4495,7 @@ function openSettings() {
       ${demoActorOpts}
 
       <div class="card tight flat" id="app-info-card">
-        <div class="card-head" style="margin-bottom:6px"><h3>앱 정보</h3><span class="sub">맥시멈라이더 · MAXIMUM MOBILITY</span></div>
+        <div class="card-head" style="margin-bottom:6px"><h3>앱 정보</h3><span class="sub">맥시멈라이더 · MXM Systems</span></div>
         <div class="sub legal-lines">
           <div>· 개인정보를 별도 수집·외부 이용하지 않으며 모든 주행·수익 기록은 기기 내부에만 저장됩니다.</div>
           <div>· 위치·마이크·알림 접근·사진 저장 권한은 앱 기능 제공 목적에만 사용되며, 위치는 운행 중 같은 그룹 라이더에게만 공유됩니다. (알림 접근은 금액·플랫폼 확인 전용이며 화면 제어·대리 클릭은 사용하지 않습니다.)</div>
@@ -4473,6 +4503,7 @@ function openSettings() {
         </div>
         <a class="btn btn-ghost btn-sm btn-block" href="./privacy.html" style="margin-top:8px">📄 개인정보처리방침 보기</a>
         <div class="st-ver">v${APP_VERSION}</div>
+        <div class="st-credit">Engineered by MXM Systems · 배부장</div>
       </div>`,
     onMount(el, close) {
       el.querySelector("#st-cutoff").addEventListener("change", (e) => {
@@ -4508,15 +4539,11 @@ function openSettings() {
       el.querySelector("#st-uisound").addEventListener("change", (e) => {
         S.settings.uiSound = e.target.checked; saveJSON(LS.settings, S.settings);
         if (e.target.checked) sfx("double");
-        toast(S.settings.uiSound ? "🔊 효과음 ON — 이그니션·버튼 틱·경고 차임" : "🔇 효과음 OFF");
+        toast(S.settings.uiSound ? "🔊 효과음 ON — 웰컴 차임·버튼 틱·알림 톤" : "🔇 효과음 OFF");
       });
       el.querySelector("#st-camsound").addEventListener("change", (e) => {
         S.settings.cameraSound = e.target.checked; saveJSON(LS.settings, S.settings);
-        toast(S.settings.cameraSound ? "🔊 단속 안내음 ON — 차분한 서울 표준어 음성으로 알려드려요" : "🔇 단속 안내음 OFF");
-      });
-      el.querySelector("#st-camfront").addEventListener("change", (e) => {
-        S.settings.cameraFrontAlert = e.target.checked; saveJSON(LS.settings, S.settings);
-        toast(S.settings.cameraFrontAlert ? "📷 전면 전용 단속카메라도 알려드려요" : "📷 후면(후방·양방향·구간) 단속카메라 중심으로 알려드려요");
+        toast(S.settings.cameraSound ? "🔊 안전운행 음성 안내 ON — 안전운행 주의 구간을 음성으로 알려드려요" : "🔇 안전운행 음성 안내 OFF");
       });
       el.querySelector("#st-vehicle").addEventListener("click", () => { close(); openVehicleSheet(); });
       el.querySelector("#st-overlay").addEventListener("click", () => { close(); toggleMapOverlay(); });
@@ -4535,16 +4562,38 @@ function openSettings() {
 /* ════════════════════════ 이벤트 바인딩 ════════════════════════ */
 function bindStatic() {
   // 탭바
-  $$(".tab-btn").forEach((b) => b.addEventListener("click", () => switchScreen(b.dataset.screen)));
+  $$(".tab-btn").forEach((b) => b.addEventListener("click", () => { if (b.id === "tab-settings") { openSettings(); return; } if (b.dataset.screen) switchScreen(b.dataset.screen); }));
   $("#btn-settings").addEventListener("click", openSettings);
   $("#btn-theme").addEventListener("click", toggleTheme);
   bindDriveToggle();
   $("#alert-banner-close").addEventListener("click", hideAlertBanner);
-  const sosFab = $("#fab-sos"); if (sosFab) sosFab.addEventListener("click", openSosSheet);
+  const sosFab = $("#fab-sos");
+  if (sosFab) {
+    // v4.0.3: SOS 5초 홀드 — 누르는 동안 5→4→3→2→1 카운트다운 + 원형 게이지, 5초 전에 떼면 즉시 안전 취소
+    let sosHoldT = null, sosHoldStart = 0, sosFired = false;
+    const sosReset = () => { if (sosHoldT) { clearInterval(sosHoldT); sosHoldT = null; } sosFab.classList.remove("holding"); sosFab.style.removeProperty("--hold-p"); sosFab.innerHTML = '<span class="fab-sos-txt">SOS</span>'; };
+    const sosTick = () => {
+      const el = Date.now() - sosHoldStart; const p = Math.min(1, el / 5000);
+      sosFab.style.setProperty("--hold-p", `${Math.round(p * 360)}deg`);
+      sosFab.innerHTML = `<span class="fab-sos-txt">${Math.max(1, Math.ceil((5000 - el) / 1000))}</span>`;
+      if (el >= 5000) { sosFired = true; sosReset(); if (S.sos.active) openSosSheet(); else sendSosNow("other"); }
+    };
+    sosFab.addEventListener("pointerdown", (e) => { e.preventDefault(); sosFired = false; sosHoldStart = Date.now(); sosFab.classList.add("holding"); sosTick(); sosHoldT = setInterval(sosTick, 80); });
+    sosFab.addEventListener("pointerup", () => {
+      if (!sosHoldT) return;
+      const el = Date.now() - sosHoldStart; const wasFired = sosFired;
+      sosReset();
+      if (wasFired) return;
+      if (el < 600) openSosSheet(); // 짧은 탭 = SOS 이유 선택 시트 (홀드 전에는 발송되지 않음)
+      else toast("SOS 취소됨 — 5초 이상 꾹 눌러야 발동돼요");
+    });
+    sosFab.addEventListener("pointercancel", sosReset);
+    sosFab.addEventListener("pointerleave", () => { if (sosHoldT && !sosFired) { sosReset(); toast("SOS 취소됨"); } });
+    sosFab.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !S.sos.active) { e.preventDefault(); openSosSheet(); } });
+  }
   const sosBannerBtn = $("#sos-banner-map"); if (sosBannerBtn) sosBannerBtn.addEventListener("click", onSosBannerAction);
   const sosBannerClose = $("#sos-banner-close"); if (sosBannerClose) sosBannerClose.addEventListener("click", hideSosBanner);
   const tipAdd = $("#btn-tip-add"); if (tipAdd) tipAdd.addEventListener("click", () => openTipForm());
-  const chatFun = $("#btn-chat-fun"); if (chatFun) chatFun.addEventListener("click", openFunMenu);
   const hubNoti = $("#hub-noti-btn"); if (hubNoti) hubNoti.addEventListener("click", () => openNativePermSheet("noti"));
   const hubOverlay = $("#hub-overlay-btn"); if (hubOverlay) hubOverlay.addEventListener("click", openOverlaySheet);
   const hubSensor = $("#hub-sensor-btn"); if (hubSensor) hubSensor.addEventListener("click", openSensorSheet);
@@ -4569,7 +4618,7 @@ function bindStatic() {
     saveJSON(LS.settings, S.settings);
     renderMapFabs();
     renderMapOverlays();
-    toast(S.settings.showCameras ? "📷 단속카메라 표시를 켰어요" : "단속카메라 표시를 껐어요");
+    toast(S.settings.showCameras ? "🛡️ 안전운행 구간 표시를 켰어요" : "안전운행 구간 표시를 껐어요");
   });
   // v3.1: 그룹 음성방 1탭 입장/퇴장 토글 (참여 중이면 바로 나가기)
   $("#fab-voice").addEventListener("click", () => {
@@ -4583,9 +4632,8 @@ function bindStatic() {
     const b = e.target.closest(".btn, .chip, .tab-btn, .mnav-btn, .tab, .icon-btn, .fab, .mchip, .hub-tile, .seg-btn, .entry-item");
     if (!b || b.disabled) return;
     const act = b.dataset.action || "";
-    if (act === "open-trap" || act === "report-trap" || b.id === "btn-trap-report-quick") { sfx("report"); return; }
     if (act === "sos-open" || b.id === "fab-sos" || b.id === "btn-sos") { sfx("sos"); return; }
-    if (act === "bike-vote" || act === "trap-confirm") { sfx("double"); return; }
+    if (act === "bike-vote") { sfx("double"); return; }
     if (b.classList.contains("tab-btn") || b.classList.contains("mnav-btn") || b.classList.contains("tab") || b.classList.contains("seg-btn")) { sfx("tab"); return; }
     if (b.id === "btn-settings" || b.id === "onb-start-btn" || b.id === "btn-onb-start") return;
     sfx("tick");
@@ -4596,6 +4644,33 @@ function bindStatic() {
   $("#btn-chat-create").addEventListener("click", openCreateRoom);
   $("#btn-chat-join").addEventListener("click", () => openJoinRoom());
   $("#btn-pin-share").addEventListener("click", openPinShareSheet);
+  const chatMealBtn = $("#btn-chat-meal"); if (chatMealBtn) chatMealBtn.addEventListener("click", () => openFoodFunSheet());
+  const chatRec = $("#btn-chat-record"); if (chatRec) chatRec.addEventListener("click", () => openFriendCompare());
+  try { bindPermGate(); } catch (e) { /* ignore */ }
+  try { bindMapChat(); } catch (e) { /* ignore */ }
+  const fabSafety = $("#fab-safety"); if (fabSafety) fabSafety.addEventListener("click", () => openSafetyQuickSheet());
+  const qDrive = $("#q-drive"); if (qDrive) qDrive.addEventListener("click", () => { if (S.driving) stopDrivingConfirm(); else toggleDriving(); });
+  const qFilter = $("#q-filter"); if (qFilter) qFilter.addEventListener("click", () => {
+    openSheet({
+      title: "지도 핀 필터",
+      desc: "주행 중 필요한 핀만 한 번에 켜고 꺼요",
+      body: `<div class="sq-grid">
+        <button class="sq-btn" type="button" data-qf="places"><span class="sq-dot" aria-hidden="true"></span><b>${vehicleType() === "ev" ? "배터리 스테이션" : "주유소 가격"}</b></button>
+        <button class="sq-btn" type="button" data-qf="rest"><span class="sq-dot" aria-hidden="true"></span><b>화장실</b></button>
+        <button class="sq-btn" type="button" data-qf="maint"><span class="sq-dot" aria-hidden="true"></span><b>정비소·시세</b></button>
+        <button class="sq-btn" type="button" data-qf="hazard"><span class="sq-dot" aria-hidden="true"></span><b>안전제보</b></button>
+      </div>`,
+      onMount(el, close) {
+        el.querySelectorAll("[data-qf]").forEach((b) => b.addEventListener("click", () => {
+          const w = b.dataset.qf;
+          if (w === "places") { close(); toggleMapPlaces(); }
+          else if (w === "rest") { close(); toggleMapNearRest(); openNearRestSheet(); }
+          else if (w === "maint") { close(); openBikeSheet(); }
+          else if (w === "hazard") { close(); openSafetyQuickSheet(); }
+        }));
+      },
+    });
+  });
   const sendChat = async () => {
     const input = $("#chat-input");
     const text = input.value.trim();
@@ -4698,11 +4773,9 @@ function bindStatic() {
       renderLedger();
     }
     else if (act === "open-compare") openFriendCompare();
-    else if (act === "open-games") openGamesSheet();
-    else if (act === "open-meal") openMealSheet();
+    else if (act === "open-foodfun" || act === "open-meal") openFoodFunSheet();
     else if (act === "sos-open") openSosSheet();
     else if (act === "open-maint") openMaintSheet();
-    else if (act === "open-evidence") openEvidenceSheet();
     else if (act === "open-weather") openWeatherSheet();
     else if (act === "open-tips") { S.restTab = "building"; switchScreen("restroom"); }
     else if (act === "open-ledger") { S.driveTab = "ledger"; switchScreen("drive"); setTimeout(() => { const c = $("#biz-day-card") || $("#ledger-panel"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }, 120); }
@@ -4711,9 +4784,6 @@ function bindStatic() {
       const d = S.ledger.deliveries.find((x) => x.id === id);
       if (d) { d.excluded = !d.excluded; saveLedger(); renderLedger(); renderHub(); updateOverlayStats(); toast(d.excluded ? "오배달·취소로 합산에서 제외했어요" : "다시 합산에 포함했어요"); }
     }
-    else if (act === "open-trap") openTrapSheet(S.trapReportKind || "police");
-    else if (act === "report-trap") reportTrapHere();
-    else if (act === "trap-confirm") confirmTrapById(id);
     else if (act === "edit-goal") openGoalSheet();
     else if (act === "cal-shift") { S.calMonth = shiftMonthKey(S.calMonth || String(todayKeyBiz()).slice(0, 7), Number(el.dataset.dir) || 0); renderLedger(); }
     else if (act === "cal-day") jumpToBizDay(el.dataset.key);
@@ -4739,7 +4809,8 @@ function bindStatic() {
     }
     else if (act === "tip-vote") castTipVote(id, Number(el.dataset.v) || 1);
     else if (act === "tip-map") focusTipOnMap(id);
-    else if (act === "maint-done") markMaintDone(el.dataset.key);
+    else if (act === "maint-done") openMaintDoneForm(el.dataset.key);
+    else if (act === "maint-record") openMaintDoneForm(el.dataset.key);
     else if (act === "game-join-rps") pickRpsForGid(el.dataset.gid, el.dataset.pick);
     else if (act === "bet-join") joinBet(el.dataset.gid);
     else if (act === "meal-vote") castMealVote(el.dataset.gid, el.dataset.opt);
@@ -4989,7 +5060,7 @@ function playSiren(seconds = 8) {
     if (alertAudioCtx.state === "suspended") alertAudioCtx.resume().catch(() => {});
     const ctx = alertAudioCtx;
     const o = ctx.createOscillator(); const g = ctx.createGain();
-    o.type = "sawtooth";
+    o.type = "triangle"; // 찢어지는 sawtooth 대신 맑은 triangle 경고음
     const t0 = ctx.currentTime + 0.02;
     const dur = Math.min(20, Math.max(1, seconds));
     const n = Math.floor(dur / 0.8);
@@ -4999,8 +5070,8 @@ function playSiren(seconds = 8) {
       o.frequency.linearRampToValueAtTime(620, t0 + i * 0.8 + 0.8);
     }
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.2, t0 + 0.06);
-    g.gain.setValueAtTime(0.2, t0 + dur - 0.3);
+    g.gain.linearRampToValueAtTime(0.15, t0 + 0.06);
+    g.gain.setValueAtTime(0.15, t0 + dur - 0.3);
     g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
     o.connect(g); g.connect(ctx.destination);
     o.start(t0); o.stop(t0 + dur + 0.05);
@@ -5009,6 +5080,44 @@ function playSiren(seconds = 8) {
 }
 function stopSiren() { if (sirenStop) { try { sirenStop(); } catch (e) { /* ignore */ } sirenStop = null; } }
 
+/* v4.0.3: 지도 친구 핀 → 콕 찌르기 (10초 쿨다운 · 토스트·로컬 푸시·가벼운 콕 사운드) */
+function openPokeSheet(memberId, name) {
+  const nm = name || (S.state?.members || []).find((x) => (x.id || x.from) === memberId)?.name || "라이더";
+  openSheet({
+    title: `${nm}님`,
+    desc: "지도 위 운행 중인 친구",
+    body: `<div class="poke-card">
+        <div class="poke-av">${esc(String(nm).slice(0, 1))}</div>
+        <b class="poke-name">${esc(nm)}</b>
+        <button class="btn btn-primary btn-lg btn-block" id="poke-go" type="button" data-allow-touch="1">콕 찌르기</button>
+        <div class="hint" style="text-align:center;margin-top:6px">10초에 한 번 · 상대에게 “${esc(S.profile?.name || "라이더")}님이 나를 찔렀습니다!” 알림과 소리가 울려요</div>
+      </div>`,
+    onMount(el, close) {
+      const b = el.querySelector("#poke-go"); if (b) b.addEventListener("click", () => { if (pokeMember(memberId, nm)) close(); });
+    },
+  });
+}
+function pokeMember(memberId, name) {
+  const now = Date.now();
+  const last = (S.pokeCooldown || {})[memberId] || 0;
+  if (now - last < 10000) { toast("10초에 한 번만 찌를 수 있어요", "err"); return false; }
+  if (!S.room || !S.backend?.sendRaw) { toast("실시간 연결이 필요해요", "err"); return false; }
+  if (memberId === S.profile.id) { toast("내 자신은 찌를 수 없어요"); return false; }
+  S.pokeCooldown = S.pokeCooldown || {};
+  S.pokeCooldown[memberId] = now;
+  const ev = { t: "poke", to: memberId, from: S.profile.id, name: S.profile.name, at: now };
+  try { S.backend.sendRaw(ev); } catch (e) { /* ignore */ }
+  sfx("poke"); vibrate([30, 40, 30]);
+  toast(`${name}님을 콕 찔렀어요`, "ok");
+  return true;
+}
+function handlePokeEvent(p) {
+  if (!p || p.to !== S.profile.id) return;
+  const nm = p.name || "라이더";
+  toast(`${nm}님이 나를 찔렀습니다!`, "ok");
+  try { if ("Notification" in window && Notification.permission === "granted") new Notification("맥시멈라이더 · 콕!", { body: `${nm}님이 나를 찔렀습니다!`, tag: "poke-" + (p.from || "") }); } catch (e) { /* ignore */ }
+  sfx("poke"); vibrate([60, 50, 60]);
+}
 function openSosSheet() {
   if (S.sos.active) {
     openSheet({
@@ -5161,9 +5270,9 @@ function handleV3Event(p) {
   }
   if (p.t === "tipv") { applyTipVote(p); renderBuildingTips(); if (S.screen === "chat") renderChat(); return; }
   if (p.t === "sos") { handleSosEvent(p); return; }
-  if (p.t === "trap") { handleTrapEvent(p); return; }
   if (p.t === "fuel" || p.t === "bss") { handlePlaceEvent(p); return; }
   if (p.t === "hazard") { handleHazardEvent(p); return; }
+  if (p.t === "poke") { handlePokeEvent(p); return; }
   if (p.t === "help") { handleHelpEvent(p); return; }
   if (p.t === "bikerev") { handleBikeReviewEvent(p); return; }
   if (p.t === "bikevote") { handleBikeVoteEvent(p); return; }
@@ -5218,6 +5327,16 @@ function compareRows() {
     };
   }).sort((a, b) => b.weekKm - a.weekKm);
 }
+/* v4.0.3: 채팅방 안에서 오늘의 기록·실시간 기록 비교 카드를 누구나 방에 공유 */
+function shareRecordCard(mode = "today") {
+  if (!S.room) { toast("방에 참가하면 기록을 공유할 수 있어요", "err"); return null; }
+  const rows = compareRows().map((r) => ({ name: r.name, me: r.me, km: +r.todayKm.toFixed(1), score: r.score, hs: r.hs, maxSpeed: Math.round(r.maxSpeed) })).sort((a, b) => b.km - a.km);
+  const gid = uid("rec");
+  sendMealEvent("record", gid, { mode: mode === "live" ? "live" : "today", rows, dateLabel: todayKey() });
+  switchScreen("chat");
+  toast("오늘의 기록 비교 카드를 방 채팅에 공유했어요", "ok");
+  return { gid, rows };
+}
 function openFriendCompare() {
   const rows = compareRows();
   const meRow = rows.find((r) => r.me);
@@ -5226,6 +5345,11 @@ function openFriendCompare() {
     title: "👥 친구 비교 · 안전운행 점수",
     desc: "",
     body: `
+      <div class="cmp-share btn-row" style="margin-bottom:10px">
+        <button class="btn btn-primary btn-sm" type="button" id="cmp-share-today" data-allow-touch="1">오늘의 기록 공유</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="cmp-share-live" data-allow-touch="1">실시간 기록 비교</button>
+      </div>
+      <div class="hint" style="margin-bottom:8px">누르면 방 채팅에 오늘 기록 비교 카드가 바로 공유돼요.</div>
       ${!S.room ? `<div class="notice-strip"><span>👥</span><div>초대 코드로 친구를 추가해 보세요.</div></div>` : ""}
       <div class="cmp-wrap">
         <table class="cmp-table">
@@ -5251,6 +5375,8 @@ function openFriendCompare() {
         <p class="form-note">같은 방 라이더에게만 보여요.</p>
       </div>`,
     onMount(el) {
+      const stBtn = el.querySelector("#cmp-share-today"); if (stBtn) stBtn.addEventListener("click", () => { shareRecordCard("today"); closeSheet(); });
+      const lvBtn = el.querySelector("#cmp-share-live"); if (lvBtn) lvBtn.addEventListener("click", () => { shareRecordCard("live"); closeSheet(); });
       const code = el.querySelector("#cmp-code");
       el.querySelector("#cmp-add").addEventListener("click", async () => {
         const c = code.value.trim().toUpperCase();
@@ -5265,106 +5391,13 @@ function openFriendCompare() {
 }
 
 /* ── 8. 친구끼리 실시간 밥·커피 내기 & 미니게임 ── */
-function openFunMenu() {
-  openSheet({
-    title: "🎲 놀이 · 밥",
-    desc: "현금 베팅 없는 순수 친목 내기",
-    body: `<div class="fun-grid">
-      <button class="fun-tile" type="button" id="fun-games"><span>🎲</span><b>내기·미니게임</b><small>룰렛·사다리·주사위·가위바위보</small></button>
-      <button class="fun-tile" type="button" id="fun-meal"><span>🍚</span><b>밥 메뉴·약속</b><small>메뉴 룰렛·식당·밥 약속</small></button>
-    </div>`,
-    onMount(el, close) {
-      el.querySelector("#fun-games").addEventListener("click", () => { close(); openGamesSheet(); });
-      el.querySelector("#fun-meal").addEventListener("click", () => { close(); openMealSheet(); });
-    },
-  });
-}
 function onlinePlayers() {
   const members = (S.state?.members || []).filter((m) => m.online !== false);
   const list = members.map((m) => ({ id: m.id, name: m.name || "라이더" }));
   if (!list.length) list.push({ id: S.profile.id, name: S.profile.name });
   return list;
 }
-function openGamesSheet() {
-  const players = onlinePlayers();
-  openSheet({
-    title: "🎲 친구끼리 내기 · 미니게임",
-    desc: "현금 베팅 없는 순수 친목 내기",
-    body: `
-      <div class="card tight flat">
-        <div class="card-head" style="margin-bottom:6px"><h3>🏁 내기 걸기</h3><span class="sub">오늘·이번 주 운행거리 / 안전점수</span></div>
-        <div class="btn-row">
-          <button class="btn btn-primary btn-sm" type="button" data-bet="distance:today">오늘 운행거리 내기</button>
-          <button class="btn btn-ghost btn-sm" type="button" data-bet="score:today">오늘 안전점수 내기</button>
-          <button class="btn btn-ghost btn-sm" type="button" data-bet="distance:week">이번 주 거리 내기</button>
-        </div>
-      </div>
-      <div class="card tight flat">
-        <div class="card-head" style="margin-bottom:6px"><h3>🎯 룰렛</h3><span class="sub">밥 쏠 사람 뽑기 · ${players.length}명</span></div>
-        <div class="roulette-mini"><div class="rl-wheel" id="gs-wheel"></div><div class="rl-result" id="gs-result">돌려보세요!</div></div>
-        <button class="btn btn-green btn-block btn-sm" type="button" id="gs-roulette-go">🎯 룰렛 돌리기</button>
-      </div>
-      <div class="card tight flat">
-        <div class="card-head" style="margin-bottom:6px"><h3>🪜 사다리타기</h3><span class="sub">밥·커피·음료</span></div>
-        <button class="btn btn-primary btn-block btn-sm" type="button" id="gs-ladder-go">🪜 사다리 타기 시작</button>
-      </div>
-      <div class="card tight flat">
-        <div class="card-head" style="margin-bottom:6px"><h3>🎲 주사위</h3><span class="sub">높은 눈이 승리</span></div>
-        <button class="btn btn-primary btn-block btn-sm" type="button" id="gs-dice-go">🎲 주사위 굴리기</button>
-      </div>
-      <div class="card tight flat">
-        <div class="card-head" style="margin-bottom:6px"><h3>✊ 가위바위보</h3><span class="sub">친구 카드에서도 참여 가능</span></div>
-        <div class="btn-row">
-          <button class="btn btn-ghost" type="button" data-rps="rock">✊ 바위</button>
-          <button class="btn btn-ghost" type="button" data-rps="paper">✋ 보</button>
-          <button class="btn btn-ghost" type="button" data-rps="scissors">✌ 가위</button>
-        </div>
-      </div>`,
-    onMount(el, close) {
-      const wheel = el.querySelector("#gs-wheel");
-      const result = el.querySelector("#gs-result");
-      const colors = players.map((_, i) => `hsl(${Math.round(i * 360 / Math.max(1, players.length))} 70% 60%)`);
-      wheel.style.background = players.length > 1
-        ? `conic-gradient(${colors.map((c, i) => `${c} ${(i * 100 / players.length).toFixed(1)}% ${((i + 1) * 100 / players.length).toFixed(1)}%`).join(",")})`
-        : "conic-gradient(#E5B935 0% 100%)";
-      el.querySelectorAll("[data-bet]").forEach((b) => b.addEventListener("click", () => {
-        const [metric, period] = b.dataset.bet.split(":");
-        const title = metric === "distance" ? (period === "week" ? "이번 주 운행거리 내기" : "오늘 운행거리 내기") : "오늘 안전점수 내기";
-        sendGameEvent({ g: "bet", gid: uid("bet"), metric, period, title, join: true });
-        close(); switchScreen("chat");
-        toast(`🏁 ${title}를 걸었어요 — 친구 카드에서 참여할 수 있어요`, "ok");
-      }));
-      el.querySelector("#gs-roulette-go").addEventListener("click", () => {
-        const ps = onlinePlayers();
-        const idx = roulettePickIndex(ps.length);
-        wheel.classList.remove("spin"); void wheel.offsetWidth; wheel.classList.add("spin");
-        let ticks = 0;
-        const iv = setInterval(() => { ticks += 1; result.textContent = ps[(idx + ticks) % ps.length].name; if (ticks > 12) { clearInterval(iv); result.textContent = `🎉 당첨: ${ps[idx].name}`; } }, 70);
-        setTimeout(() => { sendGameEvent({ g: "roulette", gid: uid("rou"), label: "밥 쏠 사람 뽑기", options: ps, winner: ps[idx] }); }, 400);
-      });
-      el.querySelector("#gs-ladder-go").addEventListener("click", () => {
-        const ps = onlinePlayers();
-        const prizeBank = ["밥 사기", "커피 사기", "음료 사기", "눈치", "커피 사기", "밥 사기"];
-        const prizes = prizeBank.slice(0, Math.max(2, ps.length));
-        while (prizes.length < ps.length) prizes.push(prizeBank[prizes.length % prizeBank.length]);
-        const ladder = makeLadder(ps, prizes);
-        sendGameEvent({ g: "ladder", gid: uid("lad"), ladder });
-        close(); switchScreen("chat");
-      });
-      el.querySelector("#gs-dice-go").addEventListener("click", () => {
-        const v = 1 + Math.floor(Math.random() * 6);
-        sendGameEvent({ g: "dice", gid: uid("dice"), v });
-        close(); switchScreen("chat");
-        toast(`🎲 주사위 ${v} 나왔어요`, "ok");
-      });
-      el.querySelectorAll("[data-rps]").forEach((b) => b.addEventListener("click", () => {
-        sendGameEvent({ g: "rps", gid: uid("rps"), pick: b.dataset.rps });
-        close(); switchScreen("chat");
-        toast("✊ 가위바위보를 냈어요 — 친구가 내면 결과가 나와요", "ok");
-      }));
-    },
-  });
-}
+/* v4.0.3: 레거시 진입점 — 통합 '식사·커피 내기' 시트의 게임 탭으로 연결 */
 async function sendGameEvent(obj) {
   if (!S.room) { toast("먼저 방에 참가해주세요.", "err"); return null; }
   const ev = { t: "game", from: S.profile.id, name: S.profile.name, at: Date.now(), ...obj };
@@ -5463,25 +5496,30 @@ function joinBet(gid) {
 }
 
 /* ── 9. 밥 메뉴 고르기 · 식당 정보 공유 · 밥 약속 잡기 ── */
-function openMealSheet() {
-  const pos = S.myPos || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] };
+function mealPanelHTML() {
+  return `<div class="fun-grid">
+      <button class="fun-tile" type="button" id="meal-roulette"><span class="ft-sym">▦</span><b>메뉴 룰렛</b><small>랜덤으로 오늘 메뉴 정하기</small></button>
+      <button class="fun-tile" type="button" id="meal-vote"><span class="ft-sym">✓</span><b>메뉴 투표</b><small>후보를 올려 친구들이 투표</small></button>
+      <button class="fun-tile" type="button" id="meal-places"><span class="ft-sym">◎</span><b>주변 식당·맛집</b><small>바이크 주차 가능 여부까지</small></button>
+      <button class="fun-tile" type="button" id="meal-meet"><span class="ft-sym">◷</span><b>밥 약속 잡기</b><small>몇 시에 어디서 · 참석/패스</small></button>
+    </div>`;
+}
+function bindMealPanel(el, close) {
+  const r = el.querySelector("#meal-roulette"); if (r) r.addEventListener("click", () => { close(); openMenuRoulette(); });
+  const v = el.querySelector("#meal-vote"); if (v) v.addEventListener("click", () => { close(); openMenuVoteForm(); });
+  const p = el.querySelector("#meal-places"); if (p) p.addEventListener("click", () => { close(); openMealPlacesSheet(""); });
+  const m = el.querySelector("#meal-meet"); if (m) m.addEventListener("click", () => { close(); openMealMeetupForm(""); });
+}
+/* v4.0.3: '식사·식당 약속' 통합 시트 — 메뉴 고르기·주변 식당·밥 약속 (미니게임 없음) */
+function openFoodFunSheet() {
   openSheet({
-    title: "🍚 밥 메뉴 · 식당 · 약속",
-    desc: "",
-    body: `<div class="fun-grid">
-      <button class="fun-tile" type="button" id="meal-roulette"><span>🎰</span><b>메뉴 룰렛</b><small>랜덤으로 오늘 메뉴 정하기</small></button>
-      <button class="fun-tile" type="button" id="meal-vote"><span>🗳️</span><b>메뉴 투표</b><small>후보를 올려 친구들이 투표</small></button>
-      <button class="fun-tile" type="button" id="meal-places"><span>🍽️</span><b>주변 식당·맛집</b><small>바이크 주차 가능 여부까지</small></button>
-      <button class="fun-tile" type="button" id="meal-meet"><span>📅</span><b>밥 약속 잡기</b><small>몇 시에 어디서 · 참석/패스</small></button>
-    </div>`,
-    onMount(el, close) {
-      el.querySelector("#meal-roulette").addEventListener("click", () => { close(); openMenuRoulette(); });
-      el.querySelector("#meal-vote").addEventListener("click", () => { close(); openMenuVoteForm(); });
-      el.querySelector("#meal-places").addEventListener("click", () => { close(); openMealPlacesSheet(""); });
-      el.querySelector("#meal-meet").addEventListener("click", () => { close(); openMealMeetupForm(""); });
-    },
+    title: "식사·식당 약속",
+    desc: "메뉴 고르기 · 주변 식당 · 밥 약속 공유",
+    body: mealPanelHTML(),
+    onMount(el, close) { bindMealPanel(el, close); },
   });
 }
+function openMealSheet() { openFoodFunSheet(); }
 function openMenuRoulette() {
   let picked = null;
   const colors = MENU_POOL.map((_, i) => `hsl(${Math.round(i * 360 / MENU_POOL.length)} 70% 60%)`);
@@ -5658,7 +5696,12 @@ function mealMessageHTML(gid, msgs) {
   const d = first.ev; const g = first.g; const mine = !!first.mine;
   const time = fmtTime(first.at);
   let body = ""; let title = "";
-  if (g === "vote") {
+  if (g === "record") {
+    title = d.mode === "live" ? "실시간 기록 비교" : "오늘의 기록 비교";
+    const rows = d.rows || [];
+    body = `<div class="rec-card">${rows.map((r, i) => `<div class="rec-row ${r.me ? "me" : ""}"><span class="rec-rank">${i + 1}</span><b class="rec-name">${esc(r.name || "라이더")}</b><span class="rec-km">${r.km}km</span><span class="rec-score">안전 ${r.score}점</span></div>`).join("")}</div>
+      <div class="gm-hint">${esc(d.dateLabel || "")} · 거리·안전점수 순위 · 채팅방 누구나 공유 가능</div>`;
+  } else if (g === "vote") {
     title = `🗳️ ${d.title || "메뉴 투표"}`;
     const tally = {};
     for (const opt of (d.options || [])) tally[opt] = { votes: [], pickers: [] };
@@ -5711,19 +5754,24 @@ function mealMessageHTML(gid, msgs) {
   </div>`;
 }
 
-/* ── 11. 바이크 소모품 · 정비 주기 알림 ── */
+/* ── 11. 바이크 소모품 · 정비 주기 알림 (v4.0.3 차종별 권장 범위 · 스타일 · 최대 유예 상한선 · 관리 이력) ── */
+function bikeMaintOpts() {
+  const cat = MAINT_CATEGORIES[S.bike.category] ? S.bike.category : detectBikeCategory(S.profile?.bike || "", vehicleType());
+  return { category: cat, style: S.bike.style === "harsh" ? "harsh" : "normal", graceKm: +S.bike.graceKm > 0 ? +S.bike.graceKm : 300, customKm: S.bike.customKm || {} };
+}
+function currentMaintItems() { return maintItems(S.bike.totalKm, S.bike.lastService, bikeMaintOpts()); }
 function checkMaintAlerts() {
-  const items = maintItems(S.bike.totalKm, S.bike.lastService);
+  const items = currentMaintItems();
   let changed = false;
   for (const it of items) {
-    const k80 = `${it.key}80`, k100 = `${it.key}100`;
-    if (it.level === "due" && !S.bike.notified[k100]) {
-      S.bike.notified[k100] = Date.now(); changed = true;
-      toast(`🔧 ${it.name} 교체 시기예요 (${Math.round(it.pct * 100)}% · 누적 ${fmtKm(S.bike.totalKm)}km)`, "err");
+    const kWarn = `${it.key}warn`, kDanger = `${it.key}danger`;
+    if (it.level === "danger" && !S.bike.notified[kDanger]) {
+      S.bike.notified[kDanger] = Date.now(); changed = true;
+      toast(`${it.name} 위험 — 최대 유예 상한선 초과 (${fmtKm(it.used)} / ${fmtInt(it.limitKm)}km)`, "err");
       vibrate([80, 60, 80]);
-    } else if (it.level === "soon" && !S.bike.notified[k80]) {
-      S.bike.notified[k80] = Date.now(); changed = true;
-      toast(`🟠 ${it.name} 교체 임박 (${Math.round(it.pct * 100)}%) — ${fmtKm(it.remain)}km 남았어요`);
+    } else if (it.level === "warn" && !S.bike.notified[kWarn]) {
+      S.bike.notified[kWarn] = Date.now(); changed = true;
+      toast(`${it.name} 주의 — 권장 교체 시기 도달 (상한까지 ${fmtKm(it.remainToLimit)}km)`);
       vibrate(40);
     }
   }
@@ -5731,49 +5779,93 @@ function checkMaintAlerts() {
   return items;
 }
 function nextMaintSub() {
-  const items = maintItems(S.bike.totalKm, S.bike.lastService);
+  const items = currentMaintItems();
   const sorted = [...items].sort((a, b) => b.pct - a.pct);
   const top = sorted[0];
   if (!top) return "누적 주행거리 기준";
-  if (top.level === "due") return `${top.name} 교체 시기! (${Math.round(top.pct * 100)}%)`;
-  if (top.level === "soon") return `${top.name} ${Math.round(top.pct * 100)}% · ${fmtKm(top.remain)}km 남음`;
+  if (top.level === "danger") return `${top.name} 위험! 최대 유예 초과`;
+  if (top.level === "warn") return `${top.name} 주의 · 상한까지 ${fmtKm(top.remainToLimit)}km`;
   return `다음 정비 ${top.name} ${Math.round(top.pct * 100)}%`;
 }
 function openMaintSheet() {
-  const items = maintItems(S.bike.totalKm, S.bike.lastService);
+  const opts = bikeMaintOpts();
+  const items = currentMaintItems();
+  const catLabel = MAINT_CATEGORIES[opts.category].label;
+  const autoCat = MAINT_CATEGORIES[S.bike.category] ? S.bike.category : detectBikeCategory(S.profile?.bike || "", vehicleType());
+  const hist = [...(S.bike.history || [])].sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 30);
   const inquiry = [
-    "[맥시멈 모빌리티 정비·렌탈 문의]",
-    `- 바이크: ${S.profile.bike || "미입력"}`,
+    "[MXM Systems 제휴·정비 문의]",
+    `- 바이크: ${S.profile.bike || "미입력"} (${catLabel})`,
     `- 누적 주행거리: ${fmtKm(S.bike.totalKm)}km`,
-    `- 정비 항목: ${items.filter((i) => i.level !== "ok").map((i) => `${i.name} ${Math.round(i.pct * 100)}%`).join(", ") || "정기 점검"}`,
+    `- 정비 항목: ${items.filter((i) => i.level !== "ok").map((i) => `${i.name} ${i.level === "danger" ? "위험" : "주의"}(${fmtKm(i.used)}km)`).join(", ") || "정기 점검"}`,
     `- 라이더: ${S.profile.name}`,
   ].join("\n");
   openSheet({
-    title: "🔧 바이크 정비 주기",
-    desc: "누적 주행거리 기준 소모품 교체 시기예요.",
+    title: "바이크 정비 주기",
+    desc: "차종별 권장 교체 범위 · 주행 스타일 · 최대 유예 상한선 기준",
     body: `
-      <div class="mt-total"><span>누적 주행거리</span><b>${fmtKm(S.bike.totalKm)}<small>km</small></b></div>
-      <div class="mt-list">${items.map((it) => `
-        <div class="mt-item ${it.level}" data-maint-key="${it.key}">
-          <div class="mt-head"><span class="mt-emoji">${it.emoji}</span><b>${it.name}</b><span class="badge ${it.level === "due" ? "red" : it.level === "soon" ? "orange" : "mint"}">${Math.round(it.pct * 100)}%${it.level === "due" ? " · 교체" : it.level === "soon" ? " · 임박" : ""}</span></div>
-          <div class="mt-bar"><i style="width:${Math.round(it.pct * 100)}%"></i></div>
-          <div class="mt-sub">${Math.round(it.used)}km / ${fmtInt(it.km)}km 주기 · ${it.remain > 0 ? `${fmtKm(it.remain)}km 남음` : "교체 시기 도달"} · ${it.note}</div>
-          <button class="btn btn-ghost btn-sm" type="button" data-action="maint-done" data-key="${it.key}" data-allow-touch="1">✓ 정비 완료 처리</button>
-        </div>`).join("")}</div>
-      <div class="field-row" style="align-items:flex-end">
+      <div class="mt-total"><span>누적 주행거리 · ${esc(catLabel)}</span><b>${fmtKm(S.bike.totalKm)}<small>km</small></b></div>
+      <div class="card tight flat mt-opts">
+        <div class="mt-opt-row"><span class="mt-opt-lbl">주행 스타일</span>
+          <div class="seg mt-seg" id="mt-style-seg">
+            <button type="button" data-maint-style="normal" class="${opts.style === "normal" ? "on" : ""}">일반</button>
+            <button type="button" data-maint-style="harsh" class="${opts.style === "harsh" ? "on" : ""}">배달 가혹</button>
+          </div>
+        </div>
+        <div class="mt-opt-row"><span class="mt-opt-lbl">최대 유예 상한선</span>
+          <div class="seg mt-seg" id="mt-grace-seg">
+            ${MAINT_GRACE.map((g) => `<button type="button" data-maint-grace="${g}" class="${+opts.graceKm === g ? "on" : ""}">+${g}km</button>`).join("")}
+          </div>
+        </div>
+        <div class="hint" style="margin-top:6px">권장 km 도달 = <b>주의</b>, 최대 유예 상한선(+${opts.graceKm}km) 초과 = <b>위험</b>. 교체 km를 직접 입력하면 그 값이 권장 km가 돼요.</div>
+      </div>
+      <div class="mt-list">${items.map((it) => {
+        const p = Math.round(it.pct * 100);
+        const mark = Math.max(0, Math.min(100, Math.round((it.recKm / it.limitKm) * 100)));
+        const badge = it.level === "danger" ? "위험 · 상한 초과" : it.level === "warn" ? "주의 · 권장 도달" : "여유";
+        const subTail = it.level === "ok" ? `권장까지 ${fmtKm(it.remain)}km` : it.level === "warn" ? `상한까지 ${fmtKm(it.remainToLimit)}km` : `상한 초과 ${fmtKm(Math.max(0, it.used - it.limitKm))}km`;
+        return `<div class="mt-item ${it.level}" data-maint-key="${it.key}">
+          <div class="mt-head"><b>${esc(it.name)}</b><span class="badge ${it.level === "danger" ? "red" : it.level === "warn" ? "orange" : "mint"}">${badge}</span></div>
+          <div class="mt-bar mt-bar2"><i style="width:${p}%"></i><span class="mt-mark" style="left:${mark}%" aria-hidden="true"></span></div>
+          <div class="mt-scale"><span>0</span><span>권장 ${fmtInt(it.recKm)}km</span><span>상한 ${fmtInt(it.limitKm)}km</span></div>
+          <div class="mt-sub">권장 범위 ${fmtInt(it.rangeLow)}~${fmtInt(it.rangeHigh)}km · 적용 ${fmtInt(it.recKm)}km(+${it.graceKm}) · ${fmtKm(it.used)}km 사용 · ${subTail}</div>
+          <div class="mt-row">
+            <div class="mt-custom"><label>다음 교체 km</label><input type="number" inputmode="numeric" data-maint-custom="${it.key}" value="${it.custom ? it.recKm : ""}" placeholder="${it.recKm}"><button type="button" class="btn btn-ghost btn-sm" data-maint-set="${it.key}">적용</button></div>
+            <button class="btn btn-primary btn-sm" type="button" data-action="maint-record" data-key="${it.key}" data-allow-touch="1">교체 완료 기록</button>
+          </div>
+        </div>`; }).join("")}</div>
+      <div class="field-row" style="align-items:flex-end;margin-top:8px">
         <div class="field" style="margin-bottom:0"><label for="mt-km">계기판 주행거리 직접 입력(km)</label><input type="number" id="mt-km" inputmode="decimal" placeholder="${Math.round(S.bike.totalKm)}"></div>
         <button class="btn btn-ghost btn-sm" type="button" id="mt-km-save" style="flex:0 0 auto">저장</button>
       </div>
       <div class="card tight flat" style="margin-top:10px">
-        <div class="card-head" style="margin-bottom:6px"><h3>🛠️ 맥시멈 모빌리티 정비·렌탈 문의</h3></div>
+        <div class="card-head" style="margin-bottom:6px"><h3>내 바이크 관리 이력</h3><span class="sub">${hist.length}건</span></div>
+        ${hist.length ? `<div class="mt-hist">${hist.map((h) => `<div class="mt-hist-row"><span class="mh-date">${new Date(h.at).getMonth() + 1}/${new Date(h.at).getDate()}</span><b>${esc(h.name || h.key)}</b><span class="mh-km">${fmtKm(h.km || 0)}km</span>${h.cost ? `<span class="mh-cost">${fmtWon(h.cost)}</span>` : ""}${h.shop ? `<small>${esc(h.shop)}</small>` : ""}</div>`).join("")}</div>` : `<div class="log-empty">아직 기록이 없어요. [교체 완료 기록]을 눌러 첫 정비를 남겨보세요.</div>`}
+      </div>
+      <div class="card tight flat" style="margin-top:10px">
+        <div class="card-head" style="margin-bottom:6px"><h3>MXM Systems 제휴·정비 문의</h3></div>
         <div class="sub" style="font-size:11.5px;color:var(--muted);line-height:1.6">가락동 센터: 서울 송파구 송이로21길 41 1층 101호 (경찰병원역 도보 8분)</div>
         <div class="btn-row" style="margin-top:8px">
-          <button class="btn btn-primary btn-sm" type="button" id="mt-copy">📋 문의 문구 복사</button>
-          <a class="btn btn-ghost btn-sm" href="https://yg8bae-beep.github.io/mobility/" target="_blank" rel="noopener">모빌리티 안내</a>
-          <a class="btn btn-ghost btn-sm" href="https://map.kakao.com/link/search/${encodeURIComponent("맥시멈 모빌리티 가락동")}" target="_blank" rel="noopener">카카오 길찾기</a>
+          <button class="btn btn-primary btn-sm" type="button" id="mt-copy">문의 문구 복사</button>
+          <a class="btn btn-ghost btn-sm" href="https://yg8bae-beep.github.io/mobility/" target="_blank" rel="noopener">MXM Systems 안내</a>
+          <a class="btn btn-ghost btn-sm" href="https://map.kakao.com/link/search/${encodeURIComponent("송파구 송이로21길 41")}" target="_blank" rel="noopener">카카오 길찾기</a>
         </div>
       </div>`,
     onMount(el) {
+      el.querySelectorAll("[data-maint-style]").forEach((b) => b.addEventListener("click", () => {
+        S.bike.style = b.dataset.maintStyle === "harsh" ? "harsh" : "normal"; S.bike.notified = {}; saveBike(); checkMaintAlerts(); closeSheet(); openMaintSheet(); renderHub();
+      }));
+      el.querySelectorAll("[data-maint-grace]").forEach((b) => b.addEventListener("click", () => {
+        S.bike.graceKm = +b.dataset.maintGrace || 300; S.bike.notified = {}; saveBike(); checkMaintAlerts(); closeSheet(); openMaintSheet(); renderHub();
+      }));
+      el.querySelectorAll("[data-maint-set]").forEach((b) => b.addEventListener("click", () => {
+        const key = b.dataset.maintSet; const inp = el.querySelector(`[data-maint-custom="${key}"]`);
+        const v = Math.round(Number(inp && inp.value));
+        S.bike.customKm = S.bike.customKm || {};
+        if (v > 0) S.bike.customKm[key] = v; else delete S.bike.customKm[key];
+        S.bike.notified = {}; saveBike(); checkMaintAlerts(); closeSheet(); openMaintSheet(); renderHub();
+        toast(v > 0 ? `${key} 다음 교체 km를 ${fmtInt(v)}km로 적용했어요` : "직접 입력을 해제했어요", "ok");
+      }));
       el.querySelector("#mt-km-save").addEventListener("click", () => {
         const v = Number(el.querySelector("#mt-km").value);
         if (!(v >= 0)) { toast("주행거리를 입력해주세요", "err"); return; }
@@ -5788,14 +5880,37 @@ function openMaintSheet() {
     },
   });
 }
-function markMaintDone(key) {
-  const it = BIKE_CYCLES.find((c) => c.key === key);
+function openMaintDoneForm(key) {
+  const it = currentMaintItems().find((x) => x.key === key);
   if (!it) return;
-  S.bike.lastService[key] = S.bike.totalKm;
-  delete S.bike.notified[`${key}80`]; delete S.bike.notified[`${key}100`];
-  S.bike.history = [{ key, name: it.name, at: Date.now(), km: S.bike.totalKm }, ...(S.bike.history || [])].slice(0, 30);
-  saveBike(); checkMaintAlerts(); closeSheet(); openMaintSheet(); renderHub();
-  toast(`✓ ${it.name} 정비 완료 (${fmtKm(S.bike.totalKm)}km)`, "ok");
+  openSheet({
+    title: `${it.name} 교체 완료 기록`,
+    desc: "날짜 · 적산거리 · 정비소 · 비용을 남기면 주기가 초기화돼요.",
+    body: `<div class="field-row">
+        <div class="field"><label for="md-date">날짜</label><input type="date" id="md-date" value="${todayKey()}"></div>
+        <div class="field"><label for="md-km">적산거리(km)</label><input type="number" id="md-km" inputmode="decimal" value="${Math.round(S.bike.totalKm)}"></div>
+      </div>
+      <div class="field"><label for="md-shop">정비소</label><input type="text" id="md-shop" maxlength="30" placeholder="예: 가락동 정비센터"></div>
+      <div class="field"><label for="md-cost">비용(원)</label><input type="number" id="md-cost" inputmode="numeric" min="0" placeholder="예: 35000"></div>
+      <div class="form-error hidden" id="md-err"></div>
+      <button class="btn btn-primary btn-lg btn-block" type="button" id="md-save">교체 완료 기록 저장</button>`,
+    onMount(el, close) {
+      el.querySelector("#md-save").addEventListener("click", () => {
+        const km = Number(el.querySelector("#md-km").value);
+        const err = el.querySelector("#md-err");
+        if (!(km >= 0)) { err.textContent = "적산거리를 입력해주세요."; err.classList.remove("hidden"); return; }
+        const dateStr = el.querySelector("#md-date").value || todayKey();
+        const at = new Date(`${dateStr}T12:00:00`).getTime() || Date.now();
+        const shop = el.querySelector("#md-shop").value.trim().slice(0, 30);
+        const cost = Math.round(Number(el.querySelector("#md-cost").value) || 0);
+        S.bike.lastService[key] = km;
+        delete S.bike.notified[`${key}warn`]; delete S.bike.notified[`${key}danger`];
+        S.bike.history = [{ key, name: it.name, at, km, shop, cost }, ...(S.bike.history || [])].slice(0, 60);
+        saveBike(); checkMaintAlerts(); close(); openMaintSheet(); renderHub();
+        toast(`${it.name} 교체 기록을 남겼어요 (${fmtKm(km)}km)`, "ok");
+      });
+    },
+  });
 }
 
 /* ── 12. 위치·시간 자동 증거 타임라인 + 사진 워터마크 ── */
@@ -5861,158 +5976,78 @@ function recordEvidenceNow(note = "수동 기록") {
   if (e) toast("📍 현재 위치와 시각을 타임라인에 기록했어요", "ok");
   return e;
 }
-function evidenceListHTML() {
-  const todayK = S.today.date; const cut = bizCutoff();
-  const items = S.evidence.filter((e) => bizKeyFor(e.at, cut) === todayK).slice(0, 40);
-  if (!items.length) return `<div class="log-empty">오늘 기록된 위치·시각 증거가 없어요. 운행을 시작하면 정차·이동 지점이 자동으로 쌓여요.</div>`;
-  return items.map((e) => `<div class="ev-item ${e.kind}" data-ev-id="${esc(e.id)}">
-      <div class="ev-time">${fmtStampShort(e.at)}</div>
-      <div class="ev-body"><div class="ev-kind">${e.kind === "stop" ? "🛑 정차" : "🏍️ 이동"}${e.speed ? ` · ${e.speed}km/h` : ""}${e.note ? ` · ${esc(e.note)}` : ""}</div>
-      <div class="ev-addr">${esc(e.address || "주소 확인 중…")} <span>${coordText(e.lat, e.lng)}</span></div></div>
-    </div>`).join("");
-}
-function openEvidenceSheet() {
-  const todayK = S.today.date; const cut = bizCutoff();
-  const count = S.evidence.filter((e) => bizKeyFor(e.at, cut) === todayK).length;
-  openSheet({
-    title: "📸 위치·시간 자동 증거 타임라인",
-    desc: "운행 기록으로 미수령 방어 증거를 남겨요.",
-    body: `
-      <div class="ev-actions btn-row">
-        <button class="btn btn-primary btn-sm" type="button" id="ev-now">📍 현재 위치 기록</button>
-        <button class="btn btn-green btn-sm" type="button" id="ev-wm">📸 사진 워터마크</button>
-        <button class="btn btn-ghost btn-sm" type="button" id="ev-copy">📋 타임라인 복사</button>
-      </div>
-      <div class="section-title" style="margin-top:6px"><h2>오늘 타임라인</h2><span class="sub" id="ev-count" style="font-size:11px;color:var(--muted)">${count}건</span></div>
-      <div class="ev-list" id="ev-list">${evidenceListHTML()}</div>`,
-    onMount(el) {
-      S._rerenderEvidence = () => {
-        const box = $("#ev-list"); if (box) box.innerHTML = evidenceListHTML();
-        const cnt = $("#ev-count"); if (cnt) cnt.textContent = `${S.evidence.filter((e) => bizKeyFor(e.at, cut) === todayK).length}건`;
-      };
-      el.querySelector("#ev-now").addEventListener("click", () => recordEvidenceNow());
-      el.querySelector("#ev-wm").addEventListener("click", () => { S._rerenderEvidence = null; closeSheet(); openWatermarkSheet(); });
-      el.querySelector("#ev-copy").addEventListener("click", async () => {
-        const lines = S.evidence.filter((e) => bizKeyFor(e.at, cut) === todayK).slice(0, 60).map(evidenceText);
-        const ok = await copyText(lines.join("\n") || "기록 없음");
-        toast(ok ? `타임라인 ${lines.length}건을 복사했어요` : "복사 실패", ok ? "ok" : "err");
-      });
-    },
-  });
-}
-function toLocalInput(ts) {
-  const d = new Date(ts);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-}
-function wmMetaFromForm(el) {
-  const pos = (S.myPos && S.myPos.lat != null) ? S.myPos : { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] };
-  const tVal = el.querySelector("#wm-time").value;
-  const ts = tVal ? new Date(tVal).getTime() : Date.now();
-  const addr = el.querySelector("#wm-addr").value.trim();
-  const note = el.querySelector("#wm-note").value.trim();
-  const lines = [
-    `🕒 ${fmtStamp(ts)}`,
-    `📍 ${coordText(pos.lat, pos.lng)}`,
-    addr ? `🏠 ${addr}` : "🏠 주소 확인 중… (자동 저장됨)",
-    note ? `📝 ${note}` : null,
-    "🏍️ 맥시멈 라이더 v3.0 · 위치·시간 자동 증거",
-  ].filter(Boolean);
-  return { ts, pos, addr, note, lines };
-}
-function drawWatermarkForTest() {
-  const c = document.createElement("canvas");
-  const src = document.createElement("canvas"); src.width = 800; src.height = 600;
-  const sx = src.getContext("2d"); sx.fillStyle = "#7a8a99"; sx.fillRect(0, 0, 800, 600); sx.fillStyle = "#fff"; sx.fillRect(100, 100, 260, 180);
-  const pos = S.myPos || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] };
-  const lines = [`🕒 ${fmtStamp(Date.now())}`, `📍 ${coordText(pos.lat, pos.lng)}`, "🏠 서울특별시 송파구 오금동", "📝 테스트 워터마크", "🏍️ 맥시멈 라이더 v3.0 · 위치·시간 자동 증거"];
-  const size = drawWatermark(c, src, { title: "📍 배달 증거 기록 · 맥시멈 라이더", lines });
-  const url = c.toDataURL("image/jpeg", 0.9);
-  return { ...size, dataUrlLen: url.length, prefix: url.slice(0, 30), lines, dataUrl: url };
-}
-function openWatermarkSheet() {
-  const pos = (S.myPos && S.myPos.lat != null) ? S.myPos : (S.evidence[0] ? { lat: S.evidence[0].lat, lng: S.evidence[0].lng } : { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] });
-  const now = Date.now();
-  let srcImg = null, outDataUrl = "", outName = "";
-  openSheet({
-    title: "📸 사진 워터마크 증거",
-    desc: "",
-    body: `
-      <div class="wm-pick">
-        <label class="btn btn-primary btn-block wm-file"><input type="file" accept="image/*" capture="environment" id="wm-cam" style="display:none">📷 직접 촬영</label>
-        <label class="btn btn-ghost btn-block wm-file"><input type="file" accept="image/*" id="wm-gal" style="display:none">🖼️ 갤러리에서 불러오기</label>
-      </div>
-      <div class="field-row">
-        <div class="field"><label for="wm-time">촬영 시각</label><input type="datetime-local" id="wm-time" value="${toLocalInput(now)}"></div>
-        <div class="field"><label for="wm-addr">주소</label><input type="text" id="wm-addr" maxlength="60" value="${esc(S.lastAddress || "")}" placeholder="현재 위치 주소 자동 확인"></div>
-      </div>
-      <div class="field"><label for="wm-note">메모 (선택)</label><input type="text" id="wm-note" maxlength="60" placeholder="예: OO아파트 101동 현관 앞 배달 완료"></div>
-      <div class="wm-preview hidden" id="wm-preview-wrap"><img id="wm-preview" alt="워터마크 미리보기"></div>
-      <div class="form-error hidden" id="wm-err"></div>
-      <button class="btn btn-green btn-lg btn-block hidden" type="button" id="wm-save">💾 증거 이미지 저장</button>
-      <p class="form-note">촬영 시각·GPS·주소가 사진에 기록돼요.</p>`,
-    onMount(el) {
-      const err = el.querySelector("#wm-err");
-      const previewWrap = el.querySelector("#wm-preview-wrap"); const preview = el.querySelector("#wm-preview"); const saveBtn = el.querySelector("#wm-save");
-      const showErr = (m) => { err.textContent = m; err.classList.remove("hidden"); };
-      const loadFile = (file) => {
-        if (!file) return;
-        err.classList.add("hidden");
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          srcImg = img;
-          if (!el.querySelector("#wm-addr").value && S.lastAddress) el.querySelector("#wm-addr").value = S.lastAddress;
-          const canvas = document.createElement("canvas");
-          const meta = wmMetaFromForm(el);
-          drawWatermark(canvas, img, { lines: meta.lines });
-          outDataUrl = canvas.toDataURL("image/jpeg", 0.9);
-          preview.src = outDataUrl; previewWrap.classList.remove("hidden"); saveBtn.classList.remove("hidden");
-          const d = new Date(meta.ts);
-          outName = `맥시멈라이더_증거_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}_${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}${String(d.getSeconds()).padStart(2, "0")}.jpg`;
-          URL.revokeObjectURL(url);
-        };
-        img.onerror = () => showErr("이미지를 불러올 수 없어요. 다른 사진을 선택해주세요.");
-        img.src = url;
-      };
-      el.querySelector("#wm-cam").addEventListener("change", (e) => loadFile(e.target.files && e.target.files[0]));
-      el.querySelector("#wm-gal").addEventListener("change", (e) => loadFile(e.target.files && e.target.files[0]));
-      saveBtn.addEventListener("click", () => {
-        if (!outDataUrl) return;
-        const b64 = outDataUrl.split(",")[1];
-        if (S.native && typeof S.native.saveImage === "function") {
-          try {
-            const res = S.native.saveImage(b64, outName);
-            if (res) { toast("💾 사진 앱 > Pictures/맥시멈라이더에 저장했어요", "ok"); return; }
-          } catch (e) { /* fall through */ }
-        }
-        try {
-          const a = document.createElement("a"); a.href = outDataUrl; a.download = outName;
-          document.body.appendChild(a); a.click(); a.remove();
-          toast("💾 증거 이미지를 내려받았어요", "ok");
-        } catch (e) { showErr("저장에 실패했어요: " + e.message); }
-      });
-    },
-  });
-}
-
 /* ── 13. 비·눈 30분 전 기상 알림 & 피크 타임·쉼터 ── */
 async function checkWeather(force = false) {
   const pos = S.myPos || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] };
+  const _wbtn = $("#map-weather"); if (_wbtn) _wbtn.classList.add("is-loading");
   try {
     const w = await fetchPrecip(pos.lat, pos.lng);
+    if (_wbtn) _wbtn.classList.remove("is-loading");
     S.weather = w; S.weatherErr = null;
     saveJSON(LS.weather, w);
-    if (w.soon && w.first && (force || Date.now() - S.weatherAlertAt > 90 * 60000)) {
+    // v4.0.3: 비·눈 사전 알림 — 2시간(120분) 안에 강수 시작 예보면 미리 배너·로컬 알림·(주행 중) 음성 안내
+    if (w.first && w.first.minutes <= 120 && (force || Date.now() - S.weatherAlertAt > 60 * 60000)) {
       S.weatherAlertAt = Date.now();
-      showPrefAlert(w.first.snow && !w.first.rain ? "눈" : "비", w.first.minutes);
+      const what = (w.first.snow && !w.first.rain) ? "눈" : "비";
+      showPrefAlert(what, w.first.minutes);
+      if (S.driving) announce(`${w.first.minutes <= 1 ? "곧" : w.first.minutes + "분 뒤에"} ${what}가 와요. 우비와 방수 가방을 챙기고 감속 운행하세요.`);
     }
+    updateWeatherWidget();
     if (S._rerenderWeather) S._rerenderWeather();
     return w;
   } catch (e) {
+    if (_wbtn) _wbtn.classList.remove("is-loading");
     S.weatherErr = String(e.message || e);
+    updateWeatherWidget();
     if (S._rerenderWeather) S._rerenderWeather();
     return null;
   }
+}
+/* v4.0.3: 운행 시작 시 오늘 영업일(06:00~익일 05:59) 비·눈 예보 확인 → 우비·방수 장비 알림 + 차분한 음성 안내 */
+function shiftPrecipForecast(w) {
+  if (!w) return null;
+  const now = Date.now();
+  const tk = bizKeyFor(now, bizCutoff());
+  const hrs = Array.isArray(w.hourly) ? w.hourly : [];
+  for (const h of hrs) {
+    if (!h || !h.at) continue;
+    if (bizKeyFor(h.at, bizCutoff()) !== tk) continue;
+    const snow = (+h.snow || 0) >= 0.05 || (h.code >= 71 && h.code <= 77) || (h.code >= 85 && h.code <= 86);
+    const rain = (+h.precip || 0) >= 0.05 || (+h.prob || 0) >= 60 || (h.code >= 51 && h.code <= 67) || (h.code >= 80 && h.code <= 82);
+    if (snow || rain) return { what: snow ? "눈" : "비", at: h.at, prob: +h.prob || 0 };
+  }
+  if (w.first && bizKeyFor(w.first.at || now, bizCutoff()) === tk) return { what: (w.first.snow && !w.first.rain) ? "눈" : "비", at: w.first.at || now, prob: 0 };
+  return null;
+}
+function showShiftGearAlert(what) {
+  const title = `오늘 ${what} 예보가 있습니다`;
+  const sub = "우비와 방수 장비를 꼭 챙기세요!";
+  const el = $("#alert-banner");
+  if (el) {
+    el.dataset.type = "arrived"; el.classList.remove("hidden", "departed"); el.classList.add("arrived");
+    const ic = $("#alert-banner-ico"); if (ic) ic.textContent = what === "눈" ? "❄️" : "🌧️";
+    const tt = $("#alert-banner-title"); if (tt) tt.textContent = title;
+    const ss = $("#alert-banner-sub"); if (ss) ss.textContent = sub;
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+    clearTimeout(S.alertTimer);
+    S.alertTimer = setTimeout(hideAlertBanner, 12000);
+  }
+  toast(`${title} — ${sub}`, "ok");
+  vibrate([80, 60, 80, 60, 80]);
+  try { if ("Notification" in window && Notification.permission === "granted") new Notification("맥시멈라이더 · 출발 전 날씨", { body: title + " · " + sub, tag: "shift-gear-alert" }); } catch (e) { /* ignore */ }
+  S.lastPrecipAlert = { title, sub, at: Date.now(), shiftGear: true };
+  announce(`오늘 ${what} 예보가 있습니다. 우비와 방수 장비를 꼭 챙기세요.`);
+}
+function checkShiftWeatherGear() {
+  const w = S.weather;
+  if (w && Date.now() - (w.fetchedAt || 0) < 20 * 60000) {
+    const f = shiftPrecipForecast(w);
+    if (f) { showShiftGearAlert(f.what); return f; }
+    return null;
+  }
+  // 날씨 정보가 없거나 오래됐으면 불러온 뒤 확인
+  checkWeather(false).then((nw) => { const f = shiftPrecipForecast(nw); if (f) showShiftGearAlert(f.what); }).catch(() => {});
+  return null;
 }
 function showPrefAlert(what, minutes) {
   const title = `${what === "눈" ? "❄️" : "🌧️"} ${minutes <= 1 ? "곧" : minutes + "분 뒤"} ${what}가 와요!`;
@@ -6057,6 +6092,125 @@ function bindWeatherSheet(el) {
   const btn = el.querySelector("#wt-refresh");
   if (btn) btn.onclick = () => { btn.textContent = "불러오는 중…"; checkWeather(true); };
 }
+/* ════════════════════════ v4.0.3: 메인 지도 날씨 위젯 + 시간대별 미니 카드 ════════════════════════ */
+function weatherIconSvg(code, isNight = false) {
+  const c = +code || 0;
+  if (c === 0 || c === 1) return isNight
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5Z"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></svg>';
+  if (c === 71 || c === 73 || c === 75 || c === 77 || c === 85 || c === 86) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.5a4 4 0 0 1-.6-7.9A6 6 0 0 1 18 8.3a4.2 4.2 0 0 1 .6 8.2z"/><path d="M8.5 19v1.5M12 19v1.5M15.5 19v1.5"/></svg>';
+  if (c >= 51) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15.5a4 4 0 0 1-.6-7.9A6 6 0 0 1 18 7.3a4.2 4.2 0 0 1 .6 8.2z"/><path d="M8.5 18l-1 2.5M12 18l-1 2.5M15.5 18l-1 2.5"/></svg>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17a4 4 0 0 1-.6-7.9A6 6 0 0 1 18 8.8a4.2 4.2 0 0 1 .6 8.2z"/></svg>';
+}
+function weatherLabel(code) {
+  const c = +code || 0;
+  if (c === 0) return "맑음"; if (c <= 2) return "구름 조금"; if (c === 3) return "흐림";
+  if (c === 45 || c === 48) return "안개"; if (c >= 51 && c <= 57) return "이슬비";
+  if (c >= 61 && c <= 67) return "비"; if (c >= 71 && c <= 77) return "눈";
+  if (c >= 80 && c <= 82) return "소나기"; if (c >= 85 && c <= 86) return "눈"; if (c >= 95) return "뇌우";
+  return "흐림";
+}
+function updateWeatherWidget() {
+  const btn = $("#map-weather"); if (!btn) return;
+  const w = S.weather;
+  const ico = $("#mw-ico"), tp = $("#mw-temp"), tx = $("#mw-txt");
+  btn.classList.remove("hidden");
+  if (!w) { if (ico) ico.innerHTML = weatherIconSvg(3); if (tp) tp.textContent = "--°"; if (tx) tx.textContent = S.weatherErr ? "날씨 오류" : "날씨 확인 중"; return; }
+  const c = w.code != null ? w.code : (w.first ? (w.first.snow ? 71 : 61) : 3);
+  if (ico) ico.innerHTML = weatherIconSvg(c);
+  if (tp) tp.textContent = w.temp != null ? `${Math.round(w.temp)}°` : "--°";
+  let txt = weatherLabel(c);
+  if (w.first && w.first.minutes <= 180) txt += ` · ${w.first.minutes <= 1 ? "곧" : w.first.minutes + "분 뒤"} ${w.first.snow && !w.first.rain ? "눈" : "비"}`;
+  else if (w.todayMaxProb != null && w.todayMaxProb >= 40) txt += ` · 강수 ${w.todayMaxProb}%`;
+  else if (w.hourly && w.hourly.length) txt += ` · ${Math.round(w.hourly[0].temp ?? w.temp ?? 0)}°`;
+  if (tx) tx.textContent = txt;
+  btn.classList.toggle("rainy", !!(w.first && w.first.minutes <= 180));
+  renderWeatherPop();
+}
+function renderWeatherPop() {
+  const host = $("#mw-hours"); if (!host) return;
+  const w = S.weather; if (!w) { host.innerHTML = `<div class="mc-empty">날씨 정보를 불러오는 중이에요</div>`; return; }
+  const hrs = (w.hourly || []).slice(0, 8);
+  if (!hrs.length) { host.innerHTML = `<div class="mc-empty">시간대별 예보가 없어요 · ${esc(weatherLabel(w.code || 0))} ${w.temp != null ? Math.round(w.temp) + "°" : ""}</div>`; return; }
+  host.innerHTML = hrs.map((h) => {
+    const d = new Date(h.at); const wet = h.snow >= 0.05 || h.precip >= 0.05 || h.prob >= 60;
+    return `<div class="mw-hour ${wet ? "wet" : ""}"><span class="mwh-t">${String(d.getHours()).padStart(2, "0")}시</span><span class="mwh-ico">${weatherIconSvg(h.snow >= 0.05 ? 71 : (h.precip >= 0.05 ? 61 : h.code))}</span><b class="mwh-temp">${h.temp != null ? Math.round(h.temp) + "°" : "-"}</b><small class="mwh-prob">${Math.round(h.prob || 0)}%</small></div>`;
+  }).join("");
+}
+function toggleWeatherPop(show) {
+  const pop = $("#mw-pop"); if (!pop) return;
+  const on = show === undefined ? pop.classList.contains("hidden") : !!show;
+  pop.classList.toggle("hidden", !on);
+  if (on) renderWeatherPop();
+}
+
+/* ════════════════════════ v4.0.3: 메인 지도 하단 미니 채팅 (방 선택 · 접기/펼치기 · 밥 약속·무전 연결) ════════════════════════ */
+const MAP_CHAT_CHIPS = [{ id: "room", label: "내 모임" }, ...LOUNGE_TOPICS.map((t) => ({ id: t.id, label: t.id === "all" ? "전체" : t.label }))];
+let mapChatTopic = "room";
+let mapChatOpen = false;
+function mapChatChipsHTML() {
+  return MAP_CHAT_CHIPS.map((c) => `<button class="mc-chip ${c.id === mapChatTopic ? "on" : ""}" type="button" role="tab" aria-selected="${c.id === mapChatTopic ? "true" : "false"}" data-mc-topic="${esc(c.id)}">${esc(c.label)}</button>`).join("");
+}
+function mapChatMessages() {
+  if (mapChatTopic === "room") {
+    const msgs = (S.backend?.messages || []).filter((m) => !m.kind || m.kind === "chat" || m.kind === "text");
+    return msgs.slice(-40).map((m) => ({ nick: m.mine ? (S.profile?.name || "나") : (m.name || "라이더"), text: m.text || "", at: m.at || 0, mine: !!m.mine }));
+  }
+  return loungeMessages.slice(-40).map((m) => ({ nick: m.nick || "라이더", text: m.text || "", at: m.at || 0, mine: !!m.mine }));
+}
+function renderMapChat() {
+  const wrap = $("#map-chat"); if (!wrap) return;
+  wrap.classList.toggle("open", !!mapChatOpen);
+  wrap.classList.toggle("collapsed", !mapChatOpen);
+  const chips = $("#mc-chips");
+  if (chips) { const h = mapChatChipsHTML(); if (chips.dataset.sig !== h) { chips.innerHTML = h; chips.dataset.sig = h; const on = chips.querySelector(".mc-chip.on"); if (on && chips.scrollWidth > chips.clientWidth) chips.scrollLeft = Math.max(0, on.offsetLeft - 12); } }
+  const msgs = mapChatMessages();
+  const log = $("#mc-log");
+  if (log) {
+    const h = msgs.length ? msgs.map((m) => `<div class="mc-msg ${m.mine ? "mine" : ""}"><b>${esc(m.nick)}</b> <span>${esc(m.text)}</span></div>`).join("") : `<div class="mc-empty">${mapChatTopic === "room" ? "우리 모임 대화가 여기에 표시돼요" : "지역 라이더 채팅 — 첫 인사를 남겨보세요"}</div>`;
+    if (log.dataset.sig !== h) { log.innerHTML = h; log.dataset.sig = h; log.scrollTop = log.scrollHeight; }
+  }
+  const last = msgs[msgs.length - 1];
+  const prev = $("#mc-prev");
+  if (prev) prev.textContent = last ? `${last.nick}: ${last.text}` : "";
+  const inp = $("#mc-input");
+  if (inp) {
+    const basePh = mapChatTopic === "room" ? "우리 모임에 한 줄 채팅" : `${(LOUNGE_TOPIC_MAP[mapChatTopic]?.label || "전체")} 라이더에게 한 줄 채팅`;
+    inp.placeholder = (last && !inp.value) ? `${last.nick}: ${String(last.text).slice(0, 40)}` : basePh;
+  }
+  const tgl = $("#mc-toggle"); if (tgl) { tgl.setAttribute("aria-expanded", mapChatOpen ? "true" : "false"); tgl.setAttribute("aria-label", mapChatOpen ? "채팅 접기" : "채팅 펼치기"); }
+}
+function selectMapChatTopic(id) {
+  mapChatTopic = (id === "room" || LOUNGE_TOPIC_MAP[id]) ? id : "room";
+  S.mapChatTopic = mapChatTopic;
+  if (mapChatTopic !== "room") { try { loungeEnsureClient(); selectLoungeTopic(mapChatTopic); } catch (e) { /* ignore */ } }
+  renderMapChat();
+}
+async function sendMapChat() {
+  const inp = $("#mc-input"); const text = (inp?.value || "").trim(); if (!text) return;
+  if (mapChatTopic === "room") {
+    if (!S.hasChat || !S.room) { toast("방에 참가하면 모임 채팅을 보낼 수 있어요", "err"); return; }
+    inp.value = ""; renderMapChat(); await S.backend.sendChat(text); renderChat(); renderMapChat(); return;
+  }
+  const c = loungeEnsureClient();
+  const tk = LOUNGE_TOPIC_MAP[mapChatTopic] || LOUNGE_TOPICS[0];
+  inp.value = "";
+  const sent = await c.send(text, { nick: loungeNickname(), region: tk.region, topic: tk.tag });
+  if (!sent) toast("연결 중이에요 — 잠시 후 다시 시도해 주세요", "err");
+  renderMapChat();
+}
+function bindMapChat() {
+  const tgl = $("#mc-toggle"); if (tgl) tgl.addEventListener("click", () => { mapChatOpen = !mapChatOpen; renderMapChat(); });
+  const chips = $("#mc-chips"); if (chips) chips.addEventListener("click", (e) => { const b = e.target.closest("[data-mc-topic]"); if (b) selectMapChatTopic(b.dataset.mcTopic); });
+  const send = $("#mc-send"); if (send) send.addEventListener("click", sendMapChat);
+  const inp = $("#mc-input"); if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendMapChat(); } });
+  const meal = $("#mc-meal"); if (meal) meal.addEventListener("click", () => openFoodFunSheet());
+  const voice = $("#mc-voice"); if (voice) voice.addEventListener("click", () => { switchScreen("chat"); toast("음성방·무전은 채팅 화면에서 이어서 사용할 수 있어요", "ok"); });
+  // 지도 날씨 위젯
+  const wb = $("#map-weather"); if (wb) wb.addEventListener("click", () => toggleWeatherPop());
+  const wc = $("#mw-pop-close"); if (wc) wc.addEventListener("click", () => toggleWeatherPop(false));
+  const wm = $("#mw-more"); if (wm) wm.addEventListener("click", () => { toggleWeatherPop(false); openWeatherSheet(); });
+}
 function openWeatherSheet() {
   openSheet({
     title: "🌧️ 날씨 · 피크 타임 · 쉼터",
@@ -6081,6 +6235,23 @@ function peakSub() {
   if (p) return `지금 ${p.label}! · 다음 ${n ? fmtMin(n.start) : ""}`;
   return n ? `다음 피크 ${fmtMin(n.start)} · 쉼터 ${SHELTERS.length}곳` : `쉼터 ${SHELTERS.length}곳`;
 }
+/* v4.0.3: 허브 타일 — 원색 이모지 대신 단색 골드 라인 SVG 아이콘 + 은은한 워터마크 */
+const HUB_ICONS = {
+  "sos-open": '<circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><circle cx="12" cy="16" r=".9" fill="currentColor" stroke="none"/>',
+  "open-weather": '<path d="M7 17.5a4 4 0 0 1-.6-7.9A6 6 0 0 1 18 9.2a4.2 4.2 0 0 1 .6 8.3z"/><path d="M8.5 15.5l3.5 3 3.5-3"/>',
+  "open-hazard": '<path d="M12 3.5 21.5 20h-19z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/>',
+  "open-ledger": '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  "open-receipts": '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  "open-maint": '<path d="M14.5 6.5a4 4 0 0 0-5.2 5.2L4 17v3h3l5.3-5.3a4 4 0 0 0 5.2-5.2l-2.4 2.4-2.2-2.2z"/>',
+  "open-bike": '<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-9h5l3 9M9 8h4M14 8l4 9"/>',
+  "open-tips": '<path d="M4 21V6l8-3 8 3v15"/><path d="M9 21v-5h6v5"/><path d="M8 9h2M14 9h2M8 13h2M14 13h2"/>',
+  "open-lounge": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  "open-foodfun": '<path d="M7 3v7a3 3 0 0 0 6 0V3"/><path d="M10 10v11"/><path d="M17 3c1.8 2.2 1.8 5.8 0 8v10"/>',
+};
+function hubSvg(action, cls = "ht-svg") {
+  const d = HUB_ICONS[action] || HUB_ICONS["open-ledger"];
+  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+}
 function renderHub() {
   const t = ledgerTotalsFor(S.today.date);
   const cut = bizCutoff();
@@ -6094,33 +6265,28 @@ function renderHub() {
   const receiptSum = receiptMonthlySummary(todayKey().slice(0, 7)).total || 0;
   const groups = [
     { id: "drive", title: "주행·안전", tiles: [
-      { ico: "🆘", title: "1초 SOS", sub: "긴급 도움 요청", action: "sos-open" },
-      { ico: "👥", title: "친구 비교", sub: "안전운행 점수", action: "open-compare" },
-      { ico: "📸", title: "증거 타임라인", sub: `자동 기록 ${S.evidence.length}건`, action: "open-evidence" },
-      { ico: "🌧️", title: "날씨·피크·쉼터", sub: peakSub(), action: "open-weather" },
-      { ico: "🚨", title: "단속 제보·마일리지", sub: `${fmtInt(S.mileage.points)}P · 추후 수익 쉐어 예정`, action: "open-trap" },
-      { ico: "🚧", title: "당일 돌발 제보", sub: `진행 ${activeHazards().length}건 · 4시간 자동 소멸`, action: "open-hazard" },
+      { ico: "", title: "1초 SOS", sub: "긴급 도움 요청", action: "sos-open" },
+      { ico: "", title: "날씨·피크·쉼터", sub: peakSub(), action: "open-weather" },
+      { ico: "", title: "당일 돌발 제보", sub: `진행 ${activeHazards().length}건 · 4시간 자동 소멸`, action: "open-hazard" },
     ] },
     { id: "money", title: "수익·경비", tiles: [
-      { ico: "💵", title: "자동 가계부", sub: `오늘 ${t.deliveries.length}건 · ${fmtInt(t.income)}원`, action: "open-ledger" },
-      { ico: "🧾", title: "영수증 경비함", sub: `이번 달 ${fmtInt(receiptSum)}원`, action: "open-receipts" },
+      { ico: "", title: "운행 장부", sub: `오늘 ${t.deliveries.length}건 · ${fmtInt(t.income)}원`, action: "open-ledger" },
+      { ico: "", title: "영수증 경비함", sub: `이번 달 ${fmtInt(receiptSum)}원`, action: "open-receipts" },
     ] },
     { id: "care", title: "정비·주유·배터리", tiles: [
-      { ico: "🔧", title: "정비 주기", sub: nextMaintSub(), action: "open-maint" },
-      { ico: "🛠️", title: "정비 센터·펑크 지원", sub: "수리점 68곳 · 공임 시세", action: "open-bike" },
+      { ico: "", title: "정비 주기", sub: nextMaintSub(), action: "open-maint" },
+      { ico: "", title: "정비 센터·펑크 지원", sub: "수리점 68곳 · 공임 시세", action: "open-bike" },
     ] },
     { id: "crew", title: "크루·커뮤니티", tiles: [
-      { ico: "🎲", title: "내기·미니게임", sub: "룰렛·사다리·가위바위보", action: "open-games" },
-      { ico: "🍚", title: "밥 메뉴·약속", sub: "메뉴 룰렛·식당 약속", action: "open-meal" },
-      { ico: "🏢", title: "건물·뒷문 팁", sub: tips ? `공유 ${tips}곳` : "공동현관·뒷문 팁", action: "open-tips" },
-      { ico: "🌐", title: "전국·지역 라운지", sub: "익명 라이더 채팅", action: "open-lounge" },
+      { ico: "", title: "건물·뒷문 팁", sub: tips ? `공유 ${tips}곳` : "공동현관·뒷문 팁", action: "open-tips" },
+      { ico: "", title: "전국·지역 라운지", sub: "익명 라이더 채팅", action: "open-lounge" },
     ] },
   ];
   const gridHtml = groups.map((g) => `
     <section class="hub-group" data-group="${g.id}">
       <div class="hub-group-title"><i></i>${esc(g.title)}</div>
       <div class="hub-grid">${g.tiles.map((tl) => `<button class="hub-tile" type="button" data-action="${tl.action}" data-allow-touch="1">
-        <div class="ht-ico">${tl.ico}</div><div class="ht-txt"><div class="ht-title">${esc(tl.title)}</div><div class="ht-sub">${esc(tl.sub)}</div></div>
+        <div class="ht-ico">${hubSvg(tl.action)}</div><div class="ht-txt"><div class="ht-title">${esc(tl.title)}</div><div class="ht-sub">${esc(tl.sub)}</div></div><div class="ht-wm" aria-hidden="true">${hubSvg(tl.action, "ht-wm-svg")}</div>
       </button>`).join("")}</div>
     </section>`).join("");
   if (grid.dataset.sig !== gridHtml) { grid.innerHTML = gridHtml; grid.dataset.sig = gridHtml; }
@@ -6144,14 +6310,14 @@ function safeNative(fn, ...args) {
 function openNativePermSheet() {
   if (!S.native) {
     openSheet({
-      title: "📱 알림 읽기 · 자동 가계부",
+      title: "📱 알림 읽기 · 운행 장부",
       desc: "안드로이드 앱에서 사용할 수 있어요.",
       body: `<div class="log-empty">알림 내용만 읽으며 화면 제어는 하지 않아요.</div>`,
     });
     return;
   }
   openSheet({
-    title: "📲 알림 읽기 자동 가계부",
+    title: "📲 알림 읽기 운행 장부",
     desc: "배달 완료 알림을 읽어 자동 기록해요.",
     body: `<div class="card tight flat"><div class="card-head" style="margin-bottom:4px"><h3>현재 상태</h3><span class="badge ${safeNative("hasNotificationAccess") ? "mint" : "orange"}">${safeNative("hasNotificationAccess") ? "켜짐" : "꺼짐"}</span></div>
         <div class="sub" style="font-size:11.5px;color:var(--muted)">알림 접근 권한을 켜면 앱이 꺼져 있어도 완료 알림이 큐에 쌓이고, 앱을 열면 자동으로 가계부에 기록돼요.</div>
@@ -6178,7 +6344,7 @@ function toggleMapOverlay() {
     if (!overlayNativeOn()) { toast("‘다른 앱 위에 표시’ 권한이 필요해요 — 설정 화면으로 이동합니다", "err"); safeNative("openOverlaySettings"); renderMapOverlays(); return; }
     const ok = safeNative("startOverlay");
     updateOverlayStats();
-    toast(ok ? "🪟 플로팅 위젯 ON — 배민·쿠팡 위에 오늘 건수·금액·🚨 단속 버튼이 떠요" : "플로팅 위젯을 켜지 못했어요", ok ? "ok" : "err");
+    toast(ok ? "🪟 플로팅 위젯 ON — 배민·쿠팡 위에 오늘 건수·금액·무전 버튼이 떠요" : "플로팅 위젯을 켜지 못했어요", ok ? "ok" : "err");
   } else {
     safeNative("stopOverlay");
     toast("🪟 플로팅 위젯을 껐어요");
@@ -6186,7 +6352,7 @@ function toggleMapOverlay() {
   renderMapOverlays(); renderHub();
 }
 function openOverlaySheet() {
-  const desc = "배민·쿠팡 앱 위에 <b>초소형 플로팅 위젯</b>을 띄워요. ① 오늘 건수·총금액, ② 후면 단속카메라·경찰 단속 접근 시 <b>경광 반짝임</b>, ③ <b>🚨 단속</b> 원터치 제보 버튼(현재 GPS로 즉시 공유). 창은 드래그로 옮길 수 있어요.";
+  const desc = "배민·쿠팡 앱 위에 <b>초소형 플로팅 위젯</b>을 띄워요. ① 오늘 건수·총금액, ② 안전운행 주의 구간 접근 시 <b>경광 반짝임</b>, ③ 🎙 원터치 무전. 창은 드래그로 옮길 수 있어요.";
   if (!S.native) {
     openSheet({
       title: "🪟 플로팅 위젯 (배민·쿠팡 위에)",
@@ -6202,7 +6368,7 @@ function openOverlaySheet() {
     title: "🪟 플로팅 위젯 (배민·쿠팡 위에)",
     desc,
     body: `<div class="card tight flat"><div class="card-head" style="margin-bottom:4px"><h3>상태</h3><span class="badge ${running ? "mint" : "orange"}">${running ? "표시 중" : "꺼짐"}</span></div>
-        <div class="sub" style="font-size:11.5px;color:var(--muted);line-height:1.6">다른 앱 위에 표시 권한: <b>${perm ? "허용됨" : "필요"}</b><br>현재 표시 내용: <b>${esc(overlayText())}</b><br>표시 구성: 오늘 건수·총금액 · 경광 반짝임 · 🚨 단속 제보 버튼 · 🎙 무전</div>
+        <div class="sub" style="font-size:11.5px;color:var(--muted);line-height:1.6">다른 앱 위에 표시 권한: <b>${perm ? "허용됨" : "필요"}</b><br>현재 표시 내용: <b>${esc(overlayText())}</b><br>표시 구성: 오늘 건수·총금액 · 안전운행 반짝임 · 🎙 무전</div>
         <div class="btn-row" style="margin-top:8px">
           <button class="btn btn-primary btn-sm" type="button" id="ov-start">${running ? "플로팅 끄기" : "플로팅 켜기"}</button>
           <button class="btn btn-ghost btn-sm" type="button" id="ov-perm">권한 설정 열기</button>
@@ -6217,7 +6383,7 @@ function openOverlaySheet() {
           else {
             const ok = safeNative("startOverlay");
             S.settings.overlayOn = !!ok; saveJSON(LS.settings, S.settings);
-            toast(ok ? "🪟 배민·쿠팡 위에 오늘 건수·금액·🚨 단속 위젯을 띄웠어요" : "플로팅 위젯을 켜지 못했어요", ok ? "ok" : "err");
+            toast(ok ? "🪟 배민·쿠팡 위에 오늘 건수·금액·무전 위젯을 띄웠어요" : "플로팅 위젯을 켜지 못했어요", ok ? "ok" : "err");
           }
         }
         close(); setTimeout(openOverlaySheet, 300); renderMapOverlays();
@@ -6256,6 +6422,144 @@ function openSensorSheet() {
 }
 
 /* ── 네이티브 브리지 콜백 (AndroidRider → WebView) ── */
+/* ════════════════════════ v4.0.3: 필수 시스템 권한 게이트 (Android · Google Play 권한 고지 기준) ════════════════════════
+ * · 핵심 동작(위치 공유·안전운행 안내·플로팅 위젯·알림·걸음 수)에 필요한 시스템 권한을 모두 허용해야 운행/공유를 시작한다.
+ * · 민감 권한(백그라운드 위치·다른 앱 위에 표시·알림) 요청 직전 [눈에 띄는 공개(Prominent Disclosure) 1문장 + 동의 및 설정하기] 를 먼저 띄운다.
+ * · 권한을 거부해도 앱이 먹통이 되지 않는다 — 기본 지도·설정·개인정보처리방침은 열람 가능, 운행/공유만 잠금(제한 모드) + [권한 허용 후 시작] 배너.
+ * · 웹(PWA)에서는 브라우저 권한 팝업으로 처리하므로 게이트를 건너뛴다. */
+const PERM_GATE_ITEMS = [
+  { key: "location", title: "정확한 위치", why: "운행 중 친구와 실시간 위치 공유 · 안전운행 구간 안내", chk: "checkLocationPermission", ask: "requestLocationPermission", sensitive: false },
+  { key: "backgroundLocation", title: "백그라운드 위치", why: "배달앱을 쓰는 동안에도 위치 공유가 끊기지 않도록 유지", chk: "checkBackgroundLocationPermission", ask: "requestBackgroundLocationPermission", sensitive: true },
+  { key: "overlay", title: "다른 앱 위에 표시", why: "배달앱 위에 오늘 건수·금액·안전운행 반짝임 플로팅 위젯 표시", chk: "checkOverlayPermission", ask: "openOverlaySettings", sensitive: true },
+  { key: "notifications", title: "알림 허용", why: "안전운행 음성·주문·긴급 SOS 알림 수신", chk: "checkNotificationPermission", ask: "requestNotificationPermission", sensitive: true },
+  { key: "battery", title: "배터리 최적화 예외", why: "운행 중 앱이 잠들지 않고 GPS·알림을 계속 유지", chk: "checkBatteryExemption", ask: "requestBatteryExemption", sensitive: false },
+  { key: "activity", title: "신체 활동(만보기)", why: "걸음 센서로 도보·주행을 구분하고 오늘 걸음 수 계산", chk: "checkActivityPermission", ask: "requestActivityPermission", sensitive: false },
+];
+let permGateTimer = null;
+let permDiscPendingKey = null;
+function permGateStatus() {
+  if (!S.native) return null;
+  let st = null;
+  try { const raw = safeNative("getPermissionStatus"); st = raw ? JSON.parse(raw) : null; } catch (e) { st = null; }
+  if (!st) {
+    st = {};
+    for (const it of PERM_GATE_ITEMS) { try { st[it.key] = !!safeNative(it.chk); } catch (e) { st[it.key] = false; } }
+  }
+  return st;
+}
+function permGateMissing(st) {
+  if (!st) return [];
+  return PERM_GATE_ITEMS.filter((it) => !st[it.key]).map((it) => it.key);
+}
+function permLocked() {
+  if (S.permGateActive) return true;
+  const st = permGateStatus();
+  return !!st && PERM_GATE_ITEMS.some((it) => !st[it.key]);
+}
+function updatePermBanner() {
+  const b = $("#perm-banner"); if (!b) return;
+  const locked = !!S.native && permLocked();
+  b.classList.toggle("hidden", !locked);
+}
+function renderPermGate() {
+  const st = permGateStatus() || {};
+  const list = $("#perm-gate-list");
+  if (!list) return st;
+  list.innerHTML = PERM_GATE_ITEMS.map((it) => {
+    const ok = !!st[it.key];
+    const ico = ok
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><circle cx="12" cy="16.2" r=".8" fill="currentColor" stroke="none"/></svg>';
+    return `<div class="pg-row ${ok ? "ok" : ""}" data-perm-row="${it.key}">
+      <div class="pg-ico" aria-hidden="true">${ico}</div>
+      <div class="pg-main"><b>${esc(it.title)}</b><small>${esc(it.why)}</small></div>
+      ${ok ? '<span class="pg-state ok">허용됨</span>' : `<button class="btn btn-primary btn-sm pg-ask" type="button" data-perm-ask="${it.key}">허용하기</button>`}
+    </div>`;
+  }).join("");
+  const done = PERM_GATE_ITEMS.filter((it) => st[it.key]).length;
+  const prog = $("#perm-gate-prog"); if (prog) prog.textContent = `${done} / ${PERM_GATE_ITEMS.length} 허용됨`;
+  const fill = $("#perm-gate-fill"); if (fill) fill.style.width = `${Math.round((done / PERM_GATE_ITEMS.length) * 100)}%`;
+  list.querySelectorAll("[data-perm-ask]").forEach((b) => b.addEventListener("click", () => askPermissionItem(b.dataset.permAsk)));
+  const startBtn = $("#perm-gate-start");
+  if (startBtn) startBtn.disabled = done < PERM_GATE_ITEMS.length;
+  updatePermBanner();
+  return st;
+}
+function askPermissionItem(key) {
+  const it = PERM_GATE_ITEMS.find((x) => x.key === key);
+  if (!it) return;
+  // 민감 권한은 요청 직전 눈에 띄는 공개(Prominent Disclosure)부터
+  if (it.sensitive && !S.permDisclosed) {
+    permDiscPendingKey = key;
+    const d = $("#pg-disclosure"); if (d) d.classList.remove("hidden");
+    return;
+  }
+  try { safeNative(it.ask); } catch (e) { /* ignore */ }
+  toast(`‘${it.title}’ 권한을 허용해 주세요`, "ok");
+  setTimeout(refreshPermGate, 700);
+}
+function hidePermDisclosure() {
+  const d = $("#pg-disclosure"); if (d) d.classList.add("hidden");
+  permDiscPendingKey = null;
+}
+function openPermGate() {
+  const g = $("#perm-gate"); if (!g) return;
+  g.classList.remove("hidden");
+  renderPermGate();
+  if (!permGateTimer) permGateTimer = setInterval(refreshPermGate, 900);
+}
+function refreshPermGate() {
+  const g = $("#perm-gate");
+  const gateShown = g && !g.classList.contains("hidden");
+  if (!gateShown) { updatePermBanner(); return; }
+  const st = renderPermGate();
+  if (st && PERM_GATE_ITEMS.every((it) => st[it.key])) completePermGate();
+}
+function completePermGate() {
+  S.permGateActive = false; S.limitedMode = false;
+  hidePermDisclosure();
+  if (permGateTimer) { clearInterval(permGateTimer); permGateTimer = null; }
+  const g = $("#perm-gate"); if (g) g.classList.add("hidden");
+  updatePermBanner();
+  toast("필수 권한 허용 완료 — 맥시멈라이더를 시작합니다", "ok");
+  renderHub(); renderMapOverlays();
+}
+function dismissPermGateToLimited() {
+  S.permGateActive = false; S.limitedMode = true;
+  if (permGateTimer) { clearInterval(permGateTimer); permGateTimer = null; }
+  const g = $("#perm-gate"); if (g) g.classList.add("hidden");
+  hidePermDisclosure();
+  updatePermBanner();
+  toast("기본 지도만 볼 수 있어요 — 운행·위치 공유는 권한 허용 후 시작됩니다", "ok");
+}
+function maybeShowPermGate() {
+  const st = permGateStatus();
+  if (!st) { S.permGateActive = false; updatePermBanner(); return false; } // 웹/PWA — 브라우저 위치 팝업으로 처리
+  if (!PERM_GATE_ITEMS.some((it) => !st[it.key])) { S.permGateActive = false; S.limitedMode = false; updatePermBanner(); return false; }
+  S.permGateActive = true;
+  openPermGate();
+  return true;
+}
+function bindPermGate() {
+  const startBtn = $("#perm-gate-start");
+  if (startBtn) startBtn.addEventListener("click", () => { const st = permGateStatus(); if (st && PERM_GATE_ITEMS.every((it) => st[it.key])) completePermGate(); else { toast("아직 허용하지 않은 권한이 있어요 — [허용하기]를 눌러 주세요", "err"); refreshPermGate(); } });
+  const later = $("#perm-gate-later");
+  if (later) later.addEventListener("click", dismissPermGateToLimited);
+  const banner = $("#perm-banner");
+  if (banner) banner.addEventListener("click", () => { if (S.native) { S.permGateActive = true; S.limitedMode = false; openPermGate(); } });
+  const ok = $("#pg-disc-ok");
+  if (ok) ok.addEventListener("click", () => {
+    const key = permDiscPendingKey;
+    S.permDisclosed = true; saveJSON("rider_perm_disclosed_v1", { at: Date.now() });
+    hidePermDisclosure();
+    const it = PERM_GATE_ITEMS.find((x) => x.key === key);
+    if (it) { try { safeNative(it.ask); } catch (e) { /* ignore */ } toast(`‘${it.title}’ 권한을 설정 화면에서 허용해 주세요`, "ok"); }
+    setTimeout(refreshPermGate, 700);
+  });
+  const cancel = $("#pg-disc-cancel");
+  if (cancel) cancel.addEventListener("click", hidePermDisclosure);
+}
+
 window.__riderNative = {
   onNotifications(arr) {
     try { onNativeNotifications(typeof arr === "string" ? JSON.parse(arr) : arr); } catch (e) { /* ignore */ }
@@ -6269,15 +6573,7 @@ window.__riderNative = {
       if (j) S.sensor = { stepsPerMin: +j.stepsPerMin || 0, accelVar: +j.accelVar || 0, at: +j.at || Date.now(), stepsTotal: +j.stepsTotal || 0 };
     } catch (e) { /* ignore */ }
   },
-  onResume() { pollNativeNotifications(); pollNativeSensor(); if (S.driving) { try { ensureGeoWatch(true); pushPresenceNow(); } catch (e) { /* ignore */ } } },
-  /* v4.0.1: 플로팅 위젯의 🚨 단속 버튼 → 현재 GPS 위치로 즉시 단속 제보 */
-  onTrapReport() {
-    try {
-      const r = reportTrapHere();
-      if (S.native && typeof S.native.updateOverlay === "function") updateOverlayStats();
-      return r && r.ok ? (r.action === "confirm" ? "confirm" : "new") : (r?.reason || "fail");
-    } catch (e) { return "fail"; }
-  },
+  onResume() { pollNativeNotifications(); pollNativeSensor(); try { refreshPermGate(); } catch (e) { /* ignore */ } if (S.driving) { try { ensureGeoWatch(true); pushPresenceNow(); } catch (e) { /* ignore */ } } },
 };
 
 /* 테스트·디버그용 훅 */
@@ -6304,8 +6600,9 @@ window.__rider = {
     /* v3 */
     bizCutoff: bizCutoff(), bizOffset: S.bizOffset, bizViewKey: bizViewKey(), bizLabel: bizRangeLabel(bizViewKey(), bizCutoff()),
     days: S.days, week: currentWeekStats(),
-    bike: S.bike, bikeItems: maintItems(S.bike.totalKm, S.bike.lastService).map((x) => ({ key: x.key, pct: +x.pct.toFixed(3), level: x.level, remain: +x.remain.toFixed(2) })),
-    motion: S.motion, sensor: S.sensor,
+    bike: S.bike, bikeCategory: bikeMaintOpts().category, bikeItems: currentMaintItems().map((x) => ({ key: x.key, name: x.name, pct: +x.pct.toFixed(3), level: x.level, remain: +x.remain.toFixed(2), remainToLimit: +x.remainToLimit.toFixed(2), used: +x.used.toFixed(2), recKm: x.recKm, limitKm: x.limitKm, rangeLow: x.rangeLow, rangeHigh: x.rangeHigh, graceKm: x.graceKm })),
+    motion: S.motion, sensor: S.sensor, stepsToday: todayStepCount(),
+    permGateActive: !!S.permGateActive, limitedMode: !!S.limitedMode, permGateMissing: S.native ? permGateMissing(permGateStatus()) : [],
     evidence: S.evidence.slice(0, 12), evidenceCount: S.evidence.length,
     sos: { active: S.sos.active, id: S.sos.id, reason: S.sos.reason, incoming: (S.sos.incoming || []).map((s) => ({ ...s })) },
     tipVotes: S.tipVotes, tips: tipsFromMessages(),
@@ -6318,8 +6615,6 @@ window.__rider = {
     call: S.call ? { ...S.call.state, supported: CallManager.supported(), signalKinds: S.call.sentKinds.slice(-12) } : null,
     /* v4.0.1 */
     mapFit: mapView.fitInfo(),
-    traps: activeTraps().map((t) => ({ id: t.id, kind: t.kind, lat: t.lat, lng: t.lng, createdAt: t.createdAt, updatedAt: t.updatedAt, expiresAt: t.expiresAt, byName: t.byName, confirmCount: t.confirmCount || 0, remainMin: trapRemainMin(t), ago: trapAgoLabel(t) })),
-    trapAlert: S.trapAlert ? { ...S.trapAlert } : null,
     mileage: { points: S.mileage.points, history: S.mileage.history.slice(0, 30) },
     vehicle: { type: vehicleType(), bss: currentBssSpec().id, label: vehicleLabel() },
     places: {
@@ -6340,6 +6635,7 @@ window.__rider = {
     bikeCertified: bikeCertifiedPrices(null).slice(0, 30),
     bikeVotes: S.bikeVotes,
     receipts: S.receipts.slice(0, 40).map((r) => ({ id: r.id, at: r.at, category: r.category, amount: r.amount, memo: r.memo, hasThumb: !!r.thumb, month: receiptMonthKey(r.at), byName: r.byName })),
+    expenseCandidates: (S.expenseCandidates || []).slice(0, 20).map((c) => ({ id: c.id, amount: c.amount, merchant: c.merchant, category: c.category, at: c.at })),
     receiptsMonth: receiptMonthlySummary(S.receiptMonth || todayKey().slice(0, 7)),
     partnerInquiries: S.partnerInquiries.slice(0, 10),
     lounge: { topic: S.loungeTopic || "all", topics: LOUNGE_TOPICS.map((x) => x.id), nick: loungeNickname(), open: loungeState.open || 0 },
@@ -6357,24 +6653,24 @@ window.__rider = {
     renderLedger, renderHub, renderMapOverlays, saveLedger, saveBike, saveEvidence, saveToday, archiveToday,
     bizKeyFor, bizRangeLabel, weekKeyOf, weekStatsFor, classifyMotion, motionOfMember,
     fitAll: fitAllOnMap, mapFitInfo: () => mapView.fitInfo(),
-    reportTrapHere, reportTrap, confirmTrapById, openTrapSheet, reportFuelPrice, reportBssStation, reportBssStatus,
+    reportFuelPrice, reportBssStation, reportBssStatus,
     openPlaceSheet, openVehicleSheet, loadNearbyFuelStations, toggleMapPlaces, toggleMapOverlay, setLedgerView, openGoalSheet,
-    activeTraps: () => activeTraps(), pruneTraps, refreshTrapUi, getPlaceMarkers: placeMarkersForMap,
+    refreshReportUi, getPlaceMarkers: placeMarkersForMap, openPlaceDetail,
     handleV3Event, checkCameraAlert, overlayText, updateOverlayStats, speak: announce,
     KATEC, fetchOpinetAround, fetchOpinetAvg, opinetHttpGet, bssStatusOf,
     sfx, playCalmChime, reportHazard, handleHazardEvent, activeHazards, pruneHazards, openHazardSheet,
     bikeCentersList, bikePriceStats, addBikeReview, openBikeSheet, openBikeReviewSheet, requestBikeHelp, handleHelpEvent, openPartnerInquirySheet, bikeVote, bikeVoteCounts, bikeCertifiedPrices, bikeCertifiedFor,
-    openReceiptBoxSheet, receiptMonthlySummary, exportReceiptsCSV, exportReceiptsSummary, receiptsForMonth,
+    openReceiptBoxSheet, receiptMonthlySummary, exportReceiptsCSV, exportReceiptsSummary, receiptsForMonth, parseCardExpenseText, classifyExpenseCategory,
     openLoungeSheet, selectLoungeTopic, loungeClient: () => loungeEnsureClient(), loungeMessages: () => loungeMessages, renderLoungePanel,
     rpsJudge, makeLadder, parseDeliveryNotification, drawWatermark, createTripTracker,
     onNativeNotifications, injectSensor, updateMyMotion, updateOverlayStats, overlayText,
-    addEvidencePoint, recordEvidenceNow, autoEvidenceFromPos, drawWatermarkForTest,
+    addEvidencePoint, recordEvidenceNow, autoEvidenceFromPos,
     checkWeather, checkMaintAlerts, rolloverToday,
-    openFriendCompare, openGamesSheet, openMealSheet, openMaintSheet, openEvidenceSheet, openWatermarkSheet,
-    openWeatherSheet, openTipForm, openTipDetail, openSosSheet, startSosCountdown, sendSosNow, endSos,
+    openFriendCompare, openMealSheet, openMaintSheet, openMaintDoneForm, currentMaintItems, bikeMaintOpts, openFoodFunSheet, detectBikeCategory, MAINT_CATEGORIES,
+    openWeatherSheet, updateWeatherWidget, toggleWeatherPop, openSafetyQuickSheet, reportSafetyQuick, SAFETY_QUICK_KINDS, shareRecordCard, openPokeSheet, pokeMember, checkShiftWeatherGear, shiftPrecipForecast, renderMapChat, selectMapChatTopic, sendMapChat, openTipForm, openTipDetail, openSosSheet, startSosCountdown, sendSosNow, endSos,
     castTipVote, sendTipEvent: async (data) => { const ev = { t: "tip", id: uid("tip"), from: S.profile.id, name: S.profile.name, at: Date.now(), ...data }; handleV3Event(ev); try { await S.backend.sendRaw?.(ev); } catch (e) { /* ignore */ } return ev; },
     sendGameEvent, sendMealEvent, castMealVote, castMealRsvp, pickRpsForGid, joinBet,
-    openSensorSheet, openNativePermSheet, openOverlaySheet, openFunMenu, markMaintDone,
+    openSensorSheet, openNativePermSheet, openOverlaySheet, PERM_GATE_ITEMS, maybeShowPermGate, renderPermGate, refreshPermGate, permGateStatus, permGateMissing, openPermGate, completePermGate, dismissPermGateToLimited, permLocked,
     setBizOffset(n) { S.bizOffset = Math.max(-14, Math.min(0, Number(n) || 0)); renderLedger(); },
     resetTipVotes() { S.tipVotes = {}; saveJSON(LS.tipVotes, {}); renderBuildingTips(); },
     /* v3.1: 내 주변 화장실 반경·재정렬 + 1:1 음성 통화 */

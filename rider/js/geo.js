@@ -175,7 +175,7 @@ export function createSimDriver(route, speeds) {
   return { next };
 }
 
-/* 0.35km 안의 가장 가까운 단속카메라 */
+/* 0.35km 안의 가장 가까운 안전운행 주의 구간(고정식 속도 안내) */
 export function nearestCamera(lat, lng, cameras = []) {
   let best = null;
   for (const cam of cameras) {

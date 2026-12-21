@@ -38,7 +38,7 @@ export const STATUS_LABEL = {
   hidden: "숨김",
 };
 
-/* 시범 단속카메라 (전방/후방/구간 구분, 실제 단속 위치 보장 아님) */
+/* 안전운행 주의 구간 (고정식 속도 안내 지점 · 실제 위치와 다를 수 있음, type 은 내부 구분용) */
 export const SAMPLE_CAMERAS = [
   { id: "cam1", name: "가락시장역 사거리", lat: 37.4928, lng: 127.1183, type: "front", limit: 50 },
   { id: "cam2", name: "경찰병원역 앞", lat: 37.495, lng: 127.1245, type: "rear", limit: 50 },

@@ -15,10 +15,9 @@ export const BIKE_ITEM_MAP = Object.fromEntries(BIKE_PRICE_ITEMS.map((x) => [x.k
 /* 돌발 현장 제보(당일 현장 정보) — 4시간 TTL 자동 소멸 */
 export const HAZARD_TTL_MS = 4 * 60 * 60 * 1000;
 export const HAZARD_KINDS = [
-  { value: "elevator", label: "엘베 점검·고장", emoji: "🛗" },
-  { value: "road", label: "도로 통제·행사", emoji: "🚧" },
-  { value: "parking", label: "주정차 단속 주의", emoji: "🚓" },
-  { value: "etc", label: "기타 현장 돌발", emoji: "⚠️" },
+  { value: "elevator", label: "엘베 고장·점검", emoji: "🛗" },
+  { value: "road", label: "도로 통제·공사", emoji: "🚧" },
+  { value: "safety", label: "노면·안전 주의", emoji: "⚠️" },
 ];
 export const HAZARD_KIND = Object.fromEntries(HAZARD_KINDS.map((x) => [x.value, x]));
 export const HAZARD_REPORT_MILEAGE = 5;
