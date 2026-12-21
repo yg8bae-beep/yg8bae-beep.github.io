@@ -431,14 +431,22 @@
   </div>
 
   
-  <div id="intro-splash" aria-hidden="true">
-    <div class="is-glow"></div>
-    <div class="is-ring">
+  <div id="intro-splash" aria-hidden="true" data-pct="0">
+    <div class="is-aura"></div>
+    <div class="is-rays"></div>
+    <div class="is-sparks" id="is-sparks" aria-hidden="true"></div>
+    <div class="is-crest">
+      <span class="is-crest-ring"></span>
       <img class="is-logo" src="icons/logo-rider-256.png" alt="맥시멈 라이더">
+      <span class="is-shine" aria-hidden="true"></span>
     </div>
     <div class="is-app">맥시멈 라이더</div>
     <div class="is-sig">MXM SYSTEMS</div>
-    <div class="is-line"></div>
+    <div class="is-gauge" id="is-gauge">
+      <div class="is-gauge-head"><span id="is-status">시동 시퀀스 준비 중…</span><b id="is-pct">0%</b></div>
+      <div class="is-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="is-bar"><i id="is-fill"></i></div>
+      <div class="is-steps" id="is-steps"></div>
+    </div>
   </div>
 
   
