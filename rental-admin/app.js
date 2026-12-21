@@ -525,12 +525,12 @@
     html += '<section class="panel"><h2>🧾 고객·차량 정보</h2><div class="kv">' +
       kv('연락처', v.phone) + kv('운전면허번호', v.licenseNo) + kv('비상연락처', v.emergency) + kv('생년월일', v.birth) + kv('주소지', v.address) +
       kv('차종/배기량', ((v.model || '') + (v.cc ? ' (' + v.cc + 'cc)' : '')).trim()) + kv('차대번호(VIN)', v.vin) +
-      kv('계약시작일', v.startDate ? dv(v.startDate) : '<span style="color:var(--red)">시작일 미입력</span>') + kv('입금예외', v.payExempt || '-') + kv('메모', v.memo) +
+      (v.startDate ? kv('계약시작일', dv(v.startDate)) : '<span class="k">계약시작일</span><span style="color:var(--red);font-weight:800">시작일 미입력</span>') + kv('입금예외', v.payExempt || '-') + kv('메모', v.memo) +
       '</div></section>';
 
     html += '<section class="panel"><h2>🛡️ 보험 가입 내역 ' + (r.insMissing ? '<span class="badge danger">만기일 미입력</span>' : (r.insSoon ? '<span class="badge danger">보험만기 ' + (r.insDday >= 0 ? 'D-' + r.insDday : 'D+' + (-r.insDday)) + '</span>' : '<span class="badge ok">만기 ' + dv(ins.expireDate) + '</span>')) + '</h2><div class="kv">' +
       kv('보험사', ins.company) + kv('보험유형', ins.type) + kv('연령한정', ins.ageLimit ? ('만 ' + ins.ageLimit + '세 이상') : '') +
-      kv('대인 한도', ins.daeIn) + kv('대물 한도', ins.daeMul ? wonW(ins.daeMul) : '') + kv('보험 만기일', ins.expireDate ? dv(ins.expireDate) : '<span style="color:var(--red)">미입력</span>') + kv('보험 메모', ins.memo) +
+      kv('대인 한도', ins.daeIn) + kv('대물 한도', ins.daeMul ? wonW(ins.daeMul) : '') + (ins.expireDate ? kv('보험 만기일', dv(ins.expireDate)) : '<span class="k">보험 만기일</span><span style="color:var(--red);font-weight:800">미입력</span>') + kv('보험 메모', ins.memo) +
       '</div><div class="row mt8"><button class="btn sm" data-act="edit-vehicle" data-id="' + v.id + '">보험·계약 수정</button></div></section>';
 
     html += '<section class="panel"><h2>📑 계약 이력</h2><div class="table-wrap"><table class="t"><thead><tr><th>임차인</th><th>연락처</th><th>계약기간</th></tr></thead><tbody>' +
