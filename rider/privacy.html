@@ -151,6 +151,17 @@
     <p>이메일: <a href="mailto:yg8bae@gmail.com">yg8bae@gmail.com</a> · GitHub: <a href="https://github.com/yg8bae-beep/mxm-lab-tools/issues" rel="noopener">github.com/yg8bae-beep/mxm-lab-tools/issues</a></p>
     <p class="note">본 방침은 앱 업데이트에 따라 변경될 수 있으며, 변경 시 이 페이지에 시행일과 함께 게시합니다. (현재 시행일 2026-12-21)</p>
   </div>
+
+  <h2 id="v404">8. v4.0.4 음성·사진·보안·초대 기능</h2>
+  <div class="card">
+    <p><b>마이크(AI 노이즈 캔슬링)</b>: 마이크 원음은 기기 안에서만 풍절음 필터(200Hz~3.5kHz)와 RNNoise(WASM)로 처리된 뒤 같은 방 참여자에게만 암호화 전송됩니다. 원음은 저장하지 않습니다.</p>
+    <p><b>스피커 / 블루투스</b>: 통화 중에만 Android AudioManager(통신 모드)로 스피커폰·블루투스 헤드셋 경로를 전환하고, 통화가 끝나면 원래대로 되돌립니다.</p>
+    <p><b>프로필 사진</b>: 고른 사진을 기기에서 128×128 JPEG로 압축해 기기에만 저장하고, 같은 방 라이더에게 위치 공유 시에만 표시합니다. 외부 서버 업로드 없음.</p>
+    <p><b>유튜브 같이 듣기</b>: 공식 YouTube IFrame 임베드 플레이어만 사용합니다(백그라운드 재생·음원 추출 없음). 영상 ID·재생 위치만 같은 방에 암호화 전송합니다.</p>
+    <p><b>화장실·현장 정보 보안</b>: 공용 릴레이에는 평문 JSON을 올리지 않고 방 코드 파생 AES-256-GCM 키 + 앱 시그니처 헤더(AAD)의 <code>mxm_sec_v1</code> 암호문만 전송·저장합니다. 화장실 DB 시드는 앱 번들에 암호문으로만 포함됩니다.</p>
+    <p><b>초대 링크·QR</b>: <code>?invite=&lt;라이더 ID&gt;&amp;room=&lt;초대 코드&gt;</code> 링크·QR은 기기에서만 생성되며, 여는 라이더는 온보딩 후 해당 무전방에 자동 입장합니다.</p>
+    <p><b>마일리지</b>: 적립된 마일리지는 추후 오픈되는 유료 기능 이용 시 사용할 수 있습니다.</p>
+  </div>
 </main>
 <footer>
   <div class="wrap">© 2026 MXM Systems · 맥시멈라이더는 MXM Systems가 개발·운영하는 라이더 앱입니다. — <a href="./">앱 열기</a></div>
