@@ -61,8 +61,8 @@ function tipIcon(t) {
 
 function restIcon(status) {
   return L().divIcon({
-    className: "", iconSize: [32, 32], iconAnchor: [16, 16],
-    html: `<div class="mk mk-rest ${esc(status)}"><span>WC</span></div>`,
+    className: "", iconSize: [58, 22], iconAnchor: [29, 11],
+    html: `<div class="mk mk-rest ${esc(status)}"><span>🚻 화장실</span></div>`,
   });
 }
 

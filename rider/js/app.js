@@ -65,7 +65,7 @@ const LS = {
   partnerInquiries: "rider_partner_inquiries_v1",
   bikeVotes: "rider_bike_votes_v1",
 };
-const APP_VERSION = "4.0.1";
+const APP_VERSION = "4.0.2";
 /* 오피넷 무료 일반 API 키 (대표님 발급 · 일 300콜) — 설정에서 변경 가능. 30분 캐시·호출 한도·전국 평균가 폴백으로 고갈 방지 */
 const DEFAULT_OPINET_KEY = "F261221049";
 const OPINET_DAILY_LIMIT = 280;
@@ -226,7 +226,8 @@ function updateMapFitUi() {
   if (chip) {
     chip.classList.toggle("on", auto);
     chip.classList.toggle("manual", !auto);
-    chip.innerHTML = auto ? "🎯 자동 맞춤 ON" : "🎯 전체 맞춤으로 복귀";
+    const html = auto ? "🎯 자동 맞춤 ON" : "🎯 전체 맞춤으로 복귀";
+    if (chip.innerHTML !== html) chip.innerHTML = html;
   }
   const fab = $("#fab-me");
   if (fab) {
@@ -421,11 +422,73 @@ function applyTheme(theme) {
   if (meta) meta.setAttribute("content", t === "dark" ? "#0D0F12" : "#F5F3EC");
 }
 
+/* v4.0.2: 온보딩 바이크 — 제조사 칩 → 모델 칩 선택 (+ 직접 입력) */
+const BIKE_CATALOG = [
+  { key: "honda", name: "혼다", models: [
+    { name: "PCX 125" }, { name: "PCX 160" }, { name: "ADV 160" }, { name: "SCR110α" }, { name: "슈퍼커브 110" }, { name: "벤리 110" }, { name: "포르자 350" }, { name: "디오 110" },
+  ] },
+  { key: "yamaha", name: "야마하", models: [
+    { name: "NMAX 125" }, { name: "NMAX 155" }, { name: "XMAX 300" }, { name: "트리시티 125" }, { name: "트리시티 155" }, { name: "기어 125" },
+  ] },
+  { key: "suzuki", name: "스즈키", models: [
+    { name: "어드레스 125" }, { name: "버그만 125" }, { name: "버그만 스트리트 125EX" }, { name: "스위시 125" }, { name: "아베니스 125" },
+  ] },
+  { key: "dna", name: "디앤에이(대림)", models: [
+    { name: "UHR 125" }, { name: "VF100P" }, { name: "씨티베스트 115" }, { name: "재피/Q2" },
+    { name: "EM-1S", tag: "전기·D-Station", ev: "dstation" }, { name: "ED-1", tag: "전기·D-Station", ev: "dstation" }, { name: "eCITI", tag: "전기", ev: true },
+  ] },
+  { key: "sym", name: "SYM·킴코·KR", models: [
+    { name: "SYM 조이맥스Z" }, { name: "SYM 제트14" }, { name: "킴코 다운타운" }, { name: "KR 티니" }, { name: "KR DD110" },
+  ] },
+  { key: "ev", name: "전기스쿠터", models: [
+    { name: "대동 GS100", tag: "쿠루 G.Station", ev: "gstation" },
+    { name: "젠트로피 Z1", tag: "쿠루 O.Station", ev: "ostation" },
+    { name: "에임스 나누 레오", tag: "나누", ev: "nanu" },
+    { name: "에임스 나누 S2", tag: "나누", ev: "nanu" },
+    { name: "고고로2 유틸리티", tag: "닷스테이션 고고로", ev: "gogoro" },
+    { name: "비바믹스", tag: "닷스테이션 고고로", ev: "gogoro" },
+    { name: "일반 충전식 전기스쿠터", tag: "충전식", ev: true },
+  ] },
+];
+function initOnboardingBikePicker() {
+  const makersEl = $("#onb-makers"), modelsEl = $("#onb-models"), input = $("#onb-bike"), hint = $("#onb-bike-hint");
+  if (!makersEl || !modelsEl || !input || makersEl.dataset.bound) return;
+  makersEl.dataset.bound = "1";
+  let cur = null;
+  const clearEv = () => { S._onbEv = null; if (hint) { hint.classList.add("hidden"); hint.textContent = ""; } };
+  makersEl.innerHTML = BIKE_CATALOG.map((mk) => `<button class="bp-chip" type="button" data-maker="${mk.key}">${esc(mk.name)}</button>`).join("");
+  makersEl.querySelectorAll(".bp-chip").forEach((b) => b.addEventListener("click", () => {
+    cur = BIKE_CATALOG.find((x) => x.key === b.dataset.maker);
+    makersEl.querySelectorAll(".bp-chip").forEach((x) => x.classList.toggle("on", x === b));
+    modelsEl.innerHTML = cur.models.map((m) => `<button class="bp-chip" type="button" data-model="${esc(m.name)}">${esc(m.name)}${m.tag ? `<small>${esc(m.tag)}</small>` : ""}</button>`).join("");
+    modelsEl.classList.remove("hidden");
+    modelsEl.querySelectorAll(".bp-chip").forEach((mb) => mb.addEventListener("click", () => {
+      const m = cur.models.find((x) => x.name === mb.dataset.model);
+      if (!m) return;
+      input.value = m.name;
+      modelsEl.querySelectorAll(".bp-chip").forEach((x) => x.classList.toggle("on", x === mb));
+      if (m.ev) {
+        S._onbEv = { vehicleType: "ev", bssSpec: m.ev === true ? null : m.ev };
+        if (hint) {
+          const sp = m.ev === true ? null : BSS_SPEC[m.ev];
+          hint.textContent = sp ? `⚡ 전기스쿠터 · ${sp.name} 자동 설정` : "⚡ 전기스쿠터로 자동 설정";
+          hint.classList.remove("hidden");
+        }
+      } else clearEv();
+    }));
+  }));
+  input.addEventListener("input", () => {
+    modelsEl.querySelectorAll(".bp-chip.on").forEach((x) => x.classList.remove("on"));
+    clearEv();
+  });
+}
+
 function showOnboarding() {
   $("#onboarding").classList.remove("hidden");
   const btn = $("#btn-onb-start");
   if (btn.dataset.bound) return;
   btn.dataset.bound = "1";
+  initOnboardingBikePicker();
   btn.addEventListener("click", () => {
     const name = $("#onb-name").value.trim();
     const bike = $("#onb-bike").value.trim();
@@ -438,6 +501,13 @@ function showOnboarding() {
     }
     S.profile = { id: uid("rider"), name: name.slice(0, 12), bike: bike.slice(0, 20) };
     saveJSON(LS.profile, S.profile);
+    // v4.0.2: 전기스쿠터 모델 선택 시 차종·공유 배터리 규격 자동 설정
+    if (S._onbEv && S._onbEv.vehicleType === "ev") {
+      const cur = loadJSON(LS.settings, {}) || {};
+      cur.vehicleType = "ev";
+      if (S._onbEv.bssSpec) cur.bssSpec = S._onbEv.bssSpec;
+      saveJSON(LS.settings, cur);
+    }
     err.classList.add("hidden");
     startApp();
   });
@@ -746,6 +816,7 @@ function setDriving(on) {
   if (S.driving === on) return;
   S.driving = on;
   try { localStorage.setItem(LS.driving, on ? "1" : "0"); } catch (e) { /* ignore */ }
+  updateMyMotion(); // v4.0.2: 운행 스위치 ON → 즉시 '주행 중(riding)', OFF → '오프라인'
   if (on) {
     ensureGeoWatch(false);
     requestNotifyPermission();
@@ -1163,12 +1234,12 @@ function openTrapSheet(initialKind = "police") {
     : `<div class="log-empty">지금 진행 중인 단속 제보가 없어요. 도로에서 단속을 봤다면 바로 제보해 주세요.</div>`;
   openSheet({
     title: "🚨 실시간 경찰 단속 제보 · 마일리지",
-    desc: "라이더가 발견한 경찰 단속을 같은 방 라이더와 <b>실시간</b>으로 공유해요. 제보는 <b>25분</b> 유지되고, 다른 라이더가 ‘유지 확인’을 누를 때마다 25분 연장되며, 아무도 누르지 않으면 자동으로 종료돼요.",
+    desc: "경찰 단속을 25분간 같은 방 라이더와 공유해요.",
     body: `
       <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>🚨 지금 위치에서 단속 제보</h3><span class="sub">내 GPS 위치 기준</span></div>
         <div class="chip-wrap" id="trap-kind-chips">${TRAP_KINDS.map((k) => `<button class="chip sm ${S.trapReportKind === k.value ? "on" : ""}" type="button" data-trap-kind="${k.value}">${k.emoji} ${esc(k.label)}</button>`).join("")}</div>
         <button class="btn btn-danger btn-lg btn-block" type="button" id="trap-report-now" style="margin-top:10px">🚨 단속 제보하기 (+${TRAP_POINTS.new}P)</button>
-        <div class="hint" style="margin-top:6px">같은 지점에 이미 제보가 있으면 새 제보 대신 <b>유지 확인(+${TRAP_POINTS.confirm}P, 25분 연장)</b>으로 자동 기록돼요. 같은 지점 도배 방지 쿨타임 3분.</div>
+        <div class="hint" style="margin-top:6px">같은 지점은 유지 확인(+${TRAP_POINTS.confirm}P·25분 연장)으로 기록돼요.</div>
       </div>
       <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>진행 중인 단속</h3><span class="sub">${traps.length}곳 · 25분 후 자동 종료</span></div>
         <div id="trap-active-list">${listHTML}</div>
@@ -1324,7 +1395,7 @@ async function opinetHttpGet(url) {
   for (const pu of proxies) {
     try { const r = await fetch(pu); if (r.ok) return await r.json(); } catch (e) { /* 다음 프록시 */ }
   }
-  throw new Error("오피넷 응답을 받지 못했어요 (CORS·네트워크)");
+  throw new Error("실시간 가격을 불러오지 못했어요");
 }
 function opinetQuotaLeft() { return Math.max(0, OPINET_DAILY_LIMIT - (+(S.opinet?.calls || 0))); }
 async function fetchOpinetAvg(force = false) {
@@ -1366,12 +1437,12 @@ async function fetchOpinetAround(force = false) {
   if (fresh && !force) { S.opinetCacheHit = true; return entry.stations; }
   if (force && entry && now - (entry.at || 0) < OPINET_REFRESH_COOLDOWN) {
     S.opinetCacheHit = true;
-    S.placeError = `오피넷 새로고침은 1분에 한 번만 가능해요 — ${Math.ceil((OPINET_REFRESH_COOLDOWN - (now - entry.at)) / 1000)}초 뒤 다시 시도 (캐시 표시 중)`;
+    S.placeError = `새로고침은 1분에 한 번 가능해요 — ${Math.ceil((OPINET_REFRESH_COOLDOWN - (now - entry.at)) / 1000)}초 뒤 다시 시도`;
     return entry.stations;
   }
   if (opinetQuotaLeft() <= 0) {
     S.opinetCacheHit = true;
-    S.placeError = `오늘 오피넷 호출 한도(${OPINET_DAILY_LIMIT}콜)를 다 썼어요 — 캐시·라이더 제보가·전국 평균가로 안내해요`;
+    S.placeError = "오늘 실시간 조회 한도를 다 썼어요 — 라이더 제보가로 안내해요";
     return entry ? entry.stations : [];
   }
   S.opinetCacheHit = false;
@@ -1409,7 +1480,7 @@ async function loadNearbyFuelStations(force = false) {
         return S.osmStations;
       }
     } catch (e) {
-      S.placeError = `오피넷 실시간 가격을 불러오지 못했어요 — ${e.message || "오류"} · 공개 지도(OSM)로 대체합니다`;
+      S.placeError = `실시간 가격을 불러오지 못했어요 — ${e.message || "오류"}`;
       fetchOpinetAvg(false).catch(() => {});
     }
   }
@@ -1436,7 +1507,7 @@ async function loadNearbyFuelStations(force = false) {
     S.placeLoadedAt = Date.now();
     savePlaces();
   } catch (e) {
-    S.placeError = (S.placeError ? S.placeError + " / " : "") + `공개 지도(OSM)에서 주유소 위치를 불러오지 못했어요 — ${e.name === "AbortError" ? "응답 시간 초과" : (e.message || "네트워크 오류")}`;
+    S.placeError = (S.placeError ? S.placeError + " / " : "") + `주유소 위치를 불러오지 못했어요 — ${e.name === "AbortError" ? "응답 시간 초과" : (e.message || "네트워크 오류")}`;
   } finally {
     clearTimeout(timer);
     S.placeLoading = false;
@@ -1545,14 +1616,14 @@ function naverSearchLink(query, lat, lng) {
 function openVehicleSheet() {
   openSheet({
     title: "🏍️ 내 차종 · 공유 배터리 규격",
-    desc: "차종을 바꾸면 지도·주변 찾기·가계부가 <b>주유소(휘발유)</b> 또는 <b>공유 배터리 스테이션(BSS)</b>에 맞게 전환돼요.",
+    desc: "",
     body: `
       <div class="seg" id="veh-seg">
         <button type="button" class="${vehicleType() === "ice" ? "on" : ""}" data-veh="ice">🏍️ 내연기관 (휘발유)</button>
         <button type="button" class="${vehicleType() === "ev" ? "on" : ""}" data-veh="ev">⚡ 전기스쿠터 (공유 배터리)</button>
       </div>
       <div id="veh-ev-box" class="${vehicleType() === "ev" ? "" : "hidden"}" style="margin-top:10px">
-        <div class="hint" style="margin-bottom:8px">공유 배터리 규격(BSS)은 서로 <b>호환되지 않아요</b>. 타는 기종에 맞는 규격을 고르세요.</div>
+        <div class="hint" style="margin-bottom:8px">공유 배터리 규격은 서로 호환되지 않아요.</div>
         ${BSS_SPECS.map((b) => `<button class="veh-spec ${S.settings.bssSpec === b.id ? "on" : ""}" type="button" data-bss="${b.id}">
           <b>${esc(b.name)} <small>${esc(b.spec)}</small></b>
           <small>${esc(b.brands)}</small>
@@ -1587,7 +1658,7 @@ async function openPlaceSheet() {
   const sp = currentBssSpec();
   openSheet({
     title: ev ? `⚡ ${sp.name} 스테이션` : "⛽ 주변 주유소 · 휘발유 가격",
-    desc: ev ? "선택한 공유 배터리 규격에 맞는 스테이션만 보여줘요. 라이더 실시간 상태 제보(완충 여유·배터리 부족)로 최신 상황을 확인하세요." : "내 위치 주변 주유소 실제 위치와 휘발유 가격을 보여줘요. 가격은 라이더 제보 또는 오피넷 실시간(키 설정 시)이에요.",
+    desc: ev ? "내 주변 공유 배터리 스테이션" : "내 주변 주유소와 휘발유 가격",
     body: `<div id="place-sheet-host"></div>`,
     onMount() { /* 아래에서 채움 */ },
   });
@@ -1607,7 +1678,7 @@ function placeSheetBody() {
       const priceTxt = s.price ? `<span class="pl-price">${fmtInt(s.price)}원/L <small>${esc(s.priceBy || "라이더")} · ${fmtAgo(s.priceAt)}</small></span>` : `<span class="pl-price none">가격 정보 없음 — 라이더 제보 가능</span>`;
       return `<div class="place-row" data-place-id="${esc(s.id)}" data-place-key="${esc(s.key)}" data-source="${esc(s.source)}">
         <div class="pl-ico">⛽</div>
-        <div class="pl-main"><b>${esc(s.name)}</b><small>${fmtDistM(s.distKm)} · ${s.source === "opinet" ? "오피넷 실시간(휘발유 B027, 30분 캐시)" : s.source === "osm" ? "위치: OpenStreetMap" : "위치: 라이더 제보"}</small>${priceTxt}</div>
+        <div class="pl-main"><b>${esc(s.name)}</b><small>${fmtDistM(s.distKm)} · ${s.source === "opinet" ? "오피넷 실시간" : s.source === "osm" ? "지도 위치" : "라이더 제보"}</small>${priceTxt}</div>
         <div class="pl-btns">
           <button class="btn btn-primary btn-sm" type="button" data-action="fuel-to-expense" data-key="${esc(s.key)}" data-name="${esc(s.name)}">⛽ 주유비 기록</button>
           <button class="btn btn-ghost btn-sm" type="button" data-action="fuel-report-open" data-key="${esc(s.key)}" data-name="${esc(s.name)}" data-lat="${s.lat}" data-lng="${s.lng}">가격 제보 (+${FUEL_REPORT_MILEAGE}P)</button>
@@ -1616,13 +1687,13 @@ function placeSheetBody() {
     }).join("");
     const opKey = opinetKey();
     const quotaLine = opKey
-      ? `오피넷 실시간 연동 중 · 오늘 호출 ${S.opinet?.calls || 0}/${OPINET_DAILY_LIMIT}콜 · 권역 30분 캐시${S.opinetCacheHit ? " 사용 중" : ""}${avg ? ` · 전국 평균 휘발유 ${fmtInt(avg.price)}원/L (${avg.date || "오피넷"})` : ""}`
-      : "오피넷 API 키 미설정 — 라이더 제보 가격과 OSM 위치로 안내해요. 설정에서 키를 넣으면 즉시 실시간 가격이 연동돼요.";
+      ? `오피넷 실시간${avg ? ` · 전국 평균 ${fmtInt(avg.price)}원/L` : ""}`
+      : "오피넷 API 키 미설정 — 라이더 제보가로 안내해요";
     return `<div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>⛽ 내 주변 주유소 (휘발유)</h3><span class="sub">${S.placeLoading ? "불러오는 중…" : `${list.length}곳`}</span></div>
-      ${S.placeError ? `<div class="notice-strip warn"><span>⚠️</span><div>${esc(S.placeError)}<br>아래 지도 앱에서 실제 주유소와 최신 가격을 확인할 수 있어요.</div></div>` : ""}
-      <div class="place-list">${rows || `<div class="log-empty">${S.placeLoading ? "주유소 위치를 불러오는 중이에요…" : "주변 주유소 정보가 없어요. 아래 지도 앱에서 확인하거나, 직접 본 주유소 가격을 제보해 주세요."}</div>`}</div>
-      <button class="btn btn-ghost btn-block btn-sm" type="button" id="place-refresh" style="margin-top:8px">🔄 실시간 가격 새로고침 (1분 쿨다운)</button>
-      <div class="hint" id="opinet-status" style="margin-top:8px">${esc(quotaLine)}<br>라이더 제보 가격은 제보 시각·제보자 표시 · 제보 +${FUEL_REPORT_MILEAGE}P. 최신 공식 가격은 아래 버튼으로도 확인하세요.</div>
+      ${S.placeError ? `<div class="notice-strip warn"><span>⚠️</span><div>${esc(S.placeError)}</div></div>` : ""}
+      <div class="place-list">${rows || `<div class="log-empty">${S.placeLoading ? "주유소 위치를 불러오는 중이에요…" : "주변 주유소 정보가 없어요."}</div>`}</div>
+      <button class="btn btn-ghost btn-block btn-sm" type="button" id="place-refresh" style="margin-top:8px">🔄 새로고침</button>
+      <div class="hint" id="opinet-status" style="margin-top:8px">${esc(quotaLine)} · 가격 제보 +${FUEL_REPORT_MILEAGE}P</div>
       <div class="btn-row" style="margin-top:8px">
         <a class="btn btn-ghost btn-sm" href="https://www.opinet.co.kr/" target="_blank" rel="noopener">오피넷 최신가</a>
         <a class="btn btn-ghost btn-sm" href="${mapSearchLink("주유소", a.lat, a.lng)}" target="_blank" rel="noopener">카카오맵 주유소</a>
@@ -1650,19 +1721,19 @@ function placeSheetBody() {
     </div>`;
   }).join("");
   const intro = official
-    ? `쿠루 공식 공개 목록 <b>${KOOROO_META.total}곳</b>(G.Station ${KOOROO_META.g} · O.Station ${KOOROO_META.o}) 중 <b>${sp.id === "gstation" ? "G.Station" : "O.Station"}</b> 내 주변 ${list.filter((x) => x.source === "kooroo").length}곳을 표시해요. G.Station과 O.Station은 <b>호환되지 않아요</b>. (${esc(KOOROO_META.source)} · ${KOOROO_META.fetchedAt} 수집)`
-    : `${esc(sp.name)} 공개 위치 목록이 없어 <b>라이더 제보 스테이션</b>(${list.length}곳)만 표시해요. 공식 앱/지도로 위치를 확인하고, 현장에서 본 스테이션을 제보해 주세요.`;
+    ? `쿠루 공식 목록 <b>${KOOROO_META.total}곳</b> 중 내 주변 ${list.filter((x) => x.source === "kooroo").length}곳 · G.Station과 O.Station은 호환되지 않아요`
+    : `${esc(sp.name)} · 라이더 제보 ${list.length}곳`;
   return `<div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>⚡ ${esc(sp.name)} <small style="color:var(--muted)">${esc(sp.spec)}</small></h3><span class="sub">${esc(sp.note)}</span></div>
       <div class="hint" style="margin-bottom:8px"><b>${esc(sp.brands)}</b><br>${intro}</div>
-      <div class="place-list">${rows || `<div class="log-empty">${esc(sp.name)} 스테이션이 주변에 없어요. 이용 중인 스테이션을 제보해 주세요 (+${BSS_REPORT_MILEAGE}P).</div>`}</div>
-      ${list.length > shown.length ? `<div class="hint" style="margin-top:6px">가까운 ${shown.length}곳 표시 중 · 주변 ${list.length}곳 (지도 핀은 4km 이내 최대 25곳)</div>` : ""}
+      <div class="place-list">${rows || `<div class="log-empty">주변에 ${esc(sp.name)} 스테이션이 없어요.</div>`}</div>
+      ${list.length > shown.length ? `<div class="hint" style="margin-top:6px">가까운 ${shown.length}곳 · 주변 ${list.length}곳</div>` : ""}
       <button class="btn btn-primary btn-block" type="button" id="bss-report-open" style="margin-top:8px">🔋 현재 위치 스테이션 제보 (+${BSS_REPORT_MILEAGE}P)</button>
       <div class="btn-row" style="margin-top:8px">
-        ${sp.appUrl ? `<a class="btn btn-ghost btn-sm" href="${sp.appUrl}" target="_blank" rel="noopener">${esc(sp.name.split(" ")[0])} 공식 앱/사이트</a>` : ""}
-        <a class="btn btn-ghost btn-sm" href="${mapSearchLink(sp.mapQuery, a.lat, a.lng)}" target="_blank" rel="noopener">카카오맵 ${esc(sp.mapQuery)}</a>
+        ${sp.appUrl ? `<a class="btn btn-ghost btn-sm" href="${sp.appUrl}" target="_blank" rel="noopener">공식 앱·사이트</a>` : ""}
+        <a class="btn btn-ghost btn-sm" href="${mapSearchLink(sp.mapQuery, a.lat, a.lng)}" target="_blank" rel="noopener">카카오맵</a>
         <a class="btn btn-ghost btn-sm" href="${naverSearchLink(sp.mapQuery, a.lat, a.lng)}" target="_blank" rel="noopener">네이버지도로 찾기</a>
       </div>
-      <div class="hint" style="margin-top:8px">실시간 잔여 배터리 수량은 공식 앱에서 확인하고, 현장 상태(🔋 완충 여유 / ⚠️ 배터리 부족)를 제보하면 같은 방 라이더에게 즉시 공유돼요. 앱은 <b>가짜 위치·가짜 잔량을 만들지 않아요</b>.</div>
+      <div class="hint" style="margin-top:8px">현장 상태(🔋 완충 여유 / ⚠️ 배터리 부족)를 제보해 공유해요. <b>가짜 위치·가짜 잔량을 만들지 않아요</b></div>
     </div>`;
 }
 function renderPlaceSheet() {
@@ -1681,7 +1752,7 @@ function bindPlaceSheet(host) {
 function openFuelReportSheet(key, name, lat, lng) {
   openSheet({
     title: "⛽ 휘발유 가격 제보",
-    desc: `${esc(name || "현재 위치 주유소")}의 <b>보통휘발유(원/L)</b> 가격을 알려주세요. 제보 시각과 제보자가 함께 표시되고 <b>+${FUEL_REPORT_MILEAGE}P</b>가 적립돼요.`,
+    desc: "",
     body: `<div class="field"><label for="fuel-name">주유소 이름</label><input type="text" id="fuel-name" maxlength="40" value="${esc(name || "")}" placeholder="예: 오금 SK주유소"></div>
       <div class="field"><label for="fuel-price">휘발유 가격 (원/L) <span class="req">*</span></label><input type="number" id="fuel-price" inputmode="numeric" placeholder="1680" min="500" max="5000"></div>
       <button class="btn btn-primary btn-lg btn-block" type="button" id="fuel-save">가격 제보 (+${FUEL_REPORT_MILEAGE}P)</button>`,
@@ -1700,7 +1771,7 @@ function openBssReportSheet() {
   const sp = currentBssSpec();
   openSheet({
     title: `🔋 ${sp.name} 스테이션 제보`,
-    desc: `현재 GPS 위치에 있는 <b>${esc(sp.name)} (${esc(sp.spec)})</b> 스테이션을 같은 방 라이더와 공유해요. 제보 <b>+${BSS_REPORT_MILEAGE}P</b>.`,
+    desc: "",
     body: `<div class="field"><label for="bss-name">스테이션 이름 <span class="req">*</span></label><input type="text" id="bss-name" maxlength="40" placeholder="예: 오금역 2번 출구 교환소"></div>
       <div class="field"><label for="bss-note">메모 (선택)</label><input type="text" id="bss-note" maxlength="60" placeholder="예: 24시 · 배터리 100% 충전 많음"></div>
       <button class="btn btn-primary btn-lg btn-block" type="button" id="bss-save">스테이션 제보 (+${BSS_REPORT_MILEAGE}P)</button>`,
@@ -1782,12 +1853,12 @@ function openHazardSheet(initialKind = "elevator") {
   const rows = list.map((h) => { const m = hazardMeta(h.kind); return `<div class="trap-row" data-hazard-id="${esc(h.id)}"><div class="tr-main"><b>${m.emoji} ${esc(m.label)}${h.note ? " · " + esc(h.note) : ""}</b><small>${esc(h.name || "라이더")} · ${fmtAgo(h.at)} · ${Math.max(1, Math.ceil(((h.expiresAt || now) - now) / 60000))}분 남음 · 4시간 자동 소멸</small></div></div>`; }).join("");
   openSheet({
     title: "🚧 당일 현장 돌발 제보",
-    desc: "엘베 점검·도로 통제·주정차 단속처럼 <b>오늘 바로 쓸모 있는 현장 정보</b>를 1초 만에 제보해요. 4시간이 지나면 자동으로 사라지고, 같은 방 라이더에게 실시간 공유돼요.",
+    desc: "오늘 현장 상황을 바로 공유해요.",
     body: `<div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>🚧 지금 위치에 돌발 제보</h3><span class="sub">+${HAZARD_REPORT_MILEAGE}P</span></div>
       <div class="chip-wrap" id="hazard-kind-chips">${HAZARD_KINDS.map((k) => `<button class="chip sm ${S.hazardKind === k.value ? "on" : ""}" type="button" data-hazard-kind="${k.value}">${k.emoji} ${esc(k.label)}</button>`).join("")}</div>
       <div class="field" style="margin-top:8px"><label for="hazard-note">한 줄 설명 (선택)</label><input type="text" id="hazard-note" maxlength="60" placeholder="예: 3단지 2호기 엘베 점검 중 · 지하주차장 입구 통제"></div>
       <button class="btn btn-primary btn-lg btn-block" type="button" id="hazard-report-now">🚧 돌발 제보하기 (+${HAZARD_REPORT_MILEAGE}P)</button>
-      <div class="hint" style="margin-top:6px">제보는 4시간(TTL) 뒤 자동 소멸돼요. 같은 방 라이더에게 즉시 공유됩니다.</div></div>
+      <div class="hint" style="margin-top:6px">4시간 뒤 자동 삭제돼요.</div></div>
       <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>진행 중인 현장 정보</h3><span class="sub">${list.length}건 · 4시간 자동 소멸</span></div>
         <div id="hazard-active-list">${rows || '<div class="log-empty">오늘 올라온 돌발 정보가 없어요. 첫 제보를 남겨주세요.</div>'}</div></div>`,
     onMount(el, close) {
@@ -1964,17 +2035,17 @@ function openBikeSheet() {
   const certHTML = certified.length ? `<div class="card tight flat" id="bike-certified-card"><div class="card-head" style="margin-bottom:6px"><h3>🏅 대표 정찰가 (더블체크 인증)</h3><span class="sub">가장 많은 라이더가 동의한 가격</span></div>${certified.map((x) => { const it = BIKE_ITEM_MAP[x.item]; return `<div class="cert-row"><b>${esc(x.centerName)}</b> · ${it.emoji} ${esc(it.label)}${x.oil ? `(${esc(x.oil)})` : ""} <span class="cert-price">${fmtWon(x.price)}</span> <span class="cert-badge">정찰가 인증 ${x.agree}명</span>${x.listPrice ? ` <small>기준 정가 ${fmtWon(x.listPrice)}</small>` : ""}${x.disagree ? ` <small class="cert-warn">가격 다름 ${x.disagree}</small>` : ""}</div>`; }).join("")}</div>` : "";
   openSheet({
     title: "🔧 오토바이 전문 수리점 · 출장 펑크",
-    desc: "이륜차 전문 정비소 <b>서울 5개구 68곳</b>(공공데이터 상가정보) + 라이더 제보 센터를 거리순으로 보여줘요. 출장 펑크·견인·방전이면 <b>친구 라이더에게 내 GPS로 지원 요청</b>을 한 번에 보내세요.",
+    desc: "내 주변 정비 센터를 거리순으로 보여드려요.",
     body: `<div id="bike-host">${certHTML}</div><div class="card tight flat" id="bike-partner-slot">${partnerHTML}</div>
       <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>🆘 지금 펑크·방전·견인 지원 요청</h3><span class="sub">내 GPS 전송</span></div>
         <div class="chip-wrap" id="bike-help-chips">${["펑크", "방전", "시동 불가", "견인 요청"].map((x) => `<button class="chip sm" type="button" data-bike-help="${x}">🆘 ${x}</button>`).join("")}</div>
-        <div class="hint" style="margin-top:6px">누르면 같은 방 라이더에게 내 위치(GPS)와 함께 즉시 지원 요청이 전송돼요.</div></div>
+        <div class="hint" style="margin-top:6px">내 위치와 함께 지원 요청을 보내요.</div></div>
       <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>💰 정비 공임 시세 비교 (엔진오일·타이어·브레이크·구동계)</h3><span class="sub">라이더 공임비 제보 집계</span></div>
         ${bikePriceTableHTML(null)}
-        <div class="hint" style="margin-top:6px">평균 시세는 라이더가 실제 지출한 <b>공임비 제보</b>에서 자동 집계해요. 지어낸 시세는 표시하지 않아요.</div></div>
+        <div class="hint" style="margin-top:6px">라이더 공임비 제보로 집계해요.</div></div>
       <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>🔧 내 주변 이륜차 전문 수리점</h3><span class="sub">${list.length}곳 · ${esc(BIKE_CENTERS_META.source)}</span></div>
         <div class="place-list">${rows}</div>
-        ${list.length > shown.length ? `<div class="hint" style="margin-top:6px">가까운 ${shown.length}곳 표시 중 · 주변 ${list.length}곳 (지도 핀: 🔧 은 지도에서도 표시돼요)</div>` : ""}</div>
+        ${list.length > shown.length ? `<div class="hint" style="margin-top:6px">가까운 ${shown.length}곳 · 주변 ${list.length}곳</div>` : ""}</div>
       <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>⭐ 라이더 실후기 · 공임비 인증 피드</h3><span class="sub">실시간 공유</span></div>
         <div class="bike-review-feed">${feed}</div></div>`,
     onMount(el, close) {
@@ -1986,13 +2057,13 @@ function openBikeSheet() {
 function openBikeReviewSheet(centerId, centerName, item = "") {
   openSheet({
     title: `⭐ ${centerName} 후기·공임비 제보`,
-    desc: "실제로 받은 <b>공임비 금액</b>과 한줄 후기를 남겨주세요. 같은 방 라이더와 실시간 공유되고 <b>+5P</b>가 적립돼요.",
+    desc: "",
     body: `<div class="field"><label>별점</label><div class="chip-wrap" id="br-stars">${[5, 4, 3, 2, 1].map((n) => `<button class="chip sm ${n === 5 ? "on" : ""}" type="button" data-br-star="${n}">${"★".repeat(n)} ${n}</button>`).join("")}</div></div>
       <div class="field-row"><div class="field"><label for="br-item">정비 항목</label><select id="br-item"><option value="">선택 안 함</option>${BIKE_PRICE_ITEMS.map((it) => `<option value="${it.key}" ${it.key === item ? "selected" : ""}>${it.emoji} ${esc(it.label)}</option>`).join("")}</select></div>
       <div class="field"><label for="br-oil">엔진오일 종류 (오일 교환 시)</label><input type="text" id="br-oil" list="oil-brands" maxlength="30" placeholder="예: 모툴 스쿠터 LE 5W40"><datalist id="oil-brands"><option value="모툴 스쿠터 LE 5W40"></option><option value="쉘 어드밴스 4T"></option><option value="야마루브 4T"></option><option value="지크 M9"></option><option value="카스트롤 파워1"></option></datalist></div></div>
       <div class="field-row"><div class="field"><label for="br-listprice">기준 정가(원)</label><input type="number" id="br-listprice" inputmode="numeric" min="0" placeholder="예: 40000"></div>
       <div class="field"><label for="br-price">라이더 제보 체감가(원)</label><input type="number" id="br-price" inputmode="numeric" min="0" placeholder="예: 35000"></div></div>
-      <div class="hint" style="margin-bottom:6px">구두 할인·서비스가 있으면 <b>기준 정가</b>와 <b>실제 낸 체감가</b>를 나눠 적어주세요. 가장 많은 라이더가 👍 더블체크한 가격이 그 센터의 <b>대표 정찰가</b>로 올라가요.</div>
+      <div class="hint" style="margin-bottom:6px">기준 정가와 실제 낸 가격을 함께 적어주세요. 라이더가 👍 더블체크한 가격이 그 센터의 <b>대표 정찰가</b>로 올라가요.</div>
       <div class="field"><label for="br-text">한줄 후기 <span class="req">*</span></label><input type="text" id="br-text" maxlength="120" placeholder="예: 엔진오일 3.5만 · 친절하고 추가비 없음"></div>
       <button class="btn btn-primary btn-lg btn-block" type="button" id="br-save">후기·공임비 제보 (+${BIKE_REVIEW_MILEAGE}P)</button>`,
     onMount(el, close) {
@@ -2008,8 +2079,8 @@ function openBikeReviewSheet(centerId, centerName, item = "") {
 function openPartnerInquirySheet() {
   openSheet({
     title: "📣 정비 센터 입점·광고 문의 (맥시멈 라이더 제휴)",
-    desc: "맥시멈 라이더 지도·목록 상단의 <b>[제휴 추천 센터]</b> 슬롯과 라이더 쿠폰·이벤트 입점을 문의하는 자리예요. 접수 내용은 기기에 저장되고, 제휴 담당(맥시멈 모빌리티)이 확인합니다.",
-    body: `<div class="card tight flat" style="margin-bottom:10px"><div class="hint">· 제휴 추천 센터 상단 노출 · 라이더 쿠폰/정비 이벤트 · 공임비 시세 비교표 상단 배지</div></div>
+    desc: "제휴 입점·광고 문의를 접수해요.",
+    body: `<div class="card tight flat" style="margin-bottom:10px"><div class="hint">제휴 추천 센터 노출 · 라이더 쿠폰 · 이벤트</div></div>
       <div class="field"><label for="pi-name">정비 센터 이름 <span class="req">*</span></label><input type="text" id="pi-name" maxlength="40" placeholder="예: OO모터스 송파점"></div>
       <div class="field-row"><div class="field"><label for="pi-phone">연락처</label><input type="text" id="pi-phone" maxlength="20" placeholder="02-000-0000"></div>
       <div class="field"><label for="pi-area">지역</label><input type="text" id="pi-area" maxlength="20" placeholder="예: 서울 송파구" value="${esc(S.room?.name || "")}"></div></div>
@@ -2071,7 +2142,7 @@ function openReceiptBoxSheet(ym = null) {
   const catChips = RECEIPT_CATS.map((c) => `<span class="ps-chip">${c} <b>${fmtInt(sum.byCat[c] || 0)}원</b></span>`).join("");
   openSheet({
     title: "🧾 주유·정비 영수증 경비함 (종소세 증빙)",
-    desc: "주유·오일·타이어·수리 영수증 <b>사진 + 금액</b>을 찍어 올리면 월별 경비 합계로 자동 누적·분류돼요. 5월 종합소득세 신고 때 그대로 꺼내 CSV·증빙 요약으로 내보내세요.",
+    desc: "",
     body: `<div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>${cur.replace("-", "년 ")}월 경비 요약</h3><span class="sub">${sum.count}건 · 총 ${fmtWon(sum.total)}</span></div>
         <div class="ps-chips">${catChips}</div>
         <div class="btn-row" style="margin-top:8px"><button class="btn btn-ghost btn-sm" type="button" id="rc-export-csv">📤 이번 달 CSV</button><button class="btn btn-ghost btn-sm" type="button" id="rc-export-summary">📄 증빙 요약 내보내기</button></div></div>
@@ -2166,13 +2237,13 @@ function openLoungeSheet(topicId = null) {
   selectLoungeTopic(t);
   openSheet({
     title: "🌐 전국·지역 라이더 라운지 (익명)",
-    desc: "콜 대기·휴식 중에 전국과 지역 라이더들이 가볍게 소통하는 <b>익명 오픈 채팅</b>이에요. 공용 Nostr 릴레이로 서버비 0원, 방 코드 암호화 없는 공개 채널입니다.",
+    desc: "",
     body: `<div class="chip-wrap" id="lounge-topics">${LOUNGE_TOPICS.map((x) => `<button class="chip sm ${x.id === t ? "on" : ""}" type="button" data-lounge-topic="${x.id}">${esc(x.label)}</button>`).join("")}</div>
-      <div class="field" style="margin-top:8px"><label for="lounge-nick">익명 닉네임 (랜덤 · 수정 가능)</label><div class="field-row" style="align-items:center"><input type="text" id="lounge-nick" maxlength="16" value="${esc(loungeNickname())}"><button class="btn btn-ghost btn-sm" type="button" id="lounge-nick-save" style="flex:0 0 auto">저장</button></div></div>
+      <div class="field" style="margin-top:8px"><label for="lounge-nick">익명 닉네임</label><div class="field-row" style="align-items:center"><input type="text" id="lounge-nick" maxlength="16" value="${esc(loungeNickname())}"><button class="btn btn-ghost btn-sm" type="button" id="lounge-nick-save" style="flex:0 0 auto">저장</button></div></div>
       <div class="lounge-status" id="lounge-status"></div>
       <div class="lounge-list" id="lounge-list"></div>
       <div class="lounge-compose"><input type="text" id="lounge-input" maxlength="300" placeholder="익명으로 한마디 남겨보세요"><button class="btn btn-primary btn-sm" type="button" id="lounge-send">전송</button></div>
-      <div class="hint" style="margin-top:6px">불편한 메시지는 <b>차단/신고</b>로 이 기기에서 바로 숨길 수 있어요. 개인정보·연락처는 올리지 마세요.</div>`,
+      <div class="hint" style="margin-top:6px">차단·신고는 이 기기에서 바로 숨겨요. 개인정보는 올리지 마세요.</div>`,
     onMount(el, close) {
       S.loungeTopic = t;
       el.querySelectorAll("[data-lounge-topic]").forEach((b) => b.addEventListener("click", () => { selectLoungeTopic(b.dataset.loungeTopic); el.querySelectorAll("[data-lounge-topic]").forEach((x) => x.classList.toggle("on", x === b)); renderLoungePanel(); }));
@@ -2182,7 +2253,7 @@ function openLoungeSheet(topicId = null) {
         inp.value = "";
         const tk = LOUNGE_TOPIC_MAP[S.loungeTopic] || LOUNGE_TOPICS[0];
         const sent = await c.send(text, { nick: el.querySelector("#lounge-nick").value.trim() || loungeNickname(), region: tk.region, topic: tk.tag });
-        if (!sent) toast("릴레이 연결 중이에요 — 잠시 후 다시 보내보세요", "err");
+        if (!sent) toast("연결 중이에요 — 잠시 후 다시 시도해 주세요", "err");
       };
       el.querySelector("#lounge-send").addEventListener("click", send);
       el.querySelector("#lounge-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); send(); } });
@@ -2347,7 +2418,7 @@ function openGeofenceList() {
   const recent = S.alerts.slice(0, 6);
   openSheet({
     title: "관심 장소 도착·출발 알림",
-    desc: "핀을 잡고 반경을 정하면, 같은 방 친구가 운행 중 그 반경에 <b style='color:var(--text)'>들어오거나 나갈 때</b> 알림을 받아요.",
+    desc: "",
     body: `
       <div class="geo-list">
         ${list.length ? list.map((f) => `
@@ -2390,7 +2461,7 @@ function openGeofenceForm(existing = null) {
   const quick = [10, 50, 100, 300, 500, 1000];
   openSheet({
     title: existing ? "관심 장소 수정" : "관심 장소 추가",
-    desc: "지도를 눌러 위치를 정하고, 반경을 고르세요. 친구가 운행 중 이 반경에 들어오면 도착, 나가면 출발 알림이 와요.",
+    desc: "",
     body: `
       <div class="field">
         <label for="gf-name">장소 이름 <span class="req">*</span></label>
@@ -2404,11 +2475,11 @@ function openGeofenceForm(existing = null) {
           <span class="geo-radius-val" id="gf-radius-val">${radius}m</span>
         </div>
         <div class="geo-acc-note" id="gf-acc-note"></div>
-        <div class="hint">10m 단위로 조절할 수 있고, 기본값은 <b>10m</b>예요.</div>
+        <div class="hint">10m 단위로 조절할 수 있어요.</div>
       </div>
       <label class="check-row">
         <input type="checkbox" id="gf-alert" ${existing?.alert === false ? "" : "checked"}>
-        <span class="cr-txt">도착·출발 <b>알림 받기</b><small>운행 중인 같은 방 친구가 반경에 들어오거나 나갈 때 알림 배너·소리·진동</small></span>
+        <span class="cr-txt">도착·출발 알림</span>
       </label>
       <div class="field">
         <label>위치 (지도를 눌러 이동) <span class="req">*</span></label>
@@ -2472,6 +2543,7 @@ function openGeofenceForm(existing = null) {
 /* ════════════════════════ 화면 전환 / 헤더 ════════════════════════ */
 function switchScreen(name) {
   if (!["map", "chat", "restroom", "drive", "hub"].includes(name)) name = "map";
+  if (name !== "map" && S.mapToolsOpen) setMapTools(false);
   S.screen = name;
   $$(".screen").forEach((el) => el.classList.toggle("active", el.id === `screen-${name}`));
   $$(".tab-btn").forEach((el) => el.classList.toggle("on", el.dataset.screen === name));
@@ -2509,9 +2581,9 @@ function renderHeader() {
   if (tog) {
     tog.classList.toggle("on", on);
     tog.setAttribute("aria-pressed", on ? "true" : "false");
-    $("#drive-label").textContent = on ? "운행 중 · 위치 공유 중" : "오프라인 · 운행 종료";
+    $("#drive-label").textContent = on ? "운행 중" : "오프라인";
     $("#drive-sub").textContent = on
-      ? (S.room ? `${S.room.name} 공유 중 · 종료는 1.5초 꾹 누르기` : "종료는 1.5초 꾹 누르기 (오터치 방지)")
+      ? (S.room ? `${S.room.name} 공유 중 · 종료는 1.5초 꾹 누르기` : "종료는 1.5초 꾹 누르기")
       : "‘운행 시작’을 누르면 친구에게 위치가 자동 공유돼요";
   }
   const chip = $("#relay-chip");
@@ -2519,11 +2591,14 @@ function renderHeader() {
   if (chip && txt) {
     if (S.mode === "relay") {
       const open = S.backend?.status?.open || 0;
+      chip.classList.remove("hidden");
       chip.classList.toggle("on", open > 0);
-      txt.textContent = open > 0 ? `실시간 연결 · ${open}` : "연결 중";
+      txt.textContent = open > 0 ? `연결 ${open}` : "연결 중";
+      chip.title = open > 0 ? `실시간 연결 중 · ${open}` : "실시간 연결 중";
     } else {
-      chip.classList.toggle("on", true);
-      txt.textContent = "데모 모드";
+      // 데모/오프라인 모드 표기는 메인 UI에 노출하지 않는다
+      chip.classList.add("hidden");
+      txt.textContent = "";
     }
   }
   const themeBtn = $("#btn-theme");
@@ -2542,7 +2617,48 @@ function renderMapFabs() {
   if (v) v.classList.toggle("live", !!(S.backend?.voice && S.backend.voice.in));
   const r = $("#fab-rest");
   if (r) r.classList.toggle("live", !!S.mapRestNear);
+  const more = $("#fab-more");
+  if (more) {
+    more.classList.toggle("open", !!S.mapToolsOpen);
+    more.setAttribute("aria-expanded", S.mapToolsOpen ? "true" : "false");
+  }
   updateMapFitUi();
+  updateMapToolLabels();
+}
+
+/* v4.0.2: 지도 ＋ 버튼 → 제보·도구 패널 (평상시 숨김) */
+function setMapTools(open) {
+  S.mapToolsOpen = !!open;
+  const t = $("#map-tools");
+  if (t) t.classList.toggle("hidden", !S.mapToolsOpen);
+  const more = $("#fab-more");
+  if (more) {
+    more.classList.toggle("open", S.mapToolsOpen);
+    more.setAttribute("aria-expanded", S.mapToolsOpen ? "true" : "false");
+  }
+  if (S.mapToolsOpen) updateMapToolLabels();
+}
+function toggleMapTools() { setMapTools(!S.mapToolsOpen); }
+/* 도구 패널 버튼 라벨·상태를 지도 상태와 동기화 */
+function updateMapToolLabels() {
+  const setLbl = (id, txt) => { const el = $(id); if (!el) return; const l = el.querySelector(".qt-lbl"); if (l) l.textContent = txt; else el.textContent = txt; };
+  const now = Date.now();
+  const trapN = activeTraps(now).length;
+  setLbl("#map-trap-chip", trapN ? `🚨 단속 ${trapN}곳 · ${fmtInt(S.mileage.points)}P` : `🚨 단속 제보 · ${fmtInt(S.mileage.points)}P`);
+  const hzN = activeHazards(now).length;
+  setLbl("#map-hazard-chip", hzN ? `🚧 돌발 ${hzN}건` : "🚧 돌발 제보");
+  setLbl("#map-near-rest-chip", S.mapRestNear ? `🚻 ${radiusLabel(restRadiusKey())} · ${restRadiusSummary().count}곳 표시 중` : "🚻 내 주변 화장실 보기");
+  const ev = vehicleType() === "ev";
+  setLbl("#map-place-chip", `${vehicleLabel()} ${ev ? "배터리 스테이션" : "주유소"} ${S.placeFilter === (ev ? "bss" : "fuel") ? "표시 중" : "보기"}`);
+  setLbl("#map-overlay-chip", `🪟 플로팅 위젯 ${S.settings.overlayOn ? "ON" : "OFF"}`);
+  setLbl("#fab-cam", `📷 단속카메라 ${S.settings.showCameras ? "ON" : "OFF"}`);
+  const voiceOn = !!(S.backend?.voice && S.backend.voice.in);
+  setLbl("#fab-voice", voiceOn ? "🎙️ 음성 무전 ON" : "🎙️ 음성 무전");
+  const v = $("#fab-voice"); if (v) v.classList.toggle("live", voiceOn);
+  const c = $("#fab-cam"); if (c) c.classList.toggle("on", !!S.settings.showCameras);
+  const r = $("#map-near-rest-chip"); if (r) r.classList.toggle("on", !!S.mapRestNear);
+  const o = $("#map-overlay-chip"); if (o) o.classList.toggle("on", !!S.settings.overlayOn);
+  const p = $("#map-place-chip"); if (p) p.classList.toggle("on", !!(S.placeFilter && S.placeFilter !== "off"));
 }
 function updateUnreadBadge() {
   const el = $("#chat-unread");
@@ -2558,7 +2674,7 @@ function openCreateRoom() {
   let rtype = "group";
   openSheet({
     title: "방 만들기",
-    desc: "같은 방 라이더끼리 실시간 위치·채팅·무전·핀을 함께 써요. 만들면 6자리 초대 코드가 생겨요.",
+    desc: "",
     body: `
       <div class="seg" id="cr-type">
         <button type="button" class="on" data-rtype="group">👥 단체방</button>
@@ -2598,7 +2714,7 @@ function openCreateRoom() {
 function openJoinRoom(prefill = "") {
   openSheet({
     title: "초대 코드로 참가",
-    desc: "친구에게 받은 6자리 방 코드를 입력하세요.",
+    desc: "",
     body: `
       <div class="field">
         <label for="jr-code">방 코드 <span class="req">*</span></label>
@@ -2648,7 +2764,7 @@ function openInviteSheet() {
   const isDirect = S.room.type === "direct";
   openSheet({
     title: isDirect ? "1:1 방 초대" : "친구 초대하기",
-    desc: isDirect ? "1:1 방은 친구 1명에게만 코드를 보내세요." : "방 코드나 링크를 같은 방 라이더에게 보내세요. 링크를 누르면 바로 이 방으로 들어와요.",
+    desc: "",
     body: `
       <div class="code-box"><span class="code" id="inv-code">${esc(S.room.code)}</span></div>
       <div class="invite-link-box" id="inv-link">${esc(link)}</div>
@@ -2657,7 +2773,7 @@ function openInviteSheet() {
         <button class="btn btn-ghost" type="button" id="inv-copy-link">링크 복사</button>
         ${navigator.share ? `<button class="btn btn-ghost" type="button" id="inv-share">공유</button>` : ""}
       </div>
-      <p class="form-note">이 코드를 아는 사람은 누구나 이 방의 위치·채팅을 볼 수 있어요. 모르는 사람에게는 보내지 마세요. 메시지는 방 코드로 암호화돼 전송됩니다.</p>`,
+      <p class="form-note">이 코드를 아는 라이더만 위치·채팅을 볼 수 있어요.</p>`,
     onMount(el) {
       el.querySelector("#inv-copy-code").addEventListener("click", async () => {
         const ok = await copyText(S.room.code);
@@ -2679,7 +2795,7 @@ function openRoomList() {
   const rooms = S.mode === "relay" && S.backend.constructor.loadRooms ? S.backend.constructor.loadRooms() : [];
   openSheet({
     title: "내 방 목록",
-    desc: "최근에 만들거나 참가한 방이에요. 눌러서 바로 전환할 수 있어요.",
+    desc: "",
     body: `
       <div class="room-list">
         ${rooms.length ? rooms.map((r) => `
@@ -2792,27 +2908,18 @@ function renderMapOverlays() {
     const online = members.filter((m) => m.online !== undefined ? m.online : now - (m.updatedAt || 0) < 16000).length;
     const tt = ledgerTotalsFor(S.today.date);
     const mo = S.motion || { emoji: "⚫", label: "오프라인", speed: 0 };
-    top.innerHTML = `
-      <div class="map-room-bar">
-        <div class="rr-main">
-          <div class="rr-name">${S.room.type === "direct" ? "💬" : "👥"} ${esc(S.room.name)}</div>
-          <div class="rr-sub">코드 <b>${esc(S.room.code)}</b> · 온라인 ${online}명${S.room.type === "direct" ? " · 1:1 방" : ""}</div>
-        </div>
-        <button class="btn btn-primary" type="button" data-action="open-invite">초대</button>
-        <button class="btn btn-ghost" type="button" data-action="open-room-menu" aria-label="방 메뉴">⋯</button>
-      </div>
-      <div class="map-chips">
-        <span class="map-share-chip ${S.driving ? "on" : ""}">${S.driving ? (S.myPos ? `● ${mo.emoji} ${esc(mo.label)} · ${mo.speed}km/h` : "● 운행 중 · 위치 찾는 중…") : "○ 운행 종료 · 위치 공유 꺼짐"}</span>
+    const topHtml = `
+      <div class="map-slim">
+        <button class="ms-room" type="button" data-action="open-room-menu" aria-label="방 메뉴 · 초대">
+          <span class="ms-room-name">${S.room.type === "direct" ? "💬" : "👥"} ${esc(S.room.name)}</span>
+          <span class="ms-room-code">${esc(S.room.code)}</span>
+        </button>
+        <span class="ms-biz">📅 영업일 ${bizDayShort(S.today.date).split(" ")[0]} · ${tt.deliveries.length}건 ${fmtInt(tt.income)}원</span>
         <button class="mchip fit-chip ${mapView.autoFit ? "on" : "manual"}" type="button" data-action="fit-all" id="map-fit-chip" title="노출 중인 라이더 전체가 화면에 들어오도록 자동 비율 맞춤">${mapView.autoFit ? "🎯 자동 맞춤 ON" : "🎯 전체 맞춤으로 복귀"}</button>
-        <span class="mchip">📅 영업일 ${bizDayShort(S.today.date)}</span>
-        <span class="mchip">💰 ${tt.deliveries.length}건 · ${fmtInt(tt.income)}원</span>
-        <button class="mchip trap-chip ${activeTraps(now).length ? "on" : ""}" type="button" data-action="open-trap" id="map-trap-chip">🚨 단속 제보 ${activeTraps(now).length ? `${activeTraps(now).length}곳` : "하기"} · ${fmtInt(S.mileage.points)}P</button>
-        <button class="mchip hazard-chip ${activeHazards(now).length ? "on" : ""}" type="button" data-action="open-hazard" id="map-hazard-chip">🚧 돌발 ${activeHazards(now).length ? `${activeHazards(now).length}건` : "제보"}</button>
-        <button class="mchip overlay-chip ${S.settings.overlayOn ? "on" : ""}" type="button" data-action="toggle-overlay" id="map-overlay-chip">🪟 플로팅 ${S.settings.overlayOn ? "ON" : "OFF"}</button>
-        <button class="mchip near-rest-chip ${S.mapRestNear ? "on" : ""}" type="button" data-action="toggle-map-near" id="map-near-rest-chip">🚻 ${S.mapRestNear ? `내 주변 ${radiusLabel(restRadiusKey())} · ${restRadiusSummary().count}곳 표시 중` : "내 주변 화장실 보기"}</button>
-        <button class="mchip place-chip ${S.placeFilter === "fuel" ? "on" : ""}" type="button" data-action="toggle-map-places" id="map-place-chip">${vehicleLabel()} ${S.settings.vehicleType === "ev" ? "배터리 스테이션" : "주유소"} ${S.placeFilter === (S.settings.vehicleType === "ev" ? "bss" : "fuel") ? "표시 중" : "보기"}</button>
       </div>`;
+    if (top.dataset.sig !== topHtml) { top.innerHTML = topHtml; top.dataset.sig = topHtml; }
     bottom.innerHTML = `<div class="map-members">${members.map(memberCardHTML).join("")}</div>`;
+    updateMapToolLabels();
   }
 
   const msgs = S.backend?.messages || [];
@@ -2845,19 +2952,22 @@ function memberCardHTML(m) {
   const online = m.online !== undefined ? m.online : Date.now() - (m.updatedAt || 0) < 16000;
   const st = m.stats || {};
   const color = m.me ? "#E5B935" : (m.color || colorFor(m.name || m.id));
-  const mo = motionOfMember({ ...m, online });
+  // v4.0.2: 내 카드는 방금 바뀐 내 상태(S.motion)를 즉시 반영
+  const mo = m.me && S.motion
+    ? motionOfMember({ ...m, online, motion: { mode: S.motion.mode, label: S.motion.label, emoji: S.motion.emoji }, speed: S.motion.speed })
+    : motionOfMember({ ...m, online });
   let meta;
   if (m.voice && m.voice.in) meta = m.voice.muted ? "🎙 음성방 (음소거)" : "🔊 음성방에서 말하는 중";
-  else if (m.me && S.driving) meta = `${mo.text} · 안전 ${st.score ?? 100}점`;
-  else if (m.driving || m.tripActive) meta = `${mo.text} · 안전 ${st.score ?? 100}점`;
-  else if (!m.driving || m.lat == null) meta = m.me ? (online ? "운행 종료 · 위치 공유 꺼짐" : "오프라인") : (online ? "운행 종료" : "오프라인");
+  else if (m.me) meta = S.driving ? mo.text : "오프라인 · 위치 공유 꺼짐";
+  else if (m.driving || m.tripActive) meta = mo.text;
+  else if (!m.driving || m.lat == null) meta = online ? "운행 종료" : "오프라인";
   else if (online && m.lat != null) meta = `${mo.text}${(st.distanceKm || 0) > 0 ? " · " + fmtKm(st.distanceKm) + "km" : ""}`;
   else if (online) meta = "대기 중";
   else meta = "오프라인";
   return `
     <div class="map-member-card ${online ? "" : "offline"}" data-member-id="${esc(m.id)}" data-action="focus-member" data-lat="${m.lat ?? ""}" data-lng="${m.lng ?? ""}">
-      <span class="avatar" style="width:34px;height:34px;font-size:13px;background:${color}">${esc(initialOf(m.name))}</span>
-      <div style="min-width:0">
+      <span class="avatar" style="background:${color}">${esc(initialOf(m.name))}</span>
+      <div class="mc-col">
         <div class="mc-name">${esc(m.name)}${m.me ? ' <span style="color:var(--orange-2)">(나)</span>' : ""}</div>
         <div class="mc-meta">${esc(meta)}</div>
       </div>
@@ -2901,7 +3011,7 @@ function renderChat() {
   compose.classList.remove("hidden");
   ptt.classList.remove("hidden");
   if (!S.hasChat) {
-    list.innerHTML = `<div class="msg-sys">오프라인 데모 모드에서는 채팅이 로컬로만 표시돼요</div>`;
+    list.innerHTML = `<div class="msg-sys">실시간 연결을 준비 중이에요</div>`;
     return;
   }
   const msgs = S.backend.messages || [];
@@ -3041,13 +3151,13 @@ function focusPinOnMap(id) {
 
 function openPinShareSheet() {
   if (!S.room) { toast("먼저 방에 참가해주세요.", "err"); return; }
-  if (!S.hasChat) { toast("오프라인 데모 모드에서는 핀 공유를 쓸 수 없어요.", "err"); return; }
+  if (!S.hasChat) { toast("실시간 연결이 필요해요.", "err"); return; }
   const me = S.myPos || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] };
   let kind = "restaurant";
   let miniMap = null;
   openSheet({
     title: "음식점 · 픽업지 핀 공유",
-    desc: "지도를 눌러 위치를 고르고 가게·건물 이름을 적어 채팅방에 보내세요. 친구가 탭하면 지도와 길찾기가 바로 열려요.",
+    desc: "",
     body: `
       <div class="seg" id="pin-kind">
         <button type="button" class="on" data-pkind="restaurant">🍔 음식점</button>
@@ -3110,7 +3220,7 @@ function pickAudioMime() {
 async function startPtt() {
   if (S.ptt.rec) return;
   if (!S.room) { toast("먼저 방에 참가해주세요.", "err"); return; }
-  if (!S.hasChat) { toast("오프라인 데모 모드에서는 무전을 쓸 수 없어요.", "err"); return; }
+  if (!S.hasChat) { toast("실시간 연결이 필요해요.", "err"); return; }
   if (!pttSupported()) { toast("이 브라우저는 음성 녹음을 지원하지 않아요.", "err"); return; }
   try {
     let stream = S.backend.voice.stream;
@@ -3203,7 +3313,8 @@ function renderVoiceBar() {
 
 async function joinVoiceRoom() {
   if (!S.room) { toast("먼저 방에 참가해주세요.", "err"); return; }
-  if (!S.hasChat) { toast("오프라인 데모 모드에서는 음성방을 쓸 수 없어요.", "err"); return; }
+  if (!S.hasChat) { toast("실시간 연결이 필요해요.", "err"); return; }
+  if (!S.backend || typeof S.backend.startVoiceRoom !== "function") { toast("음성방은 연결되면 사용할 수 있어요."); return; }
   if (S.call && S.call.state.phase !== "idle") { toast("통화 중에는 음성방에 참여할 수 없어요. 먼저 통화를 끊어주세요.", "err"); return; }
   try {
     await S.backend.startVoiceRoom();
@@ -3232,7 +3343,7 @@ function openVoiceSheet() {
   const muted = !!(b && b.voice && b.voice.muted);
   openSheet({
     title: "음성 무전",
-    desc: "실시간 음성방에 참여하면 같은 방 라이더와 바로 대화할 수 있고, 채팅 화면에서는 꾹 눌러 말하는 무전 음성을 보낼 수 있어요.",
+    desc: "",
     body: `
       <div class="btn-row" style="flex-direction:column;gap:8px">
         ${inVoice
@@ -3336,7 +3447,7 @@ function renderCallUI() {
 }
 function startCallTo(member) {
   if (!S.room) { toast("먼저 방에 참가해주세요.", "err"); return; }
-  if (!S.hasChat) { toast("오프라인 데모 모드에서는 통화를 쓸 수 없어요.", "err"); return; }
+  if (!S.hasChat) { toast("실시간 연결이 필요해요.", "err"); return; }
   if (!S.call) initCallEngine();
   if (!S.call) return;
   if (member && member.me) { toast("내게는 통화를 걸 수 없어요", "err"); return; }
@@ -3349,7 +3460,7 @@ function startCallTo(member) {
 }
 function openChatCallPicker() {
   if (!S.room) { toast("먼저 방에 참가해주세요.", "err"); switchScreen("chat"); return; }
-  if (!S.hasChat) { toast("오프라인 데모 모드에서는 통화를 쓸 수 없어요.", "err"); return; }
+  if (!S.hasChat) { toast("실시간 연결이 필요해요.", "err"); return; }
   if (S.call && S.call.state.phase !== "idle") { toast("이미 통화 중이에요 — 아래 통화 바에서 끊을 수 있어요"); return; }
   const now = Date.now();
   const others = (S.state?.members || []).filter((m) => !m.me).map((m) => ({ ...m, id: m.id || m.from, online: m.online !== undefined ? m.online : now - (m.updatedAt || 0) < 16000 }));
@@ -3358,7 +3469,7 @@ function openChatCallPicker() {
   if (online.length === 1) { startCallTo(online[0]); return; }
   openSheet({
     title: "📞 음성 통화 걸기",
-    desc: "같은 방에서 지금 온라인인 라이더에게 <b>1:1 양방향 통화</b>를 걸어요. 상대 화면에 벨이 울리고, 받으면 바로 대화할 수 있어요.",
+    desc: "",
     body: `<div class="call-pick-list">
       ${online.map((m) => `<button class="call-pick-row" type="button" data-action="call-member" data-id="${esc(m.id)}">
         <span class="avatar" style="width:34px;height:34px;font-size:13px;background:${m.color || colorFor(m.name || m.id)}">${esc(initialOf(m.name))}</span>
@@ -3366,7 +3477,7 @@ function openChatCallPicker() {
         <span class="cp-go">📞 통화</span>
       </button>`).join("")}
     </div>
-    <p class="form-note">통화 중 음성은 WebRTC로 기기 간 직접 연결됩니다. 통화는 같은 방 라이더(암호화된 방 릴레이)에게만 울려요.</p>`,
+    `,
   });
 }
 
@@ -3704,7 +3815,7 @@ function openNearRestSheet() {
     </button>`).join("");
   openSheet({
     title: "🚻 내 주변 화장실",
-    desc: "내 GPS 위치 기준으로 가까운 화장실을 먼저 보여줘요. 1km 안에 없으면 3km → 전체로 자동 확장해요.",
+    desc: "",
     body: `
       <div class="near-rest-sheet" id="near-rest-sheet">
         <div class="geo-status">
@@ -3719,7 +3830,7 @@ function openNearRestSheet() {
         <div class="geo-note ${res.expanded ? "expanded" : ""}" id="near-rest-note">${res.expanded ? '<span class="badge yellow">자동 확장</span> ' : ""}${radiusNoteHTML({ ...res, total: res.total })}</div>
         <label class="check-row">
           <input type="checkbox" id="near-rest-map-toggle" ${S.mapRestNear ? "checked" : ""}>
-          <span class="cr-txt">지도에 내 주변 화장실만 표시<small>${eff} 안 ${res.count}곳만 지도에 보여요</small></span>
+          <span class="cr-txt">지도에 내 주변 화장실만 표시</span>
         </label>
         <div class="near-rest-list">${rows || `<div class="rest-empty">표시할 화장실이 없어요.</div>`}</div>
         <button class="btn btn-primary btn-block" type="button" id="near-rest-all">전체 화장실 목록 보기</button>
@@ -3872,7 +3983,7 @@ function setLedgerView(v) {
 function openGoalSheet() {
   openSheet({
     title: "🎯 오늘 목표 매출",
-    desc: "하루 목표 금액을 정하면 달성률과 시간당 수익을 한 줄로 보여줘요.",
+    desc: "",
     body: `<div class="field"><label for="goal-input">목표 금액(원)</label><input type="number" id="goal-input" inputmode="numeric" min="0" step="10000" value="${goalAmount()}"></div>
       <div class="chip-wrap" id="goal-quick">${[100000, 150000, 200000, 250000].map((v) => `<button class="chip sm" type="button" data-goal="${v}">${fmtInt(v)}원</button>`).join("")}</div>
       <button class="btn btn-primary btn-lg btn-block" type="button" id="goal-save" style="margin-top:10px">목표 저장</button>`,
@@ -3996,7 +4107,7 @@ function openRestroomForm() {
   const srcOpts = SOURCE_TYPES.map((c) => `<option value="${c.value}">${esc(c.label)}</option>`).join("");
   openSheet({
     title: "화장실 등록",
-    desc: "누구나 출입할 수 있는 <b style='color:var(--text)'>상가·공용 화장실</b>만 등록하세요. 등록 후 다른 라이더 1명이 ‘이 번호가 맞다’고 확인하면 인증 완료가 돼요.",
+    desc: "상가·공용 화장실만 등록할 수 있어요.",
     body: `
       <div class="field">
         <label for="rf-name">업장·건물 이름 <span class="req">*</span></label>
@@ -4015,7 +4126,7 @@ function openRestroomForm() {
       <div class="field">
         <label for="rf-source-place">안내받은 업장(가게) 이름 <span class="req">*</span></label>
         <input type="text" id="rf-source-place" maxlength="40" placeholder="예: 가락시장역 약국">
-        <div class="hint">‘어느 업장에서 안내한 화장실인지’를 남겨요. 영수증·안내문·직원 안내 등 출처가 확인돼야 해요.</div>
+        <div class="hint">영수증·안내문·직원 안내 등 출처가 확인돼야 해요.</div>
       </div>
       <div class="field-row">
         <div class="field">
@@ -4038,15 +4149,15 @@ function openRestroomForm() {
       </div>
       <label class="check-row">
         <input type="checkbox" id="rf-source-check">
-        <span class="cr-txt">위 업장에서 안내받은 화장실이고, <b>영수증·안내문·직원 안내 등 출처를 확인</b>했어요.<small>허위·추측 정보는 등록하지 않아요.</small></span>
+        <span class="cr-txt">영수증·안내문·직원 안내 등 출처 확인</span>
       </label>
       <label class="check-row">
         <input type="checkbox" id="rf-public-check">
-        <span class="cr-txt"><b>누구나 출입 가능한 상가·공용 화장실</b>이며, 주거 공간(아파트·주택 등)이나 출입금지 구역이 아니에요.</span>
+        <span class="cr-txt">누구나 출입 가능한 상가·공용 화장실</span>
       </label>
       <div class="form-error hidden" id="rf-err"></div>
       <button class="btn btn-primary btn-lg btn-block" type="button" id="rf-submit">등록하기 (다른 라이더 확인 대기)</button>
-      <p class="form-note">점주·관리자 요청이 있으면 즉시 숨김 처리돼요. 비밀번호는 다른 라이더 1명이 확인해야 ‘인증 완료’ 배지가 붙어요.</p>`,
+      <p class="form-note">점주·관리자 요청 시 즉시 숨김 처리돼요.</p>`,
     onMount(el, close) {
       miniMap = createMiniMap("rf-map", { lat: startPos.lat, lng: startPos.lng });
       const nameInput = el.querySelector("#rf-name");
@@ -4118,7 +4229,7 @@ function openChangeRequestForm(id) {
   openSheet({
     title: "비밀번호가 바뀌었나요?",
     body: `
-      <p class="sheet-desc"><b>${esc(r.name)}</b>의 새 비밀번호를 알려주세요. 다른 라이더 1명이 ‘바뀐 번호가 맞다’고 확인하면 업데이트되고 재인증돼요.</p>
+      <p class="sheet-desc"><b>${esc(r.name)}</b>의 새 비밀번호를 알려주세요.</p>
       <div class="field"><label for="ch-pw">바뀐 비밀번호 <span class="req">*</span></label><input type="text" id="ch-pw" maxlength="12" placeholder="예: 5678*"></div>
       <div class="field"><label for="ch-note">메모 (선택)</label><input type="text" id="ch-note" maxlength="80" placeholder="예: 오늘 새 번호로 바뀜"></div>
       <div class="form-error hidden" id="ch-err"></div>
@@ -4164,7 +4275,7 @@ function openReportForm(id) {
     </label>`).join("");
   openSheet({
     title: "신고 · 즉시 숨김",
-    desc: `<b>${esc(r.name)}</b>을(를) 신고하면 <b style='color:var(--red)'>모든 라이더에게 즉시 숨김</b> 처리돼요. 점주·관리자 요청, 주거지·출입금지 구역, 틀린 번호일 때 사용하세요.`,
+    desc: "신고하면 모든 라이더에게 즉시 숨김 처리돼요.",
     body: `
       ${opts}
       <div class="field"><label for="rp-note">상세 내용 (선택)</label><input type="text" id="rp-note" maxlength="100" placeholder="예: 점주가 사용을 원하지 않는다고 함"></div>
@@ -4248,7 +4359,7 @@ function openExpenseForm(prefill = {}) {
 function openMissionForm() {
   openSheet({
     title: "미션 캐치 기록",
-    desc: "배달앱에서 성공한 미션(예: 저녁 피크 3건 완료)과 보너스를 기록해요.",
+    desc: "",
     body: `
       <div class="field"><label for="ms-name">미션 이름 <span class="req">*</span></label><input type="text" id="ms-name" maxlength="40" placeholder="예: 저녁 피크 3건 완료"></div>
       <div class="field"><label for="ms-amount">보너스(원)</label><input type="number" id="ms-amount" inputmode="numeric" placeholder="3000" min="0"></div>
@@ -4292,15 +4403,13 @@ function toggleTheme() {
 }
 
 function openSettings() {
-  const forceDemo = localStorage.getItem("rider_force_demo_v2") === "1";
   const demoActorOpts = S.mode === "demo"
     ? `<div class="field">
-        <label for="st-actor">데모: 다른 라이더로 행동해 보기</label>
+        <label for="st-actor">라이더 전환</label>
         <select id="st-actor">
           <option value="">나 (${esc(S.profile.name)})</option>
           ${SIM_RIDERS.map((r) => `<option value="${r.id}" ${S.demoActorId === r.id ? "selected" : ""}>${esc(r.name)} (${esc(r.bike)})</option>`).join("")}
         </select>
-        <div class="hint">한 대의 휴대폰에서 ‘2인 교차 인증’을 연습해 볼 수 있어요.</div>
       </div>` : "";
 
   openSheet({
@@ -4311,83 +4420,59 @@ function openSettings() {
       <button class="btn btn-ghost btn-sm" type="button" id="st-save-profile" style="margin-bottom:14px">프로필 저장</button>
 
       <div class="card tight flat" style="margin-bottom:12px">
-        <div class="card-head" style="margin-bottom:6px"><h3>화면 · 소리</h3></div>
+        <div class="card-head" style="margin-bottom:6px"><h3>화면·소리</h3></div>
         <label class="check-row" style="margin-bottom:6px">
           <input type="checkbox" id="st-theme" ${S.settings.theme === "dark" ? "checked" : ""}>
-          <span class="cr-txt">야간 모드 (다크 테마)<small>밤 운행 때 눈부심을 줄여요</small></span>
+          <span class="cr-txt">야간 모드</span>
         </label>
         <label class="check-row" style="margin-bottom:0">
           <input type="checkbox" id="st-autoplay" ${S.settings.autoPlay ? "checked" : ""}>
-          <span class="cr-txt">무전 음성 자동 재생<small>친구가 보낸 무전 음성을 받자마자 재생해요</small></span>
+          <span class="cr-txt">무전 자동 재생</span>
         </label>
       </div>
 
       <div class="card tight flat" style="margin-bottom:12px">
-        <div class="card-head" style="margin-bottom:6px"><h3>단속 안내음 · 차종 · 주유/BSS</h3></div>
+        <div class="card-head" style="margin-bottom:6px"><h3>안전·차종</h3></div>
         <label class="check-row" style="margin-bottom:6px">
           <input type="checkbox" id="st-uisound" ${S.settings.uiSound !== false ? "checked" : ""}>
-          <span class="cr-txt">효과음 ON (이그니션·버튼 틱·경고 2톤 차임)<small>앱 구동/운행 시작 시 묵직한 이그니션, 핵심 버튼 손맛 틱, 단속 안내 음성 직전 2톤 차임</small></span>
+          <span class="cr-txt">효과음</span>
         </label>
         <label class="check-row" style="margin-bottom:6px">
           <input type="checkbox" id="st-camsound" ${S.settings.cameraSound !== false ? "checked" : ""}>
-          <span class="cr-txt">단속 안내음 ON (차분한 서울 표준어 음성)<small>후면 단속카메라·경찰 단속 300m 전 “전방에 후면 단속 카메라가 있습니다.” · 차분한 경고음 + 음성 안내</small></span>
+          <span class="cr-txt">단속 음성 안내</span>
         </label>
         <label class="check-row" style="margin-bottom:8px">
           <input type="checkbox" id="st-camfront" ${S.settings.cameraFrontAlert ? "checked" : ""}>
-          <span class="cr-txt">전면 전용 단속카메라도 알림<small>기본 꺼짐 — 오토바이는 후면(후방·양방향·구간) 단속이 핵심이에요</small></span>
+          <span class="cr-txt">전면 카메라 알림</span>
         </label>
         <div class="btn-row" style="margin-bottom:8px">
           <button class="btn btn-ghost btn-sm" type="button" id="st-vehicle">🏍️ 차종: ${vehicleLabel()} · ${vehicleType() === "ev" ? esc(currentBssLabel()) : "주유소"}</button>
           <button class="btn btn-ghost btn-sm" type="button" id="st-overlay">🪟 플로팅: ${S.settings.overlayOn ? "ON" : "OFF"}</button>
         </div>
-        <div class="field" style="margin-bottom:0">
-          <label for="st-opinet">오피넷 API 키 (선택 · 실시간 유가)</label>
-          <input type="text" id="st-opinet" value="${esc(S.settings.opinetKey || "")}" placeholder="비워두면 라이더 제보가·OSM·오피넷 링크로 안내" autocomplete="off">
-          <div class="hint">키를 넣으면 오피넷 주변 주유소 실시간 휘발유 가격이 즉시 연동돼요(실패·미설정 시 자동으로 제보가·OSM으로 폴백).</div>
-        </div>
       </div>
 
       <div class="card tight flat" style="margin-bottom:12px">
-        <div class="card-head" style="margin-bottom:6px"><h3>영업일 기준 · 가계부</h3></div>
+        <div class="card-head" style="margin-bottom:6px"><h3>영업일·가계부</h3></div>
         <div class="field" style="margin-bottom:0">
-          <label for="st-cutoff">하루 영업일 시작 시각</label>
+          <label for="st-cutoff">영업일 시작</label>
           <select id="st-cutoff">
             ${BIZ_CUTOFFS.map((c) => `<option value="${c}" ${bizCutoff() === c ? "selected" : ""}>${c === 0 ? "00:00 (자정 마감)" : `${String(c).padStart(2, "0")}:00 시작 (${String(c - 1).padStart(2, "0")}:59 마감)`}</option>`).join("")}
           </select>
-          <div class="hint">기본 06:00 — 05:59까지의 배달·수익은 전날 영업일로 묶여요. 수익기록 탭의 ◀ 전날 / 오늘 ▶ 버튼으로 전날 내역을 확인해요.</div>
+          <div class="hint">06:00~05:59는 전날 영업일로 묶여요.</div>
         </div>
       </div>
 
       ${demoActorOpts}
 
-      <div class="card tight flat" style="margin-bottom:12px">
-        <div class="card-head" style="margin-bottom:4px"><h3>실시간 연결</h3><span class="badge ${S.mode === "relay" ? "mint" : "orange"}">${S.mode === "relay" ? `연결 ${S.backend?.status?.open || 0}/${S.backend?.status?.total || 4}` : "데모 모드"}</span></div>
-        <div class="sub" style="font-size:11.5px;color:var(--muted);line-height:1.6">${S.mode === "relay"
-          ? "공용 Nostr 릴레이(WSS 443)로 방 단위 실시간 중계를 해요. 메시지는 방 코드로 암호화되고, 회원가입·유료 서버·광고가 없어요."
-          : "오프라인 데모 모드예요. 가상 라이더 3명이 움직이며 기능을 시연합니다."}</div>
-      </div>
-
-      <label class="check-row" style="margin-bottom:10px">
-        <input type="checkbox" id="st-demo" ${forceDemo ? "checked" : ""}>
-        <span class="cr-txt">오프라인 데모 모드로 보기<small>체크하면 저장 후 앱이 새로고침돼요</small></span>
-      </label>
-      <div class="btn-row" style="margin-bottom:14px">
-        ${S.mode === "demo" ? `<button class="btn btn-danger btn-sm" type="button" id="st-reset-demo">데모 데이터 초기화</button>` : ""}
-      </div>
-
-      <div class="card tight flat">
-        <div class="card-head" style="margin-bottom:4px"><h3>앱 정보</h3><span class="sub">v${APP_VERSION}</span></div>
-        <div class="sub" style="font-size:11.5px;color:var(--muted);line-height:1.6">
-          · <b style="color:var(--text)">MAXIMUM MOBILITY · 맥시멈 모빌리티 공식 라이더 앱</b><br>
-          · v3.0 풀옵션: 자동 가계부(알림 읽기) · 플로팅 상태창 · 영업일 06:00 · 친구 비교 · 내기·미니게임 · 밥 약속 · 1초 SOS · 정비 주기 · 증거 타임라인·사진 워터마크 · 기상 알림·쉼터 · 주행/도보/대기 센서 구분<br>
-          · <b style="color:var(--text)">v3.1 추가</b>: GPS 반경(1km/3km/전체·자동 확장) 내 주변 화장실·건물 팁 실시간 재정렬 · 1:1 실시간 양방향 음성 통화(WebRTC·벨/받기/거절/음소거/스피커/플로팅 바) · 그룹 음성방 1탭 입장/퇴장<br>
-          · <b style="color:var(--text)">v4.0.1</b>: MAXIMUM MOBILITY 공식 블랙(#0F1114)+골드(#E5B935) 톤앤매너 · 공식 육각형 크레스트 · 지도 자동 비율 맞춤(fitBounds) · 드림라이더식 배달 금액 인지 자동 가계부 · 운행 자동 종료 없음(정지·화면 꺼짐에도 GPS·위치공유·단속카메라 안내 유지)<br>
-          · <a href="./privacy.html" style="color:var(--blue);font-weight:800">📄 개인정보처리방침</a> — 위치·마이크·알림 접근·사진 저장 권한 고지 및 데이터 보안 안내<br>
-          · 알림 읽기는 <b>순수 알림 읽기만</b> 하며 대리 클릭·화면 제어(접근성) 권한은 쓰지 않아요.<br>
-          · 전 기능 100% 무료 — 광고·결제·구독 잠금 없음<br>
-          · 주행 분석·센서 구분은 휴대폰 안에서만 계산되고, 위치는 같은 방 라이더에게만 표시돼요.<br>
-          · 화장실 번호는 상가·공용만 등록되며 주거·출입금지 구역은 차단돼요. 단속카메라·쉼터·식당은 시범 데이터예요.
+      <div class="card tight flat" id="app-info-card">
+        <div class="card-head" style="margin-bottom:6px"><h3>앱 정보</h3><span class="sub">맥시멈라이더 · MAXIMUM MOBILITY</span></div>
+        <div class="sub legal-lines">
+          <div>· 개인정보를 별도 수집·외부 이용하지 않으며 모든 주행·수익 기록은 기기 내부에만 저장됩니다.</div>
+          <div>· 위치·마이크·알림 접근·사진 저장 권한은 앱 기능 제공 목적에만 사용되며, 위치는 운행 중 같은 그룹 라이더에게만 공유됩니다. (알림 접근은 금액·플랫폼 확인 전용이며 화면 제어·대리 클릭은 사용하지 않습니다.)</div>
+          <div>· 상가·공용 화장실만 등록 가능하며 주거지·출입금지 구역은 차단되고, 점주·관리자 요청 시 즉시 숨김 처리됩니다.</div>
         </div>
+        <a class="btn btn-ghost btn-sm btn-block" href="./privacy.html" style="margin-top:8px">📄 개인정보처리방침 보기</a>
+        <div class="st-ver">v${APP_VERSION}</div>
       </div>`,
     onMount(el, close) {
       el.querySelector("#st-cutoff").addEventListener("change", (e) => {
@@ -4435,17 +4520,6 @@ function openSettings() {
       });
       el.querySelector("#st-vehicle").addEventListener("click", () => { close(); openVehicleSheet(); });
       el.querySelector("#st-overlay").addEventListener("click", () => { close(); toggleMapOverlay(); });
-      el.querySelector("#st-opinet").addEventListener("change", (e) => {
-        S.settings.opinetKey = e.target.value.trim(); saveJSON(LS.settings, S.settings);
-        toast(S.settings.opinetKey ? "⛽ 오피넷 API 키 저장 — 주유소 실시간 가격을 연동해 볼게요" : "오피넷 키를 지웠어요 — 라이더 제보가로 안내해요");
-        if (S.settings.opinetKey) loadNearbyFuelStations(true).then(() => { if (placeSheetOpenNow()) renderPlaceSheet(); });
-      });
-      el.querySelector("#st-demo").addEventListener("change", (e) => {
-        if (e.target.checked) localStorage.setItem("rider_force_demo_v2", "1");
-        else localStorage.removeItem("rider_force_demo_v2");
-        toast("저장했어요 — 다시 시작합니다", "ok");
-        setTimeout(() => location.reload(), 400);
-      });
       const actorSel = el.querySelector("#st-actor");
       if (actorSel) actorSel.addEventListener("change", () => {
         S.demoActorId = actorSel.value || null;
@@ -4453,15 +4527,6 @@ function openSettings() {
         toast(S.demoActorId ? `${currentActor().name}(으)로 행동해요` : "내 이름으로 돌아왔어요");
         close();
         renderLive();
-      });
-      const resetBtn = el.querySelector("#st-reset-demo");
-      if (resetBtn) resetBtn.addEventListener("click", () => {
-        openConfirm({
-          title: "데모 데이터 초기화",
-          message: "데모 모드에서 등록·확인한 화장실 기록이 처음 샘플 상태로 돌아가요.",
-          confirmText: "초기화", danger: true,
-          onConfirm() { localStorage.removeItem("rider_demo_db_v1"); localStorage.removeItem("rider_restrooms_v2"); location.reload(); },
-        });
       });
     },
   });
@@ -4488,6 +4553,9 @@ function bindStatic() {
   // 지도 빈 상태 / FAB
   $("#btn-room-create").addEventListener("click", openCreateRoom);
   $("#btn-room-join").addEventListener("click", () => openJoinRoom());
+  const fabMore = $("#fab-more"); if (fabMore) fabMore.addEventListener("click", toggleMapTools);
+  const mtClose = $("#map-tools-close"); if (mtClose) mtClose.addEventListener("click", () => setMapTools(false));
+  if (mapView.map) mapView.map.on("click", () => { if (S.mapToolsOpen) setMapTools(false); });
   $("#fab-me").addEventListener("click", () => {
     // v4.0.1: 🎯 한 번 누르면 수동 조작에서 자동 맞춤으로 복귀하고 방 전체를 한 화면에 맞춘다
     if (S.myPos || mapView.fitInfo().count > 0) { switchScreen("map"); fitAllOnMap(); renderMapFabs(); }
@@ -4532,7 +4600,7 @@ function bindStatic() {
     const input = $("#chat-input");
     const text = input.value.trim();
     if (!text) return;
-    if (!S.hasChat) { toast("오프라인 데모 모드에서는 채팅을 보낼 수 없어요.", "err"); return; }
+    if (!S.hasChat) { toast("실시간 연결이 필요해요.", "err"); return; }
     input.value = "";
     await S.backend.sendChat(text);
     renderChat();
@@ -4855,7 +4923,7 @@ function openTipForm() {
   let cat = "elevator"; let mm = null;
   openSheet({
     title: "🏢 건물·뒷문·공동현관 팁 등록",
-    desc: "기피 건물, 화물 엘리베이터 없음, 출입 제한, 음식점 뒷문 위치, 공동현관 출입 팁을 핀으로 공유해요. <b>비밀번호 같은 보안 정보는 적지 마세요.</b>",
+    desc: "비밀번호 같은 보안 정보는 적지 마세요.",
     body: `
       <div class="field">
         <label>팁 종류 <span class="req">*</span></label>
@@ -4891,7 +4959,7 @@ function openTipDetail(m) {
   const t = { ...m, place: m.place, category: m.category, lat: m.lat, lng: m.lng, note: m.note, name: m.name, at: m.at, _fromMe: m.mine };
   openSheet({
     title: `🏢 ${m.place || "건물 팁"}`,
-    desc: "라이더 추천/비추천 투표로 검증된 현장 팁이에요.",
+    desc: "",
     body: `<div class="tip-detail">${tipCardHTML(t)}</div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn btn-primary btn-sm" type="button" id="td-map">🗺️ 지도에서 보기</button>
@@ -4945,7 +5013,7 @@ function openSosSheet() {
   if (S.sos.active) {
     openSheet({
       title: "🆘 SOS 전송 중",
-      desc: "같은 방 친구 라이더들에게 내 실시간 위치와 상황을 계속 보내고 있어요. 도움이 도착했거나 상황이 끝났으면 종료하세요.",
+      desc: "",
       body: `<div class="sos-active-card"><div class="sac-ico">🆘</div><div class="sac-txt"><b>${esc(SOS_REASON[S.sos.reason] || "긴급 상황")}</b><small>${fmtStamp(S.sos.at)} 전송 · 15초마다 위치 갱신</small></div></div>
         <button class="btn btn-danger btn-lg btn-block" type="button" data-action="sos-end" data-close="1" data-allow-touch="1">상황 종료 (도움 도착)</button>`,
     });
@@ -4953,9 +5021,9 @@ function openSosSheet() {
   }
   openSheet({
     title: "🆘 1초 SOS 긴급 도움 요청",
-    desc: "상황을 고르면 <b>1초 뒤</b> 내 실시간 위치와 함께 같은 방 친구 라이더들에게 <b>사이렌 알림</b>이 전송돼요. 사고·펑크·배터리 방전 때 사용하세요.",
+    desc: "1초 뒤 내 위치와 함께 긴급 알림이 전송돼요.",
     body: `<div class="sos-reasons">${SOS_REASONS.map((r) => `<button class="sos-reason" type="button" data-action="sos-reason" data-reason="${r.value}" data-allow-touch="1"><span>${r.emoji}</span><b>${esc(r.label)}</b></button>`).join("")}</div>
-      <p class="form-note">현금·결제 없음 · 위치 권한이 켜져 있으면 현재 GPS가 함께 전송돼요. 잘못 눌렀으면 1초 안에 취소할 수 있어요.</p>`,
+      <p class="form-note">1초 안에 취소할 수 있어요.</p>`,
   });
 }
 function startSosCountdown(reason = "other") {
@@ -5156,9 +5224,9 @@ function openFriendCompare() {
   const link = S.room ? `${roomLink(S.room.code)}&friend=1` : "";
   openSheet({
     title: "👥 친구 비교 · 안전운행 점수",
-    desc: "같은 방 라이더끼리 <b>오늘·이번 주 운행 거리, 최고속도, 급출발·급가속·급정거 횟수, 안전운행 점수(100점 만점)</b>를 한눈에 비교해요.",
+    desc: "",
     body: `
-      ${!S.room ? `<div class="notice-strip"><span>👥</span><div>아직 방이 없어요. <b>초대 코드·링크로 친구를 추가</b>하면 바로 비교표가 만들어져요.</div></div>` : ""}
+      ${!S.room ? `<div class="notice-strip"><span>👥</span><div>초대 코드로 친구를 추가해 보세요.</div></div>` : ""}
       <div class="cmp-wrap">
         <table class="cmp-table">
           <thead><tr><th>라이더</th><th>오늘</th><th>이번 주</th><th>최고</th><th>급감지</th><th>안전</th></tr></thead>
@@ -5180,7 +5248,7 @@ function openFriendCompare() {
           <button class="btn btn-primary" type="button" id="cmp-add" style="flex:0 0 auto">추가</button>
         </div>
         ${S.room ? `<button class="btn btn-ghost btn-block btn-sm" type="button" id="cmp-copy" style="margin-top:8px">🔗 내 초대 링크 복사 (친구 추가용)</button>` : ""}
-        <p class="form-note">같은 방에 들어온 라이더는 자동으로 친구로 비교돼요. 위치·통계는 같은 방 코드를 아는 라이더에게만 보여요.</p>
+        <p class="form-note">같은 방 라이더에게만 보여요.</p>
       </div>`,
     onMount(el) {
       const code = el.querySelector("#cmp-code");
@@ -5200,7 +5268,7 @@ function openFriendCompare() {
 function openFunMenu() {
   openSheet({
     title: "🎲 놀이 · 밥",
-    desc: "친구방에서 바로 노는 내기·미니게임과 밥 메뉴·약속이에요. <b>현금 베팅 없는 순수 친목 내기</b>예요.",
+    desc: "현금 베팅 없는 순수 친목 내기",
     body: `<div class="fun-grid">
       <button class="fun-tile" type="button" id="fun-games"><span>🎲</span><b>내기·미니게임</b><small>룰렛·사다리·주사위·가위바위보</small></button>
       <button class="fun-tile" type="button" id="fun-meal"><span>🍚</span><b>밥 메뉴·약속</b><small>메뉴 룰렛·식당·밥 약속</small></button>
@@ -5221,7 +5289,7 @@ function openGamesSheet() {
   const players = onlinePlayers();
   openSheet({
     title: "🎲 친구끼리 내기 · 미니게임",
-    desc: "같은 방 라이더와 실시간으로 즐겨요. <b>현금 베팅 없는 순수 친목 내기</b> — 밥·커피만 겁니다.",
+    desc: "현금 베팅 없는 순수 친목 내기",
     body: `
       <div class="card tight flat">
         <div class="card-head" style="margin-bottom:6px"><h3>🏁 내기 걸기</h3><span class="sub">오늘·이번 주 운행거리 / 안전점수</span></div>
@@ -5399,7 +5467,7 @@ function openMealSheet() {
   const pos = S.myPos || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] };
   openSheet({
     title: "🍚 밥 메뉴 · 식당 · 약속",
-    desc: "메뉴 룰렛/투표로 메뉴를 정하고 → 주변 식당·라이더 맛집(바이크 주차 여부)을 공유하고 → <b>“몇 시에 어디서 밥 먹자” 약속 카드</b>로 참석/패스를 체크해요.",
+    desc: "",
     body: `<div class="fun-grid">
       <button class="fun-tile" type="button" id="meal-roulette"><span>🎰</span><b>메뉴 룰렛</b><small>랜덤으로 오늘 메뉴 정하기</small></button>
       <button class="fun-tile" type="button" id="meal-vote"><span>🗳️</span><b>메뉴 투표</b><small>후보를 올려 친구들이 투표</small></button>
@@ -5420,7 +5488,7 @@ function openMenuRoulette() {
   const wheelBg = `conic-gradient(${colors.map((c, i) => `${c} ${(i * 100 / MENU_POOL.length).toFixed(1)}% ${((i + 1) * 100 / MENU_POOL.length).toFixed(1)}%`).join(",")})`;
   openSheet({
     title: "🎰 메뉴 룰렛",
-    desc: "돌려서 오늘 먹을 메뉴를 정해요. 마음에 안 들면 다시 돌리세요.",
+    desc: "",
     body: `<div class="rl-wrap"><div class="rl-wheel big" id="mr-wheel"></div><div class="rl-result" id="mr-result">🎰 버튼을 눌러 돌리세요</div></div>
       <button class="btn btn-green btn-lg btn-block" type="button" id="mr-go">🎰 메뉴 룰렛 돌리기</button>
       <div class="btn-row hidden" id="mr-actions" style="margin-top:8px">
@@ -5451,7 +5519,7 @@ function openMenuVoteForm(preselect = null) {
   const sel = new Set(preselect && preselect.length ? preselect : ["김치찌개", "제육볶음", "돈까스", "짬뽕"]);
   openSheet({
     title: "🗳️ 메뉴 투표 올리기",
-    desc: "후보 메뉴를 2개 이상 고르고 채팅방에 올리면, 친구들이 실시간으로 투표해요.",
+    desc: "",
     body: `<div class="field"><label for="mv-title">투표 제목</label><input type="text" id="mv-title" maxlength="30" value="오늘 점심 메뉴"></div>
       <div class="field"><label>후보 메뉴 <span class="req">*</span></label><div class="chip-wrap" id="mv-opts">${MENU_POOL.map((m) => `<button class="chip sm ${sel.has(m) ? "on" : ""}" type="button" data-menu="${esc(m)}">${esc(m)}</button>`).join("")}</div></div>
       <button class="btn btn-primary btn-lg btn-block" type="button" id="mv-go">투표 올리기</button>`,
@@ -5477,7 +5545,7 @@ function openMealPlacesSheet(menu = "") {
     .sort((a, b) => ((menu ? (Number(b.menu === menu) - Number(a.menu === menu)) : 0) || (a._d - b._d)));
   openSheet({
     title: `🍽️ 주변 식당 · 라이더 맛집${menu ? " — " + menu : ""}`,
-    desc: "시범 데이터예요. <b>바이크 주차 가능 여부</b>와 위치·메뉴를 확인하고 채팅방에 공유하세요.",
+    desc: "",
     body: `<div class="place-list">${list.map((r, i) => `<div class="place-card" data-place-idx="${i}">
         <div class="pc-head"><b>${esc(r.name)}</b><span class="badge ${r.parking ? "mint" : "red"}">${r.parking ? "🅿️ 주차 가능" : "🚫 주차 불가"}</span></div>
         <div class="pc-meta">${esc(r.menu)} · ${fmtDistM(r._d)} · ${esc(r.parkingNote)}</div>
@@ -5505,7 +5573,7 @@ function openMealPlaceForm(menu = "") {
   let mm = null;
   openSheet({
     title: "➕ 식당 정보 공유",
-    desc: "식당 이름·메뉴·바이크 주차 가능 여부를 적어 채팅방에 공유해요.",
+    desc: "",
     body: `<div class="field"><label for="pf-name">식당 이름 <span class="req">*</span></label><input type="text" id="pf-name" maxlength="40" placeholder="예: 오금골 김치찌개"></div>
       <div class="field-row">
         <div class="field"><label for="pf-menu">대표 메뉴</label><input type="text" id="pf-menu" maxlength="30" value="${esc(menu)}" placeholder="예: 김치찌개"></div>
@@ -5534,7 +5602,7 @@ function openMealMeetupForm(menu = "") {
   const n = new Date(Date.now() + 60 * 60000);
   openSheet({
     title: "📅 밥 약속 잡기",
-    desc: "“몇 시에 어디서 밥 먹자” 약속 카드를 채팅방에 띄우면 친구들이 <b>참석/패스</b>를 바로 체크해요.",
+    desc: "",
     body: `<div class="field-row">
         <div class="field"><label for="mt-time">시간 <span class="req">*</span></label><input type="time" id="mt-time" value="${fmtMin(n.getHours() * 60 + n.getMinutes())}"></div>
         <div class="field"><label for="mt-menu">메뉴</label><input type="text" id="mt-menu" maxlength="30" value="${esc(menu)}" placeholder="예: 김치찌개"></div>
@@ -5682,7 +5750,7 @@ function openMaintSheet() {
   ].join("\n");
   openSheet({
     title: "🔧 바이크 정비 주기",
-    desc: "GPS 누적 주행거리 기준으로 소모품 교체 시기를 <b>80%·100%</b>에 알려드려요. 맥시멈 모빌리티 정비·렌탈 문의로 바로 연결할 수 있어요.",
+    desc: "누적 주행거리 기준 소모품 교체 시기예요.",
     body: `
       <div class="mt-total"><span>누적 주행거리</span><b>${fmtKm(S.bike.totalKm)}<small>km</small></b></div>
       <div class="mt-list">${items.map((it) => `
@@ -5808,7 +5876,7 @@ function openEvidenceSheet() {
   const count = S.evidence.filter((e) => bizKeyFor(e.at, cut) === todayK).length;
   openSheet({
     title: "📸 위치·시간 자동 증거 타임라인",
-    desc: "운행 중에는 <b>GPS 위치·정차 시각·주소</b>를 백그라운드로 자동 기록해 미수령 방어용 동선·시각 증거를 남겨요. 필요할 때 직접 촬영하거나 갤러리 사진을 불러오면 <b>시각·GPS 주소 워터마크 증거 이미지</b>로 저장돼요.",
+    desc: "운행 기록으로 미수령 방어 증거를 남겨요.",
     body: `
       <div class="ev-actions btn-row">
         <button class="btn btn-primary btn-sm" type="button" id="ev-now">📍 현재 위치 기록</button>
@@ -5867,7 +5935,7 @@ function openWatermarkSheet() {
   let srcImg = null, outDataUrl = "", outName = "";
   openSheet({
     title: "📸 사진 워터마크 증거",
-    desc: "직접 촬영하거나 갤러리의 배달 완료 사진을 불러오면 <b>촬영 시각 · GPS 좌표 · 주소</b>를 사진에 합쳐 증거 이미지로 저장해요. 사진은 휴대폰 밖으로 나가지 않아요.",
+    desc: "",
     body: `
       <div class="wm-pick">
         <label class="btn btn-primary btn-block wm-file"><input type="file" accept="image/*" capture="environment" id="wm-cam" style="display:none">📷 직접 촬영</label>
@@ -5881,7 +5949,7 @@ function openWatermarkSheet() {
       <div class="wm-preview hidden" id="wm-preview-wrap"><img id="wm-preview" alt="워터마크 미리보기"></div>
       <div class="form-error hidden" id="wm-err"></div>
       <button class="btn btn-green btn-lg btn-block hidden" type="button" id="wm-save">💾 증거 이미지 저장</button>
-      <p class="form-note">워터마크에는 촬영 시각·GPS 위경도·주소·메모가 들어가요. 주소는 OpenStreetMap 기준이며 현장과 다를 수 있어요.</p>`,
+      <p class="form-note">촬영 시각·GPS·주소가 사진에 기록돼요.</p>`,
     onMount(el) {
       const err = el.querySelector("#wm-err");
       const previewWrap = el.querySelector("#wm-preview-wrap"); const preview = el.querySelector("#wm-preview"); const saveBtn = el.querySelector("#wm-save");
@@ -5983,7 +6051,7 @@ function weatherSheetHTML() {
   return `
     <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>🌦️ 날씨 · 비·눈 30분 전 알림</h3><button class="btn btn-ghost btn-sm" type="button" id="wt-refresh">🔄 새로고침</button></div>${wCard}</div>
     <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>🔥 피크 타임</h3><span class="sub">${peak ? "지금 피크 타임!" : next ? `다음 피크 ${next.emoji} ${fmtMin(next.start)} (${Math.floor(next.diff / 60)}시간 ${next.diff % 60}분 뒤)` : ""}</span></div>${peakRows}<div class="wt-sub" style="margin-top:6px">피크 구간: 오금역·경찰병원역·가락시장역 상권 · ${peak ? "지금이 가장 바쁜 시간이에요 🏃" : "쉬면서 다음 피크를 준비해요"}</div></div>
-    <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>🛋️ 이동노동자 쉼터</h3><span class="sub">시범 데이터 · 방문 전 확인</span></div>${shelters}</div>`;
+    <div class="card tight flat"><div class="card-head" style="margin-bottom:6px"><h3>🛋️ 이동노동자 쉼터</h3><span class="sub">방문 전 확인</span></div>${shelters}</div>`;
 }
 function bindWeatherSheet(el) {
   const btn = el.querySelector("#wt-refresh");
@@ -5992,7 +6060,7 @@ function bindWeatherSheet(el) {
 function openWeatherSheet() {
   openSheet({
     title: "🌧️ 날씨 · 피크 타임 · 쉼터",
-    desc: "비·눈이 예보되면 <b>30분 전에</b> 미리 알려드려요. 지금 피크 타임과 근처 이동노동자 쉼터도 한눈에 봐요.",
+    desc: "",
     body: `<div id="wt-body">${weatherSheetHTML()}</div>`,
     onMount(el) {
       S._rerenderWeather = () => { const b = $("#wt-body"); if (b) { b.innerHTML = weatherSheetHTML(); bindWeatherSheet(el); } };
@@ -6019,39 +6087,52 @@ function renderHub() {
   const todayEl = $("#hub-today");
   if (todayEl) todayEl.innerHTML = `<b>${t.deliveries.length}</b>건 · <b>${fmtInt(t.income)}</b>원`;
   const biz = $("#hub-biz-line");
-  if (biz) biz.textContent = `영업일 ${bizDayShort(S.today.date)} · ${cut === 0 ? "00:00" : String(cut).padStart(2, "0") + ":00"} 기준 (${cut === 0 ? "23:59" : String(cut - 1).padStart(2, "0") + ":59"} 마감)`;
+  if (biz) biz.textContent = `영업일 ${bizDayShort(S.today.date)} · ${cut === 0 ? "00:00" : String(cut).padStart(2, "0") + ":00"} 기준`;
   const grid = $("#hub-grid");
   if (!grid) return;
   const tips = tipsFromMessages().length;
-  const tiles = [
-    { ico: "💵", title: "자동 가계부", sub: `오늘 ${t.deliveries.length}건 · ${fmtInt(t.income)}원`, action: "open-ledger" },
-    { ico: "👥", title: "친구 비교", sub: "오늘·이번 주 안전운행 점수", action: "open-compare" },
-    { ico: "🎲", title: "내기·미니게임", sub: "룰렛·사다리·주사위·가위바위보", action: "open-games" },
-    { ico: "🍚", title: "밥 메뉴·약속", sub: "메뉴 룰렛·식당·밥 약속", action: "open-meal" },
-    { ico: "🆘", title: "1초 SOS", sub: "사고·펑크·방전 긴급 요청", action: "sos-open" },
-    { ico: "🔧", title: "정비 주기", sub: nextMaintSub(), action: "open-maint" },
-    { ico: "📸", title: "증거 타임라인", sub: `자동 기록 ${S.evidence.length}건 · 사진 워터마크`, action: "open-evidence" },
-    { ico: "🌧️", title: "날씨·피크·쉼터", sub: peakSub(), action: "open-weather" },
-    { ico: "🏢", title: "건물·뒷문 팁", sub: tips ? `공유 ${tips}곳 · 추천/비추천 투표` : "기피 건물·공동현관 팁 공유", action: "open-tips" },
-    { ico: "🚨", title: "단속 제보·마일리지", sub: `${fmtInt(S.mileage.points)}P · 단속 ${activeTraps().length}곳 · 추후 수익 쉐어 예정`, action: "open-trap" },
-    { ico: "🚧", title: "당일 돌발 제보", sub: `엘베 점검·도로 통제·주정차 · 진행 ${activeHazards().length}건 · 4시간 자동 소멸`, action: "open-hazard" },
-    { ico: "🔧", title: "정비 센터·펑크 지원", sub: "이륜차 수리점 68곳 · 공임 시세 비교 · 후기", action: "open-bike" },
-    { ico: "🧾", title: "영수증 경비함", sub: `이번 달 ${fmtInt(receiptMonthlySummary(todayKey().slice(0, 7)).byCat ? Object.values(receiptMonthlySummary(todayKey().slice(0, 7)).byCat).reduce((a, b) => a + b, 0) : 0)}원 · 종소세 증빙`, action: "open-receipts" },
-    { ico: "🌐", title: "전국·지역 라운지", sub: "익명 오픈 채팅 · 전국/서울·경기·부산 등", action: "open-lounge" },
+  const receiptSum = receiptMonthlySummary(todayKey().slice(0, 7)).total || 0;
+  const groups = [
+    { id: "drive", title: "주행·안전", tiles: [
+      { ico: "🆘", title: "1초 SOS", sub: "긴급 도움 요청", action: "sos-open" },
+      { ico: "👥", title: "친구 비교", sub: "안전운행 점수", action: "open-compare" },
+      { ico: "📸", title: "증거 타임라인", sub: `자동 기록 ${S.evidence.length}건`, action: "open-evidence" },
+      { ico: "🌧️", title: "날씨·피크·쉼터", sub: peakSub(), action: "open-weather" },
+      { ico: "🚨", title: "단속 제보·마일리지", sub: `${fmtInt(S.mileage.points)}P · 추후 수익 쉐어 예정`, action: "open-trap" },
+      { ico: "🚧", title: "당일 돌발 제보", sub: `진행 ${activeHazards().length}건 · 4시간 자동 소멸`, action: "open-hazard" },
+    ] },
+    { id: "money", title: "수익·경비", tiles: [
+      { ico: "💵", title: "자동 가계부", sub: `오늘 ${t.deliveries.length}건 · ${fmtInt(t.income)}원`, action: "open-ledger" },
+      { ico: "🧾", title: "영수증 경비함", sub: `이번 달 ${fmtInt(receiptSum)}원`, action: "open-receipts" },
+    ] },
+    { id: "care", title: "정비·주유·배터리", tiles: [
+      { ico: "🔧", title: "정비 주기", sub: nextMaintSub(), action: "open-maint" },
+      { ico: "🛠️", title: "정비 센터·펑크 지원", sub: "수리점 68곳 · 공임 시세", action: "open-bike" },
+    ] },
+    { id: "crew", title: "크루·커뮤니티", tiles: [
+      { ico: "🎲", title: "내기·미니게임", sub: "룰렛·사다리·가위바위보", action: "open-games" },
+      { ico: "🍚", title: "밥 메뉴·약속", sub: "메뉴 룰렛·식당 약속", action: "open-meal" },
+      { ico: "🏢", title: "건물·뒷문 팁", sub: tips ? `공유 ${tips}곳` : "공동현관·뒷문 팁", action: "open-tips" },
+      { ico: "🌐", title: "전국·지역 라운지", sub: "익명 라이더 채팅", action: "open-lounge" },
+    ] },
   ];
-  grid.innerHTML = tiles.map((tl) => `<button class="hub-tile" type="button" data-action="${tl.action}" data-allow-touch="1">
-      <div class="ht-ico">${tl.ico}</div><div class="ht-title">${esc(tl.title)}</div><div class="ht-sub">${esc(tl.sub)}</div>
-    </button>`).join("");
+  const gridHtml = groups.map((g) => `
+    <section class="hub-group" data-group="${g.id}">
+      <div class="hub-group-title"><i></i>${esc(g.title)}</div>
+      <div class="hub-grid">${g.tiles.map((tl) => `<button class="hub-tile" type="button" data-action="${tl.action}" data-allow-touch="1">
+        <div class="ht-ico">${tl.ico}</div><div class="ht-txt"><div class="ht-title">${esc(tl.title)}</div><div class="ht-sub">${esc(tl.sub)}</div></div>
+      </button>`).join("")}</div>
+    </section>`).join("");
+  if (grid.dataset.sig !== gridHtml) { grid.innerHTML = gridHtml; grid.dataset.sig = gridHtml; }
   const nb = $("#hub-native-badge"), nd = $("#hub-native-desc");
   if (nb && nd) {
+    nb.classList.add("hidden");
     if (S.native) {
       const notiOk = !!safeNative("hasNotificationAccess");
       const ovOk = !!safeNative("hasOverlayPermission");
-      nb.textContent = "네이티브 연결"; nb.className = "badge mint";
-      nd.innerHTML = `알림 읽기 권한 ${notiOk ? "✓ 켜짐" : "꺼짐(선택)"} · 다른 앱 위 표시 ${ovOk ? "✓ 켜짐" : "꺼짐"} · 걸음수/가속도 센서 ${S.sensor.at ? "작동 중" : "대기"}<br>알림 읽기는 <b>순수 알림 읽기만</b> 하며 대리 클릭·화면 제어(접근성)는 하지 않아요.`;
+      nd.innerHTML = `알림 읽기 ${notiOk ? "✓" : "꺼짐"} · 다른 앱 위 표시 ${ovOk ? "✓" : "꺼짐"} · 센서 ${S.sensor.at ? "작동 중" : "대기"}`;
     } else {
-      nb.textContent = "웹 미리보기"; nb.className = "badge";
-      nd.innerHTML = `웹앱에서는 알림 읽기·플로팅 상태창·백그라운드 센서가 브라우저 제한으로 동작하지 않아요. <b>안드로이드 APK</b>에서 그대로 켜져요.`;
+      nd.innerHTML = `안드로이드 앱에서 사용할 수 있어요.`;
     }
   }
 }
@@ -6064,14 +6145,14 @@ function openNativePermSheet() {
   if (!S.native) {
     openSheet({
       title: "📱 알림 읽기 · 자동 가계부",
-      desc: "이 기능은 맥시멈 라이더 <b>안드로이드 APK</b>에서 동작해요. 알림 접근 권한(선택)을 켜면 배달 완료 알림을 읽어 오늘 건수·수익을 자동 기록해요.",
-      body: `<div class="log-empty">접근성(대리 클릭) 권한은 쓰지 않고, <b>알림 내용 읽기만</b> 합니다.<br>APK 설치 후 ‘더보기 → 알림 읽기 권한’에서 켤 수 있어요.</div>`,
+      desc: "안드로이드 앱에서 사용할 수 있어요.",
+      body: `<div class="log-empty">알림 내용만 읽으며 화면 제어는 하지 않아요.</div>`,
     });
     return;
   }
   openSheet({
     title: "📲 알림 읽기 자동 가계부",
-    desc: "배민커넥트·쿠팡이츠 배달파트너의 <b>배달 완료 알림</b>을 읽어 배달 금액·플랫폼·건수를 오늘 자동 가계부에 바로 누적해요. 접근성·대리 클릭은 쓰지 않고 <b>알림 내용 읽기만</b> 하는 선택 권한이에요.",
+    desc: "배달 완료 알림을 읽어 자동 기록해요.",
     body: `<div class="card tight flat"><div class="card-head" style="margin-bottom:4px"><h3>현재 상태</h3><span class="badge ${safeNative("hasNotificationAccess") ? "mint" : "orange"}">${safeNative("hasNotificationAccess") ? "켜짐" : "꺼짐"}</span></div>
         <div class="sub" style="font-size:11.5px;color:var(--muted)">알림 접근 권한을 켜면 앱이 꺼져 있어도 완료 알림이 큐에 쌓이고, 앱을 열면 자동으로 가계부에 기록돼요.</div>
         <div class="btn-row" style="margin-top:8px">
@@ -6090,7 +6171,7 @@ function toggleMapOverlay() {
   saveJSON(LS.settings, S.settings);
   if (!S.native) {
     renderMapOverlays();
-    toast(S.settings.overlayOn ? "🪟 플로팅 위젯은 안드로이드 APK에서 동작해요 — APK에서 ‘다른 앱 위에 표시’ 권한을 허용하면 배민·쿠팡 위에 떠요" : "🪟 플로팅 위젯을 껐어요");
+    toast(S.settings.overlayOn ? "🪟 플로팅 위젯은 안드로이드 앱에서 동작해요" : "🪟 플로팅 위젯을 껐어요");
     return;
   }
   if (S.settings.overlayOn) {
@@ -6110,8 +6191,8 @@ function openOverlaySheet() {
     openSheet({
       title: "🪟 플로팅 위젯 (배민·쿠팡 위에)",
       desc,
-      body: `<div class="log-empty">이 기능은 맥시멈 라이더 <b>안드로이드 APK</b>에서 동작해요. ‘다른 앱 위에 표시’ 권한을 허용하면 켜져요.<br>현재 표시 내용: <b>${esc(overlayText())}</b></div>
-        <div class="card tight flat" style="margin-top:10px"><div class="hint">지도 화면의 <b>🪟 플로팅</b> 칩으로도 켜고 끌 수 있어요. (현재 설정: ${S.settings.overlayOn ? "ON" : "OFF"})</div></div>`,
+      body: `<div class="log-empty">안드로이드 앱에서 사용할 수 있어요.<br>현재 표시 내용: <b>${esc(overlayText())}</b></div>
+        <div class="card tight flat" style="margin-top:10px"><div class="hint">지도 ＋ 버튼 → 플로팅 위젯에서 켜고 끌 수 있어요.</div></div>`,
     });
     return;
   }
@@ -6150,7 +6231,7 @@ function openSensorSheet() {
   const mo = S.motion;
   openSheet({
     title: "📱 주행 · 도보 · 대기 자동 구분",
-    desc: "스마트폰 <b>걸음수 센서·가속도 센서·GPS 속도</b>를 결합해 바이크 주행과 하차 후 도보(픽업·전달), 대기 상태를 자동 구분해요. 도보 중 흔들림은 <b>안전점수 감점으로 오인식하지 않아요</b>.",
+    desc: "",
     body: `<div class="card tight flat">
         <div class="card-head" style="margin-bottom:6px"><h3>현재 내 상태</h3><span class="badge ${mo.mode === "riding" ? "mint" : mo.mode === "walking" ? "blue" : "orange"}">${mo.emoji} ${esc(mo.label)} · ${mo.speed}km/h</span></div>
         <div class="sub" style="font-size:11.5px;color:var(--muted);line-height:1.7">

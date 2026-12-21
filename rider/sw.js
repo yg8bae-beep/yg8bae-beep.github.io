@@ -1,5 +1,5 @@
-/* 맥시멈 라이더 서비스워커 v7 — 앱 껍데기만 캐시(오프라인에서도 화면은 열림). 지도 타일·릴레이는 캐시하지 않음. */
-const CACHE = "maximum-rider-shell-v7";
+/* 맥시멈 라이더 서비스워커 v8 — 앱 껍데기만 캐시(오프라인에서도 화면은 열림). 지도 타일·릴레이는 캐시하지 않음. */
+const CACHE = "maximum-rider-shell-v8";
 const SHELL = [
   "./",
   "./index.html",

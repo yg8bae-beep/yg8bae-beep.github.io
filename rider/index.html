@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <title>맥시멈라이더 — 라이더 슈퍼앱 v4.0.1</title>
-  <meta name="description" content="맥시멈 모빌리티 공식 라이더 앱 v4.0.1 — 지도 자동 비율 맞춤, GPS 내 주변 1km/3km 화장실·건물 팁 자동 재정렬, 1:1 실시간 양방향 음성 통화(WebRTC), 친구 위치·채팅·무전, 드림라이더식 배달 금액 인지 자동 가계부, SOS. 전 기능 무료.">
+  <title>맥시멈라이더 — 맥시멈 모빌리티 공식 라이더 앱</title>
+  <meta name="description" content="맥시멈 모빌리티 공식 라이더 앱 — 실시간 친구 위치, 채팅·무전, 화장실·건물 팁, 자동 가계부, SOS. 전 기능 무료.">
   <meta name="theme-color" content="#0D0F12">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,43 +17,35 @@
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <!-- v4.0.1 단속 경광 반짝임(후면 카메라·경찰 단속 접근 시) -->
   <div id="alert-flash" class="alert-flash" aria-hidden="true"></div>
   <div id="app" data-screen="map">
-    <!-- 상단 상태 바 -->
+    <!-- 상단 슬림 헤더: ① 브랜드 + 운행 스위치 -->
     <header id="topbar">
       <div class="tb-row">
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">
             <img src="icons/logo-hex-128.png" alt="MAXIMUM MOBILITY">
           </div>
-          <div>
-            <div class="brand-name">맥시멈라이더</div>
-            <div class="brand-tag">MAXIMUM MOBILITY</div>
-          </div>
+          <div class="brand-name">맥시멈라이더</div>
         </div>
         <div class="tb-actions">
-          <span class="relay-chip" id="relay-chip" title="실시간 연결 상태"><i></i><span id="relay-text">연결 중</span></span>
+          <span class="relay-chip hidden" id="relay-chip" title="실시간 연결 상태"><i></i><span id="relay-text">연결 중</span></span>
           <button class="icon-btn" id="btn-theme" type="button" aria-label="야간 모드 전환">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
           </button>
           <button class="icon-btn" id="btn-settings" type="button" aria-label="설정">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
           </button>
+          <button id="drive-toggle" type="button" class="online-toggle" aria-pressed="false">
+            <span class="ot-dot"></span>
+            <span class="ot-txt"><span class="ot-main" id="drive-label">오프라인</span><span class="ot-sub sr-only" id="drive-sub">‘운행 시작’을 누르면 친구에게 위치가 자동 공유돼요</span></span>
+            <span class="ot-switch"><i></i></span>
+            <span class="ot-holdbar" aria-hidden="true"><i></i></span>
+          </button>
         </div>
       </div>
-      <div class="status-row">
-        <button id="drive-toggle" type="button" class="online-toggle" aria-pressed="false">
-          <span class="ot-dot"></span>
-          <span class="ot-txt"><span class="ot-main" id="drive-label">오프라인 · 운행 종료</span><span class="ot-sub" id="drive-sub">‘운행 시작’을 누르면 친구에게 위치가 자동 공유돼요</span></span>
-          <span class="ot-switch"><i></i></span>
-          <span class="ot-holdbar" aria-hidden="true"><i></i></span>
-        </button>
-        <div class="mini-badges">
-          <span class="mini-badge"><b id="badge-dist">0.0</b>km</span>
-          <span class="mini-badge"><b id="badge-score">100</b>점</span>
-        </div>
-      </div>
+      <span class="sr-only" id="badge-dist">0.0</span>
+      <span class="sr-only" id="badge-score">100</span>
     </header>
 
     <div id="alert-banner" class="alert-banner hidden" role="alert">
@@ -80,25 +72,34 @@
         <div class="map-wrap">
           <div id="map"></div>
           <div class="map-top" id="map-top"></div>
+          <!-- 우측 플로팅 핵심 4개: SOS · 내 위치 · 화장실 · 더보기(+) -->
           <div class="map-fabs" id="map-fabs">
             <button class="fab fab-sos" id="fab-sos" type="button" aria-label="1초 SOS 긴급 도움 요청">
               <span class="fab-sos-txt">SOS</span>
             </button>
-            <button class="fab" id="fab-me" type="button" aria-label="내 위치로">
+            <button class="fab" id="fab-me" type="button" aria-label="내 위치 · 전체 맞춤">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
             </button>
-            <button class="fab" id="fab-rest" type="button" aria-label="화장실 빠른 찾기">
-              <span class="fab-wc">WC</span>
+            <button class="fab fab-rest" id="fab-rest" type="button" aria-label="화장실 빠른 찾기">
+              <span class="fab-ico">🚻</span><span class="fab-lbl">화장실</span>
             </button>
-            <button class="fab" id="fab-cam" type="button" aria-label="단속카메라 표시">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.2"/></svg>
+            <button class="fab fab-more" id="fab-more" type="button" aria-label="제보·도구 더보기" aria-expanded="false">
+              <span class="fab-plus">＋</span>
             </button>
-            <button class="fab fab-voice" id="fab-voice" type="button" aria-label="음성 무전">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
-            </button>
-            <button class="fab fab-geo" id="fab-geo" type="button" aria-label="관심 장소 도착·출발 알림">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/><path d="M3.5 4.5 5 6M20.5 4.5 19 6"/></svg>
-            </button>
+          </div>
+          <!-- ＋ 버튼으로 여는 빠른 도구·제보 (평상시 숨김) -->
+          <div class="map-tools hidden" id="map-tools" role="dialog" aria-label="제보·도구">
+            <div class="qt-head"><b>제보 · 도구</b><button class="qt-close" id="map-tools-close" type="button" aria-label="닫기">✕</button></div>
+            <div class="qt-grid">
+              <button class="qt-item" id="fab-voice" type="button"><span class="qt-lbl">🎙️ 음성 무전</span></button>
+              <button class="qt-item" id="fab-geo" type="button"><span class="qt-lbl">📍 관심 장소 알림</span></button>
+              <button class="qt-item" id="fab-cam" type="button"><span class="qt-lbl">📷 단속카메라 ON</span></button>
+              <button class="qt-item" id="map-trap-chip" type="button" data-action="open-trap"><span class="qt-lbl">🚨 단속 제보 · 0P</span></button>
+              <button class="qt-item" id="map-hazard-chip" type="button" data-action="open-hazard"><span class="qt-lbl">🚧 돌발 제보</span></button>
+              <button class="qt-item" id="map-near-rest-chip" type="button" data-action="toggle-map-near"><span class="qt-lbl">🚻 내 주변 화장실 보기</span></button>
+              <button class="qt-item" id="map-place-chip" type="button" data-action="toggle-map-places"><span class="qt-lbl">⛽ 주유소 보기</span></button>
+              <button class="qt-item" id="map-overlay-chip" type="button" data-action="toggle-overlay"><span class="qt-lbl">🪟 플로팅 위젯 OFF</span></button>
+            </div>
           </div>
           <div class="map-bottom" id="map-bottom"></div>
           <div class="map-empty hidden" id="map-empty">
@@ -175,7 +176,7 @@
           </div>
           <div class="notice-strip">
             <span>ℹ️</span>
-            <div><b>상가·공용 화장실만 등록</b>할 수 있어요. 주거 공간·출입금지 구역은 차단되고, 점주·관리자 요청이 있으면 <b>즉시 숨김</b> 처리돼요. 비밀번호는 라이더 2명이 서로 확인해야 ‘인증 완료’가 됩니다.</div>
+            <div><b>상가·공용 화장실만 등록</b>할 수 있어요.</div>
           </div>
           <div class="rest-list" id="rest-list"></div>
         </div>
@@ -185,7 +186,7 @@
         <div id="rest-panel-building" class="hidden">
           <div class="notice-strip">
             <span>🏢</span>
-            <div><b>기피 건물·상가 뒷문·공동현관 팁</b>을 공유해요. 화물 엘리베이터 없음·출입 제한·뒷문 위치를 핀으로 남기면 지도에 표시되고, 라이더 <b>👍 추천 / 👎 비추천</b> 투표로 검증돼요. <b>비밀번호 같은 보안 정보는 적지 마세요.</b></div>
+            <div><b>기피 건물·뒷문·공동현관 팁</b> 공유 · <b>보안 정보는 적지 마세요.</b></div>
           </div>
           <div class="list-head-row">
             <div class="miniline" id="tip-summary" style="flex:1"></div>
@@ -235,7 +236,7 @@
           </div>
 
           <div class="card tight">
-            <div class="card-head"><h3>오늘 주행</h3><span class="sub" id="d-trip-sub">로컬 계산 · 서버비 0원</span></div>
+            <div class="card-head"><h3>오늘 주행</h3><span class="sub" id="d-trip-sub">오늘 기록</span></div>
             <div class="trip-grid" style="margin-top:0">
               <div class="trip-tile"><div class="tv" id="d-dist">0.0</div><div class="tl">주행거리 km</div></div>
               <div class="trip-tile"><div class="tv" id="d-max">0</div><div class="tl">최고속도 km/h</div></div>
@@ -324,24 +325,27 @@
       <!-- 5. 더보기 (v3 풀옵션 허브) -->
       <section class="screen" id="screen-hub" aria-label="더보기 · 라이더 도구">
         <div class="hub-hero">
-          <div>
-            <div class="hh-title">🏍️ 맥시멈라이더 <span class="hh-ver">v4.0.1</span></div>
+          <div class="hh-main">
+            <div class="hh-title">더보기</div>
             <div class="hh-sub" id="hub-biz-line">영업일 · 06:00 기준</div>
           </div>
           <div class="hh-today" id="hub-today"><b>0</b>건 · <b>0</b>원</div>
         </div>
-        <div class="hub-grid" id="hub-grid"></div>
+        <div class="hub-groups" id="hub-grid"></div>
+        <a class="hub-shop-banner" id="hub-shop-banner" href="https://marpple.shop/kr/mxmsupplyco/products" target="_blank" rel="noopener">
+          <span class="hsb-txt"><b>MAXIMUM MOBILITY 공식 굿즈 스토어</b><small>라이더 웨어/소품</small></span>
+          <span class="hsb-go" aria-hidden="true">↗</span>
+        </a>
         <div class="card tight flat" id="hub-native-card">
-          <div class="card-head" style="margin-bottom:6px"><h3>📱 안드로이드 전용 기능</h3><span class="badge" id="hub-native-badge">웹 미리보기</span></div>
-          <div class="sub" id="hub-native-desc" style="font-size:11.5px;color:var(--muted);line-height:1.6"></div>
+          <div class="card-head" style="margin-bottom:6px"><h3>📱 앱 전용 기능</h3><span class="badge hidden" id="hub-native-badge"></span></div>
+          <div class="sub" id="hub-native-desc" style="font-size:11px;color:var(--muted);line-height:1.5"></div>
           <div class="btn-row" style="margin-top:8px">
-            <button class="btn btn-primary btn-sm" type="button" id="hub-noti-btn">알림 읽기 권한</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="hub-overlay-btn">플로팅 상태창</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="hub-noti-btn">알림 읽기</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="hub-overlay-btn">플로팅 위젯</button>
             <button class="btn btn-ghost btn-sm" type="button" id="hub-sensor-btn">센서 추적</button>
           </div>
         </div>
-        <button class="btn btn-ghost btn-block" type="button" id="hub-settings-btn" style="margin-bottom:10px">⚙️ 설정 · 영업일 기준 · 프로필</button>
-        <p class="hub-fine">전 기능 100% 무료 · 광고·결제 없음 · 위치는 같은 방 라이더에게만 표시돼요.</p>
+        <button class="btn btn-ghost btn-block" type="button" id="hub-settings-btn" style="margin-bottom:10px">⚙️ 설정 · 프로필</button>
       </section>
     </main>
 
@@ -382,24 +386,29 @@
         </div>
       </div>
       <h1 class="onb-title">달리는 라이더를 위한<br><em>하나의 앱</em></h1>
-      <p class="onb-desc">친구 위치, 채팅·무전, 음식점 핀 공유, 화장실 꿀팁, 주행 분석·수익 기록까지. <b>전 기능 100% 무료</b>로 씁니다.</p>
+      <p class="onb-desc">친구 위치·채팅·화장실·수익 기록까지. <b>전 기능 100% 무료</b></p>
       <div class="onb-feats">
-        <div class="onb-feat"><div class="of-t">📍 실시간 친구 위치 · 🏍️/🚶/☕ 상태</div><div class="of-s">운행 시작하면 위치 자동 공유 · 친구들이 화면에 알맞게 자동으로 맞춰지는 지도 · 핀 위에 주행/도보/대기 상태와 속도 표시</div></div>
-        <div class="onb-feat"><div class="of-t">📞 실시간 음성 통화 · 🎙 무전</div><div class="of-s">친구에게 전화처럼 1:1 양방향 통화 · 꾹 눌러 말하기 · 그룹 음성방 · 🚻 내 주변 1km/3km 화장실 자동 재정렬</div></div>
-        <div class="onb-feat"><div class="of-t">💰 자동 가계부 · 배달 금액 인지</div><div class="of-s">배민커넥트·쿠팡이츠 배달 완료 알림에서 금액·플랫폼 자동 기록(선택 권한) · 영업일 06:00 기준 오늘 수익·평균 단가·건별 내역</div></div>
-        <div class="onb-feat"><div class="of-t">🆘 SOS · 내기·밥약속 · 정비 알림</div><div class="of-s">1초 긴급 도움 요청, 룰렛·사다리타기, 메뉴·식당·약속, 소모품 교체 주기까지</div></div>
+        <div class="onb-feat"><div class="of-t">📍 실시간 친구 위치 · 도보·주행 상태</div></div>
+        <div class="onb-feat"><div class="of-t">📞 1:1 양방향 통화 · 내 주변 1km 화장실</div></div>
+        <div class="onb-feat"><div class="of-t">💰 자동 가계부</div></div>
+        <div class="onb-feat"><div class="of-t">🆘 SOS · 정비 · 커뮤니티</div></div>
       </div>
       <div class="field">
         <label for="onb-name">라이더 이름 (닉네임) <span class="req">*</span></label>
         <input type="text" id="onb-name" maxlength="12" placeholder="예: 송파 배라이더" autocomplete="nickname">
       </div>
       <div class="field">
-        <label for="onb-bike">타는 바이크 (선택)</label>
-        <input type="text" id="onb-bike" maxlength="20" placeholder="예: PCX 125">
+        <label>타는 바이크 (선택)</label>
+        <div class="bike-picker" id="onb-bike-picker">
+          <div class="bp-row" id="onb-makers"></div>
+          <div class="bp-row bp-models hidden" id="onb-models"></div>
+          <input type="text" id="onb-bike" maxlength="20" placeholder="또는 직접 입력 (예: PCX 125)">
+          <div class="bp-hint hidden" id="onb-bike-hint"></div>
+        </div>
       </div>
       <div class="form-error hidden" id="onb-error"></div>
       <button class="btn btn-primary btn-lg btn-block" id="btn-onb-start" type="button">시작하기</button>
-      <p class="onb-fine">시작하면 위치는 같은 방 라이더에게만 보이고, 주행 계산은 휴대폰 안에서만 이뤄져요. 상가·공용 화장실만 등록할 수 있으며 점주 요청 시 즉시 숨김 처리됩니다.</p>
+      <p class="onb-fine">위치는 같은 그룹 라이더에게만 공유돼요.</p>
     </div>
   </div>
 

@@ -1251,3 +1251,172 @@ button.mchip.hazard-chip.on { background: var(--gold); color: var(--on-gold); }
 #topbar { background: linear-gradient(180deg, rgba(13, 15, 18, .98), rgba(13, 15, 18, .88)); border-bottom: 1px solid rgba(245, 184, 46, .16); backdrop-filter: blur(14px); }
 html[data-theme="dark"] body { background: #0D0F12; }
 html[data-theme="dark"] .card { background: linear-gradient(180deg, #1A1E24 0%, #15181D 100%); border-color: rgba(255, 255, 255, .07); box-shadow: 0 8px 22px rgba(0, 0, 0, .35); }
+
+/* =============================================================
+   v4.0.2 — 심플·슬림 UI (지도 시야 70%+ · 핵심만 남긴 헤더/플로팅)
+   ============================================================= */
+/* ① 상단 슬림 헤더: 브랜드 + 운행 스위치 (한 줄) */
+#topbar { padding: calc(6px + var(--safe-t)) 12px 6px; }
+.tb-row { gap: 6px; }
+.brand { gap: 7px; flex: 0 1 auto; min-width: 0; }
+.brand-mark { width: 30px; height: 30px; padding: 3px; border-radius: 9px; }
+.brand-mark img { width: 24px; height: 24px; }
+.brand-name { font-size: 14.5px; white-space: nowrap; }
+.brand-tag { display: none; }
+.tb-actions { gap: 5px; flex: 0 0 auto; }
+.relay-chip { width: 22px; height: 22px; padding: 0; justify-content: center; flex: 0 0 auto; }
+.relay-chip #relay-text { display: none; }
+.relay-chip i { width: 8px; height: 8px; }
+.icon-btn { width: 30px; height: 30px; border-radius: 10px; }
+.icon-btn svg { width: 17px; height: 17px; }
+.online-toggle { flex: 0 0 auto; width: auto; height: 32px; padding: 0 5px 0 9px; gap: 5px; border-radius: 16px; overflow: hidden; }
+.online-toggle .ot-dot { width: 8px; height: 8px; }
+.online-toggle .ot-txt { flex: 0 0 auto; }
+.online-toggle .ot-main { font-size: 12px; line-height: 1; letter-spacing: -.02em; white-space: nowrap; }
+.online-toggle .ot-sub { display: none; }
+.online-toggle .ot-switch { width: 32px; height: 18px; border-radius: 9px; }
+.online-toggle .ot-switch i { width: 12px; height: 12px; top: 3px; left: 3px; }
+.online-toggle.on .ot-switch i { transform: translateX(14px); }
+.online-toggle .ot-holdbar { height: 3px; }
+.online-toggle.holding { box-shadow: inset 0 0 0 1.5px var(--red); }
+
+/* ② 지도 상단 슬림 바 (방·영업일·수익·자동 맞춤 한 줄) */
+.map-top { top: 8px; left: 8px; right: 8px; gap: 5px; }
+.map-slim {
+  display: flex; align-items: center; gap: 5px; height: 38px; padding: 4px 4px 4px 10px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+  min-width: 0;
+}
+.ms-room { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; height: 100%; text-align: left; color: var(--text); }
+.ms-room-name { font-size: 11.5px; font-weight: 900; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ms-room-code { flex: 0 0 auto; font-size: 8.5px; font-weight: 900; color: var(--gold); background: var(--gold-soft); padding: 2px 4px; border-radius: 5px; letter-spacing: .03em; }
+.ms-biz { flex: 0 0 auto; font-size: 9.5px; font-weight: 700; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.map-slim .mchip.fit-chip { flex: 0 0 auto; height: 28px; padding: 0 8px; font-size: 9.5px; border-radius: 14px; }
+
+/* ③ 우측 핵심 FAB 4개 (SOS · 내위치 · 화장실 · ＋) */
+.map-fabs { top: 56px; right: 10px; gap: 8px; }
+.fab { width: 44px; height: 44px; }
+.fab.fab-sos { width: 46px; height: 46px; }
+.fab svg { width: 21px; height: 21px; }
+.fab.fab-rest { flex-direction: column; gap: 0; line-height: 1; }
+.fab.fab-rest .fab-ico { font-size: 15px; line-height: 1; }
+.fab.fab-rest .fab-lbl { font-size: 8.5px; font-weight: 800; letter-spacing: -.03em; margin-top: 1px; }
+.fab.fab-more { color: var(--text); }
+.fab.fab-more .fab-plus { font-size: 22px; font-weight: 600; line-height: 1; transition: transform .2s ease; }
+.fab.fab-more.open { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+.fab.fab-more.open .fab-plus { transform: rotate(45deg); }
+
+/* ④ 제보·도구 패널 (＋ 로 열기, 평상시 숨김) */
+.map-tools {
+  position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 1250;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+  padding: 10px 12px 12px; box-shadow: var(--shadow-2);
+}
+.qt-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding: 0 2px; }
+.qt-head b { font-size: 12.5px; font-weight: 900; letter-spacing: -.02em; }
+.qt-close { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); color: var(--muted); font-size: 11px; display: grid; place-items: center; }
+.qt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.qt-item {
+  display: flex; align-items: center; height: 40px; padding: 0 10px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
+  font-size: 11.5px; font-weight: 800; text-align: left; overflow: hidden;
+}
+.qt-item .qt-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qt-item.on { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.qt-item.live { background: linear-gradient(135deg, var(--gold), var(--gold-2)); border-color: var(--gold); color: var(--on-gold); }
+
+/* ⑤ 지도 하단 슬림 멤버 카드 (2열 · 한 줄) */
+.map-bottom { left: 10px; right: 10px; bottom: 10px; }
+.map-members { display: flex; flex-wrap: wrap; gap: 5px; overflow: visible; padding: 0; }
+.map-member-card {
+  flex: 1 1 calc(50% - 3px); min-width: 0; max-width: calc(50% - 3px); min-height: 0;
+  padding: 4px 7px 4px 5px; gap: 5px; border-radius: 14px; box-shadow: var(--shadow);
+}
+.map-member-card:only-child { max-width: 100%; }
+.map-member-card .avatar { width: 24px !important; height: 24px !important; font-size: 10px !important; flex: 0 0 auto; }
+.map-member-card .mc-col { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.map-member-card .mc-name { font-size: 10.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-member-card .mc-meta { font-size: 9px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-call { width: 24px; height: 24px; font-size: 11px; }
+
+/* ⑥ 지도 화장실 핀: WC → 화장실 */
+.mk-rest { width: auto; min-width: 34px; height: 20px; padding: 0 6px; border-radius: 10px; font-size: 9px; font-weight: 800; letter-spacing: -.02em; }
+
+/* ⑦ 토스트: 1줄 슬림 */
+#toast-root { padding: 0 12px; gap: 4px; }
+.toast {
+  max-width: calc(100vw - 24px); padding: 7px 14px; border-radius: 999px; font-size: 11.5px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ⑧ 더보기(허브): 4개 그룹 · 심플 타일 */
+.hub-hero { padding: 11px 14px; border-radius: 18px; margin-bottom: 10px; }
+.hh-main { min-width: 0; }
+.hh-title { font-size: 15px; }
+.hh-sub { font-size: 10.5px; margin-top: 2px; }
+.hh-today { padding: 5px 9px; border-radius: 10px; font-size: 11px; }
+.hh-today b { font-size: 13px; }
+.hub-group { margin-bottom: 12px; }
+.hub-group-title { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 900; color: var(--muted); margin: 0 2px 6px; letter-spacing: -.01em; }
+.hub-group-title i { width: 3px; height: 11px; border-radius: 2px; background: var(--gold); display: inline-block; }
+.hub-group .hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 0; }
+.hub-tile {
+  flex-direction: row; align-items: center; gap: 8px; padding: 9px 10px; min-height: 50px;
+  border-radius: 14px; box-shadow: none; background: var(--surface);
+}
+.hub-tile .ht-ico { width: 30px; height: 30px; font-size: 16px; border-radius: 10px; margin-bottom: 0; flex: 0 0 auto; background: var(--surface-2); }
+.hub-tile .ht-txt { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.hub-tile .ht-title { font-size: 12.5px; line-height: 1.2; letter-spacing: -.02em; }
+.hub-tile .ht-sub { font-size: 9.5px; line-height: 1.25; color: var(--dim); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hub-native-card { margin-bottom: 10px; }
+.hub-fine { display: none; }
+
+/* ⑨ 온보딩: 제조사 → 모델 칩 픽커 */
+.bike-picker { display: flex; flex-direction: column; gap: 6px; }
+.bp-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.bp-chip {
+  display: inline-flex; align-items: center; height: 34px; padding: 0 11px; border-radius: 17px;
+  background: var(--surface); border: 1.5px solid var(--line); color: var(--muted);
+  font-size: 12px; font-weight: 700; white-space: nowrap; font-family: inherit; color: var(--text);
+}
+.bp-chip.on { background: var(--gold); border-color: var(--gold); color: var(--on-gold); font-weight: 800; }
+.bp-chip small { font-size: 9px; font-weight: 700; opacity: .75; margin-left: 3px; }
+.bp-chip.on small { opacity: .85; }
+.bp-models { padding: 8px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+.bp-hint { font-size: 11px; font-weight: 700; color: var(--gold); padding: 6px 9px; border-radius: 10px; background: var(--gold-soft); }
+
+/* ⑩ 설정 하단 버전 (아주 작게) */
+.st-ver { text-align: center; font-size: 10px; font-weight: 700; color: var(--dim); margin: 10px 0 2px; letter-spacing: .02em; }
+
+/* ⑪ 필터 칩 줄: 가로 넘침 없이 줄바꿈 */
+.filter-row { flex-wrap: wrap; overflow-x: visible; }
+
+/* ⑫ 모달(바텀시트)이 상단 헤더와 겹치지 않게 분리 + 법적 고지 목록 */
+.sheet-backdrop { padding-top: calc(env(safe-area-inset-top, 0px) + 12px); background: rgba(8, 10, 13, .62); }
+.sheet { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 56px); position: relative; z-index: 5001; }
+.sheet-head h2 { font-size: 17px; padding-right: 8px; }
+.legal-lines > div { font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.55; margin-bottom: 4px; }
+.onb-feat .of-t { margin-bottom: 0; }
+
+/* ⑬ 지도 슬림 바 자동 맞춤 칩 가독성 · 화장실 핀 한 줄 */
+.map-slim .mchip.fit-chip.on { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+.map-slim .mchip.fit-chip.manual { background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: var(--on-gold); border-color: var(--gold); }
+.mk-rest { white-space: nowrap; overflow: hidden; }
+
+/* ⑭ 더보기: 공식 굿즈 스토어 슬림 배너 */
+.hub-shop-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 11px 14px; margin-bottom: 10px; border-radius: 14px;
+  background: linear-gradient(135deg, #17191D, #2A2410); border: 1px solid rgba(245, 184, 46, .35);
+  text-decoration: none; color: #F5F3EC;
+}
+.hub-shop-banner .hsb-txt { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.hub-shop-banner b { font-size: 12px; font-weight: 900; letter-spacing: -.01em; }
+.hub-shop-banner small { font-size: 10px; font-weight: 700; color: #BDB8A8; }
+.hub-shop-banner .hsb-go { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--on-gold); font-size: 13px; font-weight: 900; }
+
+/* ⑮ 지도 슬림 바 미세 조정(360px에서 방 이름 온전히) */
+.ms-room-name { font-size: 11px; }
+.ms-room-code { font-size: 8px; padding: 2px 3px; }
+.ms-biz { font-size: 9px; }
+.map-slim .mchip.fit-chip { font-size: 9px; padding: 0 6px; }

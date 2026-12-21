@@ -155,7 +155,7 @@ export const SIM_RIDERS = [
   },
 ];
 
-export const DEMO_ROOM = { code: "DEMO01", name: "송파 데모조" };
+export const DEMO_ROOM = { code: "DEMO01", name: "송파 라이더조" };
 
 /* 가상 테스트 주행 경로 (오금역 → 경찰병원역 → 가락시장역 → 되돌아오기) */
 export const SIM_ROUTE = [

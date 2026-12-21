@@ -107,17 +107,18 @@ export const MOTION_META = {
 };
 /* 걸음수(분당)·가속도 분산·GPS 속도 결합 (Life360 방식) */
 export function classifyMotion({ speedKmh = 0, stepsPerMin = 0, accelVar = 0, driving = true, hasPos = true } = {}) {
+  // v4.0.2: 운행 스위치 ON → 정지(0km/h)·GPS 대기 중이어도 즉시 '주행 중(riding)'.
+  // 걷는 신호(걸음수)가 뚜렷할 때만 '도보 중', 운행 종료 시 '오프라인'.
   if (!driving) return "offline";
-  if (!hasPos) return "idle";
   const spd = Math.max(0, Number(speedKmh) || 0);
   const steps = Math.max(0, Number(stepsPerMin) || 0);
   if (spd >= 12) return "riding";
   if (steps >= 18) return "walking";
   if (spd >= 8) return steps >= 8 ? "walking" : "riding";
-  if (spd >= 1.5) return "walking";
+  if (spd >= 1.5) return steps >= 8 ? "walking" : "riding";
   if (steps >= 8) return "walking";
   if (accelVar >= 3.2 && steps >= 3) return "walking";
-  return "idle";
+  return "riding";
 }
 export function motionOfMember(m = {}) {
   const online = m.online !== undefined ? m.online : true;
