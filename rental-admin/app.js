@@ -806,8 +806,9 @@
       '<div class="field"><label>발송 서비스</label><select class="input" name="smsProvider"><option value="" ' + (!sms.provider ? 'selected' : '') + '>미설정 (폰 문자앱 sms: 사용)</option><option value="solapi" ' + (sms.provider === 'solapi' ? 'selected' : '') + '>솔라피(SOLAPI)</option><option value="aligo" ' + (sms.provider === 'aligo' ? 'selected' : '') + '>알리고(ALIGO)</option></select></div>' +
       '<div class="field"><label>API Key</label><input class="input" name="smsApiKey" value="' + esc(sms.apiKey || '') + '" autocomplete="off"></div>' +
       '<div class="field"><label>API Secret / 알리고 key</label><input class="input" name="smsApiSecret" value="' + esc(sms.apiSecret || '') + '" autocomplete="off"></div>' +
+      '<div class="field"><label>알리고 아이디 (알리고만)</label><input class="input" name="smsUserId" value="' + esc(sms.userId || '') + '" autocomplete="off"></div>' +
       '<div class="field"><label>발신번호</label><input class="input" name="smsSender" value="' + esc(sms.sender || '') + '" placeholder="16885478"></div>' +
-      '</div><div class="hint mt8">키를 넣고 저장하면 문자 모달의 [⚡ 웹 즉시 발송] 버튼이 동작합니다(솔라피 HMAC / 알리고 API). 키가 없어도 폰 문자앱(sms:) 열기·문구 복사는 항상 무료로 동작합니다.</div>' +
+      '</div><div class="hint mt8">키를 넣고 저장하면 문자 모달의 [⚡ 웹 즉시 발송] 버튼이 동작합니다(솔라피 HMAC / 알리고 API — 알리고는 API Key 칸에 발급 key, 아이디 칸에 알리고 아이디). 키가 없어도 폰 문자앱(sms:) 열기·문구 복사는 항상 무료로 동작합니다.</div>' +
       '<div class="row mt12"><button class="btn gold" type="submit">💾 설정 저장</button></div></form></section>';
     html += '<section class="panel"><h2>💾 전체 백업 / 내보내기</h2><div class="row">' +
       '<button class="btn" data-act="export-json">전체 백업 (JSON)</button>' +
@@ -1241,7 +1242,7 @@
         monthDays: +fd3.get('monthDays') || 30, depositWeeks: +fd3.get('depositWeeks') || 2, leaseDays: +fd3.get('leaseDays') || 360,
         dueWarnDays: +fd3.get('dueWarnDays') || 30, rentalRenewWarnDays: +fd3.get('rentalRenewWarnDays') || 7, insuranceWarnDays: +fd3.get('insuranceWarnDays') || 7,
         companyName: String(fd3.get('companyName') || '').trim(), companyPhone: String(fd3.get('companyPhone') || '').trim(), companyAddress: String(fd3.get('companyAddress') || '').trim(),
-        sms: { provider: fd3.get('smsProvider') || '', apiKey: String(fd3.get('smsApiKey') || '').trim(), apiSecret: String(fd3.get('smsApiSecret') || '').trim(), sender: String(fd3.get('smsSender') || '').trim() }
+        sms: { provider: fd3.get('smsProvider') || '', apiKey: String(fd3.get('smsApiKey') || '').trim(), apiSecret: String(fd3.get('smsApiSecret') || '').trim(), sender: String(fd3.get('smsSender') || '').trim(), userId: String(fd3.get('smsUserId') || '').trim() }
       };
       commit({ type: 'settings.update', patch: patch, log: { action: '설정 변경', target: '운영·문자 설정', detail: '월 기준일수 ' + patch.monthDays + ' · 선납주수 ' + patch.depositWeeks + ' · 문자API ' + (patch.sms.provider || '미설정') } });
       toast('설정을 저장했습니다');
