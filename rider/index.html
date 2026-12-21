@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>맥시멈 라이더 — 라이더 슈퍼앱</title>
-  <meta name="description" content="맥시멈 라이더 — 실시간 친구 위치, 채팅·무전, 화장실·건물 팁, 주유소 가격, 운행 장부, SOS. 전 기능 무료.">
+  <meta name="description" content="맥시멈 라이더 — 실시간 친구 위치, 채팅·무전, 화장실·건물 팁, 주유소 가격, 운행 장부. 전 기능 무료.">
   <meta name="theme-color" content="#0A0C10">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -92,9 +92,6 @@
           </div>
           
           <div class="map-fabs" id="map-fabs">
-            <button class="fab fab-sos" id="fab-sos" type="button" aria-label="1초 SOS 긴급 도움 요청">
-              <span class="fab-sos-txt">SOS</span>
-            </button>
             <button class="fab" id="fab-me" type="button" aria-label="내 위치 · 전체 맞춤">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
             </button>
@@ -301,7 +298,7 @@
             <div class="walk-line"><span>오늘 걸음 수</span><b class="num" id="d-steps">0</b><span>걸음</span></div>
           </div>
 
-          <div class="section-title"><h2>실시간 방 순위</h2><span class="sub" id="rank-updated" style="font-size:12px;color:var(--muted);font-weight:600"></span></div>
+          <div class="section-title"><h2>실시간 방 순위</h2><span class="sub" id="rank-updated" style="font-size:12.5px;color:var(--muted);font-weight:600"></span></div>
           <div class="rank-grid" id="rank-grid"></div>
 
           <div class="card tight">
@@ -387,7 +384,7 @@
         <div class="hub-groups" id="hub-grid"></div>
         <div class="card tight flat" id="hub-native-card">
           <div class="card-head" style="margin-bottom:6px"><h3>앱 전용 기능</h3><span class="badge hidden" id="hub-native-badge"></span></div>
-          <div class="sub" id="hub-native-desc" style="font-size:11px;color:var(--muted);line-height:1.5"></div>
+          <div class="sub" id="hub-native-desc" style="font-size:12.5px;color:var(--muted);line-height:1.5"></div>
           <div class="btn-row" style="margin-top:8px">
             <button class="btn btn-ghost btn-sm" type="button" id="hub-noti-btn">알림 읽기</button>
             <button class="btn btn-ghost btn-sm" type="button" id="hub-overlay-btn">플로팅 위젯</button>
@@ -479,7 +476,7 @@
         <div class="onb-feat"><div class="of-t">실시간 친구 위치 · 도보·주행 상태</div></div>
         <div class="onb-feat"><div class="of-t">AI 풍절음 제거 음성채팅 · 유튜브 같이 듣기</div></div>
         <div class="onb-feat"><div class="of-t">운행 장부 · 영수증 경비함 · 정비 주기</div></div>
-        <div class="onb-feat"><div class="of-t">1:1 통화 · 내 주변 1km 화장실 · SOS</div></div>
+        <div class="onb-feat"><div class="of-t">1:1 통화 · 내 주변 1km 화장실 · 안전운행 구간</div></div>
       </div>
       <div class="onb-photo" id="onb-photo-row">
         <div class="onb-avatar" id="onb-avatar"><span id="onb-avatar-txt">?</span></div>
