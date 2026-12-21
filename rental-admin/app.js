@@ -12,11 +12,13 @@
     version: 0, server: null, data: null, pending: [], syncing: false, conn: 'idle', lastSync: null, lastErr: '',
     today: DT.today(), calc: null,
     view: 'home', dashFilter: 'due', fleetFilter: 'all', fleetQuery: '',
-    detailId: null, ledgerQuery: '', ledgerMonth: '',
+    detailId: null, ledgerQuery: '', ledgerMonth: '', ledgerMode: 'all',
     modal: null, toastN: 0,
-    depOCR: { busy: false, progress: 0, raw: '', txs: [], error: '', text: '' },
-    fineOCR: { busy: false, progress: 0, raw: '', parsed: null, error: '', include: true },
+    depOCR: { busy: false, progress: 0, raw: '', txs: [], error: '', text: '', files: [] },
+    fineOCR: { busy: false, progress: 0, raw: '', parsed: null, error: '', include: true, files: [] },
     photoURLs: {}, photoLoading: {},
+    contractOCR: { busy: false, progress: 0, raw: '', parsed: null, error: '', files: [] },
+    archiveQuery: '', archiveCat: 'all',
     invite: null, note: ''
   };
 
@@ -52,6 +54,42 @@
   function toCSV(rows) { return '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n'); }
   function dv(iso) { return iso ? DT.fmtKo(iso) : '-'; }
   function todayStr() { return DT.today(); }
+  function agoTxt(days) { if (days === null || days === undefined) return '-'; if (days <= 0) return '오늘'; return days + '일 전'; }
+  function statusBadge(r, big) {
+    var cls = r.statusKey === 'ok' ? 'ok' : (r.statusKey === 'warn' ? 'warn' : (r.statusKey === 'danger' ? 'danger' : ''));
+    var txt = r.status;
+    if (r.status === '연체') txt = '연체 D+' + r.overdueDays;
+    else if (r.status === '갱신 필요') txt = '갱신 필요 D+' + r.overdueDays;
+    return '<span class="badge ' + cls + (big ? ' lg' : '') + '">' + esc(txt) + '</span>';
+  }
+  function endBadge(r, big) {
+    if (!r.contractEnd) return '<span class="badge">만기 미정</span>';
+    var d = r.endDday, lease = r.v.planType === '리스' || !!r.v.endOverride;
+    var cls = d < 0 ? 'danger' : (d <= 30 ? 'warn' : 'info');
+    var txt;
+    if (lease) txt = d < 0 ? ('만기경과 +' + (-d) + '일') : (d === 0 ? '만기 오늘' : '만기 D-' + d);
+    else txt = d < 0 ? ('월 갱신 +' + (-d) + '일 지남') : (d === 0 ? '월 갱신 오늘' : '월 갱신 D-' + d);
+    return '<span class="badge ' + cls + (big ? ' lg' : '') + '">' + esc(txt) + '</span>';
+  }
+  function contractPeriodTxt(r) {
+    var v = r.v;
+    if (!v.startDate) return '시작일 미입력';
+    return dv(v.startDate) + ' ~ ' + (r.contractEnd ? dv(r.contractEnd) : '-');
+  }
+  function payDueTxt(r) {
+    if (!r.nextPay) return '납부일 미정';
+    if (r.nextPayDday === null) return dv(r.nextPay);
+    if (r.nextPayDday >= 0) return '다음 납부일 ' + dv(r.nextPay) + ' · D-' + r.nextPayDday;
+    return '다음 납부일 ' + dv(r.nextPay) + ' · <b style="color:var(--red)">' + (-r.nextPayDday) + '일 경과</b>';
+  }
+  function unpaidBigHTML(r) {
+    if (r.statusKey === 'ok') {
+      var sub = r.unpaid > 0 ? ('이번 주 예정분 ' + wonW(r.unpaid)) : (r.status === '면제' ? '입금 불필요' : '미수 없음');
+      return '<div class="unpaid-big ok">' + esc(r.status === '완납' ? '완납' : r.status) + '</div><div class="unpaid-sub">' + esc(sub) + '</div>';
+    }
+    if (r.unpaid === null) return '<div class="unpaid-big none">' + esc(r.status) + '</div><div class="unpaid-sub">일요금/시작일을 입력하세요</div>';
+    return '<div class="unpaid-big red">미수 ' + wonW(r.unpaidShown) + '</div><div class="unpaid-sub">' + statusBadge(r) + '</div>';
+  }
   function phoneDigits(p) { return String(p || '').replace(/[^0-9]/g, ''); }
   function smsHref(phone, body) { return 'sms:' + phoneDigits(phone) + (body ? '?body=' + encodeURIComponent(body) : ''); }
 
@@ -261,7 +299,8 @@
     { id: 'fleet', label: '차량·계약·보험', ic: '🏍️', short: '차량' },
     { id: 'ledger', label: '입금·원장', ic: '💰', short: '입금' },
     { id: 'fines', label: '과태료', ic: '🚨', short: '과태료' },
-    { id: 'tools', label: '정산·계약서·설정', ic: '🧰', short: '도구' },
+    { id: 'contracts', label: '계약서·보관함', ic: '📄', short: '계약서' },
+    { id: 'tools', label: '정산·설정', ic: '🧰', short: '도구' },
     { id: 'admin', label: '관리자', ic: '👥', short: '관리자' }
   ];
 
@@ -299,6 +338,7 @@
       case 'fleet': return S.detailId ? viewDetail(S.detailId) : viewFleet();
       case 'ledger': return viewLedger();
       case 'fines': return viewFines();
+      case 'contracts': return viewContracts();
       case 'tools': return viewTools();
       case 'admin': return viewAdmin();
       default: return viewHome();
@@ -343,12 +383,16 @@
   function dueRow(r, kind) {
     var v = r.v, c = S.calc;
     if (kind === 'due') {
-      var lvl = r.H >= 14 ? 'red' : (r.H >= 7 ? 'orange' : 'gold');
-      var amt = r.I > 0 ? r.I : r.R;
+      var lvl = r.statusKey === 'danger' ? 'red' : 'orange';
+      var amt = r.unpaidShown > 0 ? r.unpaidShown : r.R;
+      var amtLabel = r.unpaidShown > 0 ? '미수금' : '주간 예정';
       return '<div class="due-item ' + lvl + '">' +
-        '<div class="due-main"><b>' + esc(v.customer || '고객 미입력') + '</b> <span class="badge">' + esc(v.vehicleNo) + '</span>' +
-        '<div class="m">' + esc(r.G) + (r.H > 0 ? ' · 연체 <b style="color:var(--red)">D+' + r.H + '</b>' : ' · 오늘 커버리지 종료') + ' · 미수 ' + wonW(r.I) + ' · 커버리지 ~' + dv(r.O) + '</div></div>' +
-        '<div class="due-amt">' + wonW(amt) + '<small>' + (r.I > 0 ? '미수금' : '다음 주 요금') + '</small></div>' +
+        '<div class="due-main">' +
+          '<div class="due-title"><b>' + esc(v.customer || '고객 미입력') + '</b> <span class="badge">' + esc(v.vehicleNo) + '</span> ' + statusBadge(r) + '</div>' +
+          '<div class="due-line"><span class="dl-k">계약기간</span> ' + esc(contractPeriodTxt(r)) + ' ' + endBadge(r) + '</div>' +
+          '<div class="due-line"><span class="dl-k">최근 입금</span> ' + (r.N ? esc(dv(r.N)) + ' <span class="muted">(' + agoTxt(r.daysSinceLast) + ')</span>' : '<b style="color:var(--red)">기록 없음</b>') + ' · ' + payDueTxt(r) + '</div>' +
+        '</div>' +
+        '<div class="due-amt' + (r.unpaidShown > 0 ? ' red' : '') + '">' + wonW(amt) + '<small>' + amtLabel + '</small></div>' +
         '<button class="btn sm gold" data-act="sms" data-id="' + v.id + '" data-tpl="due">💬 문자</button>' +
         '<button class="btn sm" data-act="open-vehicle" data-id="' + v.id + '">상세</button></div>';
     }
@@ -356,14 +400,14 @@
       var d = r.contractDday;
       var lbl = r.v.planType === '리스' ? ('만기 D-' + d) : ('월 갱신 D-' + d);
       return '<div class="due-item gold"><div class="due-main"><b>' + esc(v.customer) + '</b> <span class="badge">' + esc(v.vehicleNo) + '</span>' +
-        '<div class="m">' + esc(v.planType) + ' · ' + (r.v.planType === '리스' ? ('약정종료 ' + dv(r.Q)) : ('다음 갱신일 ' + dv(r.nextRenew))) + (d < 0 ? ' (지남)' : '') + '</div></div>' +
+        '<div class="due-line">' + esc(v.planType) + ' · 계약기간 ' + esc(contractPeriodTxt(r)) + (d < 0 ? ' <b style="color:var(--red)">(지남)</b>' : '') + '</div></div>' +
         '<div class="due-amt">' + esc(lbl) + '<small>' + (r.v.planType === '리스' ? '계약 만기' : '월 갱신') + '</small></div>' +
         '<button class="btn sm gold" data-act="sms" data-id="' + v.id + '" data-tpl="end">💬 문자</button>' +
         '<button class="btn sm" data-act="open-vehicle" data-id="' + v.id + '">상세</button></div>';
     }
     if (kind === 'insurance') {
       return '<div class="due-item red"><div class="due-main"><b>' + esc(v.customer || '고객 미입력') + '</b> <span class="badge">' + esc(v.vehicleNo) + '</span>' +
-        '<div class="m">' + esc((v.insurance && v.insurance.company) || '보험사 미입력') + ' · ' + esc((v.insurance && v.insurance.type) || '보험유형 미입력') + ' · 만기 ' + dv(v.insurance && v.insurance.expireDate) + '</div></div>' +
+        '<div class="due-line">' + esc((v.insurance && v.insurance.company) || '보험사 미입력') + ' · ' + esc((v.insurance && v.insurance.type) || '보험유형 미입력') + ' · 만기 ' + dv(v.insurance && v.insurance.expireDate) + '</div></div>' +
         '<div class="due-amt" style="color:var(--red)">보험 ' + (r.insDday >= 0 ? 'D-' + r.insDday : '만료 D+' + (-r.insDday)) + '<small>보험만기</small></div>' +
         '<button class="btn sm" data-act="edit-vehicle" data-id="' + v.id + '">보험 수정</button>' +
         '<button class="btn sm" data-act="open-vehicle" data-id="' + v.id + '">상세</button></div>';
@@ -385,10 +429,10 @@
     }).join('');
 
     var list = [], kind = 'due';
-    if (f === 'due') list = s.todayDue.slice().sort(function (a, b) { return (b.H - a.H); });
-    else if (f === 'd3') list = s.d3.slice().sort(function (a, b) { return b.H - a.H; });
-    else if (f === 'd7') list = s.d7.slice().sort(function (a, b) { return b.H - a.H; });
-    else if (f === 'd14') list = s.d14.slice().sort(function (a, b) { return b.H - a.H; });
+    if (f === 'due') list = s.todayDue.slice().sort(function (a, b) { return (b.overdueDays - a.overdueDays); });
+    else if (f === 'd3') list = s.d3.slice().sort(function (a, b) { return b.overdueDays - a.overdueDays; });
+    else if (f === 'd7') list = s.d7.slice().sort(function (a, b) { return b.overdueDays - a.overdueDays; });
+    else if (f === 'd14') list = s.d14.slice().sort(function (a, b) { return b.overdueDays - a.overdueDays; });
     else if (f === 'contract') { kind = 'contract'; list = s.contractSoon.slice().sort(function (a, b) { return a.contractDday - b.contractDday; }); }
     else if (f === 'insurance') { kind = 'insurance'; list = s.insuranceSoon.slice().sort(function (a, b) { return a.insDday - b.insDday; }); }
 
@@ -403,15 +447,24 @@
       '<section class="panel"><h2>📊 한눈에</h2>' +
       '<div class="kpis">' +
       kpi('총 계약(차량)', s.total + '<small>대</small>', '') +
-      kpi('활성(진행)', s.active + '<small>대</small>', 'green') +
-      kpi('연체 차량', s.overdue + '<small>대</small>', 'red') +
+      kpi('정상 입금', s.normalCount + '<small>대</small>', 'green') +
+      kpi('미수·연체 차량', s.unpaidCount + '<small>대</small>', 'red') +
+      kpi('미수 합계', won(s.unpaidTotal) + '<small>원</small>', 'red') +
       kpi('이번주 입금', won(s.weekPay) + '<small>원</small>', 'gold') +
       kpi('이번달 입금', won(s.monthPay) + '<small>원</small>', 'gold') +
-      kpi('미수 합계', won(s.unpaidTotal) + '<small>원</small>', 'red') +
+      kpi('누적 순수익 (보험료 제외)', won(s.profitTotal) + '<small>원</small>', s.profitTotal >= 0 ? 'green' : 'red') +
+      kpi('평균 마진율', (s.marginAvg === null ? '-' : s.marginAvg + '%'), s.marginAvg >= 0 ? 'green' : 'red') +
       kpi('시작일 미입력', s.missingStart + '<small>대</small>', s.missingStart ? 'red' : '') +
       kpi('보험 미입력', insMissing + '<small>대</small>', insMissing ? 'red' : 'green') +
-      '</div><div class="hint mt8">이번주 ' + dv(s.weekStart) + ' ~ ' + dv(s.weekEnd) + ' · 원본 엑셀 수식 그대로 자동 계산됩니다.</div></section>' +
-      (insMissing ? '<section class="panel tight"><div class="row between"><div><b>🛡️ 보험 정보가 비어 있는 차량이 ' + insMissing + '대 있습니다.</b><div class="sub">차량 상세 → [✏️ 수정]에서 보험사·유형·만기일을 넣으면 보험만기 D-7 알림이 자동으로 뜹니다.</div></div><button class="btn sm gold" data-act="tab" data-id="fleet">차량 목록 →</button></div></section>' : '');
+      '</div><div class="hint mt8">미수금은 <b>이전 정산 이후 원장 입금 기록</b> 기준입니다(마지막 입금 커버일 이후 끊긴 일수만 반영 · 마지막 입금 10일 이내는 정상 입금). 이번주 ' + dv(s.weekStart) + ' ~ ' + dv(s.weekEnd) + ' · 엑셀 최소 1달 기준 미수 참고 ' + won(s.unpaidExcelTotal) + '원</div></section>' +
+      '<section class="panel"><div class="row between"><h2>💰 수익 · 정산 대시보드</h2><span class="sub">정산 비율 ' + s.settleRate + '% · 설정에서 변경</span></div>' +
+      '<div class="stat-cards mt8">' +
+      '<div class="scard gold"><div class="sc-k">① 전체 입금 매출액</div><div class="sc-v">' + wonW(s.revenueTotal) + '</div><div class="sc-s">원장 입금 ' + (S.data.ledger || []).length + '건 합계</div></div>' +
+      '<div class="scard blue"><div class="sc-k">② 내 정산 몫 (' + s.settleRate + '%)</div><div class="sc-v">' + wonW(s.settleCut) + '</div><div class="sc-s">전체 입금 매출액 × ' + s.settleRate + '%</div></div>' +
+      '<div class="scard red"><div class="sc-k">③ 보험 비용 합계</div><div class="sc-v">' + wonW(s.insPremiumTotal) + '</div><div class="sc-s">보험료(실결제) 입력 ' + s.insPremiumCount + '/' + s.total + '대</div></div>' +
+      '<div class="scard ' + (s.profitTotal >= 0 ? 'green' : 'red') + '"><div class="sc-k">④ 보험 비용 제외 순수익</div><div class="sc-v">' + wonW(s.profitTotal) + '</div><div class="sc-s">마진율 ' + (s.marginAvg === null ? '-' : s.marginAvg + '%') + ' · 정비 ' + wonW(s.maintCostTotal) + '원 · 매입 ' + wonW(s.purchaseCostTotal) + '원</div></div>' +
+      '</div></section>' +
+      (insMissing ? '<section class="panel tight"><div class="row between"><div><b>🛡️ 보험 정보가 비어 있는 차량이 ' + insMissing + '대 있습니다.</b><div class="sub">차량 상세 → [🛡️ 보험 가입 내역]에서 보험사·상품·1년 보험료·결제일·가입기간을 넣으면 보험만기 알림과 수익·마진이 자동 계산됩니다.</div></div><button class="btn sm gold" data-act="tab" data-id="fleet">차량 목록 →</button></div></section>' : '');
   }
   function kpi(k, v, cls) { return '<div class="kpi ' + (cls || '') + '"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>'; }
 
@@ -422,31 +475,45 @@
     if (f === 'idle') return v.status === '공차';
     if (f === 'repair') return v.status === '수리중';
     if (f === 'recover') return v.status === '연체회수';
-    if (f === 'overdue') return r.H > 0;
-    if (f === 'unpaid') return r.I > 0;
+    if (f === 'overdue') return r.statusKey === 'danger' || r.statusKey === 'warn';
+    if (f === 'unpaid') return r.unpaidShown > 0;
+    if (f === 'normal') return r.statusKey === 'ok';
     if (f === 'noins') return r.insMissing;
+    if (f === 'noinscost') return r.insCostMissing;
     return true;
+  }
+
+  function fleetStatCardsHTML() {
+    var s = S.calc.sum, c = S.calc;
+    return '<div class="stat-cards">' +
+      '<div class="scard red"><div class="sc-k">미수 합계</div><div class="sc-v">' + wonW(s.unpaidTotal) + '</div><div class="sc-s">미수 ' + s.unpaidCount + '대 · 연체·갱신 ' + s.overdue + '대</div></div>' +
+      '<div class="scard green"><div class="sc-k">🟢 정상 입금</div><div class="sc-v">' + s.normalCount + '대</div><div class="sc-s">전체 ' + s.total + '대 중 · 최근 입금 10일 이내/커버리지 유지</div></div>' +
+      '<div class="scard gold"><div class="sc-k">누적 순수익 (보험료 제외)</div><div class="sc-v">' + wonW(s.profitTotal) + '</div><div class="sc-s">최근 입금 매출 ' + wonW(s.revenueTotal) + ' · 평균 마진율 ' + (s.marginAvg === null ? '-' : s.marginAvg + '%') + '</div></div>' +
+      '<div class="scard blue"><div class="sc-k">보험 비용 합계 (실결제 보험료)</div><div class="sc-v">' + wonW(s.insPremiumTotal) + '</div><div class="sc-s">보험료 입력 ' + s.insPremiumCount + '/' + s.total + '대 · 내 정산 몫(' + s.settleRate + '%) ' + wonW(s.settleCut) + '</div></div>' +
+      '</div>';
   }
 
   function viewFleet() {
     var filters = [
       { id: 'all', t: '전체', n: S.calc.rows.length },
+      { id: 'normal', t: '정상 입금', n: S.calc.sum.normalCount, cls: 'green' },
+      { id: 'unpaid', t: '미수금 있음', n: S.calc.rows.filter(function (r) { return r.unpaidShown > 0; }).length, cls: 'red' },
+      { id: 'overdue', t: '연체·갱신', n: S.calc.sum.overdue, cls: 'red' },
       { id: 'running', t: '운행중', n: S.calc.rows.filter(function (r) { return (r.v.status || '운행중') === '운행중'; }).length },
       { id: 'idle', t: '공차', n: S.calc.rows.filter(function (r) { return r.v.status === '공차'; }).length },
       { id: 'repair', t: '수리중', n: S.calc.rows.filter(function (r) { return r.v.status === '수리중'; }).length },
       { id: 'recover', t: '연체회수', n: S.calc.rows.filter(function (r) { return r.v.status === '연체회수'; }).length },
-      { id: 'overdue', t: '연체', n: S.calc.sum.overdue, cls: 'red' },
-      { id: 'unpaid', t: '미수금 있음', n: S.calc.rows.filter(function (r) { return r.I > 0; }).length, cls: 'red' },
-      { id: 'noins', t: '보험 미입력', n: S.calc.sum.insuranceMissing.length, cls: 'orange' }
+      { id: 'noins', t: '🛡️ 보험 미입력', n: S.calc.sum.insuranceMissing.length, cls: 'orange' },
+      { id: 'noinscost', t: '🛡️ 보험료 미입력', n: S.calc.rows.filter(function (r) { return r.insCostMissing; }).length, cls: 'orange' }
     ].map(function (f) {
       return '<button class="chip ' + (f.cls || '') + ' ' + (S.fleetFilter === f.id ? 'on' : '') + '" data-act="fleet-filter" data-id="' + f.id + '">' + f.t + ' <b>' + f.n + '</b></button>';
     }).join('');
 
-    return '<section class="panel tight"><div class="row between"><h2>🏍️ 차량·계약·보험 <span class="sub" style="font-weight:600" id="fleetCount">' + fleetRows().length + '대</span></h2>' +
+    return fleetStatCardsHTML() + '<section class="panel tight"><div class="row between"><h2>🏍️ 차량·계약·보험·수익 <span class="sub" style="font-weight:600" id="fleetCount">' + fleetRows().length + '대</span></h2>' +
       '<button class="btn gold sm" data-act="add-vehicle">➕ 차량 추가</button></div>' +
       '<div class="row mt8"><input class="input grow" id="fleetSearch" data-act="fleet-search" placeholder="🔍 차량번호 · 고객명 · 연락처 검색" value="' + esc(S.fleetQuery) + '" autocomplete="off" style="max-width:420px"></div>' +
       '<div class="chips mt8">' + filters + '</div></section>' +
-      '<div class="fleet" id="fleetList">' + fleetListHTML() + '</div>';
+      '<div id="fleetList">' + fleetListHTML() + '</div>';
   }
 
   function fleetRows() {
@@ -459,24 +526,53 @@
     });
   }
 
+  function insBadge(r) {
+    var ins = r.v.insurance || {};
+    if (r.insMissing) return '<span class="badge danger">미입력</span>';
+    var cls = r.insDday < 0 ? 'danger' : (r.insDday <= 30 ? 'warn' : 'info');
+    var dd = r.insDday === null ? '' : (r.insDday >= 0 ? ' · D-' + r.insDday : ' · 만료 D+' + (-r.insDday));
+    return '<div class="ins-date">' + dv(ins.expireDate) + '</div><span class="badge ' + cls + '">' + (dd ? dd.replace(' · ', '') : '-') + '</span>' + (r.insPremium > 0 ? '<div class="v-sub">보험료 ' + wonW(r.insPremium) + '</div>' : '<div class="v-sub" style="color:var(--orange)">보험료 미입력</div>');
+  }
+
+  function profitCellHTML(r) {
+    if (!r.receivedTotal) return '<span class="muted">수납 없음</span>';
+    var cls = r.netProfit >= 0 ? 'var(--green)' : 'var(--red)';
+    return '<div class="v-profit" style="color:' + cls + '">' + wonW(r.netProfit) + '</div>' +
+      '<div class="v-sub">마진율 ' + (r.margin === null ? '-' : r.margin + '%') + (r.insCostMissing ? ' · <span style="color:var(--orange)">보험료 미입력</span>' : '') + '</div>';
+  }
+
   function fleetListHTML() {
     var rows = fleetRows();
-    var cards = rows.map(function (r) {
-      var v = r.v, ins = v.insurance || {};
-      var st = v.status || '운행중';
+    if (!rows.length) return '<div class="panel"><div class="sub">조건에 맞는 차량이 없습니다.</div></div>';
+    var trs = rows.map(function (r) {
+      var v = r.v, st = v.status || '운행중';
       var stCls = st === '운행중' ? 'ok' : (st === '공차' ? 'info' : (st === '수리중' ? 'warn' : 'danger'));
-      var overCls = r.H > 0 ? 'danger' : (/정상/.test(r.G) ? 'ok' : 'warn');
-      return '<div class="vcard ' + (r.dueNow || r.insSoon ? 'hit' : '') + '" data-act="open-vehicle" data-id="' + v.id + '">' +
-        '<div class="vcard-head"><div><div class="plate">' + esc(v.vehicleNo) + '</div><div class="cust">' + esc(v.customer || '고객 미입력') + (v.phone ? ' · ' + esc(v.phone) : '') + '</div></div>' +
-        '<div class="row" style="gap:4px"><span class="badge ' + stCls + '">' + esc(st) + '</span><span class="badge">' + esc(v.planType || '-') + '</span><span class="badge ' + overCls + '">' + esc(r.G) + '</span></div></div>' +
-        '<div class="vgrid"><span class="lbl">일요금 <b>' + won(r.v.dailyRate) + '</b></span><span class="lbl">월요금 <b>' + won(r.S) + '</b></span>' +
-        '<span class="lbl">연체일수 <b>' + (r.H > 0 ? '<span style="color:var(--red)">D+' + r.H + '</span>' : '0') + '</b></span><span class="lbl">미수금 <b>' + wonW(r.I) + '</b></span>' +
-        '<span class="lbl">커버리지 <b>' + dv(r.O) + '</b></span><span class="lbl">계약금 <b>' + esc(r.J) + '</b></span>' +
-        '<span class="lbl">보험만기 <b>' + (ins.expireDate ? (esc(ins.expireDate) + (r.insDday !== null ? ' (D' + (r.insDday >= 0 ? '-' : '+') + Math.abs(r.insDday) + ')' : '')) : '<span style="color:var(--red)">미입력</span>') + '</b></span>' +
-        '<span class="lbl">' + (v.planType === '리스' ? '약정종료' : '다음갱신') + ' <b>' + dv(v.planType === '리스' ? r.Q : r.nextRenew) + '</b></span></div>' +
-        '</div>';
+      return '<tr class="veh-row' + (r.dueNow ? ' hit' : '') + '" data-act="open-vehicle" data-id="' + v.id + '">' +
+        '<td><div class="v-plate">' + esc(v.vehicleNo) + '</div><div class="v-cust">' + esc(v.customer || '고객 미입력') + (v.phone ? ' · ' + esc(v.phone) : '') + '</div>' +
+          '<div class="v-tags"><span class="badge ' + stCls + '">' + esc(st) + '</span><span class="badge">' + esc(v.planType || '-') + '</span><span class="badge' + (/완납/.test(r.J) ? ' ok' : (/미납/.test(r.J) ? ' danger' : '')) + '">계약금 ' + esc(r.J) + '</span></div></td>' +
+        '<td><div class="v-period">' + esc(contractPeriodTxt(r)) + '</div><div>' + endBadge(r) + '</div><div class="v-sub">' + (v.planType === '리스' ? '리스 · 약정 기준' : '렌탈 · 매월 갱신') + '</div></td>' +
+        '<td>' + unpaidBigHTML(r) + '<div class="v-sub">' + payDueTxt(r) + '</div></td>' +
+        '<td><div class="v-last">' + (r.N ? esc(dv(r.N)) + ' <span class="muted">(' + agoTxt(r.daysSinceLast) + ')</span>' : '<b style="color:var(--red)">기록 없음</b>') + '</div><div class="v-sub">커버리지 ~' + dv(r.coverageEnd) + '</div></td>' +
+        '<td>' + insBadge(r) + '</td>' +
+        '<td class="num">' + profitCellHTML(r) + '</td>' +
+        '<td><button class="btn sm" data-act="edit-insurance" data-id="' + v.id + '">🛡️ 보험</button></td></tr>';
     }).join('');
-    return cards || '<div class="sub">조건에 맞는 차량이 없습니다.</div>';
+    var table = '<div class="veh-table-wrap"><div class="table-wrap"><table class="t veh-table"><thead><tr><th>차량 · 고객</th><th>계약기간 · 만기</th><th>미수금 · 상태</th><th>최근 입금 · 커버리지</th><th>보험 만기</th><th class="num">순수익 · 마진</th><th></th></tr></thead><tbody>' + trs + '</tbody></table></div></div>';
+    var cards = '<div class="veh-cards">' + rows.map(function (r) {
+      var v = r.v, st = v.status || '운행중';
+      var stCls = st === '운행중' ? 'ok' : (st === '공차' ? 'info' : (st === '수리중' ? 'warn' : 'danger'));
+      return '<div class="mcard' + (r.dueNow ? ' hit' : '') + '" data-act="open-vehicle" data-id="' + v.id + '">' +
+        '<div class="mcard-head"><div><div class="v-plate">' + esc(v.vehicleNo) + '</div><div class="v-cust">' + esc(v.customer || '고객 미입력') + (v.phone ? ' · ' + esc(v.phone) : '') + '</div></div>' +
+          '<div class="v-tags"><span class="badge ' + stCls + '">' + esc(st) + '</span><span class="badge">' + esc(v.planType || '-') + '</span></div></div>' +
+        '<div class="mcard-grid">' +
+          '<div class="mg-cell"><span class="mg-k">미수금</span>' + unpaidBigHTML(r) + '</div>' +
+          '<div class="mg-cell"><span class="mg-k">계약기간 · 만기</span><div class="mg-v">' + esc(contractPeriodTxt(r)) + '</div><div>' + endBadge(r) + '</div></div>' +
+          '<div class="mg-cell"><span class="mg-k">최근 입금</span><div class="mg-v">' + (r.N ? esc(dv(r.N)) + ' <small class="muted">(' + agoTxt(r.daysSinceLast) + ')</small>' : '<b style="color:var(--red)">기록 없음</b>') + '</div><div class="v-sub">' + payDueTxt(r) + '</div></div>' +
+          '<div class="mg-cell"><span class="mg-k">보험 만기 · 순수익</span><div class="mg-v">' + (r.insMissing ? '<span class="badge danger">미입력</span>' : dv((v.insurance || {}).expireDate) + ' <span class="badge ' + (r.insDday < 0 ? 'danger' : (r.insDday <= 30 ? 'warn' : 'info')) + '">' + (r.insDday >= 0 ? 'D-' + r.insDday : '만료 D+' + (-r.insDday)) + '</span>') + '</div><div class="v-sub">' + profitCellHTML(r) + '</div></div>' +
+        '</div>' +
+        '<div class="mcard-foot"><button class="btn sm" data-act="edit-insurance" data-id="' + v.id + '">🛡️ 보험 입력/수정</button><span class="hint">상세·원장 보기 →</span></div></div>';
+    }).join('') + '</div>';
+    return table + cards;
   }
 
   function refreshFleetList() {
@@ -486,62 +582,173 @@
   }
 
   /* ---------------- 차량 상세 ---------------- */
+  function buildVehicleLedger(r) {
+    var v = r.v, F = Number(v.dailyRate) || 0;
+    var list = [], seq = 0;
+    if (r.carryOver > 0) list.push({ date: r.anchor ? DT.addDays(r.anchor, -1) : (v.settleDate || S.today), kind: '이월', debit: true, ord: -1, seq: seq++, amount: r.carryOver, memo: '이월 잔액' });
+    if (r.anchor && F > 0 && !r.exempt) {
+      var cap = S.today;
+      if (v.planType === '리스' && r.Q && S.today > r.Q) cap = r.Q;
+      var days = DT.diff(r.anchor, cap) + 1;
+      for (var k = 0; k * 7 < days; k++) {
+        var s0 = DT.addDays(r.anchor, k * 7);
+        var n = Math.min(days - k * 7, 7);
+        var s1 = DT.addDays(s0, n - 1);
+        list.push({ date: s1, kind: '주간차감', debit: true, ord: 0, seq: seq++, amount: n * F, memo: DT.fmtShort(s0) + '~' + DT.fmtShort(s1) + ' · ' + n + '일 × ' + won(F) + '원' });
+      }
+    }
+    (r.rows || []).forEach(function (l) {
+      var counted = MMCalc.isCountedPay(l);
+      var beforeSettle = !!(r.settleDate && r.anchor && (l.date || '') < r.anchor);
+      list.push({
+        date: l.date, kind: '입금', debit: false, ord: 1, seq: seq++, amount: Number(l.amount) || 0,
+        counted: counted && !beforeSettle,
+        memo: (l.kind || '구분 미지정') + (l.memo ? ' · ' + l.memo : '') + (l.payer ? ' · ' + l.payer : '') + (!counted ? ' · 미수 계산 제외' : (beforeSettle ? ' · 정산 완료(기준일 이전)' : ''))
+      });
+    });
+    (S.data.fines || []).filter(function (f) { return f.vehicleId === v.id; }).forEach(function (f) {
+      list.push({ date: (f.violationAt || f.createdAt || '').slice(0, 10), kind: '과태료', debit: true, ord: 2, seq: seq++, amount: Number(f.amount) || 0, memo: (f.description || '과태료') + ' · ' + (f.status === '납부완료' ? '납부완료' : (f.deductDeposit ? '보증금 차감' : '미납')) + (f.location ? ' · ' + f.location : '') });
+    });
+    list.sort(function (a, b) { if (a.date !== b.date) return (a.date || '') < (b.date || '') ? -1 : 1; if (a.ord !== b.ord) return a.ord - b.ord; return a.seq - b.seq; });
+    var bal = 0;
+    list.forEach(function (x) {
+      if (x.debit) bal += x.amount;
+      else if (x.counted !== false) bal -= x.amount;
+      x.balance = bal;
+    });
+    return list;
+  }
+
+  function vehicleLedgerTableHTML(r) {
+    var all = buildVehicleLedger(r);
+    var mode = S.ledgerMode || 'all';
+    var rows = (mode === 'in' ? all.filter(function (x) { return x.kind === '입금'; }) : all).slice().reverse();
+    var totalIn = all.reduce(function (a, x) { return a + (x.kind === '입금' ? x.amount : 0); }, 0);
+    var totalCharge = all.reduce(function (a, x) { return a + (x.debit ? x.amount : 0); }, 0);
+    var lastBal = all.length ? all[all.length - 1].balance : 0;
+    var body = rows.map(function (x) {
+      var kcls = x.kind === '입금' ? 'in' : (x.kind === '과태료' ? 'fine' : (x.kind === '이월' ? 'carry' : 'charge'));
+      var amtTxt = (x.debit ? '−' : '+') + won(x.amount) + '원';
+      var balTxt = x.balance > 0 ? wonW(x.balance) : (x.balance < 0 ? '선납 ' + wonW(-x.balance) : '0원');
+      var balCls = x.balance > 0 ? 'red' : (x.balance < 0 ? 'green' : 'muted');
+      return '<tr class="lg-row ' + kcls + (x.counted === false ? ' dim' : '') + '"><td class="lg-date">' + dv(x.date) + '</td>' +
+        '<td><span class="lg-kind ' + kcls + '">' + esc(x.kind) + '</span></td>' +
+        '<td class="num lg-amt">' + (x.debit ? '<span class="red">' : '<span class="green">') + amtTxt + '</span></td>' +
+        '<td class="num lg-bal ' + balCls + '">' + balTxt + '</td>' +
+        '<td class="lg-memo">' + esc(x.memo || '') + '</td></tr>';
+    }).join('');
+    return '<section class="panel"><h2>🧾 계약 원장 (통장식) <span class="sub">최근 정산 이후 입금 기록 기준</span></h2>' +
+      '<div class="row between ledger-head">' +
+      '<div class="ledger-sum"><span>입금 합계 <b class="green">' + wonW(totalIn) + '</b></span><span>차감 합계 <b class="orange">' + wonW(totalCharge) + '</b></span><span>현재 원장 잔액 <b class="' + (lastBal > 0 ? 'red' : 'green') + '">' + (lastBal > 0 ? wonW(lastBal) : '0원') + '</b></span></div>' +
+      '<div class="chips"><button class="chip' + (mode === 'all' ? ' on' : '') + '" data-act="ledger-mode" data-id="all">전체 내역</button><button class="chip' + (mode === 'in' ? ' on' : '') + '" data-act="ledger-mode" data-id="in">입금만</button></div>' +
+      '</div>' +
+      '<div class="table-wrap mt8"><table class="t ledger-table"><thead><tr><th>날짜</th><th>구분</th><th class="num">금액</th><th class="num">누적 미수금</th><th>메모</th></tr></thead><tbody>' +
+      (body || '<tr><td colspan="5" class="sub">표시할 원장 내역이 없습니다.</td></tr>') + '</tbody></table></div>' +
+      '<div class="hint mt8">※ 최신순. 누적 미수금 = 그 거래 직후 잔액(주간차감·과태료·이월 − 입금). 커버리지 시작일(' + dv(r.anchor) + ')부터 주간차감이 쌓입니다.</div></section>';
+  }
+
+  function profitSectionHTML(r) {
+    var v = r.v, ins = v.insurance || {};
+    var mcls = r.netProfit >= 0 ? 'green' : 'red';
+    return '<section class="panel"><h2>📈 수익 · 마진 <span class="sub">계약 시작일 기준 · 미수금 판정과 별도</span></h2>' +
+      '<div class="kpis">' +
+      kpi('계약 시작일 기준 경과', r.elapsedDays + '<small>일</small>', '') +
+      kpi('기대 약정 금액', wonW(r.expected), 'gold') +
+      kpi('실제 누적 수납액', wonW(r.receivedTotal), 'green') +
+      kpi('수납률', (r.collectRate === null ? '-' : r.collectRate + '<small>%</small>'), '') +
+      kpi('보험료 (실결제)', wonW(r.insPremium), 'red') +
+      kpi('경과분 보험료 원가(비례)', wonW(r.insCostProrated), '') +
+      kpi('정비·수리 원가', wonW(r.maintCost), '') +
+      kpi('매입·할부 원가', wonW(r.purchaseCost), '') +
+      kpi('보험료 제외 누적 순수익', wonW(r.netProfit), mcls) +
+      kpi('마진율', (r.margin === null ? '-' : r.margin + '<small>%</small>'), mcls) +
+      '</div>' +
+      '<div class="hint mt8">기대 약정 금액 = 일요금 × 계약 시작일부터 경과일수(리스는 약정일수 캡) · 실제 누적 수납액 = 원장 입금 합계. ' +
+      '두 금액 차이는 <b>미수금이 아니라</b> 과거 정산분이 원장에 없는 경우를 포함합니다(미수금은 위 원장 기준으로 판정).' +
+      (r.marginProrated !== null ? ' 경과분 보험료만 반영한 참고 순수익 ' + wonW(r.netProfitProrated) + ' (마진율 ' + r.marginProrated + '%)' : '') + '</div></section>';
+  }
+
+  function settleBasisHTML(r) {
+    var v = r.v;
+    return '<section class="panel"><h2>🧮 정산 기준 설정 <span class="sub">기준 정산일 · 이월 잔액</span></h2>' +
+      '<form id="fSettleBasis" class="row" autocomplete="off"><input type="hidden" name="vehicleId" value="' + v.id + '">' +
+      '<div class="field"><label>기준 정산일 (이 날짜까지 정산 완료)</label><input class="input" type="date" name="settleDate" value="' + esc(v.settleDate || '') + '"></div>' +
+      '<div class="field"><label>이월 잔액(원)</label><input class="input" type="number" step="100" name="carryOver" value="' + esc(v.carryOver || 0) + '"></div>' +
+      '<button class="btn gold" type="submit">💾 저장</button>' +
+      '<button class="btn" type="button" data-act="basis-today" data-id="' + v.id + '">오늘까지 정산 처리</button>' +
+      '<button class="btn ghost sm" type="button" data-act="basis-auto" data-id="' + v.id + '">자동(첫 입금일)으로</button></form>' +
+      '<div class="hint mt8">비워두면 <b>원장 첫 입금일(' + dv(r.firstPay) + ')</b>부터 자동 계산합니다. 기준 정산일을 넣으면 그 다음날부터 새로 커버리지를 셉니다. 이월 잔액은 정산 후 남은 미수로 더해집니다.</div></section>';
+  }
+
   function viewDetail(id) {
     var r = S.calc.byId[id];
     if (!r) { S.detailId = null; return viewFleet(); }
     var v = r.v, ins = v.insurance || {};
     var st = v.status || '운행중';
-    var ledgerRows = r.rows.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    var stCls = st === '운행중' ? 'ok' : (st === '공차' ? 'info' : (st === '수리중' ? 'warn' : 'danger'));
     var expenses = (S.data.expenses || []).filter(function (x) { return x.vehicleId === v.id; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     var fines = (S.data.fines || []).filter(function (x) { return x.vehicleId === v.id; }).sort(function (a, b) { return (a.violationAt || '') < (b.violationAt || '') ? 1 : -1; });
     var photos = v.photos || [];
 
     var contracts = (v.contracts || []).map(function (c) {
-      return '<tr><td>' + esc(c.customer) + '</td><td>' + esc(c.phone || '') + '</td><td>' + dv(c.start) + ' ~ ' + (c.end ? dv(c.end) : '<span class="badge ok">현재</span>') + '</td></tr>';
+      var days = c.start ? (((c.end ? DT.diff(c.start, c.end) : DT.diff(c.start, S.today))) + 1) : null;
+      return '<tr><td>' + esc(c.customer) + '</td><td>' + esc(c.phone || '') + '</td><td>' + dv(c.start) + ' ~ ' + (c.end ? dv(c.end) : '<span class="badge ok">현재</span>') + '</td><td class="num">' + (days !== null ? days + '일' : '-') + '</td></tr>';
     }).join('');
 
     var html = '<section class="panel tight"><div class="row between">' +
-      '<div class="row"><button class="btn sm" data-act="fleet-back">← 목록</button><div><b style="font-size:20px">' + esc(v.vehicleNo) + '</b> <span class="sub">' + esc(v.customer || '고객 미입력') + '</span></div>' +
-      '<span class="badge ' + (st === '운행중' ? 'ok' : (st === '공차' ? 'info' : (st === '수리중' ? 'warn' : 'danger'))) + '">' + esc(st) + '</span><span class="badge">' + esc(v.planType || '-') + '</span></div>' +
+      '<div class="row"><button class="btn sm" data-act="fleet-back">← 목록</button><div><b style="font-size:22px">' + esc(v.vehicleNo) + '</b> <span class="sub">' + esc(v.customer || '고객 미입력') + '</span></div>' +
+      '<span class="badge ' + stCls + '">' + esc(st) + '</span><span class="badge">' + esc(v.planType || '-') + '</span></div>' +
       '<div class="row"><button class="btn sm gold" data-act="sms" data-id="' + v.id + '" data-tpl="due">💬 문자</button>' +
+      ((photos.filter(function (p) { return p.cat === '계약서'; }).length) ? '<button class="btn sm" data-act="view-contract-photo" data-id="' + v.id + '">📷 원본 계약서 보기</button>' : '') +
+      '<button class="btn sm" data-act="edit-insurance" data-id="' + v.id + '">🛡️ 보험 입력</button>' +
       '<a class="btn sm" href="contract.html?vid=' + encodeURIComponent(v.id) + '" target="_blank" rel="noopener">🖨 계약서 A4</a>' +
       '<button class="btn sm" data-act="edit-vehicle" data-id="' + v.id + '">✏️ 수정</button></div></div></section>';
 
-    html += '<section class="panel"><h2>💳 계산 요약 <span class="sub">(자동 계산)</span></h2><div class="kpis">' +
-      kpi('연체 상태', esc(r.G), r.H > 0 ? 'red' : 'green') +
-      kpi('연체일수', (r.H > 0 ? 'D+' + r.H : '0') + '<small>일</small>', r.H > 0 ? 'red' : '') +
-      kpi('미수금액', won(r.I) + '<small>원</small>', r.I > 0 ? 'red' : '') +
-      kpi('계약금 완납', esc(r.J) + '<small> ' + won(r.L) + '/' + won(r.K) + '</small>', /완납/.test(r.J) ? 'green' : 'gold') +
-      kpi('커버리지 종료', dv(r.O), '') +
-      kpi('선납적용 만료', dv(r.P), '') +
-      kpi('약정 종료', dv(r.Q), '') +
-      kpi('다음 갱신(월)', dv(r.nextRenew), '') +
-      kpi('일요금 / 주(7일)', won(r.v.dailyRate) + '<small> / ' + won(r.R) + '</small>', '') +
-      kpi('월요금(30일)', won(r.S) + '<small>원</small>', '') +
-      kpi('렌탈·리스 입금', won(r.M) + '<small>원</small>', '') +
-      kpi('마지막 입금', dv(r.N), '') +
-      '</div></section>';
+    // ---- 큼직한 상태 카드 ----
+    var payBadge = !r.nextPay ? '' : (r.nextPayDday >= 0 ? '<span class="badge info">D-' + r.nextPayDday + '</span>' : '<span class="badge ' + (r.overdueDays <= 7 ? 'warn' : 'danger') + '">' + (r.overdueDays) + '일 밀림 · D+' + r.overdueDays + '</span>');
+    html += '<div class="stat-cards detail-cards">' +
+      '<div class="scard ' + (r.statusKey === 'ok' ? 'green' : (r.statusKey === 'warn' ? 'gold' : 'red')) + '">' +
+        '<div class="sc-k">미수금</div>' + unpaidBigHTML(r) +
+        '<div class="sc-s">커버리지 ~' + dv(r.coverageEnd) + (r.carryOver ? ' · 이월 ' + wonW(r.carryOver) : '') + '</div></div>' +
+      '<div class="scard blue"><div class="sc-k">계약기간 · 만기</div><div class="sc-big">' + esc(contractPeriodTxt(r)) + '</div><div>' + endBadge(r, true) + '</div><div class="sc-s">' + (v.planType === '리스' ? '리스 · 약정 기준' : '렌탈 · 매월 갱신') + ' · 시작 후 ' + r.elapsedDays + '일 경과</div></div>' +
+      '<div class="scard gold"><div class="sc-k">다음 납부일</div><div class="sc-big">' + (r.nextPay ? dv(r.nextPay) : '-') + '</div><div>' + payBadge + '</div><div class="sc-s">커버리지 ~' + dv(r.coverageEnd) + '</div></div>' +
+      '<div class="scard"><div class="sc-k">최근 입금</div><div class="sc-big">' + (r.N ? dv(r.N) : '없음') + '</div><div>' + (r.N ? '<span class="badge ' + (r.daysSinceLast <= 10 ? 'ok' : (r.daysSinceLast <= 14 ? 'warn' : 'danger')) + '">' + agoTxt(r.daysSinceLast) + '</span>' : '<span class="badge danger">입금 기록 없음</span>') + '</div><div class="sc-s">' + (r.settleDate ? ('기준 정산일 ' + dv(r.settleDate)) : ('자동 기준: 원장 첫 입금일 ' + dv(r.firstPay))) + '</div></div>' +
+      '<div class="scard"><div class="sc-k">보험 만기</div><div class="sc-big">' + (ins.expireDate ? dv(ins.expireDate) : '미입력') + '</div><div>' + (r.insMissing ? '<span class="badge danger">보험 미입력</span>' : '<span class="badge ' + (r.insDday < 0 ? 'danger' : (r.insDday <= 30 ? 'warn' : 'info')) + '">' + (r.insDday >= 0 ? 'D-' + r.insDday : '만료 D+' + (-r.insDday)) + '</span>') + '</div><div class="sc-s">' + esc((ins.company || '보험사 미입력') + (ins.premium ? ' · ' + wonW(ins.premium) : '')) + '</div></div>' +
+      '<div class="scard"><div class="sc-k">계약금</div><div class="sc-big">' + esc(r.J) + '</div><div class="sc-s">' + wonW(r.L) + ' / ' + wonW(r.K) + ' · 일요금 ' + wonW(r.v.dailyRate) + '</div></div>' +
+      '</div>';
 
+    // ---- 통장식 계약 원장 ----
+    html += vehicleLedgerTableHTML(r);
+
+    // ---- 수익·마진 ----
+    html += profitSectionHTML(r);
+
+    // ---- 정산 기준 / 이월 ----
+    html += settleBasisHTML(r);
+
+    // ---- 고객·차량 정보 ----
     html += '<section class="panel"><h2>🧾 고객·차량 정보</h2><div class="kv">' +
       kv('연락처', v.phone) + kv('운전면허번호', v.licenseNo) + kv('비상연락처', v.emergency) + kv('생년월일', v.birth) + kv('주소지', v.address) +
       kv('차종/배기량', ((v.model || '') + (v.cc ? ' (' + v.cc + 'cc)' : '')).trim()) + kv('차대번호(VIN)', v.vin) +
       (v.startDate ? kv('계약시작일', dv(v.startDate)) : '<span class="k">계약시작일</span><span style="color:var(--red);font-weight:800">시작일 미입력</span>') + kv('입금예외', v.payExempt || '-') + kv('메모', v.memo) +
       '</div></section>';
 
-    html += '<section class="panel"><h2>🛡️ 보험 가입 내역 ' + (r.insMissing ? '<span class="badge danger">만기일 미입력</span>' : (r.insSoon ? '<span class="badge danger">보험만기 ' + (r.insDday >= 0 ? 'D-' + r.insDday : 'D+' + (-r.insDday)) + '</span>' : '<span class="badge ok">만기 ' + dv(ins.expireDate) + '</span>')) + '</h2><div class="kv">' +
-      kv('보험사', ins.company) + kv('보험유형', ins.type) + kv('연령한정', ins.ageLimit ? ('만 ' + ins.ageLimit + '세 이상') : '') +
-      kv('대인 한도', ins.daeIn) + kv('대물 한도', ins.daeMul ? wonW(ins.daeMul) : '') + (ins.expireDate ? kv('보험 만기일', dv(ins.expireDate)) : '<span class="k">보험 만기일</span><span style="color:var(--red);font-weight:800">미입력</span>') + kv('보험 메모', ins.memo) +
-      '</div><div class="row mt8"><button class="btn sm" data-act="edit-vehicle" data-id="' + v.id + '">보험·계약 수정</button></div></section>';
+    // ---- 보험 가입 내역 ----
+    html += '<section class="panel"><h2>🛡️ 보험 가입 내역 ' + (r.insMissing ? '<span class="badge danger">만기일 미입력</span>' : (r.insSoon ? '<span class="badge danger">보험만기 ' + (r.insDday >= 0 ? 'D-' + r.insDday : 'D+' + (-r.insDday)) + '</span>' : '<span class="badge ok">만기 ' + dv(ins.expireDate) + '</span>')) + ' <span class="sub">보험 담당 직원 입력</span></h2>' +
+      (r.insCostMissing ? '<div class="row between mb8" style="background:rgba(255,107,26,.08);border:1px solid rgba(255,107,26,.4);border-radius:10px;padding:8px 10px"><b style="color:var(--orange)">보험료·가입기간이 입력되지 않아 수익 계산에서 보험비가 빠져 있습니다.</b><button class="btn sm gold" data-act="edit-insurance" data-id="' + v.id + '">지금 입력 →</button></div>' : '') +
+      '<div class="kv">' +
+      kv('보험사', ins.company) + kv('상품·담보', ins.type) + kv('가입 기간', (ins.term || (ins.startDate && ins.expireDate ? '직접입력' : '')) + (ins.startDate || ins.expireDate ? ' (' + dv(ins.startDate) + ' ~ ' + dv(ins.expireDate) + ')' : ' ')) +
+      kv('1년·기간 총 보험료', ins.premium ? wonW(ins.premium) : '') + kv('결제일', ins.payDate ? dv(ins.payDate) : '') + kv('납입 방식', ins.payMethod || '') + kv('결제 수단', ins.payMethodDetail || '') +
+      kv('연령한정', ins.ageLimit ? ('만 ' + ins.ageLimit + '세 이상') : '') + kv('대인 한도', ins.daeIn) + kv('대물 한도', ins.daeMul ? wonW(ins.daeMul) : '') +
+      (ins.expireDate ? kv('보험 만기일', dv(ins.expireDate)) : '<span class="k">보험 만기일</span><span style="color:var(--red);font-weight:800">미입력</span>') + kv('보험 메모', ins.memo) +
+      '</div><div class="row mt8"><button class="btn sm gold" data-act="edit-insurance" data-id="' + v.id + '">🛡️ 보험 입력/수정</button>' +
+      (r.insDays > 0 ? '<span class="hint">가입기간 ' + r.insDays + '일 중 ' + r.insElapsed + '일 경과 · 경과분 원가 ' + wonW(r.insCostProrated) + '</span>' : '') + '</div></section>';
 
-    html += '<section class="panel"><h2>📑 계약 이력</h2><div class="table-wrap"><table class="t"><thead><tr><th>임차인</th><th>연락처</th><th>계약기간</th></tr></thead><tbody>' +
-      (contracts || '<tr><td colspan="3" class="sub">계약 이력이 없습니다.</td></tr>') + '</tbody></table></div></section>';
+    // ---- 계약 이력 ----
+    html += '<section class="panel"><h2>📑 계약 이력</h2><div class="table-wrap"><table class="t"><thead><tr><th>임차인</th><th>연락처</th><th>계약기간</th><th class="num">기간</th></tr></thead><tbody>' +
+      (contracts || '<tr><td colspan="4" class="sub">계약 이력이 없습니다.</td></tr>') + '</tbody></table></div></section>';
 
-    html += '<section class="panel"><h2>💰 입금 내역 <span class="sub">총 ' + ledgerRows.length + '건 · ' + won(r.M + r.L) + '원</span></h2>' +
-      '<div class="table-wrap"><table class="t"><thead><tr><th>날짜</th><th>구분</th><th class="num">금액</th><th>비고</th></tr></thead><tbody>' +
-      (ledgerRows.map(function (l) { return '<tr><td>' + dv(l.date) + '</td><td>' + esc(l.kind) + '</td><td class="num">' + won(l.amount) + '</td><td>' + esc(l.memo || '') + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="sub">입금 내역이 없습니다.</td></tr>') +
-      '</tbody></table></div></section>';
-
-    // 사진함
+    // ---- 사진함 ----
     html += '<section class="panel"><h2>📷 서류·면허·인수/반납 사진함 <span class="sub">' + photos.length + '장</span></h2>' +
       '<div class="row"><select class="input" id="photoCat" style="max-width:170px"><option value="서류">서류</option><option value="면허증">면허증</option><option value="인수사진">인수사진</option><option value="반납사진">반납사진</option><option value="기타">기타</option></select>' +
       '<label class="btn gold sm" style="cursor:pointer">📤 사진 추가<input type="file" id="photoInput" data-act="photo-upload" data-id="' + v.id + '" accept="image/*" multiple style="display:none"></label>' +
@@ -552,7 +759,7 @@
           '<div class="hint" style="text-align:center;max-width:96px">' + esc(p.cat) + '</div></div>';
       }).join('') + (photos.length ? '' : '<div class="sub">아직 등록된 사진이 없습니다.</div>') + '</div></section>';
 
-    // 정비·수리
+    // ---- 정비·수리 ----
     html += '<section class="panel"><h2>🔧 정비·수리 이력 <span class="sub">' + expenses.length + '건 · ' + won(expenses.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0)) + '원</span></h2>' +
       '<form id="fExpense" class="row" autocomplete="off">' +
       '<div class="field"><label>날짜</label><input class="input" type="date" name="date" value="' + esc(S.today) + '" required></div>' +
@@ -566,15 +773,15 @@
         return '<tr><td>' + dv(x.date) + '</td><td>' + esc(x.type) + '</td><td>' + esc(x.description) + '</td><td class="num">' + won(x.amount) + '</td><td>' + esc(x.memo || '') + '</td><td><button class="btn sm red" data-act="del-expense" data-id="' + x.id + '">삭제</button></td></tr>';
       }).join('') || '<tr><td colspan="6" class="sub">정비·수리 이력이 없습니다.</td></tr>') + '</tbody></table></div></section>';
 
-    // 과태료
+    // ---- 과태료 ----
     html += '<section class="panel"><h2>🚨 과태료·범칙금 <span class="sub">' + fines.length + '건 · 미처리 ' + won(fines.filter(function (f) { return f.status !== '납부완료'; }).reduce(function (a, f) { return a + (Number(f.amount) || 0); }, 0)) + '원</span></h2>' +
-      '<div class="table-wrap"><table class="t"><thead><tr><th>위반일시</th><th>위반내용</th><th class="num">금액</th><th>처리</th><th></th></tr></thead><tbody>' +
+      '<div class="table-wrap"><table class="t"><thead><tr><th>위반일시</th><th>내용</th><th class="num">금액</th><th>납부기한</th><th>처리</th><th></th></tr></thead><tbody>' +
       (fines.map(function (f) {
-        return '<tr><td>' + esc(f.violationAt || '-') + '</td><td>' + esc(f.description || '') + '</td><td class="num">' + won(f.amount) + '</td><td>' + fineStatusBadge(f) + '</td>' +
-          '<td><button class="btn sm red" data-act="del-fine" data-id="' + f.id + '">삭제</button></td></tr>';
-      }).join('') || '<tr><td colspan="5" class="sub">등록된 과태료가 없습니다. [과태료] 탭에서 고지서 사진으로 1클릭 등록하세요.</td></tr>') + '</tbody></table></div></section>';
+        return '<tr><td>' + esc(f.violationAt || '-') + '</td><td>' + esc(f.description || '') + (f.location ? '<div class="sub">' + esc(f.location) + '</div>' : '') + '</td><td class="num">' + won(f.amount) + '</td><td>' + (f.dueDate ? dv(f.dueDate) : '-') + '</td><td>' + fineStatusBadge(f) + '</td>' +
+          '<td>' + ((f.photoFileIds && f.photoFileIds.length) ? '<button class="btn sm" data-act="fine-photo" data-id="' + f.id + '">📷</button> ' : '') + '<button class="btn sm red" data-act="del-fine" data-id="' + f.id + '">삭제</button></td></tr>';
+      }).join('') || '<tr><td colspan="6" class="sub">등록된 과태료가 없습니다. [과태료] 탭에서 고지서 사진 여러 장으로 1클릭 등록하세요.</td></tr>') + '</tbody></table></div></section>';
 
-    // 반납 정산 계산기
+    // ---- 반납 정산 계산기 ----
     html += settleCalcHTML(v.id, 'detail');
 
     return html;
@@ -648,10 +855,12 @@
   /* ---------------- 입금·원장 ---------------- */
   function viewLedger() {
     var o = S.depOCR;
-    var html = '<section class="panel"><h2>📷 원클릭 입금 OCR 정리 <span class="sub">은행앱 캡처 · 카톡 입금알림</span></h2>' +
-      '<div class="row"><label class="btn gold" style="cursor:pointer">🖼️ 이미지 선택 / 촬영<input type="file" id="depFile" data-act="dep-ocr" accept="image/*" style="display:none"></label>' +
-      '<span class="hint">' + (o.busy ? '인식 중… ' + Math.round((o.progress || 0) * 100) + '%' : '한 장에 여러 건이 있어도 한 번에 정리됩니다. 중복 입금은 자동으로 체크 해제됩니다.') + '</span></div>' +
-      (o.busy ? '<div class="progress"><i style="width:' + Math.round((o.progress || 0) * 100) + '%"></i></div>' : '') +
+    var html = '<section class="panel"><h2>📷 원클릭 입금 OCR 정리 <span class="sub">은행앱 캡처 · 카톡 입금알림 (여러 장 동시 인식)</span></h2>' +
+      '<div class="dropzone sm' + (o.busy ? ' busy' : '') + '" data-drop="dep">' +
+      '<div class="dz-t"><b>은행앱·카톡 입금 캡처를 여기에 끌어다 놓거나, 눌러서 선택</b> <span class="hint">(여러 장 가능 · Ctrl+V 붙여넣기)</span></div>' +
+      '<label class="btn gold sm mt8" style="cursor:pointer">🖼️ 이미지 선택 / 촬영<input type="file" id="depFile" data-act="dep-ocr" accept="image/*" multiple style="display:none"></label></div>' +
+      (o.busy ? '<div class="progress"><i style="width:' + Math.round((o.progress || 0) * 100) + '%"></i></div><div class="hint mt8">인식 중… ' + Math.round((o.progress || 0) * 100) + '%</div>' : '<div class="hint mt8">한 장에 여러 건이 있어도 한 번에 정리됩니다. 중복 입금은 자동으로 체크 해제됩니다.</div>') +
+      ocrFileChips(o) +
       '<div class="row mt12"><textarea class="input grow" id="depText" placeholder="또는 카톡·은행 입금 알림 문구를 그대로 붙여넣으세요 (예: 국민은행 12/21 14:23 김민석님 175,000원 입금)">' + esc(o.text) + '</textarea></div>' +
       '<div class="row mt8"><button class="btn" data-act="dep-parse-text">✍️ 붙여넣은 문구 분석</button><button class="btn ghost sm" data-act="dep-clear">지우기</button></div>' +
       (o.error ? '<div class="mt8" style="color:var(--red);font-weight:800">' + esc(o.error) + '</div>' : '') +
@@ -740,27 +949,47 @@
   }
 
   /* ---------------- 과태료 ---------------- */
+  function ocrFileChips(o) {
+    if (!o.files || !o.files.length) return '';
+    return '<div class="file-chips mt8">' + o.files.map(function (f, i) {
+      var st = f.status === 'done' ? '<span class="badge ok">인식 완료</span>' : (f.status === 'error' ? '<span class="badge danger">실패</span>' : (f.status === 'run' ? '<span class="badge warn">인식 중 ' + Math.round((f.progress || 0) * 100) + '%</span>' : '<span class="badge">대기</span>'));
+      return '<div class="file-chip">' + (f.url ? '<img src="' + f.url + '" alt="">' : '') + '<div class="fc-name">' + esc(f.name) + '</div>' + st + '</div>';
+    }).join('') + '</div>';
+  }
+
   function viewFines() {
     var o = S.fineOCR;
     var fines = (S.data.fines || []).slice().sort(function (a, b) { return (a.createdAt || '') < (b.createdAt || '') ? 1 : -1; });
-    var vopt = '<option value="">차량 미매칭</option>' + S.calc.rows.map(function (r) { return '<option value="' + r.v.id + '">' + esc(r.v.vehicleNo + ' · ' + (r.v.customer || '')) + '</option>'; }).join('');
-    var html = '<section class="panel"><h2>🚨 과태료·범칙금 고지서 사진 인식 <span class="sub">한 장 올리면 임차인 자동 매칭</span></h2>' +
-      '<div class="row"><label class="btn gold" style="cursor:pointer">🖼️ 고지서 이미지 선택 / 촬영<input type="file" id="fineFile" data-act="fine-ocr" accept="image/*" style="display:none"></label>' +
-      '<span class="hint">' + (o.busy ? '인식 중… ' + Math.round((o.progress || 0) * 100) + '%' : '차량번호 · 위반일시 · 금액 · 위반내용을 자동 추출하고, 그 시각에 그 차량을 운행하던 임차인을 찾아줍니다.') + '</span></div>' +
-      (o.busy ? '<div class="progress"><i style="width:' + Math.round((o.progress || 0) * 100) + '%"></i></div>' : '') +
+    var selVid = (o.parsed && o.parsed.vehicleId) || '';
+    var vopt = '<option value="">차량 미매칭</option>' + S.calc.rows.map(function (r) { return '<option value="' + r.v.id + '"' + (r.v.id === selVid ? ' selected' : '') + '>' + esc(r.v.vehicleNo + ' · ' + (r.v.customer || '')) + '</option>'; }).join('');
+    var html = '<section class="panel"><h2>🚨 과태료·범칙금 고지서 사진 인식 <span class="sub">사진 2장 이상을 한 번에 → 하나로 병합 분석</span></h2>' +
+      '<div class="dropzone' + (o.busy ? ' busy' : '') + '" data-drop="fine">' +
+        '<div class="dz-ic">📄 ＋ 📄</div>' +
+        '<div class="dz-t"><b>고지서 사진을 여기에 끌어다 놓거나, 눌러서 여러 장 선택</b></div>' +
+        '<div class="hint">앞면·뒷면 2장을 한 번에 올리면 하나로 합쳐서 분석합니다 · 스크린샷 붙여넣기(Ctrl+V)도 가능 · 원본 사진은 보관함에 함께 저장됩니다</div>' +
+        '<label class="btn gold mt8" style="cursor:pointer">🖼️ 고지서 사진 선택 / 촬영 (여러 장)<input type="file" id="fineFile" data-act="fine-ocr" accept="image/*" multiple style="display:none"></label>' +
+      '</div>' +
+      ocrFileChips(o) +
+      (o.busy ? '<div class="progress"><i style="width:' + Math.round((o.progress || 0) * 100) + '%"></i></div><div class="hint mt8">인식 중… ' + Math.round((o.progress || 0) * 100) + '%</div>' : '') +
       (o.error ? '<div class="mt8" style="color:var(--red);font-weight:800">' + esc(o.error) + '</div>' : '') +
-      (o.raw ? '<details class="mt12" open><summary class="hint">OCR 원문 보기</summary><div class="ocr-text mt8">' + esc(o.raw) + '</div></details>' : '');
+      (o.raw ? '<details class="mt12"><summary class="hint">OCR 원문 보기 (' + (o.files ? o.files.length : 0) + '장 병합)</summary><div class="ocr-text mt8">' + esc(o.raw) + '</div></details>' : '');
 
     if (o.parsed) {
       var p = o.parsed;
-      html += '<form id="fFineConfirm" class="mt12" autocomplete="off">' +
-        '<div class="form-grid">' +
-        '<div class="field"><label>차량</label><select class="input" name="vehicleId" id="fineVehicle">' + vopt + '</select></div>' +
-        '<div class="field"><label>위반일시</label><input class="input" name="violationAt" id="fineWhen" placeholder="2026-12-15 14:30" value="' + esc(p.violationAt || '') + '"></div>' +
-        '<div class="field"><label>금액(원)</label><input class="input" type="number" name="amount" step="100" value="' + esc(p.amount || '') + '"></div>' +
-        '<div class="field grow"><label>위반내용</label><input class="input" name="description" value="' + esc(p.description || '') + '"></div>' +
+      html += '<form id="fFineConfirm" class="mt12 card-form" autocomplete="off">' +
+        '<div class="row between"><h3 style="margin:0">📋 인식 결과 확인 <span class="sub">' + (o.parsedFiles || 1) + '장 병합</span></h3>' +
+        (p.vehicleMatched ? '<span class="badge ok">✓ 차량 자동매칭 ' + esc(p.vehicleNo) + '</span>' : '<span class="badge danger">차량 미매칭 — 직접 선택</span>') + '</div>' +
+        '<div class="form-grid mt8">' +
+        '<div class="field"><label>차량 <b class="rq">*</b></label><select class="input" name="vehicleId" id="fineVehicle" data-act="fine-vehicle">' + vopt + '</select></div>' +
+        '<div class="field"><label>위반일시</label><input class="input" name="violationAt" id="fineWhen" data-act="fine-when" placeholder="2026-12-15 14:30" value="' + esc(p.violationAt || '') + '"></div>' +
+        '<div class="field"><label>사전납부 금액(원)</label><input class="input" type="number" name="amount" id="fineAmount" step="100" value="' + esc(p.amount || '') + '"></div>' +
+        '<div class="field"><label>납부기한</label><input class="input" type="date" name="dueDate" id="fineDue" value="' + esc(p.dueDate || '') + '"></div>' +
+        '<div class="field grow"><label>위반내용</label><input class="input" name="description" id="fineDesc" value="' + esc(p.description || '') + '"></div>' +
+        '<div class="field grow"><label>위반장소</label><input class="input" name="location" id="fineLoc" value="' + esc(p.location || '') + '"></div>' +
+        '<div class="field"><label>과태료 고지서번호</label><input class="input" name="noticeNo" id="fineNoticeNo" value="' + esc(p.noticeNo || '') + '"></div>' +
+        '<div class="field"><label>일련번호</label><input class="input" name="serialNo" id="fineSerialNo" value="' + esc(p.serialNo || '') + '"></div>' +
         '</div>' +
-        '<div class="mt8" id="fineMatch"><b>매칭 임차인:</b> ' + (p.matchedName ? '<span style="color:var(--gold)">' + esc(p.matchedName) + ' ' + esc(p.matchedPhone || '') + '</span>' : '<span style="color:var(--red)">' + esc(p.matchNote || '미매칭') + '</span>') + '</div>' +
+        '<div class="mt8 fine-match" id="fineMatch"><b>매칭 임차인:</b> ' + (p.matchedName ? '<span style="color:var(--gold);font-weight:900;font-size:17px">' + esc(p.matchedName) + ' ' + esc(p.matchedPhone || '') + '</span> <span class="hint">(위반일시 당시 운행 계약)</span>' : '<span style="color:var(--red)">' + esc(p.matchNote || '미매칭') + '</span>') + (p.payerName ? ' · 고지서 납부자 ' + esc(p.payerName) : '') + '</div>' +
         '<div class="row mt12"><label class="checkrow"><input type="checkbox" name="deductDeposit" checked> 보증금/미수금 차감 등록</label>' +
         '<button class="btn gold" type="submit">✅ 과태료 등록</button>' +
         '<button class="btn" type="button" data-act="fine-sms">💬 안내 문자 생성</button>' +
@@ -769,15 +998,110 @@
     html += '</section>';
 
     html += '<section class="panel"><div class="row between"><h2>📋 과태료 대장 <span class="sub">' + fines.length + '건</span></h2></div>' +
-      '<div class="table-wrap mt8"><table class="t"><thead><tr><th>등록일</th><th>차량</th><th>위반일시</th><th>내용</th><th class="num">금액</th><th>매칭 임차인</th><th>처리</th><th></th></tr></thead><tbody>' +
+      '<div class="table-wrap mt8"><table class="t"><thead><tr><th>등록일</th><th>차량</th><th>위반일시</th><th>내용 · 장소</th><th class="num">금액</th><th>납부기한</th><th>매칭 임차인</th><th>처리</th><th>원본</th><th></th></tr></thead><tbody>' +
       (fines.map(function (f) {
-        return '<tr><td>' + dv((f.createdAt || '').slice(0, 10)) + '</td><td>' + esc(f.vehicleNo || '') + '</td><td>' + esc(f.violationAt || '') + '</td><td>' + esc(f.description || '') + '</td>' +
-          '<td class="num">' + won(f.amount) + '</td><td>' + esc(f.matchedName || '-') + '</td><td>' + fineStatusBadge(f) + '</td>' +
+        var due = f.dueDate ? dv(f.dueDate) : '-';
+        return '<tr><td>' + dv((f.createdAt || '').slice(0, 10)) + '</td><td><b>' + esc(f.vehicleNo || '') + '</b></td><td>' + esc(f.violationAt || '') + '</td><td style="white-space:normal;min-width:160px">' + esc(f.description || '') + (f.location ? '<div class="sub">' + esc(f.location) + '</div>' : '') + (f.noticeNo ? '<div class="sub">고지서 ' + esc(f.noticeNo) + '</div>' : '') + '</td>' +
+          '<td class="num"><b>' + won(f.amount) + '</b></td><td>' + due + '</td><td>' + esc(f.matchedName || '-') + '</td><td>' + fineStatusBadge(f) + '</td>' +
+          '<td>' + ((f.photoFileIds && f.photoFileIds.length) ? '<button class="btn sm" data-act="fine-photo" data-id="' + f.id + '">📷 ' + f.photoFileIds.length + '장</button>' : '<span class="sub">-</span>') + '</td>' +
           '<td><button class="btn sm" data-act="fine-toggle" data-id="' + f.id + '">' + (f.status === '납부완료' ? '납부취소' : '납부완료') + '</button> ' +
           '<button class="btn sm gold" data-act="fine-sms-row" data-id="' + f.id + '">💬</button> ' +
           '<button class="btn sm red" data-act="del-fine" data-id="' + f.id + '">삭제</button></td></tr>';
-      }).join('') || '<tr><td colspan="8" class="sub">등록된 과태료가 없습니다.</td></tr>') + '</tbody></table></div></section>';
+      }).join('') || '<tr><td colspan="10" class="sub">등록된 과태료가 없습니다. 위에서 고지서 사진을 올려 1클릭 등록하세요.</td></tr>') + '</tbody></table></div></section>';
     return html;
+  }
+
+  /* ---------------- 계약서 OCR · 보관함 ---------------- */
+  function viewContracts() {
+    var o = S.contractOCR || (S.contractOCR = { busy: false, progress: 0, raw: '', parsed: null, error: '', files: [] });
+    var vopt = '<option value="">🆕 신규 차량으로 등록</option>' + S.calc.rows.map(function (r) { return '<option value="' + r.v.id + '">' + esc(r.v.vehicleNo + ' · ' + (r.v.customer || '')) + '</option>'; }).join('');
+    var html = '<section class="panel"><h2>📄 계약서 사진 올리기 <span class="sub">수기 작성·서명본도 OCR → 옆에서 원본 보며 바로 고쳐 등록</span></h2>' +
+      '<div class="dropzone' + (o.busy ? ' busy' : '') + '" data-drop="contract">' +
+        '<div class="dz-ic">📄 ＋ 📷</div>' +
+        '<div class="dz-t"><b>작성·서명한 계약서 사진을 여기에 끌어다 놓거나, 눌러서 선택</b></div>' +
+        '<div class="hint">차량번호 · 임차인 · 연락처 · 계약기간 · 요금을 자동 추출합니다 · 글씨가 엉망이어도 옆 화면에서 원본을 보며 직접 고쳐서 등록할 수 있습니다</div>' +
+        '<label class="btn gold mt8" style="cursor:pointer">📄 계약서 사진 선택 / 촬영<input type="file" id="contractFile" data-act="contract-ocr" accept="image/*" multiple style="display:none"></label>' +
+      '</div>' +
+      ocrFileChips(o) +
+      (o.busy ? '<div class="progress"><i style="width:' + Math.round((o.progress || 0) * 100) + '%"></i></div><div class="hint mt8">계약서 인식 중… ' + Math.round((o.progress || 0) * 100) + '%</div>' : '') +
+      (o.error ? '<div class="mt8" style="color:var(--red);font-weight:800">' + esc(o.error) + '</div>' : '') +
+      (o.raw && !o.parsed ? '<details class="mt12"><summary class="hint">OCR 원문 보기</summary><div class="ocr-text mt8">' + esc(o.raw) + '</div></details>' : '') +
+      '<div class="row mt8"><button class="btn sm ghost" data-act="contract-manual">✍️ 사진 없이 수기로 계약 등록</button></div>' +
+      '</section>';
+
+    if (o.parsed) {
+      var p = o.parsed;
+      html += '<section class="panel"><div class="row between"><h2>📋 인식 결과 확인 · 계약 등록 <span class="sub">' + (p.vehicleMatched ? '기존 차량 자동 매칭 ✓' : (p.vehicleNo ? '신규/미등록 차량' : '차량번호 직접 입력')) + '</span></h2></div>' +
+        '<div class="ocr-split">' +
+          '<div class="ocr-photo">' +
+            '<div class="op-head"><b>원본 계약서 사진</b> <span class="hint">탭하면 크게 보기</span></div>' +
+            '<div class="op-imgs">' + (o.files || []).map(function (f, i) {
+              return '<div class="op-img" data-act="ocr-zoom" data-id="' + i + '"><img src="' + f.url + '" alt="계약서 원본"><span class="op-zoom">🔍 확대</span></div>';
+            }).join('') + '</div>' +
+            (o.raw ? '<details class="mt8"><summary class="hint">OCR 원문 보기</summary><div class="ocr-text mt8">' + esc(o.raw) + '</div></details>' : '') +
+          '</div>' +
+          '<form id="fContractConfirm" class="ocr-form card-form" autocomplete="off">' +
+            '<div class="field"><label>기존 차량에 갱신 / 신규 등록</label><select class="input" name="vehicleId" id="ctVehicle" data-act="ct-vehicle">' + vopt + '</select></div>' +
+            '<div class="form-grid">' +
+            '<div class="field"><label>차량번호 <b class="rq">*</b></label><input class="input" name="vehicleNo" id="ctPlate" placeholder="예: 1라8 1771" value="' + esc(p.vehicleNo || '') + '" required></div>' +
+            '<div class="field"><label>임차인 성명 <b class="rq">*</b></label><input class="input" name="customer" id="ctName" value="' + esc(p.customer || '') + '" required></div>' +
+            '<div class="field"><label>연락처</label><input class="input" name="phone" id="ctPhone" placeholder="010-0000-0000" value="' + esc(p.phone || '') + '"></div>' +
+            '<div class="field"><label>계약 방식</label><select class="input" name="planType" id="ctPlan"><option ' + (p.planType !== '리스' ? 'selected' : '') + '>렌탈</option><option ' + (p.planType === '리스' ? 'selected' : '') + '>리스</option></select></div>' +
+            '<div class="field"><label>계약 시작일 <b class="rq">*</b></label><input class="input" type="date" name="startDate" id="ctStart" value="' + esc(p.startDate || S.today) + '" required></div>' +
+            '<div class="field"><label>계약 만기일(도착일)</label><input class="input" type="date" name="endDate" id="ctEnd" value="' + esc(p.endDate || '') + '"></div>' +
+            '<div class="field"><label>일요금(원) <b class="rq">*</b></label><input class="input" type="number" name="dailyRate" id="ctDaily" step="100" value="' + esc(p.dailyRate || '') + '" required></div>' +
+            '<div class="field"><label>월 대여금액(30일)</label><input class="input" type="number" name="monthly" id="ctMonthly" step="100" value="' + esc(p.monthly || '') + '"></div>' +
+            '<div class="field"><label>차대번호(VIN)</label><input class="input" name="vin" value="' + esc(p.vin || '') + '"></div>' +
+            '<div class="field"><label>운전면허번호</label><input class="input" name="licenseNo" value="' + esc(p.licenseNo || '') + '"></div>' +
+            '<div class="field grow"><label>주소지</label><input class="input" name="address" value="' + esc(p.address || '') + '"></div>' +
+            '</div>' +
+            '<label class="checkrow mt8"><input type="checkbox" name="savePhoto" checked> 계약서 원본 사진을 이 차량 보관함(📷 사진함)에 저장</label>' +
+            '<div class="row mt12"><button class="btn gold lg" type="submit">📝 장부에 계약 등록/저장</button>' +
+            '<button class="btn ghost sm" type="button" data-act="contract-discard">취소</button></div>' +
+            '<div class="hint mt8">기존 차량을 고르면 그 차량의 새 계약으로 갱신됩니다(이전 계약은 이력으로 닫힘 · 과태료 임차인 매칭에 사용).</div>' +
+          '</form>' +
+        '</div></section>';
+    }
+
+    // ---- 보관함 ----
+    var items = [];
+    S.calc.rows.forEach(function (r) {
+      (r.v.photos || []).forEach(function (p) {
+        items.push({ fileId: p.fileId, cat: p.cat || '기타', name: p.name || '', vehicleNo: r.v.vehicleNo, customer: r.v.customer || '', date: (p.uploadedAt || '').slice(0, 10), vehicleId: r.v.id });
+      });
+    });
+    (S.data.fines || []).forEach(function (f) {
+      (f.photoFileIds || []).forEach(function (fid, i) {
+        items.push({ fileId: fid, cat: '과태료', name: (f.photoNames && f.photoNames[i]) || ('고지서_' + (i + 1)), vehicleNo: f.vehicleNo || '', customer: f.matchedName || '', date: (f.violationAt || f.createdAt || '').slice(0, 10), fineId: f.id });
+      });
+    });
+    items.sort(function (a, b) { return (a.date || '') < (b.date || '') ? 1 : -1; });
+    var q = (S.archiveQuery || '').trim().toLowerCase(), cat = S.archiveCat || 'all';
+    var filtered = items.filter(function (it) {
+      if (cat !== 'all') { if (cat === '기타') { if (it.cat === '계약서' || it.cat === '과태료') return false; } else if (it.cat !== cat) return false; }
+      if (!q) return true;
+      return ((it.vehicleNo || '') + (it.customer || '') + (it.cat || '') + (it.name || '')).toLowerCase().replace(/\s+/g, '').indexOf(q.replace(/\s+/g, '')) >= 0;
+    });
+    html += '<section class="panel"><div class="row between"><h2>🗂️ 계약서 · 고지서 보관함 <span class="sub" id="archiveCount">' + filtered.length + '장 / 전체 ' + items.length + '장</span></h2></div>' +
+      '<div class="row mt8"><input class="input grow" id="archiveSearch" data-act="archive-search" placeholder="🔍 차량번호 · 고객명 · 분류(계약서/과태료) 검색" value="' + esc(S.archiveQuery || '') + '" autocomplete="off" style="max-width:420px"></div>' +
+      '<div class="chips mt8">' + [['all', '전체'], ['계약서', '📄 계약서'], ['과태료', '🚨 과태료'], ['기타', '기타 서류']].map(function (c) {
+        var n = c[0] === 'all' ? items.length : (c[0] === '기타' ? items.filter(function (x) { return x.cat !== '계약서' && x.cat !== '과태료'; }).length : items.filter(function (x) { return x.cat === c[0]; }).length);
+        return '<button class="chip' + (cat === c[0] ? ' on' : '') + '" data-act="archive-cat" data-id="' + c[0] + '">' + c[1] + ' <b>' + n + '</b></button>';
+      }).join('') + '</div>' +
+      '<div id="archiveGrid">' + archiveGridHTML(filtered) + '</div>' +
+      '<div class="hint mt8">원본 사진은 구글 드라이브 사진함에 저장되어 차량 상세 [📷 서류·면허·인수/반납 사진함]과 여기 보관함 어디서든 다시 열람·다운로드할 수 있습니다.</div></section>';
+    return html;
+  }
+
+  function archiveGridHTML(items) {
+    if (!items.length) return '<div class="sub mt12">보관된 사진이 없습니다. 계약서나 과태료 고지서 사진을 올리면 원본이 여기에 보관됩니다.</div>';
+    return '<div class="archive-grid mt12">' + items.map(function (it) {
+      return '<div class="arc-card"><div class="arc-thumb" data-act="archive-open" data-id="' + esc(it.fileId) + '"><img data-photo="' + esc(it.fileId) + '" alt="' + esc(it.name) + '"></div>' +
+        '<div class="arc-meta"><div class="arc-plate">' + esc(it.vehicleNo) + ' <span class="badge ' + (it.cat === '계약서' ? 'ok' : (it.cat === '과태료' ? 'danger' : 'info')) + '">' + esc(it.cat) + '</span></div>' +
+        '<div class="sub">' + esc(it.customer || '') + ' · ' + esc(it.date || '') + '</div>' +
+        '<div class="row mt8"><button class="btn sm" data-act="archive-open" data-id="' + esc(it.fileId) + '" data-meta="' + esc(JSON.stringify({ plate: it.vehicleNo, customer: it.customer, cat: it.cat, name: it.name, date: it.date })) + '">🔍 보기</button>' +
+        '<button class="btn sm gold" data-act="photo-download" data-id="' + esc(it.fileId) + '" data-name="' + esc(it.name || it.cat) + '">⬇ 다운로드</button></div></div></div>';
+    }).join('') + '</div>';
   }
 
   /* ---------------- 도구(정산·계약서·설정·백업) ---------------- */
@@ -799,6 +1123,7 @@
       '<div class="field"><label>계약만기 경고 D-일</label><input class="input" type="number" name="dueWarnDays" value="' + esc(s.dueWarnDays || 30) + '"></div>' +
       '<div class="field"><label>렌탈 월갱신 경고 D-일</label><input class="input" type="number" name="rentalRenewWarnDays" value="' + esc(s.rentalRenewWarnDays || 7) + '"></div>' +
       '<div class="field"><label>보험만기 경고 D-일</label><input class="input" type="number" name="insuranceWarnDays" value="' + esc(s.insuranceWarnDays || 7) + '"></div>' +
+      '<div class="field"><label>내 정산 비율(%) — 입금 매출의</label><input class="input" type="number" name="settleRate" min="0" max="100" step="0.5" value="' + esc(s.settleRate === undefined ? 10 : s.settleRate) + '"></div>' +
       '<div class="field"><label>회사명(문자 서명)</label><input class="input" name="companyName" value="' + esc(s.companyName || '') + '"></div>' +
       '<div class="field"><label>대표전화</label><input class="input" name="companyPhone" value="' + esc(s.companyPhone || '') + '"></div>' +
       '<div class="field grow"><label>주소</label><input class="input" name="companyAddress" value="' + esc(s.companyAddress || '') + '"></div>' +
@@ -868,7 +1193,7 @@
   /* ============================================================
      모달 (문자 · 차량 수정 · 사진 보기)
      ============================================================ */
-  function openModal(m) { S.modal = m; renderModal(); }
+  function openModal(m) { S.modal = m; renderModal(); afterRender(); if (m && m.type === 'insurance') { var ex = $('insExpire'); if (ex && !ex.value) recalcInsExpire(); } }
   function closeModal() { S.modal = null; $('modal-root').innerHTML = ''; }
 
   function renderModal() {
@@ -876,8 +1201,44 @@
     var m = S.modal, html = '';
     if (m.type === 'sms') html = smsModalHTML(m);
     else if (m.type === 'vehicle') html = vehicleModalHTML(m);
-    else if (m.type === 'photo') html = '<div class="overlay" data-act="overlay-close"><div class="modal wide"><button class="x" data-act="modal-close">×</button><img src="' + esc(S.photoURLs[m.fileId] || '') + '" style="max-width:100%;border-radius:10px" alt="사진"></div></div>';
+    else if (m.type === 'insurance') html = insuranceModalHTML(m);
+    else if (m.type === 'photo') html = '<div class="overlay" data-act="overlay-close"><div class="modal wide"><button class="x" data-act="modal-close">×</button>' +
+      (m.meta ? '<div class="row mb8"><b>' + esc(m.meta.plate || '') + '</b> <span class="badge">' + esc(m.meta.cat || '사진') + '</span> <span class="sub">' + esc(m.meta.customer || '') + ' ' + esc(m.meta.date || '') + '</span>' +
+        (m.localUrl
+          ? '<a class="btn sm gold" style="margin-left:auto" href="' + esc(m.localUrl) + '" download="' + esc(m.meta.name || 'photo.jpg') + '">⬇ 다운로드</a>'
+          : '<button class="btn sm gold" style="margin-left:auto" data-act="photo-download" data-id="' + esc(m.fileId) + '" data-name="' + esc(m.meta.name || m.meta.cat || 'photo') + '">⬇ 다운로드</button>') + '</div>' : '') +
+      (m.localUrl ? '<img src="' + esc(m.localUrl) + '" style="width:100%;border-radius:10px" alt="사진">' : '<img data-photo="' + esc(m.fileId) + '" src="' + esc(S.photoURLs[m.fileId] || '') + '" style="width:100%;border-radius:10px" alt="사진">') + '</div></div>';
     root.innerHTML = html;
+  }
+
+  function insuranceModalHTML(m) {
+    var v = m.vehicle || {};
+    var ins = v.insurance || {};
+    var term = ins.term || (ins.startDate && ins.expireDate ? '직접입력' : '1년');
+    var f = function (name, label, type, val, extra) {
+      return '<div class="field"><label>' + label + '</label><input class="input" name="' + name + '" type="' + (type || 'text') + '" value="' + esc(val === null || val === undefined ? '' : val) + '" ' + (extra || '') + '></div>';
+    };
+    return '<div class="overlay" data-act="overlay-close"><div class="modal wide"><div class="card-form">' +
+      '<h3>🛡️ 보험 정보 입력 <span class="sub" style="font-size:14px;font-weight:600">' + esc(v.vehicleNo || '') + ' · ' + esc(v.customer || '') + '</span> <button class="x" data-act="modal-close">×</button></h3>' +
+      '<form id="fInsurance" autocomplete="off"><input type="hidden" name="vehicleId" value="' + esc(v.id || '') + '">' +
+      '<div class="form-grid">' +
+      f('insCompany', '보험사', 'text', ins.company, 'placeholder="예: 현대해상" list="insCompanyList"') +
+      f('insType', '담보 · 상품 구분', 'text', ins.type, 'placeholder="예: 책임보험 / 유상운송 종합" list="insTypeList"') +
+      '<div class="field"><label>가입 기간</label><select class="input" name="insTerm" id="insTerm" data-act="ins-recalc"><option ' + (term === '1년' ? 'selected' : '') + '>1년</option><option ' + (term === '6개월' ? 'selected' : '') + '>6개월</option><option ' + (term === '3개월' ? 'selected' : '') + '>3개월</option><option ' + (term === '직접입력' ? 'selected' : '') + '>직접입력</option></select></div>' +
+      f('insStart', '가입 시작일', 'date', ins.startDate || v.startDate || S.today, 'id="insStart" data-act="ins-recalc"') +
+      f('insExpire', '보험 만기일', 'date', ins.expireDate, 'id="insExpire"') +
+      f('insPremium', '실제 결제된 보험료(원) — 가입기간 전체', 'number', ins.premium || '', 'step="100" min="0" placeholder="예: 320000"') +
+      f('insPayDate', '보험료 결제일', 'date', ins.payDate, '') +
+      '<div class="field"><label>납입 방식</label><select class="input" name="insPayMethod"><option ' + (!ins.payMethod || ins.payMethod === '일시납' ? 'selected' : '') + '>일시납</option><option ' + (ins.payMethod === '분납·월납' ? 'selected' : '') + '>분납·월납</option></select></div>' +
+      f('insPayMethodDetail', '결제 수단 · 카드/계좌 메모', 'text', ins.payMethodDetail, 'placeholder="예: 신한카드 일시불"') +
+      f('purchaseCost', '차량 매입·할부 원가(원, 선택)', 'number', v.purchaseCost || '', 'step="100" min="0" placeholder="비우면 0"') +
+      f('insAgeLimit', '연령한정(만 세 이상, 선택)', 'number', ins.ageLimit, '') +
+      '</div>' +
+      '<datalist id="insTypeList"><option>책임보험</option><option>유상운송 종합</option><option>비유상 종합·책임</option><option>유상운송(1인)</option><option>기타</option></datalist>' +
+      '<datalist id="insCompanyList"><option>현대해상</option><option>삼성화재</option><option>DB손해보험</option><option>KB손해보험</option><option>메리츠화재</option><option>한화손해보험</option><option>캐롯손해보험</option></datalist>' +
+      '<div class="field mt8"><label>보험 메모</label><input class="input" name="insMemo" value="' + esc(ins.memo || '') + '" placeholder="예: 1년 일시납 · 26년 1월 5일 만기"></div>' +
+      '<div class="hint mt8">저장하면 수익·마진에서 이 보험료가 원가로 차감되고, 경과 기간 비례 원가도 함께 계산됩니다.</div>' +
+      '<div class="row mt12"><button class="btn gold lg" type="submit">💾 보험 정보 저장</button><button class="btn ghost" type="button" data-act="modal-close">취소</button></div></form></div></div></div>';
   }
 
   function smsModalHTML(m) {
@@ -930,15 +1291,16 @@
       f('coverageOverride', '커버리지 종료일 직접입력(선택)', 'date', v.coverageOverride) +
       f('endOverride', '약정 종료일 직접입력(선택)', 'date', v.endOverride) +
       '</div><div class="field mt8"><label>메모</label><input class="input" name="memo" value="' + esc(v.memo || '') + '"></div>' +
-      '<h3 style="font-size:15px">보험 가입 내역</h3><div class="form-grid">' +
+      '<h3 style="font-size:15px">보험 가입 내역 <button class="btn sm" type="button" data-act="edit-insurance" data-id="' + esc(v.id || '') + '">🛡️ 기간·보험료 상세 입력</button></h3><div class="form-grid">' +
       f('insCompany', '보험사', 'text', ins.company, 'placeholder="예: 현대해상"') +
-      opt('insType', '보험유형', ['', '배달 유상운송종합', '비유상종합/책임', '책임보험', '기타'], ins.type || '') +
+      opt('insType', '보험유형', ['', '책임보험', '유상운송 종합', '배달 유상운송종합', '비유상종합/책임', '기타'], ins.type || '') +
       f('insAgeLimit', '연령한정(만 세 이상)', 'number', ins.ageLimit, 'placeholder="예: 21"') +
       f('insDaeMul', '대물 한도(원)', 'number', ins.daeMul, 'placeholder="예: 10000000"') +
       f('insExpire', '보험 만기일', 'date', ins.expireDate) +
       f('insDaeIn', '대인 한도', 'text', ins.daeIn || '대인1(법정)·대인2(무한)') +
+      f('insPremium', '실제 결제된 보험료(원)', 'number', ins.premium, 'step="100" min="0"') +
       f('insMemo', '보험 메모', 'text', ins.memo) +
-      '</div>' +
+      '</div><div class="field mt8"><label>차량 매입·할부 원가(원, 선택)</label><input class="input" name="purchaseCost" type="number" step="100" min="0" value="' + esc(v.purchaseCost || '') + '"></div>' +
       (isNew ? '' : '<div class="hint mt8">고객명 또는 계약시작일을 바꾸면 기존 계약은 이력으로 닫히고 새 계약이 시작됩니다(과태료 시점별 임차인 매칭에 사용).</div>') +
       '<div class="row mt16"><button class="btn gold lg" type="submit">💾 저장</button><button class="btn ghost" type="button" data-act="modal-close">취소</button>' +
       (isNew ? '' : '<button class="btn red" type="button" style="margin-left:auto" data-act="vehicle-delete" data-id="' + esc(v.id) + '">차량 삭제</button>') + '</div></form></div></div>';
@@ -960,7 +1322,7 @@
     var v = r.v;
     list.push({
       label: '미수금 안내',
-      text: '[' + sign + '] ' + v.customer + '님 안녕하세요. ' + v.vehicleNo + ' 차량 ' + (r.I > 0 ? won(r.I) + '원' : '이번 주 요금 ' + won(r.R) + '원') + ' 입금이 확인되지 않아 안내드립니다. 확인 후 입금 부탁드립니다. 문의 ' + tel
+      text: '[' + sign + '] ' + v.customer + '님 안녕하세요. ' + v.vehicleNo + ' 차량 ' + (r.unpaidShown > 0 ? won(r.unpaidShown) + '원' : '이번 주 요금 ' + won(r.R) + '원') + ' 입금이 확인되지 않아 안내드립니다. 확인 후 입금 부탁드립니다. 문의 ' + tel
     });
     if (r.Q) list.push({ label: '계약만기 안내', text: '[' + sign + '] ' + v.customer + '님 ' + v.vehicleNo + ' 차량 ' + v.planType + ' 계약 만기일은 ' + dv(r.Q) + '입니다. 연장·반납 일정을 회신해 주세요. 문의 ' + tel });
     list.push({ label: '보험만기 안내', text: '[' + sign + '] ' + v.customer + '님 ' + v.vehicleNo + ' 차량 보험 만기일이 ' + dv((v.insurance || {}).expireDate) + '입니다. 연장 진행을 위해 연락 부탁드립니다. 문의 ' + tel });
@@ -981,20 +1343,51 @@
   }
 
   /* ============================================================
-     OCR 핸들러
+     OCR 핸들러 (여러 장 병합)
      ============================================================ */
-  function runDepOCR(file) {
-    if (!file) return;
-    if (S.depOCR.busy) return;
-    S.depOCR = { busy: true, progress: 0, raw: '', txs: [], error: '', text: S.depOCR.text };
+  function isImageFile(f) { return !!f && ((/^image\//.test(f.type || '')) || /\.(jpe?g|png|webp|bmp|gif|heic)$/i.test(f.name || '')); }
+  function toFiles(x) {
+    if (!x) return [];
+    if (typeof x.length === 'number' && typeof x !== 'string' && !x.tagName) return Array.prototype.slice.call(x);
+    return [x];
+  }
+  function makeEntries(files) {
+    return files.map(function (f) { return { name: f.name || '사진', url: URL.createObjectURL(f), status: 'wait', progress: 0, _f: f }; });
+  }
+  function uploadImages(files, vehicleId) {
+    var out = [], i = 0;
+    function next() {
+      if (i >= files.length) return Promise.resolve(out);
+      var f = files[i++];
+      return resizeImage(f, 1600, 0.84).then(function (dataUrl) {
+        return api('uploadPhoto', { vehicleId: vehicleId || '', name: f.name || ('photo_' + i + '.jpg'), mime: 'image/jpeg', data: dataUrl });
+      }).then(function (res) {
+        if (res && res.ok) out.push({ fileId: res.fileId, name: f.name || '' });
+        return next();
+      }).catch(function () { return next(); });
+    }
+    return next();
+  }
+
+  function runDepOCR(incoming) {
+    var files = toFiles(incoming).filter(isImageFile);
+    if (!files.length || S.depOCR.busy) return;
+    var entries = makeEntries(files);
+    S.depOCR = { busy: true, progress: 0, raw: '', txs: [], error: '', text: S.depOCR.text, files: entries };
     render();
-    MMOcr.ocrFile(file, function (m) { S.depOCR.progress = m.progress || 0; var p = document.querySelector('.progress > i'); if (p) p.style.width = Math.round(S.depOCR.progress * 100) + '%'; })
-      .then(function (text) {
-        S.depOCR.raw = text; S.depOCR.busy = false; S.depOCR.progress = 1;
-        S.depOCR.txs = MMOcr.parseDeposits(text, { vehicles: S.data.vehicles, ledger: S.data.ledger, today: S.today });
-        if (!S.depOCR.txs.length) S.depOCR.error = '입금 내역을 찾지 못했습니다. 원문을 확인하고, 문구를 직접 붙여넣어 보세요.';
-        render(); setTimeout(setDepVehicleSelects, 0);
-      }).catch(function (e) { S.depOCR.busy = false; S.depOCR.error = 'OCR 오류: ' + (e.message || e); render(); });
+    MMOcr.ocrFiles(files, function (p) {
+      S.depOCR.progress = p.progress || 0;
+      var e = entries[p.index]; if (e) { e.status = 'run'; e.progress = p.fileProgress || 0; if (p.fileProgress >= 1) e.status = 'done'; }
+      var bar = document.querySelector('.progress > i'); if (bar) bar.style.width = Math.round(S.depOCR.progress * 100) + '%';
+      if (p.fileProgress === 0 || p.fileProgress >= 1) render();
+    }).then(function (res) {
+      var text = res.map(function (x) { return x.text; }).join('\n\n');
+      entries.forEach(function (e) { e.status = 'done'; e.progress = 1; });
+      S.depOCR.raw = text; S.depOCR.busy = false; S.depOCR.progress = 1;
+      S.depOCR.txs = MMOcr.parseDeposits(text, { vehicles: S.data.vehicles, ledger: S.data.ledger, today: S.today });
+      if (!S.depOCR.txs.length) S.depOCR.error = '입금 내역을 찾지 못했습니다. 원문을 확인하고, 문구를 직접 붙여넣어 보세요.';
+      render(); setTimeout(setDepVehicleSelects, 0);
+    }).catch(function (e) { S.depOCR.busy = false; S.depOCR.error = 'OCR 오류: ' + (e.message || e); render(); });
   }
 
   function parseDepText() {
@@ -1020,23 +1413,31 @@
       };
     });
     commit({ type: 'ledger.add', rows: rows, log: { action: '입금 반영(OCR)', target: rows.length + '건', detail: rows.map(function (r) { return r.payer + ' ' + won(r.amount); }).join(', ').slice(0, 180) } });
-    o.txs = []; o.raw = ''; o.text = ''; o.error = '';
+    o.txs = []; o.raw = ''; o.text = ''; o.error = ''; o.files = [];
     render();
     toast(rows.length + '건 입금을 반영했습니다');
   }
 
-  function runFineOCR(file) {
-    if (!file) return;
-    if (S.fineOCR.busy) return;
-    S.fineOCR = { busy: true, progress: 0, raw: '', parsed: null, error: '', include: true };
+  function runFineOCR(incoming) {
+    var files = toFiles(incoming).filter(isImageFile);
+    if (!files.length || S.fineOCR.busy) return;
+    var entries = makeEntries(files);
+    S.fineOCR = { busy: true, progress: 0, raw: '', parsed: null, error: '', include: true, files: entries, parsedFiles: 0 };
     render();
-    MMOcr.ocrFile(file, function (m) { S.fineOCR.progress = m.progress || 0; var p = document.querySelector('.progress > i'); if (p) p.style.width = Math.round(S.fineOCR.progress * 100) + '%'; })
-      .then(function (text) {
-        S.fineOCR.raw = text; S.fineOCR.busy = false; S.fineOCR.progress = 1;
-        S.fineOCR.parsed = MMOcr.parseFine(text, { vehicles: S.data.vehicles, today: S.today });
-        render();
-        var sel = $('fineVehicle'); if (sel && S.fineOCR.parsed.vehicleId) sel.value = S.fineOCR.parsed.vehicleId;
-      }).catch(function (e) { S.fineOCR.busy = false; S.fineOCR.error = 'OCR 오류: ' + (e.message || e); render(); });
+    MMOcr.ocrFiles(files, function (p) {
+      S.fineOCR.progress = p.progress || 0;
+      var e = entries[p.index]; if (e) { e.status = 'run'; e.progress = p.fileProgress || 0; if (p.fileProgress >= 1) e.status = 'done'; }
+      var bar = document.querySelector('.progress > i'); if (bar) bar.style.width = Math.round(S.fineOCR.progress * 100) + '%';
+      if (p.fileProgress === 0 || p.fileProgress >= 1) render();
+    }).then(function (res) {
+      var text = res.map(function (x) { return x.text; }).join('\n\n');
+      entries.forEach(function (e) { e.status = 'done'; e.progress = 1; });
+      S.fineOCR.raw = text; S.fineOCR.busy = false; S.fineOCR.progress = 1; S.fineOCR.parsedFiles = res.length;
+      S.fineOCR.parsed = MMOcr.parseFine(text, { vehicles: S.data.vehicles, today: S.today });
+      if (!S.fineOCR.parsed.vDate && !S.fineOCR.parsed.amount && !S.fineOCR.parsed.vehicleNo) S.fineOCR.error = '고지서 정보를 찾지 못했습니다. 원문을 확인하고 아래 칸에 직접 입력해 주세요.';
+      render();
+      var sel = $('fineVehicle'); if (sel && S.fineOCR.parsed.vehicleId) sel.value = S.fineOCR.parsed.vehicleId;
+    }).catch(function (e) { S.fineOCR.busy = false; S.fineOCR.error = 'OCR 오류: ' + (e.message || e); render(); });
   }
 
   function fineRegister(form) {
@@ -1048,20 +1449,146 @@
     var vDate = (when.match(/^\d{4}-\d{2}-\d{2}/) || [''])[0];
     var matched = null;
     if (veh && vDate) matched = (veh.contracts || []).filter(function (c) { return c.start && c.start <= vDate && (!c.end || c.end >= vDate); })[0] || null;
+    var rawFiles = (S.fineOCR.files || []).map(function (e) { return e._f; }).filter(Boolean);
     var fine = {
       id: uid('fn'), createdAt: DT.nowISO(), createdBy: S.name, vehicleId: vid || null, vehicleNo: veh ? veh.vehicleNo : (p.vehicleNo || ''),
       violationAt: when, amount: Number(fd.get('amount')) || 0, description: String(fd.get('description') || '').trim() || '위반',
+      location: String(fd.get('location') || '').trim(), dueDate: String(fd.get('dueDate') || '').trim(), noticeNo: String(fd.get('noticeNo') || '').trim(), serialNo: String(fd.get('serialNo') || '').trim(),
       matchedName: matched ? matched.customer : (p.matchedName || ''), matchedPhone: matched ? (matched.phone || '') : (p.matchedPhone || ''),
       matchedContractId: matched ? matched.id : null, deductDeposit: !!fd.get('deductDeposit'), status: fd.get('deductDeposit') ? '보증금차감' : '미납',
-      memo: (p.matchNote || '')
+      memo: (p.matchNote || ''), photoFileIds: [], photoNames: []
     };
-    commit({
-      type: 'fine.add', fine: fine,
-      log: { action: '과태료 등록', target: fine.vehicleNo + ' ' + (fine.matchedName || ''), detail: fine.violationAt + ' ' + fine.description + ' ' + won(fine.amount) + '원' + (fine.deductDeposit ? ' · 보증금 차감' : '') }
-    });
-    S.fineOCR = { busy: false, progress: 0, raw: '', parsed: null, error: '', include: true };
+    var finish = function (ups) {
+      fine.photoFileIds = ups.map(function (u) { return u.fileId; });
+      fine.photoNames = ups.map(function (u) { return u.name || '고지서'; });
+      commit({
+        type: 'fine.add', fine: fine,
+        log: { action: '과태료 등록', target: fine.vehicleNo + ' ' + (fine.matchedName || ''), detail: fine.violationAt + ' ' + fine.description + ' ' + won(fine.amount) + '원' + (fine.deductDeposit ? ' · 보증금 차감' : '') + (ups.length ? ' · 원본 ' + ups.length + '장 보관' : '') }
+      });
+      S.fineOCR = { busy: false, progress: 0, raw: '', parsed: null, error: '', include: true, files: [] };
+      render();
+      toast('과태료를 등록했습니다 (' + (matched ? matched.customer + '님 매칭' : '임차인 미매칭') + ')' + (ups.length ? ' · 원본 ' + ups.length + '장 보관' : ''));
+    };
+    if (rawFiles.length) { toast('고지서 원본 사진 보관 중…'); uploadImages(rawFiles, vid || '').then(finish); }
+    else finish([]);
+  }
+
+  /* ---------------- 계약서 OCR ---------------- */
+  function runContractOCR(incoming) {
+    var files = toFiles(incoming).filter(isImageFile);
+    if (!files.length || (S.contractOCR && S.contractOCR.busy)) return;
+    var entries = makeEntries(files);
+    S.contractOCR = { busy: true, progress: 0, raw: '', parsed: null, error: '', files: entries };
     render();
-    toast('과태료를 등록했습니다 (' + (matched ? matched.customer + '님 매칭' : '임차인 미매칭') + ')');
+    MMOcr.ocrFiles(files, function (p) {
+      S.contractOCR.progress = p.progress || 0;
+      var e = entries[p.index]; if (e) { e.status = 'run'; e.progress = p.fileProgress || 0; if (p.fileProgress >= 1) e.status = 'done'; }
+      var bar = document.querySelector('.progress > i'); if (bar) bar.style.width = Math.round(S.contractOCR.progress * 100) + '%';
+      if (p.fileProgress === 0 || p.fileProgress >= 1) render();
+    }).then(function (res) {
+      var text = res.map(function (x) { return x.text; }).join('\n\n');
+      entries.forEach(function (e) { e.status = 'done'; e.progress = 1; });
+      S.contractOCR.raw = text; S.contractOCR.busy = false; S.contractOCR.progress = 1;
+      var parsed = MMOcr.parseContract(text, { vehicles: S.data.vehicles, settings: S.data.settings });
+      if (!parsed.vehicleNo && !parsed.customer && !parsed.dailyRate && !parsed.monthly) S.contractOCR.error = '계약서 글자를 자동으로 읽지 못했습니다 — 옆의 원본 사진을 보며 아래 칸에 직접 입력해 등록하세요.';
+      S.contractOCR.parsed = parsed;
+      render();
+      var sel = $('ctVehicle'); if (sel && parsed.vehicleId) sel.value = parsed.vehicleId;
+      var pl = $('ctPlate'); if (pl && parsed.vehicleNo) pl.value = parsed.vehicleNo;
+    }).catch(function (e) { S.contractOCR.busy = false; S.contractOCR.error = 'OCR 오류: ' + (e.message || e); render(); });
+  }
+
+  function contractApply(form) {
+    var fd = new FormData(form);
+    var vid = String(fd.get('vehicleId') || '');
+    var plate = String(fd.get('vehicleNo') || '').trim();
+    var customer = String(fd.get('customer') || '').trim();
+    var phone = String(fd.get('phone') || '').trim();
+    var planType = String(fd.get('planType') || '렌탈');
+    var startDate = String(fd.get('startDate') || '');
+    var endDate = String(fd.get('endDate') || '') || null;
+    if (endDate && startDate && endDate < startDate) endDate = null;
+    var dailyRate = Number(fd.get('dailyRate')) || Math.round((Number(fd.get('monthly')) || 0) / ((S.calc.cfg && S.calc.cfg.monthDays) || 30));
+    if (!plate) { toast('차량번호를 입력하세요'); return; }
+    if (!customer) { toast('임차인 성명을 입력하세요'); return; }
+    if (!startDate) { toast('계약 시작일을 입력하세요'); return; }
+    if (!dailyRate) { toast('일요금(또는 월 대여금액)을 입력하세요'); return; }
+    var savePhoto = !!fd.get('savePhoto');
+    var rawFiles = (S.contractOCR.files || []).map(function (e) { return e._f; }).filter(Boolean);
+    var doIt = function (ups) {
+      var photos = ups.map(function (u) { return { id: uid('ph'), fileId: u.fileId, cat: '계약서', name: u.name || '계약서', mime: 'image/jpeg', uploadedAt: DT.nowISO(), uploadedBy: S.name }; });
+      var existing = vid ? S.data.vehicles.filter(function (x) { return x.id === vid; })[0] : null;
+      if (existing) {
+        var patch = { vehicleNo: plate, customer: customer, phone: phone, planType: planType, startDate: startDate, dailyRate: dailyRate, endOverride: endDate };
+        var vin = String(fd.get('vin') || '').trim(); if (vin) patch.vin = vin;
+        var lic = String(fd.get('licenseNo') || '').trim(); if (lic) patch.licenseNo = lic;
+        var addr = String(fd.get('address') || '').trim(); if (addr) patch.address = addr;
+        var contracts = JSON.parse(JSON.stringify(existing.contracts || []));
+        var openSame = contracts.filter(function (c) { return !c.end && c.start === startDate && c.customer === customer; })[0];
+        if (openSame) { openSame.phone = phone; }
+        else {
+          contracts.forEach(function (c) { if (!c.end && c.start <= startDate) c.end = startDate > c.start ? DT.addDays(startDate, -1) : S.today; });
+          contracts.push({ id: uid('c'), customer: customer, phone: phone, start: startDate, end: null });
+        }
+        var ops = [{ type: 'vehicle.update', id: existing.id, patch: patch }, { type: 'contracts.set', vehicleId: existing.id, contracts: contracts }];
+        photos.forEach(function (ph) { ops.push({ type: 'photo.add', vehicleId: existing.id, photo: ph }); });
+        commit({ type: 'batch', ops: ops, log: { action: '계약서 OCR 계약 갱신', target: plate + ' ' + customer, detail: planType + ' · ' + startDate + '~' + (endDate || '진행') + ' · 일요금 ' + won(dailyRate) + (photos.length ? ' · 원본 ' + photos.length + '장 보관' : '') } });
+        S.contractOCR = { busy: false, progress: 0, raw: '', parsed: null, error: '', files: [] };
+        S.view = 'fleet'; S.detailId = existing.id; render(); window.scrollTo(0, 0);
+        toast('계약을 갱신하고 원본을 저장했습니다');
+      } else {
+        var nv = {
+          id: uid('v'), vehicleNo: plate, model: '', cc: '', vin: String(fd.get('vin') || '').trim(), customer: customer, phone: phone, birth: '',
+          address: String(fd.get('address') || '').trim(), licenseNo: String(fd.get('licenseNo') || '').trim(), emergency: '',
+          planType: planType, status: '운행중', startDate: startDate, dailyRate: dailyRate, payExempt: '', memo: '',
+          insurance: { company: '', type: '', ageLimit: null, daeIn: '대인1(법정)·대인2(무한)', daeMul: null, expireDate: '', memo: '' },
+          photos: photos, contracts: [{ id: uid('c'), customer: customer, phone: phone, start: startDate, end: null }],
+          endOverride: endDate, createdAt: DT.nowISO()
+        };
+        commit({ type: 'vehicle.add', vehicle: nv, log: { action: '계약서 OCR 신규 등록', target: plate + ' ' + customer, detail: planType + ' · ' + startDate + '~' + (endDate || '진행') + ' · 일요금 ' + won(dailyRate) + (photos.length ? ' · 원본 ' + photos.length + '장 보관' : '') } });
+        S.contractOCR = { busy: false, progress: 0, raw: '', parsed: null, error: '', files: [] };
+        S.view = 'fleet'; S.detailId = nv.id; render(); window.scrollTo(0, 0);
+        toast('신규 차량 계약을 등록했습니다');
+      }
+    };
+    if (savePhoto && rawFiles.length) { toast('계약서 원본 사진 저장 중…'); uploadImages(rawFiles, vid || '').then(doIt); }
+    else doIt([]);
+  }
+
+  function addMonths(iso, n) {
+    if (!iso) return '';
+    var y = +iso.slice(0, 4), m = +iso.slice(5, 7), d = +iso.slice(8, 10);
+    var t = new Date(Date.UTC(y, m - 1 + n, 1));
+    var lastDay = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+    var dd = Math.min(d, lastDay);
+    return t.getUTCFullYear() + '-' + ((t.getUTCMonth() + 1) < 10 ? '0' : '') + (t.getUTCMonth() + 1) + '-' + (dd < 10 ? '0' : '') + dd;
+  }
+  function insTermMonths(term) { return term === '1년' ? 12 : (term === '6개월' ? 6 : (term === '3개월' ? 3 : 0)); }
+  function recalcInsExpire() {
+    var term = $('insTerm'), st = $('insStart'), ex = $('insExpire');
+    if (!term || !st || !ex) return;
+    var mo = insTermMonths(term.value);
+    if (mo > 0 && st.value) ex.value = DT.addDays(addMonths(st.value, mo), -1);
+  }
+  function saveInsurance(f) {
+    var fd = new FormData(f);
+    var vid = String(fd.get('vehicleId') || '');
+    var old = S.data.vehicles.filter(function (x) { return x.id === vid; })[0];
+    if (!old) return;
+    var g = function (k) { return String(fd.get(k) || '').trim(); };
+    var ins = Object.assign({}, old.insurance || {}, {
+      company: g('insCompany'), type: g('insType'), term: g('insTerm'),
+      startDate: g('insStart'), expireDate: g('insExpire'),
+      premium: Number(String(fd.get('insPremium') || '').replace(/[^0-9]/g, '')) || 0,
+      payDate: g('insPayDate'), payMethod: g('insPayMethod'), payMethodDetail: g('insPayMethodDetail'),
+      ageLimit: fd.get('insAgeLimit') === '' ? (old.insurance && old.insurance.ageLimit) || null : Number(fd.get('insAgeLimit')),
+      memo: g('insMemo')
+    });
+    var patch = { insurance: ins };
+    var buy = String(fd.get('purchaseCost') || '').replace(/[^0-9]/g, '');
+    patch.purchaseCost = buy === '' ? (old.purchaseCost || 0) : Number(buy);
+    commit({ type: 'vehicle.update', id: vid, patch: patch, log: { action: '보험·원가 입력', target: old.vehicleNo + ' ' + (old.customer || ''), detail: (ins.company || '보험사 -') + ' · ' + (ins.type || '-') + ' · ' + (ins.term || '직접입력') + ' · ' + won(ins.premium) + '원 · 만기 ' + (ins.expireDate || '-') } });
+    closeModal(); toast('보험 정보를 저장했습니다');
   }
 
   /* ============================================================
@@ -1154,6 +1681,18 @@
             commit({ type: 'photo.remove', vehicleId: vi, photoId: pid, log: { action: '사진 삭제', target: vv ? vv.vehicleNo : vi, detail: ph ? ph.cat + ' ' + ph.name : '' } });
             if (ph && ph.fileId) api('deletePhoto', { fileId: ph.fileId }).catch(function () { });
           } break; }
+      case 'edit-insurance': { var iv = S.data.vehicles.filter(function (x) { return x.id === id; })[0]; if (iv) openModal({ type: 'insurance', vehicle: JSON.parse(JSON.stringify(iv)) }); break; }
+      case 'ledger-mode': S.ledgerMode = id; render(); break;
+      case 'basis-today': { var bv = S.data.vehicles.filter(function (x) { return x.id === id; })[0]; if (bv && confirm(S.today + ' 까지 정산 완료로 처리할까요?\n기준 정산일이 오늘로 설정되고 미수는 이월 잔액만 남습니다.')) { commit({ type: 'vehicle.update', id: id, patch: { settleDate: S.today, carryOver: 0 }, log: { action: '정산 기준일 설정', target: bv.vehicleNo + ' ' + (bv.customer || ''), detail: '기준 정산일 ' + S.today + ' · 이월 잔액 0원' } }); toast('오늘까지 정산 처리했습니다'); } break; }
+      case 'basis-auto': { var bv2 = S.data.vehicles.filter(function (x) { return x.id === id; })[0]; commit({ type: 'vehicle.update', id: id, patch: { settleDate: null, carryOver: 0 }, log: { action: '정산 기준 자동복귀', target: bv2 ? bv2.vehicleNo : id, detail: '원장 첫 입금일 기준 자동 계산' } }); toast('자동(첫 입금일 기준)으로 되돌렸습니다'); break; }
+      case 'view-contract-photo': { var cv2 = S.data.vehicles.filter(function (x) { return x.id === id; })[0]; var cp = cv2 && (cv2.photos || []).filter(function (p) { return p.cat === '계약서'; })[0]; if (cp) openModal({ type: 'photo', fileId: cp.fileId, meta: { plate: cv2.vehicleNo, customer: cv2.customer, cat: '계약서', name: cp.name, date: (cp.uploadedAt || '').slice(0, 10) } }); else toast('저장된 계약서 원본이 없습니다'); break; }
+      case 'fine-photo': { var ff = (S.data.fines || []).filter(function (x) { return x.id === id; })[0]; if (ff && ff.photoFileIds && ff.photoFileIds.length) openModal({ type: 'photo', fileId: ff.photoFileIds[0], meta: { plate: ff.vehicleNo, customer: ff.matchedName, cat: '과태료', name: (ff.photoNames && ff.photoNames[0]) || '고지서', date: ff.violationAt } }); break; }
+      case 'archive-cat': S.archiveCat = id; render(); break;
+      case 'archive-open': { var meta = t.getAttribute('data-meta'); try { meta = meta ? JSON.parse(meta) : null; } catch (e2) { meta = null; } openModal({ type: 'photo', fileId: id, meta: meta }); break; }
+      case 'photo-download': downloadPhoto(id, t.getAttribute('data-name') || 'photo.jpg'); break;
+      case 'ocr-zoom': { var of = (S.contractOCR.files || [])[+id]; if (of) openModal({ type: 'photo', localUrl: of.url, meta: { plate: '원본 계약서 사진', cat: 'OCR 원본', name: of.name, date: '' } }); break; }
+      case 'contract-discard': S.contractOCR = { busy: false, progress: 0, raw: '', parsed: null, error: '', files: [] }; render(); break;
+      case 'contract-manual': S.contractOCR = { busy: false, progress: 0, raw: '', parsed: { vehicleNo: '', customer: '', phone: '', planType: '렌탈', startDate: S.today, endDate: '', dailyRate: '', monthly: '' }, error: '', files: [] }; render(); break;
       default: break;
     }
   }
@@ -1161,14 +1700,14 @@
   function exportCSV(which) {
     var d = S.data, rows = [];
     if (which === 'vehicles') {
-      rows.push(['차량번호', '고객명', '연락처', '계약방식', '상태', '계약시작일', '일요금', '주요금(7일)', '월요금(30일)', '계약금약정', '계약금입금', '렌탈/리스입금', '마지막입금일', '커버리지종료일', '선납적용만료일', '약정종료일', '연체상태', '연체일수', '미수금액', '보험사', '보험유형', '보험만기일', '차대번호', '면허번호', '비상연락처', '메모']);
-      S.calc.rows.forEach(function (c) { var v = c.v, ins = v.insurance || {}; rows.push([v.vehicleNo, v.customer, v.phone, v.planType, v.status, v.startDate || '', v.dailyRate, c.R, c.S, c.K, c.L, c.M, c.N || '', c.O || '', c.P || '', c.Q || '', c.G, c.H, c.I, ins.company || '', ins.type || '', ins.expireDate || '', v.vin || '', v.licenseNo || '', v.emergency || '', v.memo || '']); });
+      rows.push(['차량번호', '고객명', '연락처', '계약방식', '상태', '계약시작일', '계약만기일', '일요금', '주요금(7일)', '월요금(30일)', '계약금약정', '계약금입금', '렌탈/리스입금', '최근입금일', '커버리지시작일', '커버리지종료일', '다음납부일', '입금상태', '연체일수(원장)', '미수금(원장)', '정상정산일', '이월잔액', '엑셀연체상태', '엑셀연체일수', '엑셀미수(1달)', '보험사', '보험담보', '보험기간', '보험료', '보험만기일', '기대약정액', '누적수납액', '보험료제외순수익', '마진율', '매입원가', '차대번호', '면허번호', '비상연락처', '메모']);
+      S.calc.rows.forEach(function (c) { var v = c.v, ins = v.insurance || {}; rows.push([v.vehicleNo, v.customer, v.phone, v.planType, v.status, v.startDate || '', c.contractEnd || '', v.dailyRate, c.R, c.S, c.K, c.L, c.M, c.N || '', c.anchor || '', c.coverageEnd || '', c.nextPay || '', c.status, c.overdueDays, c.unpaidShown, v.settleDate || '', v.carryOver || 0, c.G, c.H, c.I, ins.company || '', ins.type || '', ins.term || '', c.insPremium || 0, ins.expireDate || '', c.expected || 0, c.receivedTotal || 0, c.netProfit || 0, c.margin === null ? '' : c.margin, c.purchaseCost || 0, v.vin || '', v.licenseNo || '', v.emergency || '', v.memo || '']); });
     } else if (which === 'ledger') {
       rows.push(['원장번호', '입금일자', '입금자명', '차량번호', '입금구분', '입금액', '비고', '출처']);
       (d.ledger || []).forEach(function (l) { rows.push([l.no, l.date, l.payer, l.vehicleNo || '', l.kind || '', l.amount, l.memo || '', l.source || '']); });
     } else if (which === 'fines') {
-      rows.push(['등록일', '차량번호', '위반일시', '금액', '위반내용', '매칭임차인', '처리상태', '비고']);
-      (d.fines || []).forEach(function (f) { rows.push([(f.createdAt || '').slice(0, 10), f.vehicleNo || '', f.violationAt || '', f.amount || 0, f.description || '', f.matchedName || '', f.status || '', f.memo || '']); });
+      rows.push(['등록일', '차량번호', '위반일시', '금액', '위반내용', '위반장소', '납부기한', '고지서번호', '일련번호', '매칭임차인', '처리상태', '원본사진수', '비고']);
+      (d.fines || []).forEach(function (f) { rows.push([(f.createdAt || '').slice(0, 10), f.vehicleNo || '', f.violationAt || '', f.amount || 0, f.description || '', f.location || '', f.dueDate || '', f.noticeNo || '', f.serialNo || '', f.matchedName || '', f.status || '', (f.photoFileIds || []).length, f.memo || '']); });
     } else if (which === 'expenses') {
       rows.push(['날짜', '차량번호', '구분', '내용', '금액', '메모']);
       (d.expenses || []).forEach(function (x) { rows.push([x.date || '', x.vehicleNo || '', x.type || '', x.description || '', x.amount || 0, x.memo || '']); });
@@ -1180,6 +1719,63 @@
     toast('CSV를 저장했습니다');
   }
 
+  function downloadPhoto(fileId, name) {
+    function go(u) { var a = document.createElement('a'); a.href = u; a.download = name || 'photo.jpg'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500); }
+    var cached = S.photoURLs[fileId];
+    if (cached) { go(cached); toast('사진을 다운로드했습니다'); return; }
+    api('getPhoto', { fileId: fileId }).then(function (res) {
+      if (!res || !res.ok) throw new Error('사진을 불러오지 못했습니다');
+      var u = 'data:' + (res.mime || 'image/jpeg') + ';base64,' + res.data;
+      S.photoURLs[fileId] = u; go(u); toast('사진을 다운로드했습니다');
+    }).catch(function (e) { toast('다운로드 실패: ' + (e.message || e)); });
+  }
+
+  function archiveItems() {
+    var items = [];
+    S.calc.rows.forEach(function (r) {
+      (r.v.photos || []).forEach(function (p) {
+        items.push({ fileId: p.fileId, cat: p.cat || '기타', name: p.name || '', vehicleNo: r.v.vehicleNo, customer: r.v.customer || '', date: (p.uploadedAt || '').slice(0, 10) });
+      });
+    });
+    (S.data.fines || []).forEach(function (f) {
+      (f.photoFileIds || []).forEach(function (fid, i) {
+        items.push({ fileId: fid, cat: '과태료', name: (f.photoNames && f.photoNames[i]) || ('고지서_' + (i + 1)), vehicleNo: f.vehicleNo || '', customer: f.matchedName || '', date: (f.violationAt || f.createdAt || '').slice(0, 10) });
+      });
+    });
+    items.sort(function (a, b) { return (a.date || '') < (b.date || '') ? 1 : -1; });
+    var q = (S.archiveQuery || '').trim().toLowerCase(), cat = S.archiveCat || 'all';
+    return items.filter(function (it) {
+      if (cat !== 'all') { if (cat === '기타') { if (it.cat === '계약서' || it.cat === '과태료') return false; } else if (it.cat !== cat) return false; }
+      if (!q) return true;
+      return ((it.vehicleNo || '') + (it.customer || '') + (it.cat || '') + (it.name || '')).toLowerCase().replace(/\s+/g, '').indexOf(q.replace(/\s+/g, '')) >= 0;
+    });
+  }
+  function refreshArchive() {
+    var items = archiveItems();
+    var g = $('archiveGrid'); if (g) g.innerHTML = archiveGridHTML(items);
+    var c = $('archiveCount'); if (c) c.textContent = items.length + '장';
+    afterRender();
+  }
+
+  function refreshFineMatch() {
+    var sel = $('fineVehicle'), when = $('fineWhen');
+    if (!sel || !S.fineOCR.parsed) return;
+    var veh = sel.value ? S.data.vehicles.filter(function (v) { return v.id === sel.value; })[0] : null;
+    var vd = (String(when ? when.value : '').match(/^\d{4}-\d{2}-\d{2}/) || [''])[0];
+    var box = $('fineMatch'); if (!box) return;
+    if (!veh) { box.innerHTML = '<b>매칭 임차인:</b> <span style="color:var(--red)">차량을 선택하면 임차인을 자동으로 찾습니다</span>'; return; }
+    var m = null;
+    if (vd) m = (veh.contracts || []).filter(function (c) { return c.start && c.start <= vd && (!c.end || c.end >= vd); })[0] || null;
+    box.innerHTML = '<b>매칭 임차인:</b> ' + (m ? '<span style="color:var(--gold);font-weight:900;font-size:17px">' + esc(m.customer) + ' ' + esc(m.phone || '') + '</span> <span class="hint">(위반일시 당시 운행 계약)</span>' : '<span style="color:var(--red)">' + (vd ? '해당 일시 운행 계약 없음' : '위반일시를 입력하면 임차인을 찾습니다') + '</span>');
+  }
+  function fillContractFormFromVehicle(vid) {
+    var v = vid ? S.data.vehicles.filter(function (x) { return x.id === vid; })[0] : null;
+    if (!v) return;
+    var set = function (id, val) { var el = $(id); if (el && val !== undefined && val !== null) el.value = val; };
+    set('ctPlate', v.vehicleNo); set('ctName', v.customer || ''); set('ctPhone', v.phone || ''); set('ctPlan', v.planType || '렌탈'); set('ctDaily', v.dailyRate || '');
+    var m = $('ctMonthly'); if (m && v.dailyRate) m.value = (Number(v.dailyRate) || 0) * ((S.calc.cfg && S.calc.cfg.monthDays) || 30);
+  }
+
   function onChange(e) {
     var t = e.target;
     if (!t || !t.getAttribute) return;
@@ -1189,6 +1785,9 @@
     if (act === 'ledger-month') { S.ledgerMonth = t.value; refreshLedgerTable(); return; }
     if (act === 'settle-select') { var p = t.getAttribute('data-id'); var pre = prefillsSettle(t.value); $('settleDep_' + p).value = pre.dep; $('settleUnpaid_' + p).value = pre.unpaid; $('settleRepair_' + p).value = pre.repair; $('settleFine_' + p).value = pre.fine; if (t.value) settleRun(p); else $('settleOut_' + p).innerHTML = ''; return; }
     if (act === 'ml-vehicle') { var v = S.data.vehicles.filter(function (x) { return x.id === t.value; })[0]; if (v && $('mlPayer')) $('mlPayer').value = v.customer || ''; return; }
+    if (act === 'fine-vehicle') { refreshFineMatch(); return; }
+    if (act === 'ct-vehicle') { fillContractFormFromVehicle(t.value); return; }
+    if (act === 'ins-recalc') { recalcInsExpire(); return; }
   }
 
   function onInput(e) {
@@ -1198,6 +1797,9 @@
     var act = t.getAttribute('data-act');
     if (act === 'fleet-search') { S.fleetQuery = t.value; refreshFleetList(); return; }
     if (act === 'ledger-search') { S.ledgerQuery = t.value; refreshLedgerTable(); return; }
+    if (act === 'archive-search') { S.archiveQuery = t.value; refreshArchive(); return; }
+    if (t.id === 'ctDaily') { var mm = $('ctMonthly'); if (mm) mm.value = Math.round((Number(t.value) || 0) * ((S.calc.cfg && S.calc.cfg.monthDays) || 30)); return; }
+    if (t.id === 'ctMonthly') { var dd = $('ctDaily'); if (dd) dd.value = Math.round((Number(t.value) || 0) / ((S.calc.cfg && S.calc.cfg.monthDays) || 30)); return; }
     if (act === 'dep-field') {
       var i = +t.getAttribute('data-id'), f = t.getAttribute('data-f');
       var tx = S.depOCR.txs[i]; if (!tx) return;
@@ -1241,11 +1843,24 @@
       var patch = {
         monthDays: +fd3.get('monthDays') || 30, depositWeeks: +fd3.get('depositWeeks') || 2, leaseDays: +fd3.get('leaseDays') || 360,
         dueWarnDays: +fd3.get('dueWarnDays') || 30, rentalRenewWarnDays: +fd3.get('rentalRenewWarnDays') || 7, insuranceWarnDays: +fd3.get('insuranceWarnDays') || 7,
+        settleRate: fd3.get('settleRate') === '' || fd3.get('settleRate') === null ? 10 : Number(fd3.get('settleRate')),
         companyName: String(fd3.get('companyName') || '').trim(), companyPhone: String(fd3.get('companyPhone') || '').trim(), companyAddress: String(fd3.get('companyAddress') || '').trim(),
         sms: { provider: fd3.get('smsProvider') || '', apiKey: String(fd3.get('smsApiKey') || '').trim(), apiSecret: String(fd3.get('smsApiSecret') || '').trim(), sender: String(fd3.get('smsSender') || '').trim(), userId: String(fd3.get('smsUserId') || '').trim() }
       };
-      commit({ type: 'settings.update', patch: patch, log: { action: '설정 변경', target: '운영·문자 설정', detail: '월 기준일수 ' + patch.monthDays + ' · 선납주수 ' + patch.depositWeeks + ' · 문자API ' + (patch.sms.provider || '미설정') } });
+      commit({ type: 'settings.update', patch: patch, log: { action: '설정 변경', target: '운영·문자 설정', detail: '월 기준일수 ' + patch.monthDays + ' · 선납주수 ' + patch.depositWeeks + ' · 정산비율 ' + patch.settleRate + '% · 문자API ' + (patch.sms.provider || '미설정') } });
       toast('설정을 저장했습니다');
+      return;
+    }
+    if (fid === 'fInsurance') { saveInsurance(f); return; }
+    if (fid === 'fContractConfirm') { try { contractApply(f); } catch (err) { toast('계약 저장 오류: ' + (err && err.message || err)); } return; }
+    if (fid === 'fSettleBasis') {
+      var fd4 = new FormData(f);
+      var bvid = fd4.get('vehicleId');
+      var bv = S.data.vehicles.filter(function (x) { return x.id === bvid; })[0]; if (!bv) return;
+      var sd = String(fd4.get('settleDate') || '') || null;
+      var co = Number(String(fd4.get('carryOver') || '0').replace(/[^0-9-]/g, '')) || 0;
+      commit({ type: 'vehicle.update', id: bvid, patch: { settleDate: sd, carryOver: co }, log: { action: '정산 기준 저장', target: bv.vehicleNo + ' ' + (bv.customer || ''), detail: '기준 정산일 ' + (sd || '자동(첫 입금일)') + ' · 이월 잔액 ' + won(co) + '원' } });
+      toast('정산 기준을 저장했습니다');
       return;
     }
     if (fid === 'fFineConfirm') { fineRegister(f); return; }
@@ -1256,13 +1871,15 @@
     var id = fd.get('id');
     var g = function (k) { return String(fd.get(k) || '').trim(); };
     var num = function (k) { var v = String(fd.get(k) || '').trim(); return v === '' ? null : Number(v); };
+    var oldForIns = id ? (S.data.vehicles.filter(function (x) { return x.id === id; })[0]) : null;
+    var baseIns = (oldForIns && oldForIns.insurance) || {};
     var fields = {
       vehicleNo: g('vehicleNo'), model: g('model'), cc: g('cc') ? Number(g('cc')) : '', vin: g('vin'),
       customer: g('customer'), phone: g('phone'), birth: g('birth'), licenseNo: g('licenseNo'), emergency: g('emergency'), address: g('address'),
       planType: g('planType') || '렌탈', status: g('status') || '운행중', startDate: g('startDate') || null, dailyRate: num('dailyRate') || 0,
       payExempt: g('payExempt') || '', depositOverride: num('depositOverride'), coverageOverride: g('coverageOverride') || null, endOverride: g('endOverride') || null,
-      memo: g('memo'),
-      insurance: { company: g('insCompany'), type: g('insType'), ageLimit: num('insAgeLimit'), daeIn: g('insDaeIn') || '대인1(법정)·대인2(무한)', daeMul: num('insDaeMul'), expireDate: g('insExpire') || '', memo: g('insMemo') }
+      memo: g('memo'), purchaseCost: num('purchaseCost') || 0,
+      insurance: Object.assign({}, baseIns, { company: g('insCompany'), type: g('insType'), ageLimit: num('insAgeLimit'), daeIn: g('insDaeIn') || '대인1(법정)·대인2(무한)', daeMul: num('insDaeMul'), expireDate: g('insExpire') || '', memo: g('insMemo'), premium: fd.get('insPremium') !== null && String(fd.get('insPremium') || '') !== '' ? Number(String(fd.get('insPremium')).replace(/[^0-9]/g, '')) || 0 : (baseIns.premium || 0) })
     };
     if (!fields.vehicleNo) { toast('차량번호를 입력하세요'); return; }
     if (!id) {
@@ -1309,13 +1926,48 @@
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (t && t.getAttribute && t.getAttribute('data-act') === 'photo-upload') { handlePhotoUpload(t); return; }
-    if (t && t.getAttribute && t.getAttribute('data-act') === 'dep-ocr') { runDepOCR(t.files && t.files[0]); return; }
-    if (t && t.getAttribute && t.getAttribute('data-act') === 'fine-ocr') { runFineOCR(t.files && t.files[0]); return; }
+    if (t && t.getAttribute && t.getAttribute('data-act') === 'dep-ocr') { runDepOCR(t.files); return; }
+    if (t && t.getAttribute && t.getAttribute('data-act') === 'fine-ocr') { runFineOCR(t.files); return; }
+    if (t && t.getAttribute && t.getAttribute('data-act') === 'contract-ocr') { runContractOCR(t.files); return; }
+    if (t && t.getAttribute && t.getAttribute('data-act') === 'fine-when') { refreshFineMatch(); return; }
     onChange(e);
   });
   document.addEventListener('input', onInput);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
   window.addEventListener('focus', function () { poll(); });
+
+  /* 드래그앤드롭 + 붙여넣기(Ctrl+V) + 드롭존 탭 선택 */
+  function dropTarget(el) { return el && el.closest ? el.closest('.dropzone') : null; }
+  document.addEventListener('dragover', function (e) { var dz = dropTarget(e.target); if (dz) { e.preventDefault(); dz.classList.add('over'); } });
+  document.addEventListener('dragleave', function (e) { var dz = dropTarget(e.target); if (dz && !dz.contains(e.relatedTarget)) dz.classList.remove('over'); });
+  document.addEventListener('drop', function (e) {
+    var dz = dropTarget(e.target); if (!dz) return;
+    e.preventDefault(); dz.classList.remove('over');
+    var files = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []).filter(isImageFile);
+    if (!files.length) return;
+    var kind = dz.getAttribute('data-drop');
+    if (kind === 'fine') runFineOCR(files); else if (kind === 'dep') runDepOCR(files); else if (kind === 'contract') runContractOCR(files);
+  });
+  document.addEventListener('paste', function (e) {
+    if (S.modal) return;
+    var files = [];
+    var cd = e.clipboardData || window.clipboardData;
+    if (cd) {
+      if (cd.files && cd.files.length) files = Array.prototype.slice.call(cd.files);
+      if (!files.length && cd.items) { for (var i = 0; i < cd.items.length; i++) { if (cd.items[i].kind === 'file') { var f = cd.items[i].getAsFile(); if (f) files.push(f); } } }
+    }
+    files = files.filter(isImageFile);
+    if (!files.length) return;
+    if (S.view === 'fines') { e.preventDefault(); runFineOCR(files); }
+    else if (S.view === 'ledger') { e.preventDefault(); runDepOCR(files); }
+    else if (S.view === 'contracts') { e.preventDefault(); runContractOCR(files); }
+  });
+  document.addEventListener('click', function (e) {
+    var dz = dropTarget(e.target);
+    if (dz && !(e.target.closest && (e.target.closest('label') || e.target.closest('input') || e.target.closest('button')))) {
+      var inp = dz.querySelector('input[type=file]'); if (inp) inp.click();
+    }
+  });
 
   function handlePhotoUpload(input) {
     var vid = input.getAttribute('data-id');

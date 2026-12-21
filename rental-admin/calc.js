@@ -1,6 +1,14 @@
 /* ============================================================
-   맥시멈모빌리티 리스·렌탈 — 계산 엔진 (원본 엑셀 수식 100% 재현)
+   맥시멈모빌리티 리스·렌탈 — 계산 엔진 v2
    - 모든 날짜는 'YYYY-MM-DD' 문자열, 날짜 연산은 UTC 기준
+   - [중요] 원장 입금 기록은 '이전 정산 완료 이후의 최근 입금 내역'이다.
+     → 계약 시작일부터 전체를 누적해 가짜 미수금을 만들지 않는다.
+     → 커버리지 시작일(anchor) = 관리자가 지정한 '기준 정산일' 다음날,
+       미지정이면 원장 첫 입금일.
+     → 커버리지 종료일 = anchor + floor(입금액/일요금) − 1
+     → 미수금 = max(0, 경과일수×일요금 − 입금액) + 이월 잔액
+     → 마지막 입금일이 최근 10일 이내면 '정상 입금'
+   - 엑셀 원본 수식 값(G·H·I·J·O·P·Q)도 그대로 계산해 둔다(참고·호환용).
    ============================================================ */
 (function (root) {
   'use strict';
@@ -29,7 +37,13 @@
   function won(n) { n = Math.round(Number(n) || 0); return n.toLocaleString('ko-KR'); }
   function wonW(n) { return won(n) + '원'; }
 
-  /* ---- 개별 차량 계산 (엑셀 0_원페이지 G..V 열 로직 그대로) ---- */
+  /* 입금으로 인정하는 구분(엑셀 L·M 과 동일 규칙) */
+  function isCountedPay(l) {
+    var k = (l && l.kind) || '';
+    return k.indexOf('계약금') >= 0 || k.indexOf('선납') >= 0 || k.indexOf('렌탈') >= 0 || k.indexOf('리스') >= 0;
+  }
+
+  /* ---- 개별 차량 계산 ---- */
   function calcVehicle(v, rows, cfg, today) {
     var L = 0, M = 0, last = null;
     (rows || []).forEach(function (l) {
@@ -45,7 +59,7 @@
     var Q = null;
     if (E) Q = DT.addDays(E, v.planType === '리스' ? cfg.leaseDays - 1 : cfg.monthDays - 1);
     if (v.endOverride) Q = v.endOverride;
-    var O = null;
+    var O = null; // 엑셀 커버리지 종료(계약시작일 기준)
     if (E) {
       if (exempt) O = Q;
       else if (!F || M === 0) O = DT.addDays(E, -1);
@@ -67,7 +81,7 @@
     var H = 0;
     if (E && O && !exempt && !recent && today > O) H = Math.max(0, DT.diff(O, today) - 1);
 
-    var I = 0;
+    var I = 0; // 엑셀 '미수(최소 1달 기준)'
     if (!exempt && !recent) {
       if (v.planType === '리스' && E && Q) I = Math.max(0, (DT.diff(E, today < Q ? today : Q) + 1) * F - M);
       else I = Math.max(0, F * cfg.monthDays - M);
@@ -87,9 +101,46 @@
       nextRenew = DT.addDays(nextRenew, 1);             // 다음 갱신(입금) 시작일
     }
 
-    // 오늘의 처리판 플래그
+    /* ============================================================
+       v2 원장 기준 모델 (최근 정산 이후 입금 기록만으로 판정)
+       ============================================================ */
+    var pays = (rows || []).filter(isCountedPay).slice().sort(function (a, b) { return (a.date || '') < (b.date || '') ? -1 : ((a.date || '') > (b.date || '') ? 1 : 0); });
+    var firstPay = pays.length ? pays[0].date : null;
+    var settleDate = v.settleDate || null;          // 관리자 지정 '기준 정산일'(이 날짜까지 정산 완료)
+    var anchor = settleDate ? DT.addDays(settleDate, 1) : firstPay;   // 커버리지 시작일
+    var counted = pays.filter(function (l) { return !settleDate || (l.date || '') >= anchor; });
+    var paidAmt = counted.reduce(function (a, l) { return a + (Number(l.amount) || 0); }, 0);
+    var paidDays = F > 0 ? Math.floor(paidAmt / F) : 0;
+    var coverageEnd = (anchor && F > 0) ? DT.addDays(anchor, paidDays - 1) : null;
+    var nextPay = coverageEnd ? DT.addDays(coverageEnd, 1) : null;
+    var nextPayDday = nextPay ? DT.diff(today, nextPay) : null;    // 0=오늘 납부일, 양수=D-N, 음수=지남
+    var overdueDays = nextPay ? Math.max(0, DT.diff(nextPay, today)) : 0; // 마지막 커버일 이후 끊긴 일수(연체일수)
+    var daysSinceLast = last ? DT.diff(last, today) : null;
+    var carryOver = Number(v.carryOver) || 0;
+
+    var unpaid = null, status = '', statusKey = 'none';
+    if (exempt) { unpaid = 0; status = '면제'; statusKey = 'ok'; }
+    else if (!F) { unpaid = null; status = '요금 미입력'; statusKey = 'none'; }
+    else if (!anchor) {
+      // 원장 입금 기록이 전혀 없음 → 기준 정산일을 넣기 전까지는 엑셀 최소 1달 기준 참고값
+      unpaid = carryOver + (I || 0);
+      overdueDays = H;
+      status = '입금 기록 없음'; statusKey = 'danger';
+    } else {
+      var cap = (v.planType === '리스' && Q && today > Q) ? Q : today;
+      var accDays = Math.max(0, DT.diff(anchor, cap) + 1);
+      unpaid = Math.max(0, accDays * F - paidAmt) + carryOver;
+      if (daysSinceLast !== null && daysSinceLast <= 10) { status = '정상 입금'; statusKey = 'ok'; }
+      else if (overdueDays <= 0) { status = '완납'; statusKey = 'ok'; }
+      else if (overdueDays <= 7) { status = '갱신 필요'; statusKey = 'warn'; }
+      else { status = '연체'; statusKey = 'danger'; }
+    }
+    // 정상 입금·완납·면제는 "미수 경고 0"으로 표시(원장 잔액 unpaid 는 내부값으로 유지)
+    var unpaidShown = (statusKey === 'ok') ? 0 : (unpaid || 0);
+
+    // 오늘 처리판 플래그
     var isRunning = (v.status || '운행중') === '운행중';
-    var dueNow = !!(isRunning && E && !exempt && O && today >= O && !recent);
+    var dueNow = !!(isRunning && !exempt && F > 0 && (statusKey === 'danger' || statusKey === 'warn'));
     var daysToEnd = Q ? DT.diff(today, Q) : null;
     var contractSoon = false, contractDday = null;
     if (isRunning && E) {
@@ -101,12 +152,22 @@
     var insSoon = !!(isRunning && ins.expireDate && insDday <= cfg.insuranceWarnDays);
     var insMissing = !(ins.expireDate && ins.expireDate.length === 10);
 
+    /* 계약 기간/만기: 리스 = 약정종료일 Q(또는 endOverride), 렌탈 = 다음 월갱신일 */
+    var contractEnd = v.endOverride || (v.planType === '리스' ? Q : nextRenew);
+    var endDday = contractEnd ? DT.diff(today, contractEnd) : null;
+
     return {
       v: v, rows: rows || [], L: L, M: M, N: last, K: K, O: O, P: P, Q: Q, G: G, H: H, I: I, J: J,
       R: F * 7, S: F * cfg.monthDays, recent: recent, exempt: exempt,
       nextRenew: nextRenew, dueNow: dueNow,
       contractSoon: contractSoon, contractDday: contractDday, daysToEnd: daysToEnd,
-      insDday: insDday, insSoon: insSoon, insMissing: insMissing
+      insDday: insDday, insSoon: insSoon, insMissing: insMissing,
+      // v2
+      contractEnd: contractEnd, endDday: endDday,
+      anchor: anchor, firstPay: firstPay, settleDate: settleDate, paidAmt: paidAmt, paidDays: paidDays,
+      coverageEnd: coverageEnd, nextPay: nextPay, nextPayDday: nextPayDday, overdueDays: overdueDays,
+      daysSinceLast: daysSinceLast, carryOver: carryOver,
+      unpaid: unpaid, unpaidShown: unpaidShown, status: status, statusKey: statusKey
     };
   }
 
@@ -116,7 +177,8 @@
     var cfg = {
       monthDays: Number(s.monthDays) || 30, depWeeks: Number(s.depositWeeks) || 2, leaseDays: Number(s.leaseDays) || 360,
       dueWarnDays: Number(s.dueWarnDays) || 30, rentalRenewWarnDays: Number(s.rentalRenewWarnDays) || 7,
-      insuranceWarnDays: Number(s.insuranceWarnDays) || 7
+      insuranceWarnDays: Number(s.insuranceWarnDays) || 7,
+      settleRate: (s.settleRate !== undefined && s.settleRate !== null && s.settleRate !== '' && !isNaN(Number(s.settleRate))) ? Number(s.settleRate) : 10
     };
     var ledger = data.ledger || [];
     var byVeh = {};
@@ -125,13 +187,49 @@
     var byId = {};
     rows.forEach(function (r) { byId[r.v.id] = r; });
 
-    // 랭크 U(연체일수)·V(미수금액): 1 = 가장 심함
-    ['H', 'I'].forEach(function (key) {
+    /* ---- v2 수익·마진 (계약 시작일 기준 · 미수금 판정과 완전히 분리) ---- */
+    var exByVeh = {};
+    (data.expenses || []).forEach(function (x) { if (x.vehicleId) exByVeh[x.vehicleId] = (exByVeh[x.vehicleId] || 0) + (Number(x.amount) || 0); });
+    rows.forEach(function (r) {
+      var v = r.v, F = Number(v.dailyRate) || 0, E = v.startDate || null;
+      var elapsed = E ? Math.max(0, DT.diff(E, today) + 1) : 0;
+      var capDays = elapsed;
+      if (E && v.planType === '리스' && r.Q && today > r.Q) capDays = Math.max(0, DT.diff(E, r.Q) + 1);
+      r.elapsedDays = elapsed;
+      r.expected = (E && F) ? capDays * F : 0;                                          // 기대 약정 금액(계약 시작일~오늘)
+      r.receivedTotal = (r.rows || []).reduce(function (a, l) { return a + (Number(l.amount) || 0); }, 0); // 실제 누적 수납액(원장 전체)
+      r.collectRate = r.expected > 0 ? Math.round(r.receivedTotal / r.expected * 1000) / 10 : null;
+      // 보험 가입기간·실제 보험료(경과 기간 비례 원가)
+      var ins = v.insurance || {};
+      var prem = Number(ins.premium) || 0;
+      var pStart = ins.startDate || E || null;
+      var pEnd = ins.expireDate || null;
+      var pDays = (pStart && pEnd) ? DT.diff(pStart, pEnd) + 1 : 0;
+      if (pDays < 0) pDays = 0;
+      var insElapsed = pDays > 0 ? Math.min(pDays, Math.max(0, DT.diff(pStart, today) + 1)) : 0;
+      r.insStart = pStart; r.insEnd = pEnd; r.insDays = pDays; r.insElapsed = insElapsed; r.insPremium = prem;
+      r.insPayDate = ins.payDate || ''; r.insPayMethod = ins.payMethod || '';
+      // 1년 총 보험료 전액(실제 결제된 비용)을 원가로 반영 + 경과 기간 비례 참고원가
+      r.insCost = prem;
+      r.insCostProrated = (prem > 0 && pDays > 0) ? Math.round(prem * insElapsed / pDays) : 0;
+      r.insCostMissing = !(prem > 0 && pDays > 0);
+      // 기타 원가
+      r.maintCost = exByVeh[v.id] || 0;
+      r.purchaseCost = Number(v.purchaseCost) || 0;
+      r.totalCost = r.insCost + r.maintCost + r.purchaseCost;
+      r.netProfit = r.receivedTotal - r.totalCost;                                      // 보험료·원가 제외 누적 순수익
+      r.netProfitProrated = r.receivedTotal - r.insCostProrated - r.maintCost - r.purchaseCost; // 경과분 보험료 반영 참고치
+      r.margin = r.receivedTotal > 0 ? Math.round(r.netProfit / r.receivedTotal * 1000) / 10 : null; // 마진율 %
+      r.marginProrated = r.receivedTotal > 0 ? Math.round(r.netProfitProrated / r.receivedTotal * 1000) / 10 : null;
+    });
+
+    // 랭크 U(연체일수)·V(미수금액): 1 = 가장 심함 (v2: 원장 기준 연체일수·미수금)
+    ['overdueDays', 'unpaidShown'].forEach(function (key) {
       var sorted = rows.filter(function (r) { return r[key] > 0; }).map(function (r) { return r[key]; }).sort(function (a, b) { return b - a; });
       rows.forEach(function (r) {
         var rank = null;
         if (r[key] > 0) { rank = sorted.indexOf(r[key]) + 1; }
-        r[key === 'H' ? 'U' : 'V'] = rank;
+        r[key === 'overdueDays' ? 'U' : 'V'] = rank;
       });
     });
 
@@ -146,21 +244,41 @@
     var sum = {
       total: rows.length,
       active: rows.filter(function (r) { return r.v.startDate && r.O && r.O >= today; }).length,
-      overdue: rows.filter(function (r) { return r.H > 0; }).length,
+      overdue: rows.filter(function (r) { return r.statusKey === 'danger' || r.statusKey === 'warn'; }).length,
       weekPay: weekPay, monthPay: monthPay,
-      unpaidTotal: rows.reduce(function (a, r) { return a + (r.I || 0); }, 0),
+      unpaidTotal: rows.reduce(function (a, r) { return a + (r.unpaidShown || 0); }, 0),
+      unpaidExcelTotal: rows.reduce(function (a, r) { return a + (r.I || 0); }, 0),
+      unpaidCount: rows.filter(function (r) { return r.unpaidShown > 0; }).length,
+      normalCount: rows.filter(function (r) { return r.statusKey === 'ok'; }).length,
+      noRateCount: rows.filter(function (r) { return r.unpaid === null || r.status === '입금 기록 없음'; }).length,
+      endSoon: rows.filter(function (r) { return r.contractEnd && r.endDday !== null && r.endDday >= 0 && r.endDday <= cfg.dueWarnDays; }).length,
       missingStart: rows.filter(function (r) { return !r.v.startDate; }).length,
       todayDue: rows.filter(function (r) { return r.dueNow; }),
-      d3: rows.filter(function (r) { return r.H >= 3; }),
-      d7: rows.filter(function (r) { return r.H >= 7; }),
-      d14: rows.filter(function (r) { return r.H >= 14; }),
+      d3: rows.filter(function (r) { return r.overdueDays >= 3 && r.statusKey !== 'ok'; }),
+      d7: rows.filter(function (r) { return r.overdueDays >= 7 && r.statusKey !== 'ok'; }),
+      d14: rows.filter(function (r) { return r.overdueDays >= 14 && r.statusKey !== 'ok'; }),
       contractSoon: rows.filter(function (r) { return r.contractSoon; }),
       insuranceSoon: rows.filter(function (r) { return r.insSoon; }),
-      insuranceMissing: rows.filter(function (r) { return r.insMissing && (r.v.status || '운행중') !== '공차' ? true : r.insMissing; }),
+      insuranceMissing: rows.filter(function (r) { return r.insMissing; }),
+      profitTotal: rows.reduce(function (a, r) { return a + (r.netProfit || 0); }, 0),
+      profitProratedTotal: rows.reduce(function (a, r) { return a + (r.netProfitProrated || 0); }, 0),
+      revenueTotal: rows.reduce(function (a, r) { return a + (r.receivedTotal || 0); }, 0),
+      expectedTotal: rows.reduce(function (a, r) { return a + (r.expected || 0); }, 0),
+      insPremiumTotal: rows.reduce(function (a, r) { return a + (r.insPremium || 0); }, 0),
+      insPremiumCount: rows.filter(function (r) { return (r.insPremium || 0) > 0; }).length,
+      insCostTotal: rows.reduce(function (a, r) { return a + (r.insCost || 0); }, 0),
+      insCostProratedTotal: rows.reduce(function (a, r) { return a + (r.insCostProrated || 0); }, 0),
+      maintCostTotal: rows.reduce(function (a, r) { return a + (r.maintCost || 0); }, 0),
+      purchaseCostTotal: rows.reduce(function (a, r) { return a + (r.purchaseCost || 0); }, 0),
+      settleRate: cfg.settleRate,
+      settleCut: Math.round(rows.reduce(function (a, r) { return a + (r.receivedTotal || 0); }, 0) * cfg.settleRate / 100),
+      marginAvg: rows.reduce(function (a, r) { return a + (r.receivedTotal || 0); }, 0) > 0
+        ? Math.round(rows.reduce(function (a, r) { return a + (r.netProfit || 0); }, 0) / rows.reduce(function (a, r) { return a + (r.receivedTotal || 0); }, 0) * 1000) / 10 : null,
+      insCostMissing: rows.filter(function (r) { return r.insCostMissing; }).length,
       weekStart: weekStart, weekEnd: weekEnd
     };
     return { rows: rows, byId: byId, sum: sum, cfg: cfg, today: today, byVehLedger: byVeh };
   }
 
-  root.MMCalc = { DT: DT, won: won, wonW: wonW, calcVehicle: calcVehicle, calcAll: calcAll };
+  root.MMCalc = { DT: DT, won: won, wonW: wonW, calcVehicle: calcVehicle, calcAll: calcAll, isCountedPay: isCountedPay };
 })(window);
