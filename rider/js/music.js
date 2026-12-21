@@ -26,7 +26,7 @@ export class MusicStation {
    * @param {()=>boolean} o.getSpeaking        누군가 음성으로 말하는 중인지
    * @param {()=>void} o.onChange              상태 변경 알림
    */
-  constructor({ meId = "me", meName = "나", sendSync = () => {}, getSpeaking = () => false, onChange = () => {} } = {}) {
+  constructor({ meId = "me", meName = "나", sendSync = () => {}, getSpeaking = () => false, onChange = () => {}, initialVolume = 70 } = {}) {
     this.meId = meId;
     this.meName = meName;
     this.sendSync = sendSync;
@@ -44,7 +44,7 @@ export class MusicStation {
     this._lastSig = "";
     this.st = {
       vid: null, playing: false, pos: 0, at: 0, by: "", byName: "", title: "",
-      ducked: false, volume: 70, engine: "none", playerState: -1, needsTap: false,
+      ducked: false, vol: Math.max(0, Math.min(100, Math.round(Number(initialVolume) || 70))), volume: 70, engine: "none", playerState: -1, needsTap: false,
       error: "", duration: 0, expanded: false, apiReady: false,
     };
   }
@@ -66,6 +66,7 @@ export class MusicStation {
           <div class="mm-title" id="mm-title">🎵 라이더 뮤직</div>
           <div class="mm-sub" id="mm-sub">유튜브 같이 듣기</div>
           <div class="mm-prog-row"><div class="mm-prog"><i id="mm-fill"></i></div><span class="mm-time" id="mm-time">0:00</span></div>
+          <div class="mm-vol-row"><span class="mm-vol-ico" aria-hidden="true">🎵</span><input class="mm-vol" id="mm-vol" type="range" min="0" max="100" step="1" value="${this.st.vol}" aria-label="음악방송 볼륨"><span class="mm-vol-val" id="mm-vol-val">${this.st.vol}%</span></div>
         </div>
         <div class="mm-btns">
           <button class="mm-btn" id="mm-play" type="button" aria-label="재생 또는 일시정지">▶</button>
@@ -87,6 +88,11 @@ export class MusicStation {
     host.querySelector("#mm-fwd").addEventListener("click", () => this.seekBy(10));
     const range = host.querySelector("#mm-range");
     range.addEventListener("change", () => this.seekTo(Number(range.value) || 0));
+    const vol = host.querySelector("#mm-vol");
+    if (vol) {
+      vol.addEventListener("input", () => this.setVolume(Number(vol.value)));
+      vol.addEventListener("change", () => this.setVolume(Number(vol.value)));
+    }
     this._render();
   }
 
@@ -130,7 +136,22 @@ export class MusicStation {
       range.max = String(max);
       if (document.activeElement !== range) range.value = String(Math.min(max, cur));
     }
+    // v4.0.5: 🎵 음악방송 볼륨 슬라이더(0~100%) — 항상 표시 · YT.Player.setVolume 연동
+    const volEl = host.querySelector("#mm-vol");
+    const volVal = host.querySelector("#mm-vol-val");
+    if (volEl && document.activeElement !== volEl) volEl.value = String(st.vol);
+    if (volVal) volVal.textContent = `${st.vol}%`;
   }
+
+  /* v4.0.5: 음악방송 볼륨(0~100%) — 음성 감지 덕킹 중에는 20% 수준으로 자동 감량 */
+  setVolume(v) {
+    const n = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+    this.st.vol = n;
+    this._applyVolume();
+    this._emit();
+    return n;
+  }
+  /* v4.0.5: 음성방 입장 여부와 무관하게 배경 음악 유지 — 플레이어는 전 화면 공통 상단 미니 플레이어 DOM 에 상주 */
 
   _emit() {
     this._render();
@@ -220,7 +241,8 @@ export class MusicStation {
 
   _applyVolume() {
     const st = this.st;
-    st.volume = st.ducked ? 14 : 70; // 누군가 말하면 14%로 자동 덕킹
+    // v4.0.5: 사용자 볼륨(st.vol 0~100%) 기준 · 누군가 말하면 20%로 자동 덕킹
+    st.volume = st.ducked ? Math.round(st.vol * 0.2) : st.vol;
     try { if (this.ready && this.player && typeof this.player.setVolume === "function") this.player.setVolume(st.volume); } catch (e) { /* ignore */ }
   }
 

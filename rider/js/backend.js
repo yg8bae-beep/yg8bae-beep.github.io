@@ -258,16 +258,20 @@ export class DemoBackend {
   }
 
   async verifyRestroom(id, actor) {
+    // v4.0.5: 다른 라이더 10명 이상 교차인증 시 정식 인정 (지인 담합·허위 제보는 환수)
     const r = this._find(id);
     if (r.status !== "pending") throw new Error("지금은 확인 대기 상태가 아니에요.");
-    if (r.authorId === actor.id) throw new Error("내가 올린 화장실은 다른 라이더 1명이 확인해야 인증 완료돼요.");
+    if (r.authorId === actor.id) throw new Error("내가 올린 화장실은 다른 라이더 10명이 확인해야 정식 인정돼요.");
+    r.verifications = Array.isArray(r.verifications) ? r.verifications : [];
+    if (r.verifications.some((v) => v.id === actor.id)) throw new Error("이미 교차인증에 참여했어요.");
     const now = Date.now();
-    r.status = "verified";
-    r.verifiedById = actor.id; r.verifiedByName = actor.name; r.verifiedAt = now;
+    r.verifications.push({ id: actor.id, name: actor.name, at: now });
     r.events = r.events || [];
     r.events.push({ type: "verify", by: actor.id, name: actor.name, at: now });
+    if (r.verifications.length >= 10) { r.status = "verified"; r.verifiedById = actor.id; r.verifiedByName = actor.name; r.verifiedAt = now; }
+    r.updatedAt = Math.max(now, (r.updatedAt || 0) + 1);
     this._save();
-    return { ok: true, restroom: r };
+    return { ok: true, restroom: r, verifyCount: r.verifications.length, needCount: 10, verified: r.status === "verified" };
   }
 
   async requestChange(id, newPw, note, actor) {

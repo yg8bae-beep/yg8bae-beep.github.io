@@ -1,5 +1,6 @@
-/* 맥시멈 라이더 서비스워커 v10 — 앱 껍데기만 캐시(오프라인에서도 화면은 열림). 지도 타일·릴레이는 캐시하지 않음. */
-const CACHE = "maximum-rider-shell-v10";
+/* 맥시멈 라이더 서비스워커 v11 — 앱 껍데기만 캐시(오프라인에서도 화면은 열림). 지도 타일·릴레이는 캐시하지 않음.
+ *  v4.0.5: sound.js 추가 · 설치 시 cache:"reload" 로 항상 최신 자산(로고 A안 MXM RIDER.·새 지도 CSS)을 받아 캐시한다. */
+const CACHE = "maximum-rider-shell-v11";
 const SHELL = [
   "./",
   "./index.html",
@@ -17,6 +18,7 @@ const SHELL = [
   "./js/music.js",
   "./js/speaker.js",
   "./js/qr.js",
+  "./js/sound.js",
   "./js/restroom-store.js",
   "./js/restroom-seed.js",
   "./js/map.js",
@@ -39,7 +41,10 @@ const SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((cache) =>
+      // v4.0.5: HTTP 캐시를 건너뛰고 항상 최신 자산으로 셸을 채운다(구형 로고·구형 JS 잔재 차단)
+      Promise.all(SHELL.map((u) => cache.add(new Request(new URL(u, self.location).href, { cache: "reload" })).catch(() => null)))
+    ).then(() => self.skipWaiting())
   );
 });
 

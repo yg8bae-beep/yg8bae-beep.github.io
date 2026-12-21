@@ -2221,3 +2221,167 @@ html[data-theme="dark"] .btn-primary { background: linear-gradient(180deg, #FFD1
 /* v4.0.4 — 공유하기 버튼 추가로 카드 액션 줄 넘침 방지 (자동 줄바꿈) */
 .tip2-votes, .rest-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .tip2-votes .vote-btn, .rest-actions .btn { white-space: nowrap; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.0.5 — 실기기 핫픽스: 롤스로이스 다크 지도 · 하단 4등분 균등 · 채팅 확장 · 권한 길잡이
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* 1) 롤스로이스/프리미엄 내비 다크 지도 톤 — 무키 OpenStreetMap 타일을 딥 차콜·미드나잇으로 세밀 튜닝
+ *    필터는 타일 페인에만 적용 → 마커·핀·말풍선·라벨 색상은 반전되지 않는다 */
+html[data-theme="dark"] .leaflet-tile-pane {
+  /* 딥 차콜/미드나잇 베이스 · 은은한 웜 골드 도로 · 채도 억제로 형광색/물빠진 회색 모두 차단 */
+  filter: invert(0.94) hue-rotate(181deg) grayscale(0.35) saturate(0.36) brightness(0.73) contrast(1.28) sepia(0.24);
+  will-change: filter;
+}
+html[data-theme="light"] .leaflet-tile-pane { filter: none; }
+.leaflet-marker-pane, .leaflet-overlay-pane, .leaflet-shadow-pane,
+.leaflet-popup-pane, .leaflet-tooltip-pane { filter: none !important; }
+html[data-theme="dark"] .leaflet-container { background: #0A0C11; }
+html[data-theme="dark"] #map { background: #0A0C11; }
+
+/* 2) 하단 탭바 정확히 균등 4등분 (기존 v3의 repeat(5,1fr) 잔재 제거 → 빈칸 간격 제거) */
+#tabbar {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  column-gap: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  box-sizing: border-box;
+}
+#tabbar .tab-btn {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 6px 0 0 !important;
+  justify-self: stretch;
+  text-align: center;
+  box-sizing: border-box;
+}
+#tabbar .tab-btn > span { display: block; width: 100%; text-align: center; white-space: nowrap; }
+#tabbar .tab-badge { left: calc(50% + 8px); }
+
+/* 3) 지도 하단 멤버 카드·모임 칩·채팅 입력바 좌우 간격 대칭 정렬 (세로 높이는 컴팩트 유지 — 지도 시야 70%+) */
+.map-bottom { left: 10px !important; right: 10px !important; padding: 0 !important; }
+#map-members.map-members { padding: 0 !important; gap: 4px !important; }
+#map-members .map-member-card {
+  flex: 1 1 calc(50% - 2px) !important;
+  min-width: 0 !important;
+  max-width: calc(50% - 2px) !important;
+  padding: 1px 8px !important;
+  gap: 5px !important;
+  box-sizing: border-box !important;
+}
+.map-member-card:only-child { max-width: 100% !important; flex-basis: 100% !important; }
+.map-chat { padding: 4px 8px !important; box-sizing: border-box; }
+.mc-head { gap: 6px !important; padding: 0 !important; }
+.mc-chips { padding: 0 !important; gap: 6px !important; }
+.mc-compose { gap: 6px !important; margin-top: 4px !important; padding: 0 !important; }
+.mc-compose .mc-ico:first-child { margin-left: 0 !important; }
+.mc-compose .mc-send { margin-right: 0 !important; }
+#mc-input { padding: 0 10px !important; }
+
+/* 4) 채팅창 펼침(^) 세로 높이 확장 — 화면 높이의 약 45% (지도 상단과 겹치지 않는 선) */
+.map-chat.open .mc-log,
+.map-chat.open #mc-log {
+  height: clamp(240px, 45vh, 540px);
+  max-height: 45vh;
+  min-height: 220px;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 4px 6px;
+}
+
+/* 5) 백그라운드 위치 3단계 길잡이 · 특수 권한 1줄 안내 */
+.pg-steps {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: rgba(245, 184, 46, .13);
+  border: 1px solid rgba(245, 184, 46, .45);
+  color: var(--gold);
+  font-size: 13.5px;
+  font-weight: 900;
+  line-height: 1.3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pg-steps em {
+  font-style: normal; font-size: 11px; font-weight: 900;
+  padding: 1px 5px; border-radius: 6px;
+  background: var(--gold); color: var(--on-gold);
+}
+.pg-row.has-steps { align-items: flex-start; }
+#perm-gate-bulk { font-size: 16px; font-weight: 900; letter-spacing: -.01em; }
+
+/* 6) 전화 통화 대기/복귀 시스템 메시지 */
+.msg-sys.msg-phone {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin: 6px auto; padding: 5px 10px; border-radius: 11px; width: fit-content; max-width: 92%;
+  background: rgba(245, 184, 46, .12); border: 1px solid rgba(245, 184, 46, .35);
+  color: var(--gold); font-weight: 800; text-align: center;
+}
+.msg-sys.msg-phone.mine { opacity: .92; }
+
+/* 7) 채팅창 펼침 중에는 좌·우 플로팅 퀵 버튼을 잠시 숨겨 채팅 영역을 가리지 않게 */
+#screen-map.map-chat-open .map-quick-left,
+#screen-map.map-chat-open .map-fabs { opacity: 0; pointer-events: none; transition: opacity .15s; }
+
+/* 8) v4.0.5: 좌우 스크롤 영역(지역·필터 칩·멤버·음성 참가자 등)에 얇고 고급진 골드 스크롤바 항상 표시 */
+.filter-row, .map-chips, .map-members, #map-members.map-members, .mc-chips, .vp-people, .mvp-people,
+.quick-chips, .chips, .rest-seg, .seg, .lounge-topics, .tab-scroll, [data-hscroll="1"] {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(245, 184, 46, .8) rgba(255, 255, 255, .08) !important;
+}
+.filter-row::-webkit-scrollbar, .map-chips::-webkit-scrollbar, .map-members::-webkit-scrollbar,
+#map-members.map-members::-webkit-scrollbar, .mc-chips::-webkit-scrollbar, .vp-people::-webkit-scrollbar,
+.mvp-people::-webkit-scrollbar, .quick-chips::-webkit-scrollbar, .chips::-webkit-scrollbar,
+.rest-seg::-webkit-scrollbar, .seg::-webkit-scrollbar, .lounge-topics::-webkit-scrollbar,
+.tab-scroll::-webkit-scrollbar, [data-hscroll="1"]::-webkit-scrollbar {
+  display: block !important;
+  height: 3px !important;
+}
+.filter-row::-webkit-scrollbar-thumb, .map-chips::-webkit-scrollbar-thumb, .map-members::-webkit-scrollbar-thumb,
+#map-members.map-members::-webkit-scrollbar-thumb, .mc-chips::-webkit-scrollbar-thumb, .vp-people::-webkit-scrollbar-thumb,
+.mvp-people::-webkit-scrollbar-thumb, .quick-chips::-webkit-scrollbar-thumb, .chips::-webkit-scrollbar-thumb,
+.rest-seg::-webkit-scrollbar-thumb, .seg::-webkit-scrollbar-thumb, .lounge-topics::-webkit-scrollbar-thumb,
+.tab-scroll::-webkit-scrollbar-thumb, [data-hscroll="1"]::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #F5B82E, #FFD166) !important;
+  border-radius: 3px !important;
+}
+.filter-row::-webkit-scrollbar-track, .map-chips::-webkit-scrollbar-track, .map-members::-webkit-scrollbar-track,
+#map-members.map-members::-webkit-scrollbar-track, .mc-chips::-webkit-scrollbar-track, .vp-people::-webkit-scrollbar-track,
+.mvp-people::-webkit-scrollbar-track, .quick-chips::-webkit-scrollbar-track, .chips::-webkit-scrollbar-track,
+.rest-seg::-webkit-scrollbar-track, .seg::-webkit-scrollbar-track, .lounge-topics::-webkit-scrollbar-track,
+.tab-scroll::-webkit-scrollbar-track, [data-hscroll="1"]::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, .07) !important;
+  border-radius: 3px !important;
+}
+html[data-theme="light"] .filter-row::-webkit-scrollbar-thumb,
+html[data-theme="light"] .mc-chips::-webkit-scrollbar-thumb,
+html[data-theme="light"] .map-chips::-webkit-scrollbar-thumb { background: #C88A12 !important; }
+
+/* 9) v4.0.5 — 허위·아님 신고 버튼 · 환수 안내 · 안전 제보 교차인증 */
+.false-report-note {
+  margin-top: 6px; padding: 4px 8px; border-radius: 8px;
+  background: rgba(239, 68, 68, .08); border: 1px solid rgba(239, 68, 68, .28);
+  color: #FCA5A5; font-size: 11.5px; font-weight: 800; line-height: 1.35;
+}
+html[data-theme="light"] .false-report-note { color: #B91C1C; }
+.hazard-row .hazard-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.hazard-row .badge { margin-left: 4px; vertical-align: middle; }
+.hazard-row.verified { border-color: rgba(245, 184, 46, .45); }
+.hazard-row.quashed { opacity: .62; }
+
+/* 10) v4.0.5 — 🎵 음악방송 볼륨 슬라이더(디스코드식 개별 음량 · 골드 레인지) */
+.mm-vol-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.mm-vol-ico { font-size: 11px; flex: 0 0 auto; }
+.mm-vol { flex: 1; min-width: 0; height: 18px; accent-color: #F5B82E; }
+.mm-vol-val { flex: 0 0 auto; min-width: 34px; text-align: right; font-size: 11px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+.vp-vol-box { display: flex; align-items: center; gap: 3px; margin-top: 3px; width: 100%; }
+.vp-vol { width: 58px; height: 16px; accent-color: #F5B82E; }
+.vp-vol-val { font-size: 10.5px; font-weight: 800; color: var(--gold); min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; }
+.vp-vol-mute { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 7px; border: 1px solid var(--glass-line-2); background: var(--glass-bg-2); color: var(--gold); font-size: 11px; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.vp-vol-mute.on { background: var(--red-soft); color: var(--red); }
+.vp-person { flex-direction: column; }

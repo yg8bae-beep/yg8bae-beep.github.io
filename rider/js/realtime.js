@@ -2,7 +2,8 @@
  * 0원 · 회원가입 없는 공용 Nostr 릴레이(WSS 443)로 방(room) 단위 실시간 메시지를 중계한다.
  *  - 방 코드로 만든 AES-GCM 키로 내용을 암호화해 전송(릴레이·제3자는 내용을 읽을 수 없음)
  *  - 위치/주행상태(presence), 단체·1:1 채팅, 음식점/픽업지 핀, 무전기 음성 메시지, 실시간 음성방(세그먼트 오디오)
- *  - 화장실 정보도 같은 방 라이더끼리 동기화
+ *  - 화장실 정보는 v4.0.5부터 방 코드(room)와 무관한 **전국 공용 채널**(mxr2-global-restroom-v1)로
+ *    모든 라이더가 동일한 공용 DB를 보고 공유한다 (mxm_sec_v1 암호문 봉투 · 전용 파생 키).
  */
 import { uid, haversineKm, colorFor } from "./util.js";
 import { SAMPLE_CAMERAS, CATEGORY_LABEL, SOURCE_LABEL, RESIDENCE_BLOCKLIST } from "./sample.js";
@@ -132,6 +133,58 @@ async function roomTagOf(code) {
   return "mxr2-" + bytesToHex(new Uint8Array(buf)).slice(0, 24);
 }
 
+/* ───────── v4.0.5: 전국 공용 화장실 DB 채널 (방 코드와 무관 — 전국 모든 라이더 동일 DB) ─────────
+ *  · Nostr 태그: mxr2-global-restroom-v1 (고정)
+ *  · 암호화: 앱 전용 파생 키로 AES-256-GCM(mxm_sec_v1) 봉투 — 평문 JSON 전송 없음
+ *  · 새 화장실 등록·인증·번호변경·숨김은 모두 이 공용 채널로 publish → 방이 달라도 즉시 동기화 */
+export const GLOBAL_REST_TAG = "mxr2-global-restroom-v1";
+export const GLOBAL_REST_SIG_TEXT = "MXM-RIDER-SEC-V1|global-restroom-v1";
+const GLOBAL_REST_PASS = "mxr2|global-restroom-v1|maximum-rider";
+const GLOBAL_REST_SALT = "maximum-rider-v2-global-restroom-salt";
+let globalKeyPromise = null;
+let globalSigCache = null;
+async function globalRestKey() {
+  if (!globalKeyPromise) {
+    const enc = new TextEncoder();
+    const base = await crypto.subtle.importKey("raw", enc.encode(GLOBAL_REST_PASS), "PBKDF2", false, ["deriveKey"]);
+    globalKeyPromise = crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: enc.encode(GLOBAL_REST_SALT), iterations: 80000, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+    );
+  }
+  return globalKeyPromise;
+}
+async function globalSig() {
+  if (globalSigCache) return globalSigCache;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(GLOBAL_REST_SIG_TEXT));
+  globalSigCache = bytesToHex(new Uint8Array(buf)).slice(0, 16);
+  return globalSigCache;
+}
+async function encryptGlobalJSON(obj) {
+  const enc = new TextEncoder();
+  const key = await globalRestKey();
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const sig = await globalSig();
+  const aad = enc.encode(`${SEC_PREFIX}|${sig}|maximum-rider`);
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: aad }, key, enc.encode(JSON.stringify(obj)));
+  return `${SEC_PREFIX}:${sig}:${b64FromBytes(iv)}:${b64FromBytes(new Uint8Array(ct))}`;
+}
+async function decryptGlobalJSON(text) {
+  if (typeof text !== "string" || !text.startsWith(SEC_PREFIX + ":")) return null;
+  try {
+    const parts = text.split(":");
+    if (parts.length !== 4) return null;
+    const sig = parts[1];
+    if (sig !== await globalSig()) return null;
+    const key = await globalRestKey();
+    const iv = bytesFromB64(parts[2]);
+    const ct = bytesFromB64(parts[3]);
+    const aad = new TextEncoder().encode(`${SEC_PREFIX}|${sig}|maximum-rider`);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData: aad }, key, ct);
+    return JSON.parse(new TextDecoder().decode(pt));
+  } catch (e) { return null; }
+}
+
 /* ───────── 기기 서명키 (Nostr 이벤트 서명용) ───────── */
 function loadPrivKey() {
   let hex = null;
@@ -158,6 +211,12 @@ class RelayPool {
     this.seenOrder = [];
     this.started = false;
     this.pending = []; // 발행 대기(연결 전)
+    /* v4.0.5: 전국 공용 화장실 채널 구독(방 코드와 무관 · 앱 시작 즉시) */
+    this.globalSubId = "g" + Math.random().toString(36).slice(2, 10);
+    this.globalSince = 0;
+    this.globalStarted = false;
+    this.pendingGlobal = []; // 전국 공용 화장실 발행 대기(연결 전)
+    this.globalCount = 0;    // 수신한 전국 공용 화장실 이벤트 수(진단용)
   }
 
   start() {
@@ -177,6 +236,8 @@ class RelayPool {
     ws.onopen = () => {
       rec.state = "open"; rec.retry = 0;
       if (this.tag) this._sendSub(url);
+      if (this.globalStarted) this._sendGlobalSub(url);
+      this._flushGlobalPending();
       this._emitStatus();
     };
     ws.onmessage = (m) => {
@@ -216,6 +277,40 @@ class RelayPool {
     try {
       rec.ws.send(JSON.stringify(["REQ", this.subId, { kinds: [KIND], "#t": [this.tag], since }]));
     } catch (e) { /* ignore */ }
+  }
+  /* v4.0.5: 전국 공용 화장실 채널 구독 — 최근 2일치(새 등록·인증 변경)를 받아 로컬 공용 DB에 병합 */
+  subscribeGlobal() {
+    if (!this.globalSince) this.globalSince = Math.floor(Date.now() / 1000) - 2 * 24 * 3600;
+    if (!this.globalStarted) { this.globalStarted = true; this.start(); }
+    for (const url of this.sockets.keys()) this._sendGlobalSub(url);
+  }
+  _sendGlobalSub(url) {
+    const rec = this.sockets.get(url);
+    if (!rec || !rec.ws || rec.ws.readyState !== 1) return;
+    try {
+      rec.ws.send(JSON.stringify(["REQ", this.globalSubId, { kinds: [KIND], "#t": [GLOBAL_REST_TAG], since: this.globalSince }]));
+    } catch (e) { /* ignore */ }
+  }
+  _flushGlobalPending() {
+    if (!this.pendingGlobal.length) return;
+    for (const raw of this.pendingGlobal.splice(0, this.pendingGlobal.length)) {
+      for (const rec of this.sockets.values()) {
+        if (rec.ws && rec.ws.readyState === 1) { try { rec.ws.send(raw); } catch (e) { /* ignore */ } }
+      }
+    }
+  }
+  async publishGlobalJson(obj) {
+    try {
+      const content = await encryptGlobalJSON(obj);
+      const ev = await this._sign(content, GLOBAL_REST_TAG);
+      const raw = JSON.stringify(["EVENT", ev]);
+      let sent = 0;
+      for (const rec of this.sockets.values()) {
+        if (rec.ws && rec.ws.readyState === 1) { try { rec.ws.send(raw); sent += 1; } catch (e) { /* ignore */ } }
+      }
+      if (!sent) { this.pendingGlobal.push(raw); if (this.pendingGlobal.length > 30) this.pendingGlobal.shift(); }
+      return sent > 0;
+    } catch (e) { return false; }
   }
 
   _markSeen(id) {
@@ -262,10 +357,10 @@ class RelayPool {
     }
   }
 
-  async _sign(content) {
+  async _sign(content, tag) {
     const pub = this.pubHex;
     const created = Math.floor(Date.now() / 1000);
-    const tags = [["t", this.tag]];
+    const tags = [["t", tag || this.tag]];
     const ser = JSON.stringify([0, pub, created, KIND, tags, content]);
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ser));
     const eid = bytesToHex(new Uint8Array(digest));
@@ -318,6 +413,9 @@ export class RealtimeBackend {
     this.restrooms = [];
     this.voice = { in: false, muted: false, seq: 0, stream: null, mutedAt: 0 };
     this.voiceStats = { sent: 0, recv: 0 };
+    /* v4.0.5: 디스코드식 참여자별 개별 음량(0~1) — 발신자별 GainNode 로 독립 제어 */
+    this.voiceVolumes = new Map(); // from -> 0..1 (기본 1)
+    this.voiceGains = new Map();   // from -> GainNode
     this.lastHeard = new Map();    // from -> ts (음성방 수신 시각)
     this.listeners = new Map();
     this.status = { open: 0, total: RELAYS.length };
@@ -347,6 +445,15 @@ export class RealtimeBackend {
       onEvent: (ev, url) => this._onRelayEvent(ev, url),
       onStatus: (st) => { this.status = st; this._emit("status", st); },
     });
+    /* v4.0.5: 방 입장 여부와 무관하게 전국 공용 화장실 채널 구독 시작 */
+    try { this.syncGlobalRestrooms(); } catch (e) { /* ignore */ }
+  }
+
+  /* v4.0.5: 전국 공용 화장실 DB 채널 구독 (방 코드와 무관) */
+  syncGlobalRestrooms() {
+    if (!this.pool) return this.restrooms.length;
+    this.pool.subscribeGlobal();
+    return this.restrooms.length;
   }
 
   /* ── 이벤트 구독 ── */
@@ -393,7 +500,7 @@ export class RealtimeBackend {
   _saveMessages() {
     if (!this.room) return;
     const keep = this.messages
-      .filter((m) => ["chat", "pin", "tip", "game", "meal"].includes(m.kind))
+      .filter((m) => ["chat", "pin", "tip", "game", "meal", "system"].includes(m.kind))
       .slice(-200);
     try { localStorage.setItem(MSG_KEY(this.room.code), JSON.stringify(keep)); } catch (e) { /* ignore */ }
   }
@@ -546,6 +653,15 @@ export class RealtimeBackend {
 
   /* ── 릴레이 수신 처리 ── */
   async _onRelayEvent(ev) {
+    // v4.0.5: 전국 공용 화장실 채널(방 코드 무관) — 전용 키로 복호화해 공용 DB에 병합
+    const tags = Array.isArray(ev?.tags) ? ev.tags : [];
+    if (tags.some((t) => Array.isArray(t) && t[0] === "t" && t[1] === GLOBAL_REST_TAG)) {
+      const gp = await decryptGlobalJSON(ev.content);
+      if (!gp || typeof gp !== "object") return;
+      this.pool.globalCount = (this.pool.globalCount || 0) + 1;
+      if (gp.t === "r" && gp.rest && gp.rest.id) this._applyRestroom(gp.rest);
+      return;
+    }
     if (!this.key || !this.room) return;
     let p = await decryptJSON(this.key, ev.content, this.room.code);
     if (!p || typeof p !== "object") return;
@@ -562,6 +678,10 @@ export class RealtimeBackend {
       case "vl": this._onVoiceLive(p); break;
       case "sp": this._onSpeakSignal(p); break; // v4.0.4: 말하는 라이더 🔊 말풍선 시그널
       case "yt": this.music = p; this._emit("music", p); break; // v4.0.4: 라이더 뮤직 스테이션(유튜브 같이 듣기) 동기화
+      case "phone": // v4.0.5: 일반 전화 통화 대기/복귀 알림
+        this._emit("v3", p); break;
+      case "hazard": case "hazardv": case "hazardr": case "poke": case "help": case "bikerev": case "bikevote":
+        this._emit("v3", p); break; // v4.0.5: 안전 제보 교차인증(hazardv)·아니요 신고(hazardr) 릴레이 라우팅
       case "tip": case "tipv": case "sos": case "game": case "meal":
         this._emit("v3", p); break;
       case "call": this._emit("call", p); break; // v3.1: 1:1 음성 통화 시그널링(invite/offer/answer/ice/accept/reject/end)
@@ -933,11 +1053,35 @@ export class RealtimeBackend {
         if (when < now + 0.03) when = now + 0.05;
         const src = ctx.createBufferSource();
         src.buffer = audioBuf;
-        src.connect(ctx.destination);
+        // v4.0.5: 발신자별 GainNode — 개별 음량/음소거 독립 제어
+        let gainNode = this.voiceGains.get(p.from);
+        if (!gainNode) {
+          gainNode = ctx.createGain();
+          gainNode.gain.value = this.voiceVolumes.has(p.from) ? this.voiceVolumes.get(p.from) : 1;
+          gainNode.connect(ctx.destination);
+          this.voiceGains.set(p.from, gainNode);
+        }
+        src.connect(gainNode);
         src.start(when);
         this.playQueue.set(p.from, when + audioBuf.duration);
       }).catch(() => { /* 디코드 실패 무시 */ });
     } catch (e) { /* ignore */ }
+  }
+
+  /* v4.0.5: 디스코드식 참여자별 개별 음량 (0~1 · 0이면 개별 음소거) */
+  setParticipantVolume(id, vol) {
+    if (!id) return 1;
+    const v = Math.max(0, Math.min(1, Number(vol)));
+    this.voiceVolumes.set(id, v);
+    const g = this.voiceGains.get(id);
+    if (g) { try { g.gain.value = v; } catch (e) { /* ignore */ } }
+    return v;
+  }
+  getParticipantVolume(id) { return this.voiceVolumes.has(id) ? this.voiceVolumes.get(id) : 1; }
+  voiceVolumeState() {
+    const out = {};
+    for (const [id, v] of this.voiceVolumes) out[id] = v;
+    return out;
   }
 
   /* ── 음성 메시지 재생 (디코딩 후 스피커) ── */
@@ -969,6 +1113,7 @@ export class RealtimeBackend {
       lat: r.lat, lng: r.lng, password: r.password, accessNote: r.accessNote || "",
       authorId: r.authorId, authorName: r.authorName, status: r.status,
       verifiedById: r.verifiedById || null, verifiedByName: r.verifiedByName || null, verifiedAt: r.verifiedAt || null,
+      verifications: Array.isArray(r.verifications) ? r.verifications.slice() : [],
       changePw: r.changePw || null, changeById: r.changeById || null, changeByName: r.changeByName || null,
       changeAt: r.changeAt || null, changeNote: r.changeNote || "",
       hiddenReason: r.hiddenReason || null, hiddenNote: r.hiddenNote || "", hiddenAt: r.hiddenAt || null, hiddenByName: r.hiddenByName || null,
@@ -977,20 +1122,32 @@ export class RealtimeBackend {
     };
   }
 
+  /* v4.0.5: 화장실 변경은 방 코드와 무관한 전국 공용 채널로 발행 (전국 모든 라이더가 동일 DB 공유) */
   async _publishRestroom(r) {
-    if (!this.room) return;
-    await this.pool.publishJson({ t: "r", rest: this._cleanRest(r) });
+    if (!this.pool) return;
+    await this.pool.publishGlobalJson({ t: "r", rest: this._cleanRest(r), at: Date.now() });
+  }
+
+  _applyRestroom(r) {
+    if (!r || !r.id) return false;
+    const cur = this.restrooms.find((x) => x.id === r.id);
+    if (cur && (cur.updatedAt || 0) >= (r.updatedAt || 0)) return false;
+    if (cur) Object.assign(cur, r);
+    else this.restrooms.push(r);
+    this._saveRestrooms();
+    this._emit("state", this.snapshot());
+    return true;
   }
 
   _onRestroomSync(p) {
     const r = p.rest;
     if (!r || !r.id) return;
-    const cur = this.restrooms.find((x) => x.id === r.id);
-    if (cur && (cur.updatedAt || 0) >= (r.updatedAt || 0)) return;
-    if (cur) Object.assign(cur, r);
-    else this.restrooms.push(r);
-    this._saveRestrooms();
-    this._emit("state", this.snapshot());
+    this._applyRestroom(r);
+  }
+
+  /* v4.0.5 진단: 전국 공용 화장실 채널 상태 */
+  globalRestroomStatus() {
+    return { channel: GLOBAL_REST_TAG, subscribed: !!(this.pool && this.pool.globalStarted), received: (this.pool && this.pool.globalCount) || 0, count: this.restrooms.length };
   }
 
   _onHistory(p) {
@@ -1036,15 +1193,20 @@ export class RealtimeBackend {
     return r;
   }
   async verifyRestroom(id, actor) {
+    // v4.0.5: 다른 라이더 10명 이상 교차인증 시 정식 인정 (지인 담합·허위 제보는 환수)
     const r = this._findRest(id);
     if (r.status !== "pending") throw new Error("지금은 확인 대기 상태가 아니에요.");
-    if (r.authorId === actor.id) throw new Error("내가 올린 화장실은 다른 라이더 1명이 확인해야 인증 완료돼요.");
+    if (r.authorId === actor.id) throw new Error("내가 올린 화장실은 다른 라이더 10명이 확인해야 정식 인정돼요.");
+    r.verifications = Array.isArray(r.verifications) ? r.verifications : [];
+    if (r.verifications.some((v) => v.id === actor.id)) throw new Error("이미 교차인증에 참여했어요.");
     const now = Date.now();
-    r.status = "verified"; r.verifiedById = actor.id; r.verifiedByName = actor.name; r.verifiedAt = now; r.updatedAt = now;
+    r.verifications.push({ id: actor.id, name: actor.name, at: now });
     (r.events = r.events || []).push({ type: "verify", by: actor.id, name: actor.name, at: now });
+    r.updatedAt = Math.max(now, (r.updatedAt || 0) + 1); // 같은 ms 연속 인증도 병합되도록 단조 증가
+    if (r.verifications.length >= 10) { r.status = "verified"; r.verifiedById = actor.id; r.verifiedByName = actor.name; r.verifiedAt = now; }
     this._saveRestrooms(); this._emit("state", this.snapshot());
     await this._publishRestroom(r);
-    return { ok: true, restroom: r };
+    return { ok: true, restroom: r, verifyCount: r.verifications.length, needCount: 10, verified: r.status === "verified" };
   }
   async requestChange(id, newPw, note, actor) {
     const r = this._findRest(id);

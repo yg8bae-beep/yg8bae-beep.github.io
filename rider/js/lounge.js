@@ -23,6 +23,7 @@ export const LOUNGE_TOPICS = [
   { id: "daegu", tag: "mxm-lounge-daegu", label: "대구", region: "대구" },
   { id: "daejeon", tag: "mxm-lounge-daejeon", label: "대전", region: "대전" },
   { id: "gwangju", tag: "mxm-lounge-gwangju", label: "광주", region: "광주" },
+  { id: "jeju", tag: "mxm-lounge-jeju", label: "제주", region: "제주" }, // v4.0.5: 제주도 지역 채널 추가
 ];
 export const LOUNGE_TOPIC_MAP = Object.fromEntries(LOUNGE_TOPICS.map((t) => [t.id, t]));
 

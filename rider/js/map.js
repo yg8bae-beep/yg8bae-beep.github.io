@@ -6,12 +6,12 @@ import { HAZARD_KIND } from "./bike-data.js";
 
 const L = () => window.L;
 
-/* v4.0.3 타일 — 다크: CartoDB DarkMatter / 라이트: CartoDB Voyager ({r} 레티나 @2x 지원) · 실패 시 OSM 폴백 */
-const TILE_DARK = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-const TILE_LIGHT = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+/* v4.0.5 타일 — API 키가 전혀 필요 없는 OpenStreetMap 표준 타일(절대 안 막힘 · CARTO 제거)
+ *  · 다크 모드: 딥 차콜/미드나잇 베이스에 도로가 은은하고 선명하게 살아나는 '롤스로이스 내비' 톤
+ *      → CSS 필터는 .leaflet-tile-pane 에만 적용(마커·핀·라벨 색상 반전 0)
+ *  · 라이트 모드: 원본 OSM 타일 그대로 */
 const TILE_OSM = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
-const TILE_ATTR = "&copy; OpenStreetMap &copy; CARTO";
-const TILE_ATTR_OSM = "&copy; OpenStreetMap";
+const TILE_ATTR_OSM = "&copy; OpenStreetMap contributors";
 
 export function kakaoMapLink(lat, lng, name) {
   return `https://map.kakao.com/link/to/${encodeURIComponent(name || "목적지")},${lat},${lng}`;
@@ -150,39 +150,27 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
     try { fn(); } catch (e) { isProgrammaticMove = false; }
   }
 
-  /* ── v4.0.3 타일 레이어: 현재 테마에 맞는 CartoDB 타일, 타일 실패 시 OSM 폴백 ── */
+  /* ── v4.0.5 타일 레이어: OpenStreetMap 표준 타일(무키) 단일 레이어 ──
+   *  테마에 따른 다크/라이트 톤은 CSS(html[data-theme="dark"] .leaflet-tile-pane)가 담당하므로
+   *  테마를 바꿔도 타일을 다시 받지 않는다(끊김 0). */
   let tileLayer = null;
   let tileTheme = null;
-  let tileFallback = false;
-  function useOsmFallback() {
-    if (!map || !tileLayer) return;
-    try { map.removeLayer(tileLayer); } catch (e) { /* ignore */ }
-    const lay = L().tileLayer(TILE_OSM, { maxZoom: 19, attribution: TILE_ATTR_OSM });
-    lay.addTo(map);
-    tileLayer = lay;
-    tileFallback = true;
-  }
   function addTileLayer(theme) {
     if (!map) return;
     if (tileLayer) { try { map.removeLayer(tileLayer); } catch (e) { /* ignore */ } }
-    const url = theme === "light" ? TILE_LIGHT : TILE_DARK;
-    const lay = L().tileLayer(url, {
-      maxZoom: 20, subdomains: "abcd", attribution: TILE_ATTR,
+    const lay = L().tileLayer(TILE_OSM, {
+      maxZoom: 19, subdomains: "abc", attribution: TILE_ATTR_OSM,
+      crossOrigin: true,
       updateWhenZooming: false, updateWhenIdle: true, keepBuffer: 2,
     });
-    let errs = 0;
-    lay.on("tileerror", () => {
-      errs += 1;
-      if (errs >= 4 && tileLayer === lay) useOsmFallback();
-    });
     lay.addTo(map);
-    tileLayer = lay; tileTheme = theme; tileFallback = false;
+    tileLayer = lay; tileTheme = theme || "dark";
   }
   function syncTileTheme() {
-    if (!map || tileFallback) return;
+    if (!map) return;
     const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
     if (tileTheme === theme) return;
-    addTileLayer(theme);
+    tileTheme = theme; // 타일 소스는 동일 — CSS 다크 필터가 즉시 전환
   }
 
   function init(elId = "map") {
@@ -569,8 +557,8 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
 export function createMiniMap(elId, { lat, lng, onPick, color = "#E5B935" } = {}) {
   const start = [typeof lat === "number" ? lat : DEFAULT_CENTER[0], typeof lng === "number" ? lng : DEFAULT_CENTER[1]];
   const map = L().map(elId, { center: start, zoom: 16, zoomControl: false, attributionControl: false, preferCanvas: true, fadeAnimation: false, markerZoomAnimation: false });
-  const miniUrl = document.documentElement.dataset.theme === "light" ? TILE_LIGHT : TILE_DARK;
-  L().tileLayer(miniUrl, { maxZoom: 20, subdomains: "abcd", attribution: TILE_ATTR }).addTo(map);
+  // v4.0.5: 미니 지도도 동일한 무키 OSM 타일 (다크 톤은 CSS 필터가 적용)
+  L().tileLayer(TILE_OSM, { maxZoom: 19, subdomains: "abc", attribution: TILE_ATTR_OSM, crossOrigin: true }).addTo(map);
   const pin = L().divIcon({
     className: "", iconSize: [34, 42], iconAnchor: [17, 42],
     html: `<svg width="34" height="42" viewBox="0 0 24 30" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))"><path d="M12 1C6 1 1.5 5.6 1.5 11.3 1.5 19 12 29 12 29s10.5-10 10.5-17.7C22.5 5.6 18 1 12 1z" fill="${color}" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="11.3" r="4.2" fill="#fff"/></svg>`,
