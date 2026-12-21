@@ -795,6 +795,7 @@ td a:hover { color: var(--gold); }
   margin-top: clamp(28px, 4vw, 48px);
   border: var(--rule) solid var(--line-2);
   background: var(--surface);
+  scroll-margin-top: 96px;
 }
 .goods-list-head {
   display: flex;
@@ -1061,7 +1062,7 @@ td a:hover { color: var(--gold); }
     padding-top: 8px;
   }
   .nav a { padding: 8px 10px; }
-  .section, .hero { scroll-margin-top: 132px; }
+  .section, .hero, .goods-list { scroll-margin-top: 132px; }
 }
 
 @media (max-width: 1020px) {
