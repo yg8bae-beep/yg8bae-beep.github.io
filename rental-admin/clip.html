@@ -18,11 +18,21 @@
 <button id="btn">📋 복사</button>
 <script>
 (function(){
+  var q = new URLSearchParams(location.search);
   var h = location.hash.slice(1);
-  var t = '';
-  try { t = new TextDecoder('utf-8').decode(Uint8Array.from(atob(h), function(c){return c.charCodeAt(0);})); } catch(e) {}
+  var part = '';
+  try { part = new TextDecoder('utf-8').decode(Uint8Array.from(atob(h), function(c){return c.charCodeAt(0);})); } catch(e) {}
+  if (q.has('t')) {
+    var n = parseInt(q.get('n')||'1',10), total = parseInt(q.get('t'),10);
+    if (n === 1) localStorage.removeItem('mmclip');
+    var cur = localStorage.getItem('mmclip') || '';
+    localStorage.setItem('mmclip', cur + part);
+    document.getElementById('st').textContent = '파트 ' + n + '/' + total + ' 수신 · 누적 ' + (cur.length + part.length) + '자';
+    document.title = 'PART ' + n + '/' + total + ' ' + (cur.length + part.length);
+  }
+  var t = localStorage.getItem('mmclip') || '';
   var ta = document.getElementById('ta'); ta.value = t;
-  document.getElementById('st').textContent = t ? (t.length + '자 준비됨') : '내용 없음';
+  if (!q.has('t')) document.getElementById('st').textContent = t ? (t.length + '자 준비됨') : '내용 없음';
   document.getElementById('btn').onclick = async function(){
     ta.focus(); ta.select();
     var ok = false;
