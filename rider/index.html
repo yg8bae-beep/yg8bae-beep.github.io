@@ -85,6 +85,25 @@
           </button>
           
           <div id="map-live-badge" class="map-live-badge" aria-live="polite"></div>
+          
+          
+          <div id="layer-bar" class="layer-bar" role="toolbar" aria-label="지도 레이어 켜기 끄기">
+            <button class="ly-chip on" type="button" data-layer="fuel"><em>⛽</em><span>주유소</span></button>
+            <button class="ly-chip" type="button" data-layer="bss"><em>🔋</em><span>배터리</span></button>
+            <button class="ly-chip" type="button" data-layer="rest"><em>🚻</em><span>화장실</span></button>
+            <button class="ly-chip on" type="button" data-layer="cam"><em>📷</em><span>카메라</span></button>
+            <button class="ly-chip" type="button" data-layer="heat"><em>🔥</em><span>열지도</span></button>
+          </div>
+          <div id="heat-bar" class="heat-bar hidden" role="group" aria-label="콜 열지도 필터">
+            <span class="hb-title">🔥 콜 열지도</span>
+            <button class="hb-chip on" type="button" data-heat-filter="all">전체</button>
+            <button class="hb-chip" type="button" data-heat-filter="baemin">배민</button>
+            <button class="hb-chip" type="button" data-heat-filter="coupang">쿠팡</button>
+            <span class="hb-count" id="heat-count"></span>
+            <span class="hb-ev" id="heat-evidence"></span>
+          </div>
+          
+          <div id="call-verdict" class="call-verdict hidden" role="status" aria-live="polite"></div>
           <div id="mw-pop" class="mw-pop hidden" role="dialog" aria-label="시간대별 날씨·강수 예보">
             <div class="mw-pop-head"><b>시간대별 예보</b><button type="button" class="mw-pop-close" id="mw-pop-close" aria-label="닫기">✕</button></div>
             <div class="mw-hours" id="mw-hours"></div>
@@ -97,6 +116,10 @@
             </button>
             <button class="fab fab-rest" id="fab-rest" type="button" aria-label="화장실 빠른 찾기">
               <svg class="fab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.6" r="1.7"/><path d="M7.5 10.2h9l-1.2 4H8.7z"/><path d="M9.6 14.2V20M14.4 14.2V20"/></svg><span class="fab-lbl">화장실</span>
+            </button>
+            
+            <button class="fab fab-rest fab-cam-map on" id="fab-cam-map" type="button" aria-label="카메라 핀 표시 켜기 또는 끄기" aria-pressed="true">
+              <svg class="fab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="12.5" height="8.2" rx="2"/><circle cx="8.2" cy="10.1" r="2.3"/><path d="M15 7.7 21 5.2v10l-6-2.5"/><path d="M8.5 14.2V19M5 19.4h7"/></svg><span class="fab-lbl" id="fab-cam-map-lbl">카메라</span>
             </button>
             <button class="fab fab-more" id="fab-more" type="button" aria-label="제보·도구 더보기" aria-expanded="false">
               <span class="fab-plus">＋</span>
@@ -112,6 +135,10 @@
               <button class="qt-item" id="map-hazard-chip" type="button" data-action="open-hazard"><svg class="qt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/></svg><span class="qt-lbl">돌발 제보</span></button>
               <button class="qt-item" id="map-near-rest-chip" type="button" data-action="toggle-map-near"><svg class="qt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.6" r="1.7"/><path d="M7.5 10.2h9l-1.2 4H8.7z"/><path d="M9.6 14.2V20M14.4 14.2V20"/></svg><span class="qt-lbl">내 주변 화장실 보기</span></button>
               <button class="qt-item" id="map-place-chip" type="button" data-action="toggle-map-places"><svg class="qt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h14"/><path d="M15 9h2l2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg><span class="qt-lbl">주유소 가격 보기</span></button>
+              
+              <button class="qt-item" id="map-rank-chip" type="button"><svg class="qt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4"/><path d="M17 6h2.5a2.5 2.5 0 0 1-2.5 4"/><path d="M12 14v4M8.5 20h7"/></svg><span class="qt-lbl">전국 대결 보드</span></button>
+              
+              <button class="qt-item" id="map-heat-chip" type="button"><svg class="qt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.5 3.2 5 5.4 5 9.2A5 5 0 0 1 7 12.2C7 8.4 10.5 6.2 12 3Z"/><path d="M12 20a2.6 2.6 0 0 1-2.4-3.6c.4-.9 1.4-1.6 2.4-2.9 1 1.3 2 2 2.4 2.9A2.6 2.6 0 0 1 12 20Z"/></svg><span class="qt-lbl">콜 열지도 OFF</span></button>
               <button class="qt-item" id="map-music-chip" type="button" data-action="open-music-sheet"><svg class="qt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="17.5" cy="16" r="2.6"/></svg><span class="qt-lbl">라이더 뮤직</span></button>
               <button class="qt-item" id="map-overlay-chip" type="button" data-action="toggle-overlay"><svg class="qt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></svg><span class="qt-lbl">플로팅 위젯 OFF</span></button>
             </div>
@@ -154,12 +181,8 @@
           <div class="map-empty hidden" id="map-empty">
             <div class="me-card">
               <div class="me-emoji">🏍️</div>
-              <h2>친구 라이더와 함께 달려요</h2>
-              <p>방을 만들고 코드를 공유하면, 같은 방 라이더들의 <b>실시간 위치</b>가 지도에 뜨고 <b>채팅·무전</b>으로 음식점을 바로 찾을 수 있어요.</p>
-              <div class="btn-row">
-                <button class="btn btn-primary btn-lg" id="btn-room-create" type="button">방 만들기</button>
-                <button class="btn btn-ghost btn-lg" id="btn-room-join" type="button">코드로 참가</button>
-              </div>
+              <h2>내 지역 라이더와 함께 달려요</h2>
+              <p>지역 오픈 채팅방에 자동으로 입장해요. 같은 동네 라이더와 <b>채팅·음성·유튜브 같이듣기</b>가 바로 돼요.</p>
               <div class="me-fine">전 기능 100% 무료 · 광고·결제 없음</div>
             </div>
           </div>
@@ -172,10 +195,7 @@
           <div class="chat-room-info" id="chat-room-info"></div>
           <div class="chat-head-btns">
             <button class="btn btn-green btn-sm" id="btn-chat-call" type="button">📞 통화</button>
-            <button class="btn btn-ghost btn-sm" id="btn-room-list" type="button">방 목록</button>
             <button class="btn btn-ghost btn-sm" id="btn-chat-record" type="button">오늘 기록</button>
-            <button class="btn btn-ghost btn-sm" id="btn-chat-lounge" type="button">라운지</button>
-            <button class="btn btn-primary btn-sm" id="btn-chat-invite" type="button">초대</button>
           </div>
         </div>
         <div class="voice-bar" id="voice-bar"></div>
@@ -185,12 +205,8 @@
         <div class="chat-empty hidden" id="chat-empty">
           <div class="me-card">
             <div class="me-emoji">💬</div>
-            <h2>채팅방을 만들어요</h2>
-            <p>단체방 또는 1:1 방을 만들고 초대 코드를 공유하세요. 음식점·픽업지 핀과 무전 음성도 바로 보낼 수 있어요.</p>
-            <div class="btn-row">
-              <button class="btn btn-primary btn-lg" id="btn-chat-create" type="button">방 만들기</button>
-              <button class="btn btn-ghost btn-lg" id="btn-chat-join" type="button">코드로 참가</button>
-            </div>
+            <h2>지역 오픈 채팅방 연결 중</h2>
+            <p>지역을 고르면 같은 동네 라이더들과 바로 채팅·음성·유튜브 같이듣기가 시작돼요.</p>
           </div>
         </div>
         
@@ -316,6 +332,43 @@
             </div>
             <div class="goal-bar"><i id="lg-goal-fill" style="width:0%"></i></div>
             <div class="goal-line" id="lg-goal-line">달성 0원 / 150,000원 · 시간당 수익 0원</div>
+            
+            <div class="goal-pace-row">
+              <span class="gp-lbl">⏱ 페이스</span>
+              <div class="goal-pace-bar"><i id="lg-pace-fill" style="width:0%"></i><span id="lg-pace-mark" class="gp-mark" style="left:0%" aria-hidden="true"></span></div>
+              <span class="goal-pace-rate" id="lg-pace-rate">0%</span>
+            </div>
+            <div class="goal-pace-line" id="lg-pace-line">페이스 계산 중…</div>
+          </div>
+          <button class="btn btn-ghost btn-sm btn-block" id="lg-rank-btn" type="button" style="margin-top:8px">🏆 전국 1등 인원·모임 누구냐 — 전국 대결 보드 보기</button>
+          
+          <div class="card tight" id="lg-timer-card">
+            <div class="tm-head">
+              <span class="tm-title">⏱ 1건 배달 타이머</span>
+              <span class="tm-state" id="tm-state">대기</span>
+            </div>
+            <div class="tm-clock" id="tm-clock">00:00</div>
+            <div class="tm-steps" id="tm-steps">
+              <span class="tm-step" data-tm-step="accepted">접수</span><i>→</i><span class="tm-step" data-tm-step="picked">픽업</span><i>→</i><span class="tm-step" data-tm-step="done">배달</span>
+            </div>
+            <div class="btn-row tm-btns">
+              <button class="btn btn-primary btn-sm" id="tm-start" type="button">▶ 접수 시작</button>
+              <button class="btn btn-ghost btn-sm" id="tm-pickup" type="button">📦 픽업 완료</button>
+              <button class="btn btn-ghost btn-sm" id="tm-done" type="button">✅ 배달 완료</button>
+              <button class="btn btn-ghost btn-sm" id="tm-reset" type="button" aria-label="타이머 초기화">↺</button>
+            </div>
+            <div class="tm-result" id="tm-result"></div>
+          </div>
+          
+          <div class="card tight" id="lg-verdict-card">
+            <div class="card-head" style="margin-bottom:6px"><h3>⚡ 콜 실수령 판정</h3><span class="sub" id="lg-verdict-sub">배민·쿠팡 알림 수신 즉시 계산</span></div>
+            <div id="lg-verdict-body"></div>
+            <div class="vd-calc" id="vd-calc">
+              <div class="vd-field"><label for="vd-price">금액(원)</label><input type="number" id="vd-price" inputmode="numeric" placeholder="4500" min="0" step="100"></div>
+              <div class="vd-field"><label for="vd-km">거리(km)</label><input type="number" id="vd-km" inputmode="decimal" placeholder="2.5" min="0" step="0.1"></div>
+              <div class="vd-field"><label for="vd-min">예상(분)</label><input type="number" id="vd-min" inputmode="numeric" placeholder="18" min="0" step="1"></div>
+              <button class="btn btn-primary btn-sm" id="vd-go" type="button">계산</button>
+            </div>
           </div>
           <div class="ledger-hero">
             <div class="lh-lbl">오늘 순수익</div>
