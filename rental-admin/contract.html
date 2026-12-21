@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>오토바이 임대차 계약서 (A4)</title>
+<style>
+  @page { size: A4 portrait; margin: 7mm 8mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: #2a2f38; font-family: 'Malgun Gothic', '맑은 고딕', 'Apple SD Gothic Neo', sans-serif; color: #000; }
+  .toolbar { position: sticky; top: 0; z-index: 10; background: #0F1114; color: #F3F5F7; padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid #2A313C; }
+  .toolbar b { font-size: 15px; color: #E5B935; }
+  .toolbar select, .toolbar button, .toolbar a.btn { font-family: inherit; font-size: 14px; font-weight: 800; padding: 9px 13px; border-radius: 10px; border: 1px solid #3A4350; background: #1E232C; color: #F3F5F7; cursor: pointer; text-decoration: none; }
+  .toolbar button.gold { background: #E5B935; color: #111; border-color: #E5B935; }
+  .toolbar .hint { font-size: 12px; color: #9AA3AE; }
+  .sheet { width: 194mm; margin: 14px auto; background: #fff; padding: 0; box-shadow: 0 8px 30px rgba(0,0,0,.5); font-size: 10.2pt; line-height: 1.34; }
+  .sheet .r { display: grid; grid-template-columns: 19.5mm 1fr 19.5mm 1.42fr; border-left: 0.5pt solid #333; border-right: 0.5pt solid #333; border-bottom: 0.4pt solid #9aa; }
+  .sheet .r:first-child { border-top: 0.5pt solid #333; }
+  .sheet .r .c { padding: 3pt 5pt; min-width: 0; display: flex; align-items: center; }
+  .sheet .lab { background: #E2E8F0; font-weight: 700; font-size: 9.4pt; justify-content: center; text-align: center; border-right: 0.4pt solid #9aa; }
+  .sheet .val { border-right: 0.4pt solid #9aa; justify-content: flex-start; overflow-wrap: anywhere; }
+  .sheet .r .val:last-child { border-right: 0; }
+  .sheet .r.head2 { grid-template-columns: 19.5mm 1fr; }
+  .sheet .r.head2 .c:last-child { justify-content: flex-start; font-weight: 700; }
+  .sheet .title { text-align: center; font-size: 19.5pt; font-weight: 800; letter-spacing: 0.4pt; padding: 7pt 0 6pt; border-left: 0.5pt solid #333; border-right: 0.5pt solid #333; }
+  .sheet .r .val.right { justify-content: flex-end; }
+  .sheet .center { justify-content: center; text-align: center; }
+  .sheet .small { font-size: 9.2pt; }
+  .sheet .note { font-size: 9.3pt; font-weight: 700; line-height: 1.3; white-space: normal; }
+  .sheet .row1 { grid-template-columns: 19.5mm 1fr; }
+  .sheet .clause { border: 0.5pt solid #333; border-top: 0; }
+  .sheet .clause-head { background: #2B4C7E; color: #fff; font-weight: 800; font-size: 9.6pt; padding: 3.2pt 6pt; }
+  .sheet .clause-body { padding: 4pt 6pt; font-size: 8.9pt; line-height: 1.34; text-align: justify; white-space: pre-line; }
+  .sheet .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .sheet .grid2 > div { min-width: 0; }
+  .sheet .grid2 .right { border-left: 0.5pt solid #333; }
+  .sheet .confirm { border: 0.5pt solid #333; border-top: 0; background: #EDF2F7; text-align: center; font-weight: 800; font-size: 9.6pt; padding: 6pt 6pt; line-height: 1.35; white-space: pre-line; }
+  .sheet .sign { border: 0.5pt solid #333; border-top: 0; background: #EDF2F7; text-align: center; font-weight: 800; font-size: 10.4pt; padding: 7pt 6pt; white-space: pre-wrap; }
+  [contenteditable] { outline: none; min-width: 6pt; }
+  [contenteditable]:focus { background: #fff7cc; box-shadow: 0 0 0 1.5px #E5B935; }
+  .ph { color: #888; }
+  @media print {
+    body { background: #fff !important; }
+    .toolbar, .toast, .no-print { display: none !important; }
+    .sheet { margin: 0; box-shadow: none; width: 194mm; }
+    [contenteditable] { background: transparent !important; box-shadow: none !important; }
+    .ph { color: #444; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar no-print">
+  <b>🖨 오토바이 임대차 계약서 (A4 1장)</b>
+  <select id="vehSel"><option value="">차량 선택…</option></select>
+  <button class="gold" id="btnPrint">🖨 A4 인쇄</button>
+  <button id="btnBlank">빈 계약서</button>
+  <button id="btnToday">오늘 날짜 채우기</button>
+  <a class="btn" href="index.html">← 통합관리로</a>
+  <span class="hint">칸을 눌러 직접 수정할 수 있습니다 (노란 박스). [🖨 A4 인쇄] → 용지 A4 · 여백 없음으로 인쇄하세요.</span>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="r">
+    <div class="c lab">영 업 소</div><div class="c val">맥시멈모빌리티 리스렌탈 사업부</div>
+    <div class="c lab">대표전화</div><div class="c val" contenteditable="true" id="fPhone">1688 - 5478</div>
+  </div>
+  <div class="title">✦&nbsp; 오토바이 임대차 계약서 &nbsp;✦</div>
+  <div class="r">
+    <div class="c lab">임&nbsp;&nbsp;대&nbsp;&nbsp;인</div><div class="c val" contenteditable="true" id="fLessor">맥시멈모빌리티</div>
+    <div class="c lab">주&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;소</div><div class="c val small" contenteditable="true" id="fLessorAddr">서울특별시 송파구 송이로21길 41, 1층</div>
+  </div>
+  <div class="r">
+    <div class="c lab">출 발 일 시</div><div class="c val" contenteditable="true" id="fDepart">202&nbsp;&nbsp; 년&nbsp;&nbsp;&nbsp;&nbsp; 월&nbsp;&nbsp;&nbsp;&nbsp; 일&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 시</div>
+    <div class="c lab">도 착 일 시</div><div class="c val" contenteditable="true" id="fArrive">202&nbsp;&nbsp; 년&nbsp;&nbsp;&nbsp;&nbsp; 월&nbsp;&nbsp;&nbsp;&nbsp; 일&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 시</div>
+  </div>
+  <div class="r">
+    <div class="c lab">대 여 차 종</div><div class="c val" contenteditable="true" id="fModel"><span class="ph">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; cc )</span></div>
+    <div class="c lab">차 대 번 호</div><div class="c val" contenteditable="true" id="fVin"></div>
+  </div>
+  <div class="r">
+    <div class="c lab">차 량 번 호</div><div class="c val" contenteditable="true" id="fPlate"></div>
+    <div class="c lab">대 여 금 액</div><div class="c val right" contenteditable="true" id="fRent"></div>
+  </div>
+  <div class="r">
+    <div class="c lab">임 차 인 명</div><div class="c val" contenteditable="true" id="fName"></div>
+    <div class="c lab">생 년 월 일</div><div class="c val" contenteditable="true" id="fBirth">    년&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 월&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 일</div>
+  </div>
+  <div class="r">
+    <div class="c lab">주&nbsp;&nbsp;소&nbsp;&nbsp;지</div><div class="c val" contenteditable="true" id="fAddr"></div>
+    <div class="c lab">운전면허번호</div><div class="c val" contenteditable="true" id="fLicense"></div>
+  </div>
+  <div class="r">
+    <div class="c lab">휴 대 전 화</div><div class="c val" contenteditable="true" id="fTel">010&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-</div>
+    <div class="c lab">비상연락처</div><div class="c val" contenteditable="true" id="fEmergency">010&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-</div>
+  </div>
+  <div class="r">
+    <div class="c lab">보 험 종 류</div><div class="c val" contenteditable="true" id="fInsType">□ 배달 유상운송종합&nbsp;&nbsp; □ 비유상종합/책임</div>
+    <div class="c lab">보 험 한 도</div><div class="c val small" contenteditable="true" id="fInsLimit">대인1(법정)·대인2(무한) / 대물(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 원)</div>
+  </div>
+  <div class="r head2">
+    <div class="c lab">연 령 특 약</div>
+    <div class="c val note" contenteditable="true" id="fAge">본 차량은 "만&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 세 이상" 한정운전특약이 적용되어 있으며, 해당 연령 미만자 및 계약 외 제3자 운전 중
+발생한 사고에 대하여는 일체의 보험보상을 받을 수 없습니다.</div>
+  </div>
+  <div class="r head2">
+    <div class="c lab">지 급 장 비</div>
+    <div class="c val small" contenteditable="true" id="fGear">□스크린(&nbsp;&nbsp; 개), □탑박스(&nbsp;&nbsp; 개), □핸드폰 충전 거치대(&nbsp;&nbsp; 개), □ 차키(&nbsp;&nbsp; 개),&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ※ 상기 외 별도 지급장비 없음</div>
+  </div>
+  <div class="r head2">
+    <div class="c lab">대여료 합계</div>
+    <div class="c val" style="font-weight:700;font-size:10.4pt" contenteditable="true" id="fTotal">₩ ________________________ 원정&nbsp;&nbsp;&nbsp;&nbsp;( □ 현금&nbsp;&nbsp; □ 계좌이체&nbsp;&nbsp; □ 카드&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;VAT □ 포함&nbsp;&nbsp; □ 별도 )</div>
+  </div>
+
+  <div class="clause" style="border-top:0.5pt solid #333">
+    <div class="clause-head">제1조 (보험적용 범위 및 사고 처리·면책금 기준)</div>
+    <div class="clause-body" contenteditable="true">① [적용대상 및 용도구분] 본 계약의 보험보장은 50cc 이상 이륜차 중 계약서에 기재된 보험종류(배달 유상운송종합 또는 비유상·책임보험) 약관에 따라 적용되며, 비유상 보험 차량으로 배달 등 유상운송 중 발생한 사고는 보상이 거절되므로 모든 민·형사상 손해배상 책임을 임차인이 부담합니다.
+② [지정 정비센터 입고] 사고 발생 시 즉시 임대인(1688-5478) 및 보험사에 통보하고 임대인이 지정하거나 사전 합의된 정비센터로 입고하여야 하며, 임차인 과실비율에 따른 수리비 실비를 부담합니다.
+③ [보험처리 면책금 및 면책사유] 임차인 귀책 사고로 보험처리 시 사고 건당 20만원(보험처리 면책금)을 임차인이 부담합니다. 또한 무면허·면허정지 기간 중 기망 대여, 음주·약물운전, 제3자 운전, 연령특약 위반 등 법령 및 보험약관상 면책사유 해당 시 보험혜택이 배제되며, 보험약관에 따른 사고부담금 및 손해액 전액을 임차인이 부담합니다.
+④ [고장 및 견인(용달) 비용] 운행 중 발생한 고장·방전·연료고갈·타이어 펑크 등으로 인한 구난 및 견인(용달) 비용은 임차인이 전액 부담합니다. 단, 차량 인도 후 30분 이내 고장 발생 또는 차량 자체의 중대한 결함 시 즉시 연락한 경우에 한하여 임대인이 전액 부담합니다.</div>
+  </div>
+  <div class="grid2 clause">
+    <div class="right">
+      <div class="clause-head">제2조 (고객의 책임사항 및 계약해지·반환)</div>
+      <div class="clause-body" contenteditable="true">1. 임차인은 제3자에게 운전을 맡기지 않으며, 불법사용이나 반납시간 경과 후 승인 없이 24시간 이상 초과 시 관할관청 신고 및 회수 조치에 이의 없습니다.
+2. 타이어 파손, 관리 소홀로 인한 배터리 방전·차량 이상 및 지급장비(스크린·탑박스·거치대·차키) 분실·파손 시 임차인이 실비 배상합니다.
+3. 임차인 과실로 인한 사고·전도(넘어짐) 발생 시 파손 부위 수리비 실비 및 수리기간 동안의 통상 휴차손해를 배상합니다.</div>
+    </div>
+    <div>
+      <div class="clause-head">제3조 (보험적용 및 자차·자손 미가입 확인)</div>
+      <div class="clause-body" contenteditable="true">본 차량은 대인·대물 보험에 가입되어 있으나, 자기차량손해(자차) 및 자기신체사고(자손) 담보는 보험사 인수거부 등으로 미가입 상태여서 해당 손해에 대한 보험혜택이 적용되지 않음을 확인합니다.
+본인은 위 보험적용 및 보상제외 범위에 관하여 충분한 설명을 듣고 이해하였음을 확인합니다.</div>
+    </div>
+  </div>
+  <div class="grid2 clause">
+    <div class="right">
+      <div class="clause-head">제4조 (대여차량 손해에 관한 배상 확약)</div>
+      <div class="clause-body" contenteditable="true">당 임차인은 차량을 임차함에 있어 대인·대물 보험에만 가입되어 있고 차량손해 자차·자손 보험은 미가입(보험사 인수거절 등)된 사실을 인지하고, 자차·자손 사고 시 임차인 귀책에 따라 차량 수리비 및 통상 휴차손해를 배상하겠습니다. 또한 임차인 외 제3자가 운전하여 발생한 일체의 사고(대인·대물·자차·자손)에 대하여 임차인 및 공동임차인(해당 시)이 민·형사상 배상책임을 연대하여 부담할 것을 확인합니다.</div>
+    </div>
+    <div>
+      <div class="clause-head">제5조 (개인(신용)정보 수집·이용·제공 동의)</div>
+      <div class="clause-body" contenteditable="true">이 계약과 관련하여 귀사가 취득한 개인(신용)정보는 「개인정보 보호법」 및 「신용정보의 이용 및 보호에 관한 법률」에 따라 본인의 동의를 얻어야 하는 정보입니다. 이에 본인은 귀사가 임대차 계약 이행, 보험처리, 과태료 이관 및 채권추심을 위해 본인의 정보를 신용정보집중기관·신용정보업자·보험사 및 관계기관에 제공하고 활용하는 데 동의합니다.</div>
+    </div>
+  </div>
+  <div class="confirm" contenteditable="true">위 차량 인수 상태(외관·제동장치), 지급장비, 보험조건 및 제1조~제5조의 모든 약관 내용을
+충분히 설명 듣고 이해하였으며 사본을 교부받음에 동의합니다.</div>
+  <div class="sign" contenteditable="true" id="fSign">계약일자 :&nbsp;&nbsp;202&nbsp;&nbsp;&nbsp;&nbsp; 년&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 월&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 일&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 임차인 성명 :&nbsp;&nbsp;__________________&nbsp;&nbsp;(인/서명)</div>
+</div>
+
+<script src="config.js"></script>
+<script src="calc.js"></script>
+<script src="api.js"></script>
+<script src="contract.js"></script>
+</body>
+</html>
