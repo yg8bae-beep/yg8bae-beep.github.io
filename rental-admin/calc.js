@@ -50,7 +50,8 @@
       var k = l.kind || '';
       if (k.indexOf('계약금') >= 0 || k.indexOf('선납') >= 0) L += Number(l.amount) || 0;
       if (k.indexOf('렌탈') >= 0 || k.indexOf('리스') >= 0) M += Number(l.amount) || 0;
-      if (l.date && (!last || l.date > last)) last = l.date;
+      // 최근 입금일은 렌탈/리스/선납 등 '입금 인정 구분'만 본다(범칙금·출금 등 제외)
+      if (isCountedPay(l) && l.date && (!last || l.date > last)) last = l.date;
     });
     var E = v.startDate || null;
     var F = Number(v.dailyRate) || 0;
@@ -118,29 +119,57 @@
     var daysSinceLast = last ? DT.diff(last, today) : null;
     var carryOver = Number(v.carryOver) || 0;
 
-    var unpaid = null, status = '', statusKey = 'none';
-    if (exempt) { unpaid = 0; status = '면제'; statusKey = 'ok'; }
-    else if (!F) { unpaid = null; status = '요금 미입력'; statusKey = 'none'; }
-    else if (!anchor) {
-      // 원장 입금 기록이 전혀 없음 → 기준 정산일을 넣기 전까지는 엑셀 최소 1달 기준 참고값
+    /* ============================================================
+       v3.1 상태 판정 — 🟢 정상 대여중 vs 🚨 미수 관리대장
+       · 납부 방식(payType): ''(기본 후불 주납) | '후불주납' | '후불일납' | '선불월납'
+       · 입금 커버 종료일(coveredEnd) = 이 날짜까지 입금 완료(커버)로 처리
+           - 원장 자동 계산(anchor + 입금액/일요금) 또는 관리자 수동 지정(v.payDueDate) 우선
+         · 선불월납 : 선불 만기일(=커버 종료일)까지 🟢 정상 대여중 → 다음날부터 🚨 미수 관리대장
+         · 후불 주납: 커버 종료일 다음날부터 7일간이 '입금기간' → 그 안은 🟢 정상 대여중(입금 예정)
+                      입금기간이 끝난 다음날부터 🚨 미수 관리대장 (연체 D+
+         · 후불 일납: 입금기간 1일
+       · 운영 상태가 '운행중'(🟢 대여중)이 아니면(대기/정비중/사고/연체회수/반납완료)
+         미수 관리대장에서 제외하고 운영 상태만 표시(idle)
+       ============================================================ */
+    var payType = v.payType || '';
+    var cycleDays = payType === '선불월납' ? cfg.monthDays : (payType === '후불일납' ? 1 : 7);
+    var manualCover = DT.isValid(v.payDueDate) ? v.payDueDate : null;
+    var coveredEnd = manualCover || coverageEnd;   // 입금 커버 마지막 날 (수동 지정 우선)
+    var normalUntil = null;                        // 이 날짜까지는 🟢 정상 대여중
+    var offStatus = (v.status || '운행중') !== '운행중';
+    var unpaid = null, status = '', statusKey = 'none', payPhase = 'none';
+
+    if (offStatus) {
+      unpaid = 0; overdueDays = 0; status = '운영중지'; statusKey = 'idle'; payPhase = 'idle';
+    } else if (exempt) {
+      unpaid = 0; overdueDays = 0; status = '정상 대여중(면제)'; statusKey = 'ok'; payPhase = 'exempt';
+      normalUntil = coveredEnd || Q || null;
+    } else if (!F) {
+      unpaid = null; overdueDays = 0; status = '요금 미입력'; statusKey = 'none'; payPhase = 'none';
+    } else if (!coveredEnd) {
+      // 원장 입금 기록도 없고 수동 기준일도 없음 → 관리대장 (엑셀 최소 1달 기준 참고값)
       unpaid = carryOver + (I || 0);
       overdueDays = H;
-      status = '입금 기록 없음'; statusKey = 'danger';
+      status = '입금 기록 없음'; statusKey = 'danger'; payPhase = 'overdue';
     } else {
-      var cap = (v.planType === '리스' && Q && today > Q) ? Q : today;
-      var accDays = Math.max(0, DT.diff(anchor, cap) + 1);
-      unpaid = Math.max(0, accDays * F - paidAmt) + carryOver;
-      if (daysSinceLast !== null && daysSinceLast <= 10) { status = '정상 입금'; statusKey = 'ok'; }
-      else if (overdueDays <= 0) { status = '완납'; statusKey = 'ok'; }
-      else if (overdueDays <= 7) { status = '갱신 필요'; statusKey = 'warn'; }
-      else { status = '연체'; statusKey = 'danger'; }
+      normalUntil = (payType === '선불월납') ? coveredEnd : DT.addDays(coveredEnd, cycleDays);
+      if (today <= coveredEnd) {
+        statusKey = 'ok'; payPhase = 'paid'; unpaid = 0; overdueDays = 0; status = '정상 대여중(입금 완료)';
+      } else if (today <= normalUntil) {
+        statusKey = 'ok'; payPhase = 'window'; unpaid = 0; overdueDays = 0; status = '정상 대여중(입금기간)';
+      } else {
+        statusKey = 'danger'; payPhase = 'overdue';
+        overdueDays = DT.diff(normalUntil, today);
+        unpaid = Math.max(0, DT.diff(coveredEnd, today)) * F + carryOver;
+        status = '미수 관리대장';
+      }
     }
-    // 정상 입금·완납·면제는 "미수 경고 0"으로 표시(원장 잔액 unpaid 는 내부값으로 유지)
-    var unpaidShown = (statusKey === 'ok') ? 0 : (unpaid || 0);
+    // 정상 대여중·운영중지·면제는 "미수 경고 0"으로 표시(원장 잔액 unpaid 는 내부값으로 유지)
+    var unpaidShown = (statusKey === 'ok' || statusKey === 'idle') ? 0 : (unpaid || 0);
 
     // 오늘 처리판 플래그
-    var isRunning = (v.status || '운행중') === '운행중';
-    var dueNow = !!(isRunning && !exempt && F > 0 && (statusKey === 'danger' || statusKey === 'warn'));
+    var isRunning = !offStatus;
+    var dueNow = statusKey === 'danger';
     var daysToEnd = Q ? DT.diff(today, Q) : null;
     var contractSoon = false, contractDday = null;
     if (isRunning && E) {
@@ -151,10 +180,19 @@
     var insDday = ins.expireDate ? DT.diff(today, ins.expireDate) : null;
     var insSoon = !!(isRunning && ins.expireDate && insDday <= cfg.insuranceWarnDays);
     var insMissing = !(ins.expireDate && ins.expireDate.length === 10);
+    // 정기(환경)검사 만기 — D-30 임박 알림
+    var inspDue = DT.isValid(v.inspectionDue) ? v.inspectionDue : null;
+    var inspDday = inspDue ? DT.diff(today, inspDue) : null;
+    var inspSoon = !!(isRunning && inspDue && inspDday <= cfg.inspectionWarnDays);
+    var inspMissing = !inspDue;
 
     /* 계약 기간/만기: 리스 = 약정종료일 Q(또는 endOverride), 렌탈 = 다음 월갱신일 */
     var contractEnd = v.endOverride || (v.planType === '리스' ? Q : nextRenew);
     var endDday = contractEnd ? DT.diff(today, contractEnd) : null;
+
+    // '다음 입금일 / 정상 대여 기준일' = normalUntil (이 날짜까지 정상 대여중)
+    nextPay = normalUntil;
+    nextPayDday = normalUntil ? DT.diff(today, normalUntil) : null;
 
     return {
       v: v, rows: rows || [], L: L, M: M, N: last, K: K, O: O, P: P, Q: Q, G: G, H: H, I: I, J: J,
@@ -162,11 +200,15 @@
       nextRenew: nextRenew, dueNow: dueNow,
       contractSoon: contractSoon, contractDday: contractDday, daysToEnd: daysToEnd,
       insDday: insDday, insSoon: insSoon, insMissing: insMissing,
+      inspDue: inspDue, inspDday: inspDday, inspSoon: inspSoon, inspMissing: inspMissing,
       // v2
       contractEnd: contractEnd, endDday: endDday,
       anchor: anchor, firstPay: firstPay, settleDate: settleDate, paidAmt: paidAmt, paidDays: paidDays,
       coverageEnd: coverageEnd, nextPay: nextPay, nextPayDday: nextPayDday, overdueDays: overdueDays,
       daysSinceLast: daysSinceLast, carryOver: carryOver,
+      // v3.1
+      payType: payType, cycleDays: cycleDays, manualCover: manualCover, coveredEnd: coveredEnd,
+      normalUntil: normalUntil, payPhase: payPhase,
       unpaid: unpaid, unpaidShown: unpaidShown, status: status, statusKey: statusKey
     };
   }
@@ -178,6 +220,7 @@
       monthDays: Number(s.monthDays) || 30, depWeeks: Number(s.depositWeeks) || 2, leaseDays: Number(s.leaseDays) || 360,
       dueWarnDays: Number(s.dueWarnDays) || 30, rentalRenewWarnDays: Number(s.rentalRenewWarnDays) || 7,
       insuranceWarnDays: Number(s.insuranceWarnDays) || 7,
+      inspectionWarnDays: Number(s.inspectionWarnDays) || 30,
       settleRate: (s.settleRate !== undefined && s.settleRate !== null && s.settleRate !== '' && !isNaN(Number(s.settleRate))) ? Number(s.settleRate) : 10
     };
     var ledger = data.ledger || [];
@@ -244,19 +287,23 @@
     var sum = {
       total: rows.length,
       active: rows.filter(function (r) { return r.v.startDate && r.O && r.O >= today; }).length,
-      overdue: rows.filter(function (r) { return r.statusKey === 'danger' || r.statusKey === 'warn'; }).length,
+      overdue: rows.filter(function (r) { return r.statusKey === 'danger'; }).length,
+      managedCount: rows.filter(function (r) { return r.statusKey === 'danger'; }).length,
       weekPay: weekPay, monthPay: monthPay,
       unpaidTotal: rows.reduce(function (a, r) { return a + (r.unpaidShown || 0); }, 0),
       unpaidExcelTotal: rows.reduce(function (a, r) { return a + (r.I || 0); }, 0),
       unpaidCount: rows.filter(function (r) { return r.unpaidShown > 0; }).length,
       normalCount: rows.filter(function (r) { return r.statusKey === 'ok'; }).length,
-      noRateCount: rows.filter(function (r) { return r.unpaid === null || r.status === '입금 기록 없음'; }).length,
+      idleCount: rows.filter(function (r) { return r.statusKey === 'idle'; }).length,
+      noRateCount: rows.filter(function (r) { return r.statusKey === 'none'; }).length,
+      inspectionSoon: rows.filter(function (r) { return r.inspSoon; }).length,
+      inspectionMissing: rows.filter(function (r) { return r.inspMissing; }).length,
       endSoon: rows.filter(function (r) { return r.contractEnd && r.endDday !== null && r.endDday >= 0 && r.endDday <= cfg.dueWarnDays; }).length,
       missingStart: rows.filter(function (r) { return !r.v.startDate; }).length,
       todayDue: rows.filter(function (r) { return r.dueNow; }),
-      d3: rows.filter(function (r) { return r.overdueDays >= 3 && r.statusKey !== 'ok'; }),
-      d7: rows.filter(function (r) { return r.overdueDays >= 7 && r.statusKey !== 'ok'; }),
-      d14: rows.filter(function (r) { return r.overdueDays >= 14 && r.statusKey !== 'ok'; }),
+      d3: rows.filter(function (r) { return r.overdueDays >= 3 && r.statusKey === 'danger'; }),
+      d7: rows.filter(function (r) { return r.overdueDays >= 7 && r.statusKey === 'danger'; }),
+      d14: rows.filter(function (r) { return r.overdueDays >= 14 && r.statusKey === 'danger'; }),
       contractSoon: rows.filter(function (r) { return r.contractSoon; }),
       insuranceSoon: rows.filter(function (r) { return r.insSoon; }),
       insuranceMissing: rows.filter(function (r) { return r.insMissing; }),
