@@ -73,6 +73,29 @@
           
           <div class="map-ui" id="map-ui">
             <div class="map-top" id="map-top"></div>
+            
+            <div id="cam-big-alert" class="cam-big hidden" role="alert" aria-live="assertive" data-over="0">
+              <div class="cba-top">
+                <span class="cba-face" id="cba-face">후방</span>
+                <span class="cba-lbl">안전운행 주의구간</span>
+                <span class="cba-name" id="cba-name"></span>
+              </div>
+              <div class="cba-main">
+                <div class="cba-sign" id="cba-sign" aria-label="제한속도 표지판">
+                  <span class="cba-sign-num" id="cba-limit">50</span>
+                  <span class="cba-sign-unit">km/h</span>
+                </div>
+                <div class="cba-dist-wrap">
+                  <div class="cba-dist"><span id="cba-dist">0</span><small>m</small></div>
+                  <div class="cba-sub" id="cba-sub">남은 거리</div>
+                </div>
+                <div class="cba-speed">
+                  <div class="cba-speed-num" id="cba-speed">0</div>
+                  <div class="cba-speed-lbl">내 속도 km/h</div>
+                </div>
+              </div>
+              <div class="cba-over hidden" id="cba-over">과속 — 속도를 줄이세요!</div>
+            </div>
             <div id="call-verdict" class="call-verdict hidden" role="status" aria-live="polite"></div>
             <div id="mw-pop" class="mw-pop hidden" role="dialog" aria-label="시간대별 날씨·강수 예보">
               <div class="mw-pop-head"><b>시간대별 예보</b><button type="button" class="mw-pop-close" id="mw-pop-close" aria-label="닫기">✕</button></div>
@@ -481,63 +504,70 @@
   </div>
 
   
-  <div id="onboarding" class="hidden">
-    <div class="onb-card">
-      <div class="onb-mxm">MXM SYSTEMS · DEVELOPED BY</div>
-      <div class="onb-logo">
-        <img src="icons/icon-192.png" alt="맥시멈 라이더">
-        <div>
-          <div class="ol-name">맥시멈 라이더</div>
-          <div class="ol-sub">MXM Systems · 공식 라이더 앱</div>
+  <div id="onboarding" class="hidden" data-step="1">
+    <div class="ob-mod hidden" id="onb-mod-banner" role="alert"></div>
+    <section class="ob-step ob-step1" id="ob-step1" aria-label="맥시멈 라이더 시작">
+      <div class="ob-top">
+        <img class="ob-logo" src="icons/logo-rider-256.png" alt="맥시멈 라이더">
+        <div class="ob-wordmark">MAXIMUM RIDER</div>
+      </div>
+      <div class="ob-copy">
+        <h1 class="ob-title">달리는 라이더를 위한<br><em>하나의 앱</em></h1>
+        <p class="ob-sub">전국 라이더의 지도·무전·포인트. 전 기능 무료.</p>
+      </div>
+      <div class="ob-bottom">
+        <button id="btn-google-start" class="ob-google" type="button">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+            <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+            <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+            <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+          </svg>
+          <span id="btn-google-label">Google로 1초 시작하기</span>
+        </button>
+        <p class="ob-err hidden" id="onb-google-err" role="alert"></p>
+        <button class="ob-link hidden" id="ob-existing-login" type="button">기존 계정으로 로그인</button>
+        <p class="ob-fine">위치는 같은 모임방 라이더에게만 보여요.</p>
+      </div>
+    </section>
+
+    <section class="ob-step ob-step2 hidden" id="ob-step2" aria-label="라이더 정보 입력">
+      <div class="ob-top2">
+        <button class="ob-back" id="ob-back" type="button" aria-label="뒤로">←</button>
+        <div class="ob-copy ob-copy2">
+          <h1 class="ob-title">라이더 정보 <em>2가지만</em></h1>
+          <p class="ob-sub">지도·채팅에 보여질 이름이에요.</p>
         </div>
       </div>
-      <h1 class="onb-title">달리는 라이더를 위한<br><em>하나의 앱</em></h1>
-      <p class="onb-desc">친구 위치·채팅·화장실·수익 기록까지. <b>전 기능 100% 무료</b></p>
-      <div class="onb-feats">
-        <div class="onb-feat"><div class="of-t">실시간 친구 위치 · 도보·주행 상태</div></div>
-        <div class="onb-feat"><div class="of-t">AI 풍절음 제거 음성채팅 · 유튜브 같이 듣기</div></div>
-        <div class="onb-feat"><div class="of-t">운행 장부 · 영수증 경비함 · 정비 주기</div></div>
-        <div class="onb-feat"><div class="of-t">1:1 통화 · 내 주변 1km 화장실 · 안전운행 구간</div></div>
-      </div>
-      <div class="onb-photo" id="onb-photo-row">
-        <div class="onb-avatar" id="onb-avatar"><span id="onb-avatar-txt">?</span></div>
-        <div class="onb-photo-btns">
-          <label class="btn btn-ghost btn-sm" for="onb-photo-input">📷 프로필 사진 (선택)</label>
-          <input type="file" id="onb-photo-input" accept="image/*" hidden>
-          <button class="btn btn-ghost btn-sm hidden" type="button" id="onb-photo-clear">기본 아바타</button>
-          <div class="onb-photo-hint">지도·채팅·음성방에 표시돼요 (128×128 경량)</div>
+      <div class="ob-form">
+        <div class="ob-field">
+          <label for="onb-name">닉네임</label>
+          <div class="ob-in-row">
+            <input type="text" id="onb-name" maxlength="20" placeholder="예: 송파 배라이더" autocomplete="nickname">
+            <button type="button" class="ob-dice" id="onb-nick-random" aria-label="추천 닉네임">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9.2" cy="9.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="14.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="9.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="9.2" cy="14.8" r="1.1" fill="currentColor" stroke="none"/></svg>
+            </button>
+          </div>
         </div>
-      </div>
-      <div class="field">
-        <label for="onb-name">라이더 이름 (닉네임) <span class="req">*</span></label>
-        <div class="onb-name-row">
-          <input type="text" id="onb-name" maxlength="12" placeholder="예: 송파 배라이더" autocomplete="nickname">
-          <button type="button" class="btn btn-ghost onb-nick-btn" id="onb-nick-random" aria-label="1초 추천 닉네임">🎲 1초 추천</button>
+        <div class="ob-field">
+          <label for="onb-bike">타는 바이크 <i>선택</i></label>
+          <input type="text" id="onb-bike" maxlength="20" placeholder="예: PCX 125">
         </div>
-      </div>
-      <div class="field">
-        <label>타는 바이크 (선택)</label>
-        <div class="bike-picker" id="onb-bike-picker">
-          <div class="bp-row" id="onb-makers"></div>
-          <div class="bp-row bp-models hidden" id="onb-models"></div>
-          <input type="text" id="onb-bike" maxlength="20" placeholder="또는 직접 입력 (예: PCX 125)">
-          <div class="bp-hint hidden" id="onb-bike-hint"></div>
+        <div class="ob-share">
+          <div class="ob-field-label">모임방 위치 공유</div>
+          <div class="seg onb-share-seg" id="onb-share-seg" role="group" aria-label="위치 공유 설정">
+            <button type="button" class="on" data-share="1" aria-pressed="true">함께 타기</button>
+            <button type="button" data-share="0" aria-pressed="false">혼자 타기</button>
+          </div>
+          <div class="hint" id="onb-share-hint">비공개를 골라도 운행 장부·안전운행 안내·채팅·음악은 그대로 동작해요.</div>
         </div>
+        <div class="form-error hidden" id="onb-error" role="alert"></div>
       </div>
-      
-      <div class="field">
-        <label>📍 모임방 친구에게 내 위치 공유</label>
-        <div class="seg onb-share-seg" id="onb-share-seg" role="group" aria-label="위치 공유 설정">
-          <button type="button" class="on" data-share="1" aria-pressed="true">🤝 공유하며 함께 타기</button>
-          <button type="button" data-share="0" aria-pressed="false">🙈 비공개로 혼자 타기</button>
-        </div>
-        <div class="hint" id="onb-share-hint">비공개를 골라도 운행 장부·안전운행 안내·채팅·음악은 그대로 동작해요. 설정에서 언제든 바꿀 수 있어요.</div>
+      <div class="ob-bottom">
+        <button class="ob-start" id="btn-onb-start" type="button">시작하기</button>
+        <p class="ob-fine">Engineered by MXM Systems</p>
       </div>
-      <div class="form-error hidden" id="onb-error"></div>
-      <button class="btn btn-primary btn-lg btn-block" id="btn-onb-start" type="button">시작하기</button>
-      <p class="onb-fine">위치는 같은 그룹 라이더에게만 공유돼요.</p>
-      <p class="onb-credit">Engineered by MXM Systems · 배부장</p>
-    </div>
+    </section>
   </div>
 
   <div id="modal-root"></div>
