@@ -1,0 +1,43 @@
+{
+  "name": "맥시멈 라이더 — 라이더 슈퍼앱",
+  "short_name": "맥시멈 라이더",
+  "description": "맥시멈 모빌리티 공식 라이더 앱 v4.0 — GPS 반경 내 주변 화장실·건물 팁 실시간 재정렬, 1:1 실시간 양방향 음성 통화(WebRTC), 친구 위치(주행/도보/대기 상태·속도), 채팅·무전·음성방, 알림 읽기 자동 가계부, 영업일 06:00·입금 예정일, 친구 비교, 내기·미니게임, 밥 약속, 1초 SOS, 정비 주기, 증거 타임라인·사진 워터마크, 기상 알림·쉼터. 전 기능 무료. MAXIMUM MOBILITY 공식 블랙+골드 테마.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#0F1114",
+  "theme_color": "#0F1114",
+  "categories": [
+    "navigation",
+    "productivity",
+    "finance"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
