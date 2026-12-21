@@ -1,16 +1,26 @@
 {
   "name": "맥시멈모빌리티 리스·렌탈 통합관리",
   "short_name": "맥시멈관리",
-  "description": "차량·계약·보험·원장·과태료·수익을 실시간 공유 관리",
+  "description": "차량·계약·보험·원장·범칙금·수익을 한눈에 관리하는 리스·렌탈 통합관리",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0F1114",
-  "theme_color": "#0F1114",
+  "background_color": "#F6F7F9",
+  "theme_color": "#F6F7F9",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
