@@ -1,0 +1,356 @@
+{
+ "generatedAt": "2026-12-22",
+ "note": "전기스쿠터/전기이륜차 브랜드·모델 ↔ 호환 공유배터리 스테이션(BSS) 브랜드 매핑. 쿠루는 G.Station(KS 표준배터리)과 O.Station이 서로 호환되지 않음.",
+ "stationBrands": {
+  "kooroo": {
+   "operator": "LG에너지솔루션(KooRoo)",
+   "networks": {
+    "G.Station": {
+     "note": "KS 표준배터리형(대동모빌리티 등과 호환). O.Station과 비호환.",
+     "models": [
+      "이누리 EM06 KS",
+      "이누리 OK1 KS",
+      "대동모빌리티 GS100 KS",
+      "대동모빌리티 GS100 Lite KS"
+     ],
+     "source": "https://www.kooroo.co.kr/mobility + https://www.kooroo.co.kr/station (G.Station/O.Station 비호환 안내)"
+    },
+    "O.Station": {
+     "note": "쿠루 자체 배터리형. G.Station과 비호환.",
+     "models": [
+      "이누리 OK1 KooRoo Pro",
+      "대동모빌리티 GS100",
+      "대동모빌리티 GS100 Lite",
+      "블루샤크 R1K",
+      "와코 X10",
+      "와코 X10A",
+      "KR모터스 E-Lution",
+      "E3모빌리티 Duex 7"
+     ],
+     "source": "https://www.kooroo.co.kr/mobility"
+    }
+   }
+  },
+  "dstation": {
+   "operator": "디앤에이모터스(DNA Motors)",
+   "networks": {
+    "D-STATION": {
+     "models": [
+      "DNA모터스 eCITI(ED-1A/ED-1B)",
+      "DNA모터스 EM-1S",
+      "DNA모터스 EM-1D"
+     ],
+     "source": "디앤에이모터스 2025 보조금 라인업(EM-1S·EM-1D·eCITI(ED-1A/ED-1B) BSS형), 2023 서울모빌리티쇼 보도"
+    }
+   }
+  },
+  "aims": {
+   "operator": "에임스(AIMS) — 2018-07 설립, 2026-05-31 폐업 확인(THE VC)",
+   "networks": {
+    "나누(NANU) A스테이션(72V) / P스테이션(48V)": {
+     "models": [
+      "나누 레오(LEO)",
+      "KR모터스 이루션(E-Lution)",
+      "대동모빌리티 GS100",
+      "에임스 아이오(IO)"
+     ],
+     "note": "나누 A(72V)·P(48V)는 5개사 6기종 호환(2023 기사). 2025.5 운영현황 242행이 2026.5 운영현황에서 제외됨(폐업).",
+     "source": "이데일리 2023-11-08, 와우테일 2023-09-07, 더벨 2024-04-19, 서울경제 2023-01-20"
+    }
+   }
+  },
+  "other": {
+   "note": "개별 사업자 브랜드. 서로 호환되지 않는 독자 규격(일부 KS 표준 도입).",
+   "operators": {
+    "젠트로피": {
+     "network": "젠트로피 KS BSS",
+     "models": [
+      "젠트로피 Z(ZENTROPY Z)"
+     ],
+     "note": "2025년부터 KS 표준 배터리 적용(범용 호환 지향). 2026-11 차량·배터리·BSS 3개 부문 KS 확보.",
+     "source": "머니투데이 2025-06-17 / 2026-11-16"
+    },
+    "닷스테이션(바이크뱅크)": {
+     "network": "닷스테이션(Dotstation)",
+     "models": [
+      "닷스테이션 EV-C1",
+      "고고로 S2 ABS",
+      "고고로 2 Plus",
+      "고고로 2 Utility"
+     ],
+     "note": "고고로(Gogoro) PBGN 배터리 네트워크. 고고로 모델(S2·2 Plus·2 Utility)도 사용.",
+     "source": "한국이륜차신문 2024-05-22, 월간모터바이크 2024-08"
+    },
+    "바이크뱅크": {
+     "network": "바이크뱅크(고고로 B2B)",
+     "models": [
+      "고고로 2 시리즈(배달용 B2B)",
+      "닷스테이션 EV-C1"
+     ],
+     "source": "Gogoro 2023-05-24 보도자료"
+    },
+    "E3모빌리티": {
+     "network": "E3모빌리티 BSS",
+     "models": [
+      "E3모빌리티 Duex 7(DEUX7)",
+      "E3모빌리티 Deux 5",
+      "E3모빌리티 Deux 3"
+     ],
+     "note": "대구 시작(2022 브랜드사업). 현대케피코 모빌고 파워트레인 + LG에너지솔루션 배터리.",
+     "source": "e3mobilitygroup.com / 영남일보 2023-02-26"
+    },
+    "무빙": {
+     "network": "포도스테이션",
+     "models": [
+      "대동모빌리티 GS100"
+     ],
+     "source": "매일경제 2022-03-03, 대동 2023-04-17"
+    },
+    "에버온(무빙)": {
+     "network": "포도스테이션",
+     "models": [
+      "대동모빌리티 GS100"
+     ],
+     "source": "2026.5 운영현황"
+    },
+    "대동모빌리티": {
+     "network": "대동모빌리티 커넥트",
+     "models": [
+      "대동모빌리티 GS100",
+      "대동모빌리티 GS100 Lite"
+     ],
+     "note": "GS100/GS100 Lite. 2025년 9월부터 부산 시작 전국 BSS는 KooRoo KS 표준배터리형(G.Station)으로 확대. 진주·김해는 대동 커넥트 서비스.",
+     "source": "daedongmobility.co.kr/escooter/bss, gs100"
+    },
+    "㈜이지차저": {
+     "network": "이지차저 BSS",
+     "models": [
+      "DNA모터스 EM-1S"
+     ],
+     "note": "CU 편의점 BSS(2022) 호환 모델 EM-1S. 대동모빌리티·KT링커스와 MOU(2022).",
+     "source": "BGF 2022-02-27, 대동 2022-11-10"
+    },
+    "블루샤크코리아 주식회사": {
+     "network": "샤크스테이션",
+     "models": [
+      "블루샤크 R1",
+      "블루샤크 R1K",
+      "블루샤크 H1",
+      "블루샤크 SoloEra"
+     ],
+     "note": "R1/R1K/H1/SoloEra. R1K는 쿠루 O.Station 호환 모델로도 판매.",
+     "source": "bluesharkkorea.com, kooroo.co.kr/mobility"
+    },
+    "주식회사 백퍼센트": {
+     "network": "백퍼센트 BSS",
+     "models": [],
+     "note": "보조배터리 공유(충전돼지) 기업이 2024년 BSS 진출 → 2026.5 운영현황에서 제외.",
+     "source": "rndcircle 2024-06-07, 2025.5 운영현황"
+    },
+    "모터하이": {
+     "network": "모터하이 BSS",
+     "models": [],
+     "source": "motorhigh.org/bss"
+    }
+   }
+  }
+ },
+ "modelToStationBrands": [
+  {
+   "model": "이누리 EM06 KS",
+   "maker": "이누리(INURI)",
+   "stationBrand": "kooroo",
+   "network": "G.Station"
+  },
+  {
+   "model": "이누리 OK1 KS",
+   "maker": "이누리(INURI)",
+   "stationBrand": "kooroo",
+   "network": "G.Station"
+  },
+  {
+   "model": "이누리 OK1 KooRoo Pro",
+   "maker": "이누리(INURI)",
+   "stationBrand": "kooroo",
+   "network": "O.Station"
+  },
+  {
+   "model": "대동모빌리티 GS100 KS",
+   "maker": "대동모빌리티",
+   "stationBrand": "kooroo",
+   "network": "G.Station"
+  },
+  {
+   "model": "대동모빌리티 GS100 Lite KS",
+   "maker": "대동모빌리티",
+   "stationBrand": "kooroo",
+   "network": "G.Station"
+  },
+  {
+   "model": "대동모빌리티 GS100",
+   "maker": "대동모빌리티",
+   "stationBrand": [
+    "kooroo",
+    "aims",
+    "other"
+   ],
+   "network": [
+    "O.Station",
+    "나누",
+    "포도스테이션/대동 커넥트"
+   ]
+  },
+  {
+   "model": "대동모빌리티 GS100 Lite",
+   "maker": "대동모빌리티",
+   "stationBrand": [
+    "kooroo",
+    "aims",
+    "other"
+   ],
+   "network": [
+    "O.Station",
+    "나누",
+    "포도스테이션/대동 커넥트"
+   ]
+  },
+  {
+   "model": "블루샤크 R1K",
+   "maker": "블루샤크",
+   "stationBrand": [
+    "kooroo",
+    "other"
+   ],
+   "network": [
+    "O.Station",
+    "샤크스테이션"
+   ]
+  },
+  {
+   "model": "블루샤크 R1",
+   "maker": "블루샤크",
+   "stationBrand": "other",
+   "network": "샤크스테이션"
+  },
+  {
+   "model": "블루샤크 H1",
+   "maker": "블루샤크",
+   "stationBrand": "other",
+   "network": "샤크스테이션"
+  },
+  {
+   "model": "블루샤크 SoloEra",
+   "maker": "블루샤크",
+   "stationBrand": "other",
+   "network": "샤크스테이션"
+  },
+  {
+   "model": "와코 X10",
+   "maker": "와코(WACO)",
+   "stationBrand": "kooroo",
+   "network": "O.Station"
+  },
+  {
+   "model": "와코 X10A",
+   "maker": "와코(WACO)",
+   "stationBrand": "kooroo",
+   "network": "O.Station"
+  },
+  {
+   "model": "KR모터스 E-Lution(이루션)",
+   "maker": "KR모터스",
+   "stationBrand": [
+    "kooroo",
+    "aims"
+   ],
+   "network": [
+    "O.Station",
+    "나누"
+   ]
+  },
+  {
+   "model": "E3모빌리티 Duex 7(DEUX7)",
+   "maker": "E3모빌리티",
+   "stationBrand": [
+    "kooroo",
+    "other"
+   ],
+   "network": [
+    "O.Station",
+    "E3모빌리티 BSS"
+   ]
+  },
+  {
+   "model": "E3모빌리티 Deux 5",
+   "maker": "E3모빌리티",
+   "stationBrand": "other",
+   "network": "E3모빌리티 BSS"
+  },
+  {
+   "model": "E3모빌리티 Deux 3",
+   "maker": "E3모빌리티",
+   "stationBrand": "other",
+   "network": "E3모빌리티 BSS"
+  },
+  {
+   "model": "DNA모터스 EM-1S",
+   "maker": "디앤에이모터스",
+   "stationBrand": "dstation",
+   "network": "D-STATION"
+  },
+  {
+   "model": "DNA모터스 EM-1D",
+   "maker": "디앤에이모터스",
+   "stationBrand": "dstation",
+   "network": "D-STATION"
+  },
+  {
+   "model": "DNA모터스 eCITI(ED-1A/ED-1B)",
+   "maker": "디앤에이모터스",
+   "stationBrand": "dstation",
+   "network": "D-STATION"
+  },
+  {
+   "model": "나누 레오(LEO)",
+   "maker": "에임스",
+   "stationBrand": "aims",
+   "network": "나누"
+  },
+  {
+   "model": "에임스 아이오(IO)",
+   "maker": "에임스",
+   "stationBrand": "aims",
+   "network": "나누"
+  },
+  {
+   "model": "젠트로피 Z(ZENTROPY Z)",
+   "maker": "젠트로피",
+   "stationBrand": "other",
+   "network": "젠트로피 KS BSS"
+  },
+  {
+   "model": "닷스테이션 EV-C1",
+   "maker": "닷스테이션",
+   "stationBrand": "other",
+   "network": "닷스테이션"
+  },
+  {
+   "model": "고고로 S2 ABS",
+   "maker": "고고로(Gogoro)",
+   "stationBrand": "other",
+   "network": "닷스테이션"
+  },
+  {
+   "model": "고고로 2 Plus",
+   "maker": "고고로(Gogoro)",
+   "stationBrand": "other",
+   "network": "닷스테이션"
+  },
+  {
+   "model": "고고로 2 Utility",
+   "maker": "고고로(Gogoro)",
+   "stationBrand": "other",
+   "network": "닷스테이션"
+  }
+ ]
+}
