@@ -1,9 +1,10 @@
 /* 백엔드 어댑터 — ① 같은 주소의 Flask 서버(실시간 그룹 공유) ② 서버가 없으면 데모 모드(휴대폰 안에서 가상 라이더) */
 import { uid, haversineKm, bearingDeg } from "./util.js";
 import {
-  SAMPLE_CAMERAS, SIM_RIDERS, DEMO_ROOM, buildSampleRestrooms,
+  SAMPLE_CAMERAS, SIM_RIDERS, DEMO_ROOM,
   CATEGORY_LABEL, SOURCE_LABEL, RESIDENCE_BLOCKLIST,
 } from "./sample.js";
+import { getRestrooms, setRestrooms, sampleRestrooms } from "./restroom-store.js";
 import { scoreOf, emptyCounts, emptyStats } from "./geo.js";
 
 /* ───────── 화장실 등록 검증 (법적 안전장치: 상가·공용만, 출처 확인 필수) ───────── */
@@ -113,24 +114,20 @@ export class DemoBackend {
     this.room = { ...DEMO_ROOM };
     this.cameras = SAMPLE_CAMERAS;
     this.me = null;
+    this.demoSpeaking = {}; // v4.0.4: 데모 — 말하는 라이더 🔊 말풍선 테스트용 상태
+    this.messages = [];     // v4.0.4: 데모에서도 현장 팁·건물 팁·게임 카드가 채팅·목록에 표시되도록 메시지 배열 보장
     this._simRuntime = null;
     this._load();
   }
 
   _load() {
-    let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(DEMO_KEY) || "null"); } catch (e) { saved = null; }
-    if (saved && Array.isArray(saved.restrooms) && saved.restrooms.length) {
-      this.restrooms = saved.restrooms;
-    } else {
-      this.restrooms = buildSampleRestrooms();
-    }
+    // v4.0.4 보안: 데모도 평문 localStorage 대신 암호화 RestroomStore 를 사용한다
+    const stored = getRestrooms();
+    this.restrooms = stored && stored.length ? stored.slice() : sampleRestrooms();
   }
 
   _save() {
-    try {
-      localStorage.setItem(DEMO_KEY, JSON.stringify({ restrooms: this.restrooms, savedAt: Date.now() }));
-    } catch (e) { /* ignore */ }
+    try { setRestrooms(this.restrooms); } catch (e) { /* ignore */ }
   }
 
   _ensureSim() {
@@ -192,10 +189,12 @@ export class DemoBackend {
   _members(now = Date.now()) {
     const sims = this._ensureSim().map((s) => {
       const wc = { harshStart: s.counts.harshStart + 1, harshAccel: s.counts.harshAccel + 4, harshBrake: s.counts.harshBrake + 2, phoneUse: s.counts.phoneUse + 1 };
+      const sp = !!this.demoSpeaking[s.cfg.id];
       return {
         id: s.cfg.id, name: s.cfg.name, bike: s.cfg.bike, color: s.cfg.color, sim: true,
         lat: s.pos[0], lng: s.pos[1], speed: s.speed || 0, heading: s.heading || 0,
         tripActive: true, driving: true, updatedAt: now, motion: s.motion || { mode: "riding", stepsPerMin: 0 },
+        ...(sp ? { voice: { in: true, muted: false, speaking: true } } : {}),
         stats: {
           distanceKm: s.dist, maxSpeed: s.cfg.maxSpeed,
           score: scoreOf(s.counts), counts: { ...s.counts }, tripTimeSec: s.ticks,
@@ -206,8 +205,11 @@ export class DemoBackend {
     const me = this.me || {
       id: this.profile.id, name: this.profile.name, bike: this.profile.bike || "", color: "#E5B935", me: true,
       lat: null, lng: null, speed: 0, heading: 0, tripActive: false, updatedAt: 0, stats: emptyStats(),
+      photo: this.profile.photo || "",
     };
-    return [{ ...me, me: true }, ...sims];
+    const meOut = { ...me, me: true, photo: me.photo || this.profile.photo || "" };
+    if (this.demoSpeaking[this.profile.id]) meOut.voice = { in: true, muted: false, speaking: true };
+    return [meOut, ...sims];
   }
 
   async createRoom(name) {

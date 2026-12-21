@@ -23,19 +23,28 @@ export function naverMapLink(lat, lng, name) {
   return `https://map.naver.com/v5/search/${encodeURIComponent(name || "위치")}?c=${lng},${lat},16,0,0,0,dh`;
 }
 
+/* v4.0.4: 말하는 라이더 핀 머리 위 골드 🔊 스피커/음파 말풍선 */
+function talkBubbleHTML(speaking) {
+  if (!speaking) return "";
+  return `<div class="mk-talk" role="img" aria-label="말하는 중"><span class="mk-talk-ico">🔊</span><i class="mk-talk-w w1"></i><i class="mk-talk-w w2"></i></div>`;
+}
+
 function riderIcon(member, isMe) {
+  const photo = member.photo ? String(member.photo) : "";
+  const speaking = !!(member.voice && member.voice.speaking);
+  const photoCss = photo ? "background-image:url('" + esc(photo) + "');background-size:cover;background-position:center" : "";
   if (isMe) {
     const mo = motionOfMember({ ...member, me: true });
     return L().divIcon({
       className: "", iconSize: [150, 86], iconAnchor: [75, 62],
-      html: `<div class="mk-me-wrap"><div class="mk-me-pulse"></div><div class="mk mk-me">${esc(initialOf(member.name))}</div><div class="mk-me-tag">나 · ${mo.emoji} ${esc(mo.label)} ${mo.speed}km/h</div></div>`,
+      html: `<div class="mk-me-wrap ${speaking ? "talking" : ""}">${talkBubbleHTML(speaking)}<div class="mk-me-pulse"></div><div class="mk mk-me ${photo ? "mk-photo" : ""}" style="${photoCss}">${photo ? "" : esc(initialOf(member.name))}</div><div class="mk-me-tag">나 · ${mo.emoji} ${esc(mo.label)} ${mo.speed}km/h</div></div>`,
     });
   }
   const color = member.color || colorFor(member.name || member.id);
   const mo = motionOfMember(member);
   return L().divIcon({
     className: "", iconSize: [176, 94], iconAnchor: [88, 68],
-    html: `<div class="mk-friend-wrap"><div class="mk-status mk-st-${mo.cls}">${mo.emoji} ${esc(mo.label)} · ${mo.speed}km/h</div><div class="mk mk-friend" style="background:${esc(color)}">${esc(initialOf(member.name))}</div><div class="mk-name">${esc(member.name || "라이더")}</div></div>`,
+    html: `<div class="mk-friend-wrap ${speaking ? "talking" : ""}">${talkBubbleHTML(speaking)}<div class="mk-status mk-st-${mo.cls}">${mo.emoji} ${esc(mo.label)} · ${mo.speed}km/h</div><div class="mk mk-friend ${photo ? "mk-photo" : ""}" style="background:${photo ? "#0F1114" : esc(color)};${photoCss}">${photo ? "" : esc(initialOf(member.name))}</div><div class="mk-name">${esc(member.name || "라이더")}</div></div>`,
   });
 }
 
@@ -256,7 +265,7 @@ export function createMapView({ onRestroomClick, onPinClick, onGeofenceClick, on
       const isMe = !!m.me;
       pts.push({ id, lat, lng, me: isMe });
       const mo = motionOfMember(m);
-      const sig = JSON.stringify([Math.round(lat * 1e5), Math.round(lng * 1e5), !!m.tripActive, Math.round(m.speed || 0), mo.mode, m.name, isMe]);
+      const sig = JSON.stringify([Math.round(lat * 1e5), Math.round(lng * 1e5), !!m.tripActive, Math.round(m.speed || 0), mo.mode, m.name, isMe, !!(m.voice && m.voice.speaking), m.photo ? String(m.photo).slice(-28) : ""]);
       let rec = riderMarks.get(id);
       if (!rec) {
         const layer = isMe ? meLayer : riderLayer;

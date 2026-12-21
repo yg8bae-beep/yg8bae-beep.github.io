@@ -1,5 +1,5 @@
-/* 맥시멈 라이더 서비스워커 v9 — 앱 껍데기만 캐시(오프라인에서도 화면은 열림). 지도 타일·릴레이는 캐시하지 않음. */
-const CACHE = "maximum-rider-shell-v9";
+/* 맥시멈 라이더 서비스워커 v10 — 앱 껍데기만 캐시(오프라인에서도 화면은 열림). 지도 타일·릴레이는 캐시하지 않음. */
+const CACHE = "maximum-rider-shell-v10";
 const SHELL = [
   "./",
   "./index.html",
@@ -12,6 +12,13 @@ const SHELL = [
   "./js/backend.js",
   "./js/realtime.js",
   "./js/call.js",
+  "./js/voicefx.js",
+  "./js/voicefx-worklet.js",
+  "./js/music.js",
+  "./js/speaker.js",
+  "./js/qr.js",
+  "./js/restroom-store.js",
+  "./js/restroom-seed.js",
   "./js/map.js",
   "./js/lounge.js",
   "./js/bss-data.js",
@@ -19,13 +26,15 @@ const SHELL = [
   "./vendor/leaflet/leaflet.js",
   "./vendor/leaflet/leaflet.css",
   "./vendor/noble/secp256k1.js",
+  "./vendor/rnnoise/rnnoise.wasm",
   "./vendor/PretendardVariable.woff2",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/favicon-64.png",
   "./icons/apple-touch-icon.png",
-  "./icons/logo-hex-128.png"
+  "./icons/logo-hex-128.png",
+  "./icons/logo-rider-256.png"
 ];
 
 self.addEventListener("install", (event) => {

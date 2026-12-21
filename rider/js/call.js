@@ -4,21 +4,80 @@
  *  - 무전(PTT)·그룹 음성방과는 별개로, 전화처럼 벨이 울리고 받으면 바로 대화하는 통화.
  */
 import { uid } from "./util.js";
+/* v4.0.4: AI 노이즈 캔슬링(풍절음 억제) 마이크 스트림 */
+import { openMicStream, stopMicStream, setMicMuted } from "./voicefx.js";
+import { applyVoiceAudio, stopVoiceAudio, setSpeakerPref, getSpeakerState, initSpeaker } from "./speaker.js"; // v4.0.4: 스피커폰(AudioManager)
 
+const LS_TURN = "rider_turn_v1";
 const DEFAULT_ICE = [
   { urls: "stun:stun.l.google.com:19302" },
   { urls: "stun:stun1.l.google.com:19302" },
   { urls: "stun:stun.cloudflare.com:3478" },
+  /* v4.0.4: LTE/5G 모바일 데이터(통신사 대칭형 NAT)에서도 음성 통화가 되도록 무료 공용 TURN 중계 추가.
+   * 공용 OpenRelay(Metered) — 회원가입 없이 쓰는 오픈 릴레이. 사용량이 몰리면 설정에서 Metered 무료 티어 API 키나
+   * 개인 TURN(coturn) 주소를 넣으면 그 서버를 우선 사용한다. */
+  { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
 ];
 const RING_TIMEOUT_MS = 45000;
 const CALL_SIGNAL = "call";
+let meteredIce = null;
 
-function iceServers() {
-  try {
-    if (Array.isArray(window.__riderIceServers) && window.__riderIceServers.length) return window.__riderIceServers;
-  } catch (e) { /* ignore */ }
-  return DEFAULT_ICE;
+export function loadTurnSettings() {
+  try { return JSON.parse(localStorage.getItem(LS_TURN) || "null") || {}; } catch (e) { return {}; }
 }
+export function saveTurnSettings(cfg) {
+  try { localStorage.setItem(LS_TURN, JSON.stringify(cfg || {})); } catch (e) { /* ignore */ }
+  meteredIce = null;
+}
+/* Metered 무료 티어(월 20GB) — 앱 이름 + API 키를 넣으면 가까운 TURN 자격증명을 받아온다 */
+export async function prefetchMeteredTurn() {
+  const cfg = loadTurnSettings();
+  if (!cfg.meteredApp || !cfg.meteredKey) { meteredIce = null; return null; }
+  try {
+    const url = `https://${encodeURIComponent(cfg.meteredApp)}.metered.live/api/v1/turn/credentials?apiKey=${encodeURIComponent(cfg.meteredKey)}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const arr = await res.json();
+    if (Array.isArray(arr)) {
+      meteredIce = arr.filter((x) => x && x.urls);
+      return meteredIce;
+    }
+  } catch (e) { /* 실패 시 기본 무료 TURN 사용 */ }
+  return null;
+}
+export function resolvedIceServers() {
+  const out = [];
+  const seen = new Set();
+  const add = (s) => {
+    if (!s || !s.urls) return;
+    const k = JSON.stringify(s.urls) + "|" + (s.username || "");
+    if (seen.has(k)) return;
+    seen.add(k); out.push(s);
+  };
+  try { if (Array.isArray(window.__riderIceServers)) window.__riderIceServers.forEach(add); } catch (e) { /* ignore */ }
+  const cfg = loadTurnSettings();
+  if (cfg.customUrl) add({ urls: cfg.customUrl, username: cfg.customUser || undefined, credential: cfg.customCred || undefined });
+  if (Array.isArray(meteredIce)) meteredIce.forEach(add);
+  DEFAULT_ICE.forEach(add);
+  return out;
+}
+export function iceConfigSummary() {
+  const list = resolvedIceServers();
+  let stun = 0, turn = 0;
+  list.forEach((s) => {
+    const urls = Array.isArray(s.urls) ? s.urls : [s.urls];
+    urls.forEach((u) => {
+      const x = String(u || "");
+      if (x.startsWith("turn:") || x.startsWith("turns:")) turn += 1;
+      else if (x.startsWith("stun:")) stun += 1;
+    });
+  });
+  const cfg = loadTurnSettings();
+  return { stun, turn, total: list.length, metered: !!(meteredIce && meteredIce.length), custom: !!cfg.customUrl };
+}
+function iceServers() { return resolvedIceServers(); }
 
 export class CallManager {
   /**
@@ -63,6 +122,8 @@ export class CallManager {
       muted: false,
       speaker: false,
       ice: "new",
+      route: "",            // v4.0.4: p2p | relay (TURN 중계 경로)
+      iceServers: iceConfigSummary(),
       lastResult: null,     // ended | rejected | rejected-by-me | busy | timeout | failed | canceled | disconnected
       lastResultAt: 0,
       ringing: false,
@@ -112,7 +173,11 @@ export class CallManager {
     });
     this._startTone("ringback");
     try {
-      this.localStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      // v4.0.4: AI 노이즈 캔슬링(바이크 풍절음 억제) 체인을 거친 마이크 스트림
+      const fx = await openMicStream();
+      try { applyVoiceAudio(); } catch (e) { /* v4.0.4: 스피커폰 라우팅 */ }
+      this.localFx = fx;
+      this.localStream = fx.stream;
     } catch (e) {
       this._cleanup();
       this._set({ phase: "idle", cid: null, direction: null, peerId: null, peerName: null, ringing: false, lastResult: "mic-denied", lastResultAt: Date.now() });
@@ -190,7 +255,10 @@ export class CallManager {
     clearTimeout(this._ringTimer);
     this._set({ phase: "connecting", ringing: false, since: Date.now() });
     try {
-      this.localStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      const fx = await openMicStream();
+      try { applyVoiceAudio(); } catch (e) { /* v4.0.4: 스피커폰 라우팅 */ }
+      this.localFx = fx;
+      this.localStream = fx.stream;
     } catch (e) {
       this._send("reject", { reason: "mic" });
       this._finish("mic-denied", false);
@@ -312,7 +380,7 @@ export class CallManager {
   toggleMute() {
     if (this.st.phase === "idle") return false;
     const next = !this.st.muted;
-    if (this.localStream) this.localStream.getAudioTracks().forEach((t) => { t.enabled = !next; });
+    if (this.localStream) setMicMuted(this.localStream, next);
     this._set({ muted: next });
     this.notify(next ? "🔇 음소거 — 상대방에게 내 목소리가 들리지 않아요" : "🎙 마이크를 켰어요");
     return next;
@@ -322,8 +390,14 @@ export class CallManager {
     if (this.st.phase === "idle") return false;
     const next = !this.st.speaker;
     this._set({ speaker: next });
+    // v4.0.4: 네이티브 AudioManager 스피커폰 ON/OFF (블루투스 연결 시 자동 우선)
+    try {
+      const st = getSpeakerState();
+      if (st.bluetooth) { setSpeakerPref("speaker"); this.notify("🔊 스피커폰으로 전환했어요 (블루투스 연결됨)"); }
+      else { setSpeakerPref(next ? "speaker" : "earpiece"); this.notify(next ? "🔊 스피커 모드 — 소리를 크게 들려요" : "🔈 수화기 모드로 돌아왔어요"); }
+      applyVoiceAudio();
+    } catch (e) { /* ignore */ }
     this._applySpeaker();
-    this.notify(next ? "🔊 스피커 모드 — 소리를 크게 들려요" : "🔈 기본 소리로 돌아왔어요");
     return next;
   }
 
@@ -332,7 +406,12 @@ export class CallManager {
     const pc = new RTCPeerConnection({ iceServers: iceServers(), iceCandidatePoolSize: 2 });
     this.pc = pc;
     pc.onicecandidate = (e) => {
-      if (e.candidate) this._send("ice", { candidate: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate });
+      if (e.candidate) {
+        const c = e.candidate;
+        const t = c.type || (/ typ (\w+)/.exec(c.candidate || "") || [])[1] || "";
+        if (t) { this._candTypes = this._candTypes || new Set(); this._candTypes.add(t); }
+        this._send("ice", { candidate: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate });
+      }
     };
     pc.ontrack = (e) => {
       const stream = (e.streams && e.streams[0]) || new MediaStream([e.track]);
@@ -348,10 +427,11 @@ export class CallManager {
           this._set({ phase: "active", connectedAt: Date.now(), ringing: false, ice: cs });
           this.buzz([60, 40, 60]);
           this.notify(`📞 ${this.st.peerName}님과 통화가 연결됐어요`, "ok");
+          this._detectRoute(pc);
         }
       } else if (cs === "failed") {
         this._finish("failed", true);
-        this.notify("📵 통화 연결이 끊겼어요 (네트워크 문제)", "err");
+        this.notify("📵 통화 연결이 끊겼어요 — 모바일 데이터(LTE/5G)라면 Wi-Fi로 바꾸거나 설정의 TURN 중계를 확인해 주세요", "err");
       } else if (cs === "disconnected") {
         // 잠시 끊김은 재연결 대기, 5초 뒤에도 disconnected 면 종료
         setTimeout(() => { if (this.pc === pc && pc.connectionState === "disconnected") { this._finish("disconnected", true); this.notify("📵 통화가 끊겼어요"); } }, 5000);
@@ -364,6 +444,29 @@ export class CallManager {
   _attachRemote(stream) {
     this.remoteStream = stream;
     this._applySpeaker();
+  }
+
+  /* v4.0.4: 실제 선택된 ICE 후보 쌍으로 연결 경로(P2P 직접 ↔ TURN 중계)를 판별 */
+  async _detectRoute(pc) {
+    try {
+      if (!pc || typeof pc.getStats !== "function") return;
+      const stats = await pc.getStats();
+      let pairId = null;
+      const locals = {};
+      stats.forEach((r) => {
+        if (r.type === "transport" && r.selectedCandidatePairId) pairId = r.selectedCandidatePairId;
+        if (r.type === "local-candidate") locals[r.id] = r;
+      });
+      let route = "";
+      stats.forEach((r) => {
+        if (r.type === "candidate-pair" && (r.selected || r.id === pairId || r.nominated)) {
+          const l = locals[r.localCandidateId];
+          if (l && l.candidateType) route = l.candidateType === "relay" ? "relay" : "p2p";
+        }
+      });
+      if (!route && this._candTypes) route = this._candTypes.has("relay") ? "relay" : "p2p";
+      if (route && this.pc === pc) this._set({ route });
+    } catch (e) { /* ignore */ }
   }
 
   _applySpeaker() {
@@ -398,10 +501,10 @@ export class CallManager {
   }
 
   _stopLocal() {
-    if (this.localStream) {
-      try { this.localStream.getTracks().forEach((t) => t.stop()); } catch (e) { /* ignore */ }
-    }
+    if (this.localStream) stopMicStream(this.localStream);
     this.localStream = null;
+    this.localFx = null;
+    try { stopVoiceAudio(); } catch (e) { /* ignore */ }
   }
 
   _cleanup() {
@@ -431,7 +534,7 @@ export class CallManager {
     this.pendingOffers.clear();
     this._set({
       phase: "idle", cid: null, direction: null, peerId: null, peerName: null, since: 0, connectedAt: 0,
-      muted: false, speaker: false, ice: "new", ringing: false, lastResult: result, lastResultAt: Date.now(), elapsedSec: 0,
+      muted: false, speaker: false, ice: "new", route: "", iceServers: iceConfigSummary(), ringing: false, lastResult: result, lastResultAt: Date.now(), elapsedSec: 0,
     });
     return cid;
   }

@@ -5,7 +5,12 @@
  *  - 화장실 정보도 같은 방 라이더끼리 동기화
  */
 import { uid, haversineKm, colorFor } from "./util.js";
-import { SAMPLE_CAMERAS, buildSampleRestrooms, CATEGORY_LABEL, SOURCE_LABEL, RESIDENCE_BLOCKLIST } from "./sample.js";
+import { SAMPLE_CAMERAS, CATEGORY_LABEL, SOURCE_LABEL, RESIDENCE_BLOCKLIST } from "./sample.js";
+/* v4.0.4 보안: 화장실 정보는 암호화 데이터 레이어(RestroomStore)로만 읽고 쓴다 (평문 시드·평문 localStorage 금지) */
+import { getRestrooms, setRestrooms, sampleRestrooms } from "./restroom-store.js";
+/* v4.0.4: AI 노이즈 캔슬링(풍절음 억제) + 음성 활성 감지 */
+import { openMicStream, stopMicStream, setMicMuted, onVoiceActivity } from "./voicefx.js";
+import { applyVoiceAudio, stopVoiceAudio } from "./speaker.js"; // v4.0.4: 스피커폰(AudioManager) — 다자간 음성통화 스피커 모드
 
 const RELAYS = [
   "wss://nos.lol",
@@ -61,8 +66,22 @@ export function isValidRoomCode(code) {
   return /^[A-Z2-9]{4,8}$/.test(String(code || "").toUpperCase());
 }
 
-/* ───────── 암호화(방 코드 기반 AES-GCM) ───────── */
+/* ───────── 암호화(방 코드 기반 AES-GCM + mxm_sec_v1 앱 시그니처 헤더) ─────────
+ *  v4.0.4 보안 지시: 공용 Nostr 릴레이에 화장실 위치·비번·라이더 팁을 평문 JSON 으로 절대 올리지 않는다.
+ *  · 모든 메시지는 방 코드로 파생한 AES-256-GCM 키로 암호화하고, 봉투 형식은 `mxm_sec_v1:<앱 시그니처>:<iv>:<ct>`.
+ *  · AES-GCM 추가 인증 데이터(AAD)에 앱 고유 시그니처 헤더("mxm_sec_v1|<sig>|maximum-rider")를 결속해
+ *    다른 앱·제3자가 릴레이를 들여다봐도 복호화·위조가 불가능하다. (구버전 m2.* 봉투는 읽기 호환만 유지) */
+const SEC_PREFIX = "mxm_sec_v1";
 const keyCache = new Map();
+const secSigCache = new Map();
+async function secSigOf(code) {
+  const c = String(code || "").toUpperCase();
+  if (secSigCache.has(c)) return secSigCache.get(c);
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`MXM-RIDER-SEC-V1|maximum-rider|${c}`));
+  const sig = bytesToHex(new Uint8Array(buf)).slice(0, 16);
+  secSigCache.set(c, sig);
+  return sig;
+}
 async function roomKey(code) {
   const c = String(code).toUpperCase();
   if (keyCache.has(c)) return keyCache.get(c);
@@ -75,17 +94,33 @@ async function roomKey(code) {
   keyCache.set(c, key);
   return key;
 }
-async function encryptJSON(key, obj) {
+async function encryptJSON(key, obj, code) {
   const enc = new TextEncoder();
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(JSON.stringify(obj)));
-  return `m2.${b64FromBytes(iv)}.${b64FromBytes(new Uint8Array(ct))}`;
+  const sig = await secSigOf(code);
+  const aad = enc.encode(`${SEC_PREFIX}|${sig}|maximum-rider`);
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: aad }, key, enc.encode(JSON.stringify(obj)));
+  return `${SEC_PREFIX}:${sig}:${b64FromBytes(iv)}:${b64FromBytes(new Uint8Array(ct))}`;
 }
-async function decryptJSON(key, text) {
-  if (typeof text !== "string" || !text.startsWith("m2.")) return null;
-  const parts = text.split(".");
-  if (parts.length !== 3) return null;
+async function decryptJSON(key, text, code) {
+  if (typeof text !== "string") return null;
   try {
+    if (text.startsWith(SEC_PREFIX + ":")) {
+      const parts = text.split(":");
+      if (parts.length !== 4) return null;
+      const sig = parts[1];
+      const expect = await secSigOf(code);
+      if (sig !== expect) return null; // 앱 시그니처 불일치 → 위조/타 앱 메시지 차단
+      const iv = bytesFromB64(parts[2]);
+      const ct = bytesFromB64(parts[3]);
+      const aad = new TextEncoder().encode(`${SEC_PREFIX}|${sig}|maximum-rider`);
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData: aad }, key, ct);
+      return JSON.parse(new TextDecoder().decode(pt));
+    }
+    // 구버전(m2.*) — 읽기 호환만 유지
+    if (!text.startsWith("m2.")) return null;
+    const parts = text.split(".");
+    if (parts.length !== 3) return null;
     const iv = bytesFromB64(parts[1]);
     const ct = bytesFromB64(parts[2]);
     const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
@@ -217,7 +252,7 @@ class RelayPool {
   async publishJson(obj) {
     if (!this.tag) return;
     const key = await roomKey(this.currentCode);
-    const content = await encryptJSON(key, obj);
+    const content = await encryptJSON(key, obj, this.currentCode); // mxm_sec_v1 암호문 봉투
     const ev = await this._sign(content);
     const raw = JSON.stringify(["EVENT", ev]);
     for (const rec of this.sockets.values()) {
@@ -295,6 +330,14 @@ export class RealtimeBackend {
     this.pendingVoice = new Map();
     this.audioCtx = null;
     this.playQueue = new Map();    // from -> nextTime
+    /* v4.0.4: 말하는 라이더 🔊 말풍선 — 음성 활성(Nostr sp 시그널) 수신 시각 맵 */
+    this.speakingUntil = new Map(); // from -> until ts
+    this.selfSpeaking = false;
+    this._speakTimer = null;
+    this._activityOff = null;
+    this._spTimer = null;
+    this._lastSpSent = 0;
+    this.music = null;              // v4.0.4 라이더 뮤직 스테이션 — 마지막 유튜브 같이 듣기 상태
     this._liveRec = null;
     this._liveTimer = null;
     this._liveStopped = false;
@@ -319,13 +362,12 @@ export class RealtimeBackend {
 
   /* ── 화장실 로컬 저장 ── */
   _loadRestrooms() {
-    let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(LS_REST) || "null"); } catch (e) { saved = null; }
-    if (saved && Array.isArray(saved.restrooms) && saved.restrooms.length) this.restrooms = saved.restrooms;
-    else this.restrooms = buildSampleRestrooms().map((r) => ({ ...r, updatedAt: r.verifiedAt || r.createdAt || Date.now() }));
+    // v4.0.4: 평문 localStorage(rider_restrooms_v2) 폐지 — RestroomStore(AES-GCM 암호문)에서만 읽는다
+    const stored = getRestrooms();
+    this.restrooms = (stored && stored.length ? stored : sampleRestrooms()).map((r) => ({ ...r, updatedAt: r.updatedAt || r.verifiedAt || r.createdAt || Date.now() }));
   }
   _saveRestrooms() {
-    try { localStorage.setItem(LS_REST, JSON.stringify({ restrooms: this.restrooms })); } catch (e) { /* ignore */ }
+    try { setRestrooms(this.restrooms); } catch (e) { /* ignore */ }
   }
 
   /* ── 방 목록 저장 ── */
@@ -409,10 +451,10 @@ export class RealtimeBackend {
     clearInterval(this.presenceTimer);
     this.presenceTimer = null;
     this._stopLiveRec();
-    if (this.voice.stream) {
-      try { this.voice.stream.getTracks().forEach((t) => t.stop()); } catch (e) { /* ignore */ }
-    }
-    this.voice = { in: false, muted: false, seq: 0, stream: null, mutedAt: 0 };
+    this._unbindVoiceActivity();
+    if (this.voice.stream) stopMicStream(this.voice.stream);
+    this.voice = { in: false, muted: false, seq: 0, stream: null, fx: null, mutedAt: 0 };
+    this.music = null;
     if (!silent) {
       this.pool.unsubscribe();
       this.room = null;
@@ -456,6 +498,10 @@ export class RealtimeBackend {
       voice: { in: !!this.voice.in, muted: !!this.voice.muted },
       ...extra,
     };
+    // v4.0.4: 프로필 사진 — 강제 전송(입장·새 친구 합류) 또는 사진이 바뀐 순간에만 실어 보낸다(3초 하트비트 트래픽 절약)
+    const photoSig = p.photo ? `${String(p.photoRev || p.photo.length)}` : "";
+    if (p.photo && (force || photoSig !== this._lastPhotoSig)) { msg.photo = p.photo; this._lastPhotoSig = photoSig; }
+    if (!p.photo) this._lastPhotoSig = "";
     this._upsertMember(msg, true);
     await this.pool.publishJson(msg);
   }
@@ -472,7 +518,9 @@ export class RealtimeBackend {
       if (p.room.name) { this.room.name = p.room.name; this.room.type = p.room.type || "group"; this.roomMetaSet = true; RealtimeBackend.saveRoomMeta(this.room); this._emit("room", { room: { ...this.room } }); }
     }
     const isNew = !prev;
-    this.members.set(p.from, { ...p, me: isMe || p.from === this.profile.id });
+    // v4.0.4: 프로필 사진은 메시지에 실려오지 않은 하트비트에서도 이전 값을 유지
+    const photo = p.photo || (prev && prev.photo) || "";
+    this.members.set(p.from, { ...p, photo, me: isMe || p.from === this.profile.id });
     this._emit("state", this.snapshot());
     if (!isMe && isNew) {
       // 새로 들어온 라이더에게: 내 상태 즉시 보내고, 최근 대화·화장실 기록 전달
@@ -489,15 +537,17 @@ export class RealtimeBackend {
       return { t: "pin", id: m.id, from: m.from, name: m.name, at: m.at, label: m.label, lat: m.lat, lng: m.lng, kind: m.pinKind, note: m.note || "" };
     });
     const rests = this.restrooms.filter((r) => !r.sample || r.status !== "hidden").map((r) => this._cleanRest(r));
-    if (items.length || rests.length) {
-      await this.pool.publishJson({ t: "h", to, items, rests });
+    const payload = { t: "h", to, items, rests };
+    if (this.music) payload.music = this.music; // v4.0.4: 늦게 들어온 라이더도 지금 같이 듣는 곡에 바로 합류
+    if (items.length || rests.length || this.music) {
+      await this.pool.publishJson(payload);
     }
   }
 
   /* ── 릴레이 수신 처리 ── */
   async _onRelayEvent(ev) {
     if (!this.key || !this.room) return;
-    let p = await decryptJSON(this.key, ev.content);
+    let p = await decryptJSON(this.key, ev.content, this.room.code);
     if (!p || typeof p !== "object") return;
     if (p.from === this.profile.id && p.t !== "h") return; // 내가 보낸 에코 무시
     switch (p.t) {
@@ -510,6 +560,8 @@ export class RealtimeBackend {
       case "r": this._onRestroomSync(p); break;
       case "vs": this._onVoiceState(p); break;
       case "vl": this._onVoiceLive(p); break;
+      case "sp": this._onSpeakSignal(p); break; // v4.0.4: 말하는 라이더 🔊 말풍선 시그널
+      case "yt": this.music = p; this._emit("music", p); break; // v4.0.4: 라이더 뮤직 스테이션(유튜브 같이 듣기) 동기화
       case "tip": case "tipv": case "sos": case "game": case "meal":
         this._emit("v3", p); break;
       case "call": this._emit("call", p); break; // v3.1: 1:1 음성 통화 시그널링(invite/offer/answer/ice/accept/reject/end)
@@ -526,6 +578,7 @@ export class RealtimeBackend {
   async sendRaw(obj) {
     if (!this.room) return null;
     const p = { from: this.profile.id, name: this.profile.name, at: Date.now(), ...obj };
+    if (p.t === "yt") this.music = p;
     await this.pool.publishJson(p);
     return p;
   }
@@ -540,17 +593,72 @@ export class RealtimeBackend {
         lat: p.driving && p.sharing !== false ? (p.lat ?? null) : null, lng: p.driving && p.sharing !== false ? (p.lng ?? null) : null,
         speed: p.driving ? Math.round(p.speed || 0) : 0, heading: p.heading || 0, tripActive: !!p.tripActive,
         sharing: !!p.driving, driving: !!p.driving, stats: p.stats || null, motion: p.motion || null, at: Date.now(), me: true,
-        voice: { in: !!this.voice.in, muted: !!this.voice.muted }, color: "#E5B935",
+        voice: { in: !!this.voice.in, muted: !!this.voice.muted, speaking: this.isSpeaking(this.profile.id) }, color: "#E5B935",
       });
     }
-    return list.map((m) => ({
-      ...m,
-      id: m.from || m.id,
-      me: m.from === this.profile.id,
-      color: m.from === this.profile.id ? "#E5B935" : colorFor(m.name || m.from),
-      updatedAt: m.at || 0,
-      online: isOnlineAt(m, Date.now()),
-    }));
+    return list.map((m) => {
+      const id = m.from || m.id;
+      const out = {
+        ...m,
+        id,
+        me: m.from === this.profile.id,
+        color: m.from === this.profile.id ? "#E5B935" : colorFor(m.name || m.from),
+        updatedAt: m.at || 0,
+        online: isOnlineAt(m, Date.now()),
+      };
+      // v4.0.4: 음성방 참여 중이고 말하는 중이면 voice.speaking=true → 지도 핀 머리 위 골드 🔊 말풍선
+      if (out.voice) out.voice = { ...out.voice, speaking: out.voice.in && !out.voice.muted && this.isSpeaking(id) };
+      return out;
+    });
+  }
+  isSpeaking(id) { return (this.speakingUntil.get(id) || 0) > Date.now(); }
+  _onSelfSpeaking(speaking, vad = 0) {
+    if (!this.room) return;
+    const now = Date.now();
+    this.selfSpeaking = !!speaking;
+    if (speaking) this.speakingUntil.set(this.profile.id, now + 1500);
+    else this.speakingUntil.delete(this.profile.id);
+    const changed = speaking !== this._lastSelfSp;
+    this._lastSelfSp = speaking;
+    if (changed || (speaking && now - this._lastSpSent > 450)) {
+      this._lastSpSent = now;
+      this.pool.publishJson({ t: "sp", from: this.profile.id, name: this.profile.name, speaking: !!speaking, vad: Math.round((vad || 0) * 100) / 100, at: now }).catch(() => {});
+      this._emit("state", this.snapshot());
+    }
+    this._scheduleSpeakExpiry();
+  }
+  _onSpeakSignal(p) {
+    if (!p || p.from === this.profile.id) return;
+    if (p.speaking) this.speakingUntil.set(p.from, Date.now() + 1800);
+    else this.speakingUntil.delete(p.from);
+    this._emit("state", this.snapshot());
+    this._scheduleSpeakExpiry();
+  }
+  _scheduleSpeakExpiry() {
+    clearTimeout(this._speakTimer); this._speakTimer = null;
+    const now = Date.now();
+    let next = 0;
+    for (const [, until] of this.speakingUntil) if (until > now && (!next || until < next)) next = until;
+    if (!next) return;
+    this._speakTimer = setTimeout(() => {
+      const t = Date.now(); let changed = false;
+      for (const [id, until] of Array.from(this.speakingUntil.entries())) { if (until <= t) { this.speakingUntil.delete(id); changed = true; } }
+      if (changed) this._emit("state", this.snapshot());
+      this._scheduleSpeakExpiry();
+    }, Math.max(150, next - now + 80));
+  }
+  _bindVoiceActivity() {
+    if (this._activityOff) return;
+    this._activityOff = onVoiceActivity((a) => {
+      if (!this.voice.in || !this.room) return;
+      this._onSelfSpeaking(!!a.speaking && !this.voice.muted, a.vad || 0);
+    });
+  }
+  _unbindVoiceActivity() {
+    if (this._activityOff) { try { this._activityOff(); } catch (e) { /* ignore */ } this._activityOff = null; }
+    clearTimeout(this._speakTimer); this._speakTimer = null;
+    this.speakingUntil.clear();
+    this.selfSpeaking = false; this._lastSelfSp = null; this._lastSpSent = 0;
   }
 
   snapshot() {
@@ -643,6 +751,13 @@ export class RealtimeBackend {
 
   _onVoiceMeta(p, mine = false, localBlob = null) {
     if (!this.room) return;
+    if (!mine && p.from && p.from !== this.profile.id) {
+      // v4.0.4: 무전 음성이 도착하면 보낸 라이더 핀 위 🔊 말풍선을 잠깐(음성 길이만큼) 띄운다
+      const durMs = Math.min(12000, Math.max(2000, (Number(p.dur) || 3) * 1000));
+      this.speakingUntil.set(p.from, Date.now() + durMs);
+      this._emit("state", this.snapshot());
+      this._scheduleSpeakExpiry();
+    }
     if (this.messages.some((m) => m.id === p.id && m.kind === "voice")) return;
     const rec = { meta: p, parts: new Array(p.n || 0), got: 0 };
     this.voiceMsgs.set(p.id, rec);
@@ -698,18 +813,24 @@ export class RealtimeBackend {
   async startVoiceRoom() {
     if (this.voice.in) return;
     if (!RealtimeBackend.voiceSupported()) throw new Error("이 브라우저는 음성 채팅을 지원하지 않아요.");
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    // v4.0.4: AI 노이즈 캔슬링(200Hz~3.5kHz 풍절음 필터 + RNNoise) 마이크 스트림
+    const fx = await openMicStream();
+    const stream = fx.stream;
+    this.voice.fx = fx;
     this.voice.stream = stream;
     this.voice.in = true;
     this.voice.muted = false;
     this.voice.seq = 0;
     this.voice.mime = this._pickMime() || "audio/webm";
+    this._bindVoiceActivity();
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!this.audioCtx) this.audioCtx = new AC();
       if (this.audioCtx.state === "suspended") await this.audioCtx.resume();
     } catch (e) { /* ignore */ }
     this._emit("voice", { in: true, muted: false });
+    // v4.0.4: 다자간 음성통화 시작 → 스피커폰/블루투스 오디오 라우팅 적용 (MODE_IN_COMMUNICATION)
+    try { applyVoiceAudio(); } catch (e) { /* ignore */ }
     await this._broadcastVoiceState();
     this._sendPresence(true);
     this._liveStopped = false;
@@ -719,7 +840,8 @@ export class RealtimeBackend {
   setVoiceMute(muted) {
     if (!this.voice.in) return;
     this.voice.muted = !!muted;
-    if (this.voice.stream) this.voice.stream.getAudioTracks().forEach((t) => { t.enabled = !muted; });
+    if (this.voice.stream) setMicMuted(this.voice.stream, this.voice.muted);
+    if (this.voice.muted) this._onSelfSpeaking(false, 0);
     this._emit("voice", { in: true, muted: this.voice.muted });
     this._broadcastVoiceState();
     if (!muted) { this._liveStopped = false; this._liveLoop(); }
@@ -730,13 +852,15 @@ export class RealtimeBackend {
     this.voice.in = false;
     this.voice.muted = false;
     this._stopLiveRec();
-    if (this.voice.stream) {
-      try { this.voice.stream.getTracks().forEach((t) => t.stop()); } catch (e) { /* ignore */ }
-    }
+    this._unbindVoiceActivity();
+    if (this.voice.stream) stopMicStream(this.voice.stream);
     this.voice.stream = null;
+    this.voice.fx = null;
+    try { stopVoiceAudio(); } catch (e) { /* ignore */ }
     this._emit("voice", { in: false, muted: false });
     this._broadcastVoiceState();
     this._sendPresence(true);
+    this._emit("state", this.snapshot());
   }
 
   async _broadcastVoiceState() {
@@ -748,7 +872,9 @@ export class RealtimeBackend {
     const m = this.members.get(p.from);
     if (m) {
       m.voice = { in: !!p.in, muted: !!p.muted };
+      if (!p.in) this.speakingUntil.delete(p.from);
       this._emit("state", this.snapshot());
+      this._scheduleSpeakExpiry();
     }
   }
 
@@ -868,6 +994,7 @@ export class RealtimeBackend {
   }
 
   _onHistory(p) {
+    if (p.music && p.music.vid) { this.music = p.music; this._emit("music", p.music); }
     if (Array.isArray(p.items)) {
       for (const it of p.items) {
         if (it.t === "c") this._onChat(it);

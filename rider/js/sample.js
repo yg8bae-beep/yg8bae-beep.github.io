@@ -50,82 +50,8 @@ export const SAMPLE_CAMERAS = [
   { id: "cam8", name: "송파대로 잠실 방향", lat: 37.509, lng: 127.106, type: "rear", limit: 60 },
 ];
 
-export function buildSampleRestrooms() {
-  const now = Date.now();
-  const h = 3600 * 1000;
-  return [
-    {
-      id: "rest_s1", name: "가락시장역 3번 출구 상가 2층", building: "가락시장역 3번 출구 상가", floor: "2층 계단 옆",
-      category: "store", sourceType: "receipt", sourcePlace: "가락시장역 약국", sourceNote: "영수증 하단 화장실 안내",
-      lat: 37.4929, lng: 127.1186, password: "1234*", accessNote: "영수증 보여주고 이용",
-      authorId: "sim_kim", authorName: "김송파", status: "verified",
-      verifiedById: "sim_park", verifiedByName: "박강남", verifiedAt: now - 20 * h,
-      createdAt: now - 26 * h, sample: true,
-      events: [
-        { type: "create", by: "sim_kim", name: "김송파", at: now - 26 * h },
-        { type: "verify", by: "sim_park", name: "박강남", at: now - 20 * h },
-      ],
-    },
-    {
-      id: "rest_s2", name: "오금역 롯데리아 건물 2층", building: "오금역 롯데리아 건물", floor: "2층 복도 끝",
-      category: "store", sourceType: "sign", sourcePlace: "오금역 롯데리아", sourceNote: "계단 앞 안내문",
-      lat: 37.5025, lng: 127.1283, password: "4829*", accessNote: "키패드 왼쪽에 붙은 번호",
-      authorId: "sim_kim", authorName: "김송파", status: "pending",
-      createdAt: now - 3 * h, sample: true,
-      events: [{ type: "create", by: "sim_kim", name: "김송파", at: now - 3 * h }],
-    },
-    {
-      id: "rest_s3", name: "문정법조단지 파리바게뜨 옆 상가", building: "문정법조단지 상가", floor: "1층 안쪽",
-      category: "store", sourceType: "staff", sourcePlace: "문정 파리바게뜨", sourceNote: "직원이 번호 알려줌",
-      lat: 37.4861, lng: 127.1227, password: "3571*", accessNote: "음료 한 잔 구매 후 이용",
-      authorId: "sim_park", authorName: "박강남", status: "verified",
-      verifiedById: "sim_kim", verifiedByName: "김송파", verifiedAt: now - 8 * h,
-      createdAt: now - 12 * h, sample: true,
-      events: [
-        { type: "create", by: "sim_park", name: "박강남", at: now - 12 * h },
-        { type: "verify", by: "sim_kim", name: "김송파", at: now - 8 * h },
-      ],
-    },
-    {
-      id: "rest_s4", name: "경찰병원역 CU 편의점 옆 상가 3층", building: "경찰병원역 CU 옆 상가", floor: "3층 엘리베이터 앞",
-      category: "store", sourceType: "sign", sourcePlace: "경찰병원역 CU 편의점", sourceNote: "계산대 옆 안내문",
-      lat: 37.4958, lng: 127.1243, password: "0917*", accessNote: "비밀번호가 자주 바뀜",
-      authorId: "sim_lee", authorName: "이강동", status: "change_pending",
-      verifiedById: "sim_kim", verifiedByName: "김송파", verifiedAt: now - 30 * h,
-      changePw: "1122*", changeById: "sim_park", changeByName: "박강남", changeAt: now - 1 * h, changeNote: "오늘 새 번호로 바뀜",
-      createdAt: now - 40 * h, sample: true,
-      events: [
-        { type: "create", by: "sim_lee", name: "이강동", at: now - 40 * h },
-        { type: "verify", by: "sim_kim", name: "김송파", at: now - 30 * h },
-        { type: "change_request", by: "sim_park", name: "박강남", at: now - 1 * h },
-      ],
-    },
-    {
-      id: "rest_s5", name: "잠실새내역 먹자골목 상가 3층", building: "잠실새내역 먹자골목 상가", floor: "3층 왼쪽",
-      category: "store", sourceType: "receipt", sourcePlace: "잠실새내 분식집", sourceNote: "영수증 안내",
-      lat: 37.5112, lng: 127.1016, password: "2480#", accessNote: "저녁 시간대만 개방",
-      authorId: "sim_lee", authorName: "이강동", status: "verified",
-      verifiedById: "sim_kim", verifiedByName: "김송파", verifiedAt: now - 5 * h,
-      createdAt: now - 7 * h, sample: true,
-      events: [
-        { type: "create", by: "sim_lee", name: "이강동", at: now - 7 * h },
-        { type: "verify", by: "sim_kim", name: "김송파", at: now - 5 * h },
-      ],
-    },
-    {
-      id: "rest_s6", name: "올림픽공원역 1번 출구 공공화장실", building: "올림픽공원역 1번 출구", floor: "지상 대합실 옆",
-      category: "public", sourceType: "sign", sourcePlace: "올림픽공원역 안내도", sourceNote: "역 안내 표지판",
-      lat: 37.5166, lng: 127.1312, password: "열림", accessNote: "운행 시간 내 상시 개방",
-      authorId: "sim_park", authorName: "박강남", status: "verified",
-      verifiedById: "sim_lee", verifiedByName: "이강동", verifiedAt: now - 15 * h,
-      createdAt: now - 18 * h, sample: true,
-      events: [
-        { type: "create", by: "sim_park", name: "박강남", at: now - 18 * h },
-        { type: "verify", by: "sim_lee", name: "이강동", at: now - 15 * h },
-      ],
-    },
-  ];
-}
+/* v4.0.4 보안: 화장실 시드 데이터(전국 화장실 DB 기초)는 평문으로 공개하지 않는다.
+ *  앱 번들에 AES-256-GCM 암호문(js/restroom-seed.js)만 두고, js/restroom-store.js 데이터 레이어에서만 복호화한다. */
 
 /* 데모 모드에서 움직이는 가상 라이더 3명 */
 export const SIM_RIDERS = [

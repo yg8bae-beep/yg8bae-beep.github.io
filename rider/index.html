@@ -48,6 +48,9 @@
       <span class="sr-only" id="badge-score">100</span>
     </header>
 
+    <!-- v4.0.4: 라이더 뮤직 스테이션 — 상단 글래스 미니 플레이어 (전 화면 공통, 공식 YouTube IFrame Embed Player) -->
+    <div id="music-mini" class="music-mini hidden" aria-label="라이더 뮤직 스테이션 — 유튜브 같이 듣기"></div>
+
     <div id="alert-banner" class="alert-banner hidden" role="alert">
       <div class="ab-ico" id="alert-banner-ico">📍</div>
       <div class="ab-txt"><div class="ab-title" id="alert-banner-title"></div><div class="ab-sub" id="alert-banner-sub"></div></div>
@@ -79,6 +82,8 @@
             <span class="mw-temp" id="mw-temp">--°</span>
             <span class="mw-txt" id="mw-txt">날씨 확인 중</span>
           </button>
+          <!-- v4.0.4: 네트워크 효과 — 내 동네 활성 현황 한 줄 배지 (라이더·화장실·주유소) -->
+          <div id="map-live-badge" class="map-live-badge" aria-live="polite"></div>
           <div id="mw-pop" class="mw-pop hidden" role="dialog" aria-label="시간대별 날씨·강수 예보">
             <div class="mw-pop-head"><b>시간대별 예보</b><button type="button" class="mw-pop-close" id="mw-pop-close" aria-label="닫기">✕</button></div>
             <div class="mw-hours" id="mw-hours"></div>
@@ -109,6 +114,7 @@
               <button class="qt-item" id="map-hazard-chip" type="button" data-action="open-hazard"><svg class="qt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/></svg><span class="qt-lbl">돌발 제보</span></button>
               <button class="qt-item" id="map-near-rest-chip" type="button" data-action="toggle-map-near"><svg class="qt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.6" r="1.7"/><path d="M7.5 10.2h9l-1.2 4H8.7z"/><path d="M9.6 14.2V20M14.4 14.2V20"/></svg><span class="qt-lbl">내 주변 화장실 보기</span></button>
               <button class="qt-item" id="map-place-chip" type="button" data-action="toggle-map-places"><svg class="qt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h14"/><path d="M15 9h2l2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg><span class="qt-lbl">주유소 가격 보기</span></button>
+              <button class="qt-item" id="map-music-chip" type="button" data-action="open-music-sheet"><svg class="qt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="17.5" cy="16" r="2.6"/></svg><span class="qt-lbl">라이더 뮤직</span></button>
               <button class="qt-item" id="map-overlay-chip" type="button" data-action="toggle-overlay"><svg class="qt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></svg><span class="qt-lbl">플로팅 위젯 OFF</span></button>
             </div>
           </div>
@@ -131,6 +137,8 @@
             <div class="map-members" id="map-members"></div>
             <!-- v4.0.3: 게임 하단 채팅 스타일 미니 채팅 패널 (방 선택 · 접기/펼치기 · 밥 약속·무전 연결) -->
             <div class="map-chat collapsed" id="map-chat" aria-label="미니 채팅">
+              <!-- v4.0.4: 음성채팅 활성화 시 미니채팅 상단에 펼쳐지는 음성 컨트롤 패널 -->
+              <div id="mc-voice-panel" class="mc-voice-panel hidden"></div>
               <div class="mc-head">
                 <div class="mc-chips" id="mc-chips" role="tablist" aria-label="채팅방 선택"></div>
                 <button class="mc-toggle" id="mc-toggle" type="button" aria-expanded="false" aria-label="채팅 펼치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
@@ -173,6 +181,8 @@
           </div>
         </div>
         <div class="voice-bar" id="voice-bar"></div>
+        <!-- v4.0.4: 음성채팅 활성화 시 채팅창 상단에 펼쳐지는 음성 컨트롤 패널 (위 음성 + 아래 문자 동시에) -->
+        <div class="voice-panel hidden" id="voice-panel"></div>
         <div class="chat-list" id="chat-list"></div>
         <div class="chat-empty hidden" id="chat-empty">
           <div class="me-card">
@@ -192,6 +202,7 @@
           <button id="btn-chat-meal" class="compose-ico" type="button" aria-label="밥 메뉴·식당·약속 공유">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 0 16 0z"/><path d="M8 12c0-4 3-7 4-7s4 3 4 7"/><path d="M4 20h16"/></svg>
           </button>
+          <button id="btn-chat-more" class="compose-ico compose-plus" type="button" aria-label="부가기능 — 유튜브 같이 듣기·음성채팅">＋</button>
           <input type="text" id="chat-input" maxlength="500" placeholder="메시지를 입력하세요" autocomplete="off">
           <button id="btn-chat-send" class="send-btn" type="button">전송</button>
         </div>
@@ -211,6 +222,8 @@
         <!-- v3.1: 내 GPS 상태 + 내 위치로 새로고침 + 반경 필터(1km/3km/전체) -->
         <div class="rest-geo-bar" id="rest-geo-bar"></div>
         <div id="rest-panel-rooms">
+          <!-- v4.0.4: 화장실 정보 공유왕 랭킹 (정확한 정보·비번 등록 + 교차인증 기여 순위) -->
+          <div id="rest-king-card" class="card tight flat rest-king" aria-label="화장실 정보 공유왕 순위"></div>
           <div class="list-head-row">
             <div class="filter-row" id="rest-filter" style="flex:1">
               <button class="chip on" type="button" data-filter="all">전체</button>
@@ -352,7 +365,7 @@
           </div>
           <div class="card tight flat" id="lg-points-card" style="margin-top:12px">
             <div class="card-head" style="margin-bottom:4px"><h3>라이더 포인트</h3><span class="sub" id="lg-points-val">0P</span></div>
-            <div class="hint">돌발 제보·주유소 가격 더블체크·화장실 제보로 쌓여요. 적립된 포인트는 추후 앱 내 다양한 혜택에 사용하실 수 있습니다</div>
+            <div class="hint" id="lg-points-hint">돌발 제보·주유소 가격 더블체크·화장실 제보로 쌓여요. 적립된 마일리지는 추후 오픈되는 유료 기능 이용 시 사용할 수 있습니다.</div>
           </div>
           <div class="card tight flat" id="lg-receipt-card" style="margin-top:12px">
             <div class="card-head" style="margin-bottom:6px"><h3>주유·정비 영수증 경비함</h3><span class="sub">종소세 증빙</span></div>
@@ -369,7 +382,7 @@
       <section class="screen" id="screen-hub" aria-label="더보기 · 라이더 도구">
         <div class="hub-hero">
           <div class="hh-main">
-            <div class="hh-title">더보기</div>
+            <div class="hh-title">차량·정비</div>
             <div class="hh-sub" id="hub-biz-line">영업일 · 06:00 기준</div>
           </div>
           <div class="hh-today" id="hub-today"><b>0</b>건 · <b>0</b>원</div>
@@ -413,7 +426,7 @@
   <!-- v4.0.3: 럭셔리 오프닝 스플래시 — MXM SYSTEMS 엠블럼 + 맥시멈라이더 골드 타이포 0.5초 페이드인 -->
   <div id="intro-splash" aria-hidden="true">
     <div class="is-ring">
-      <svg class="is-hex" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><polygon points="60,6 106,32 106,88 60,114 14,88 14,32"/><path d="M38 78V44l22 20 22-20v34" stroke-width="6" stroke-linecap="round"/></svg>
+      <img class="is-logo" src="icons/logo-rider-256.png" alt="맥시멈라이더">
     </div>
     <div class="is-mxm">MXM SYSTEMS</div>
     <div class="is-app">맥시멈라이더</div>
@@ -464,13 +477,25 @@
       <p class="onb-desc">친구 위치·채팅·화장실·수익 기록까지. <b>전 기능 100% 무료</b></p>
       <div class="onb-feats">
         <div class="onb-feat"><div class="of-t">실시간 친구 위치 · 도보·주행 상태</div></div>
-        <div class="onb-feat"><div class="of-t">1:1 양방향 통화 · 내 주변 1km 화장실</div></div>
-        <div class="onb-feat"><div class="of-t">운행 장부 · 영수증 경비함</div></div>
-        <div class="onb-feat"><div class="of-t">SOS · 정비 주기 · 커뮤니티</div></div>
+        <div class="onb-feat"><div class="of-t">AI 풍절음 제거 음성채팅 · 유튜브 같이 듣기</div></div>
+        <div class="onb-feat"><div class="of-t">운행 장부 · 영수증 경비함 · 정비 주기</div></div>
+        <div class="onb-feat"><div class="of-t">1:1 통화 · 내 주변 1km 화장실 · SOS</div></div>
+      </div>
+      <div class="onb-photo" id="onb-photo-row">
+        <div class="onb-avatar" id="onb-avatar"><span id="onb-avatar-txt">?</span></div>
+        <div class="onb-photo-btns">
+          <label class="btn btn-ghost btn-sm" for="onb-photo-input">📷 프로필 사진 (선택)</label>
+          <input type="file" id="onb-photo-input" accept="image/*" hidden>
+          <button class="btn btn-ghost btn-sm hidden" type="button" id="onb-photo-clear">기본 아바타</button>
+          <div class="onb-photo-hint">지도·채팅·음성방에 표시돼요 (128×128 경량)</div>
+        </div>
       </div>
       <div class="field">
         <label for="onb-name">라이더 이름 (닉네임) <span class="req">*</span></label>
-        <input type="text" id="onb-name" maxlength="12" placeholder="예: 송파 배라이더" autocomplete="nickname">
+        <div class="onb-name-row">
+          <input type="text" id="onb-name" maxlength="12" placeholder="예: 송파 배라이더" autocomplete="nickname">
+          <button type="button" class="btn btn-ghost onb-nick-btn" id="onb-nick-random" aria-label="1초 추천 닉네임">🎲 1초 추천</button>
+        </div>
       </div>
       <div class="field">
         <label>타는 바이크 (선택)</label>
