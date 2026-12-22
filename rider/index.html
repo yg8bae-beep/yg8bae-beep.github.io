@@ -48,6 +48,8 @@
         <div class="tb-actions">
           <span class="relay-chip hidden" id="relay-chip" title="실시간 연결 상태"><i></i><span id="relay-text">연결 중</span></span>
           
+          <button class="points-chip" id="hdr-points" type="button" data-action="open-points" aria-label="내 포인트 — 눌러서 열기"><span id="hdr-points-val">0P</span></button>
+          
           <button class="icon-btn theme-capsule" id="btn-theme" type="button" aria-label="화면 모드: 자동 — 탭하면 자동·주간·야간 순환" data-mode="auto">
             <span class="tc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></span><span class="tc-txt">자동</span>
           </button>
@@ -124,10 +126,6 @@
               
               <div class="map-quick-left" id="map-quick-left">
                 <button class="map-rest-add hidden" id="map-rest-add-pill" type="button" data-action="rest-quick-add" aria-label="현위치 화장실 제보">+ 화장실 제보</button>
-                <button class="map-ctl ql-btn ql-drive" id="q-drive" type="button" aria-label="운행 시작 또는 종료" aria-pressed="false">
-                  <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
-                  <span class="mc-lbl ql-lbl" id="q-drive-lbl">운행 시작</span>
-                </button>
                 <button class="map-ctl fab fl-btn fab-safety" id="fab-safety" type="button" aria-label="안전제보 — 현재 위치 안전운행 주의구간 공유">
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 6v5.6c0 4.4-3.1 8-7.5 9.2-4.4-1.2-7.5-4.8-7.5-9.2V6z"/><path d="M12 8.4v4.2"/><circle cx="12" cy="15.6" r=".9" fill="currentColor" stroke="none"/></svg>
                   <span class="mc-lbl fab-lbl">안전제보</span>
@@ -170,6 +168,13 @@
               </div>
             </div>
             <div class="map-bottom" id="map-bottom">
+              
+              <div class="map-drive-pill-wrap" id="map-drive-pill-wrap">
+                <button class="map-ctl ql-btn ql-drive q-drive-pill" id="q-drive" type="button" aria-label="운행 시작 또는 종료" aria-pressed="false" data-on="false">
+                  <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+                  <span class="mc-lbl ql-lbl qdp-lbl" id="q-drive-lbl">운행 시작</span>
+                </button>
+              </div>
               
               <button class="map-chat-bar" id="map-chat-btn" type="button" aria-label="오픈 채팅 열기">
                 <span class="mcb-ico" aria-hidden="true"><svg class="ms-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.7-.8L3 21l1.3-4.8A8.5 8.5 0 1 1 21 12Z"/></svg></span>
@@ -275,7 +280,7 @@
               <button type="button" data-drive-mode="gps">실제 GPS</button>
             </div>
             <div class="speed-now"><span class="num" id="d-speed">0</span><span class="unit">km/h</span></div>
-            <div class="speed-state" id="d-state">멈춰 있음 · 주행 시작을 눌러주세요</div>
+            <div class="speed-state" id="d-state">대기 중</div>
             <div class="hud-row">
               <div class="score-pill" id="d-score-pill"><span>안전점수</span><span class="sp-num" id="d-score">100</span><span>점</span></div>
               <div class="score-pill" id="d-grade-pill"><span id="d-grade">우수</span></div>
@@ -288,10 +293,6 @@
               <div class="ca-title" id="cam-alert-title">전방 280m 안전운행 주의 구간</div>
               <div class="ca-sub" id="cam-alert-sub">제한속도 50km/h · 속도를 줄이세요</div>
             </div>
-          </div>
-
-          <div class="btn-row">
-            <button class="btn btn-primary btn-lg btn-block" id="btn-trip-toggle" type="button" data-allow-touch="1">주행 시작</button>
           </div>
 
           <div class="event-grid">
@@ -321,7 +322,15 @@
         </div>
 
         <div id="ledger-panel" class="hidden ledger-slim">
-          <div class="lg-topbar"><b class="lg-topbar-title">운행 장부</b><button class="lg-plus" id="lg-more-btn" type="button" aria-label="수동 기록·스크린샷·내보내기 더보기">+</button></div>
+          <div class="lg-topbar"><b class="lg-topbar-title">운행 장부</b><button class="lg-plus" id="lg-more-btn" type="button" aria-label="+ 추가 기록 · 스크린샷 · 내보내기 더보기">+</button></div>
+          
+          <div class="lg-stage-bar" id="lg-stage-bar" role="status" aria-label="오늘 배달 4단계 상태">
+            <span class="lg-st s-accept"><i></i>수락 <b id="lg-st-accept">0</b></span>
+            <span class="lg-st s-progress"><i></i>진행 <b id="lg-st-progress">0</b></span>
+            <span class="lg-st s-done"><i></i>완료 <b id="lg-st-done">0</b></span>
+            <span class="lg-st s-cancel"><i></i>취소 <b id="lg-st-cancel">0</b></span>
+          </div>
+          <div class="hint lg-trust-line" id="lg-trust-line">안전을 위해 화면 감시 대신 알림으로만 자동 집계해요. 누락된 건은 + 추가 기록으로 간편하게 입력해 주세요.</div>
           <button class="btn btn-ghost btn-sm btn-block" id="lg-vehicle-btn" type="button" data-action="open-vehicle" style="margin-bottom:8px">차종: 내연기관 (휘발유) · 주유소 모드</button>
 
           
@@ -412,6 +421,39 @@
       </section>
 
       
+      <section class="screen" id="screen-neighborhood" aria-label="동네 — 라이더 맛집 · 중고 직거래" data-hl-tabcur="food">
+        <div class="seg hl-seg" id="hl-seg">
+          <button type="button" class="on" data-hl-tab="food">동네 맛집</button>
+          <button type="button" data-hl-tab="used">맥시멈장터</button>
+        </div>
+        <div id="hl-panel-food" class="hl-panel">
+          <div class="hl-hero">
+            <div class="hl-hero-title">동네 라이더 맛집</div>
+            <div class="hl-hero-sub">국밥 · 분식 · 백반 · 기사식당 — 입점 무료 · 라이더 특혜 최소 1개 필수</div>
+          </div>
+          <div class="hl-toolbar">
+            <div class="chip-wrap" id="hl-food-cats"></div>
+            <button class="btn btn-primary btn-sm" type="button" id="hl-store-add">+ 가게 등록</button>
+          </div>
+          <div class="hl-list" id="hl-food-list"></div>
+        </div>
+        <div id="hl-panel-used" class="hl-panel hidden">
+          <div class="hl-hero">
+            <div class="hl-hero-title">맥시멈장터</div>
+            <div class="hl-hero-sub">배달용품 중고 직거래 — 수수료 0% · 동네인증 전용 · 사진 1장이면 가격만 입력하고 5초 등록</div>
+          </div>
+          <div class="hl-toolbar">
+            <div class="chip-wrap" id="hl-goods-cats"></div>
+            <button class="btn btn-primary btn-sm" type="button" id="hl-goods-add">+ 사진으로 등록</button>
+          </div>
+          <div class="hl-toolbar hl-sort-row">
+            <div class="chip-wrap" id="hl-goods-sort"></div>
+          </div>
+          <div class="hl-list" id="hl-used-list"></div>
+        </div>
+      </section>
+
+      
       <section class="screen" id="screen-hub" aria-label="더보기 · 라이더 도구">
         <div class="hub-hero">
           <div class="hh-main">
@@ -436,14 +478,18 @@
 
     
     <nav id="tabbar" aria-label="주요 메뉴">
-      <button class="tab-btn on" type="button" data-screen="map">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
-        <span>지도</span>
+      <button class="tab-btn on" type="button" data-screen="map" aria-label="홈 — 지도">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.8 12 4l8 6.8"/><path d="M6 9.8V20h12V9.8"/><path d="M10 20v-5.2h4V20"/></svg>
+        <span>홈</span>
         <i class="tab-badge hidden" id="chat-unread">0</i>
       </button>
       <button class="tab-btn" type="button" data-screen="drive">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.3 8.3 0 1 1 15 0"/><path d="M12 14.5l4.2-4.4"/><circle cx="12" cy="15" r="1.5" fill="currentColor" stroke="none"/><path d="M4 21h16"/></svg>
-        <span>운행 장부</span>
+        <span>장부</span>
+      </button>
+      <button class="tab-btn" type="button" data-screen="neighborhood">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.5 5.8 4h12.4l1.6 5.5"/><path d="M4.2 9.5a2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.2 0"/><path d="M6 12v8h12v-8"/><path d="M10 20v-4h4v4"/></svg>
+        <span>동네</span>
       </button>
       <button class="tab-btn" type="button" data-screen="hub">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5.2 5.2L4 17v3h3l5.3-5.3a4 4 0 0 0 5.2-5.2l-2.4 2.4-2.2-2.2z"/></svg>
