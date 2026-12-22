@@ -378,3 +378,34 @@ table.t td.wrap,.t-wrap{white-space:normal;min-width:160px}
 .psec details.det > summary{padding:9px 0}
 .psec details.det > .det-body{padding-bottom:8px}
 .tr-hover:hover{background:var(--surface-2)}
+
+/* ---------- v3.2.1 누적 수납(계약 기준) · 보험 일괄 편집 ---------- */
+.sum-sub{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.itable td{padding:6px 8px;vertical-align:middle}
+table.itable th{padding:8px 8px}
+.itable .c-chk{width:26px;padding-right:2px!important;padding-left:10px!important}
+.itable .ins-inp{min-width:96px}
+.itable .ins-inp[type=date]{width:118px;min-width:112px}
+.itable .ins-inp[type=number]{width:88px;min-width:80px;text-align:right}
+.itable .c-insbtn{padding-left:2px;width:1%}
+.ins-sub{margin-top:2px;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ins-sub .st-sub{display:inline;margin:0}
+.ins-row:hover td{background:var(--surface-2)}
+.ins-row.ichg td{background:var(--surface-3)}
+.ins-row.ichg td:first-child{box-shadow:inset 3px 0 0 var(--txt)}
+.tag.chg{background:var(--txt);color:#fff;border-color:var(--txt)}
+.ins-bulk{padding-top:2px}
+.ins-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);background:var(--surface-2)}
+@media (max-width:760px){
+  .ins-x{overflow-x:auto!important}
+  table.itable{display:table}
+  .itable thead{display:table-header-group}
+  .itable tbody{display:table-row-group}
+  .itable tr.irow{display:table-row}
+  .itable td{display:table-cell}
+  .ins-foot .btn{width:100%}
+}
+.ins-bulk .inp{width:auto;flex:0 0 auto}
+#insBulkCompany{width:190px}
+#insBulkStart,#insBulkExpire,#insBulkInspection{width:142px}
+#insBulkPremium{width:140px}

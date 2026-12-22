@@ -237,11 +237,55 @@
       var v = r.v, F = Number(v.dailyRate) || 0, E = v.startDate || null;
       var elapsed = E ? Math.max(0, DT.diff(E, today) + 1) : 0;
       var capDays = elapsed;
+      var leaseCap = (v.planType === '리스' && r.Q) ? r.Q : null;
       if (E && v.planType === '리스' && r.Q && today > r.Q) capDays = Math.max(0, DT.diff(E, r.Q) + 1);
       r.elapsedDays = elapsed;
       r.expected = (E && F) ? capDays * F : 0;                                          // 기대 약정 금액(계약 시작일~오늘)
-      r.receivedTotal = (r.rows || []).reduce(function (a, l) { return a + (Number(l.amount) || 0); }, 0); // 실제 누적 수납액(원장 전체)
-      r.collectRate = r.expected > 0 ? Math.round(r.receivedTotal / r.expected * 1000) / 10 : null;
+      r.receivedTotal = (r.rows || []).reduce(function (a, l) { return a + (Number(l.amount) || 0); }, 0); // 원장 확인 입금 합계(원장 전체 행)
+      r.ledgerTotal = r.receivedTotal;
+      r.ledgerCounted = (r.rows || []).reduce(function (a, l) { return a + (isCountedPay(l) ? (Number(l.amount) || 0) : 0); }, 0); // 입금 인정 구분만
+
+      /* ---- v3.2.1 계약 시작일 기준 누적 수납 (정상 납부 가정) ----
+         계약 시작일 ~ 최근 마지막 정산주기까지 매 정산주기 연체 없이 정상 납부되었다고 가정.
+         · 정상 대여(ok) : 기준일 = max(오늘, 입금 커버 종료일) → 선납분까지 포함, 리스는 약정종료일(Q)까지
+         · 미수(danger)  : 기준일 = 실제 연체·미수 발생 직전(입금 커버 종료일). 누적 = 오늘까지 청구 − 현재 미수금
+         · 입금기록 없음 : 오늘까지 청구 − 현재 미수금(최소 1개월 기준)
+         · 요금 미입력 / 시작일 미입력 / 면제 / 운영중지 : 가정하지 않고 원장 확인액 기준(요금 미입력은 제외) */
+      r.contractTotal = null; r.basisEnd = null; r.basisDays = 0;
+      r.basisCharged = 0; r.basisMode = '';
+      if (!E) r.basisMode = 'noStart';
+      else if (!F) r.basisMode = 'noRate';
+      else if (r.exempt) r.basisMode = 'exempt';
+      else if (r.statusKey === 'idle') r.basisMode = 'idle';
+      else if (r.statusKey === 'ok') {
+        var okEnd = (r.coveredEnd && r.coveredEnd > today) ? r.coveredEnd : today;
+        if (leaseCap && okEnd > leaseCap) okEnd = leaseCap;
+        r.basisEnd = okEnd;
+        r.basisDays = okEnd >= E ? DT.diff(E, okEnd) + 1 : 0;
+        r.basisMode = (r.coveredEnd && r.coveredEnd > today) ? 'prepaid' : 'normal';
+        r.basisCharged = r.basisDays * F;
+        r.contractTotal = Math.max(r.ledgerCounted, r.basisCharged);
+      } else if (r.statusKey === 'danger') {
+        var chDays = elapsed;
+        if (E && v.planType === '리스' && r.Q && today > r.Q) chDays = Math.max(0, DT.diff(E, r.Q) + 1);
+        var chAmt = chDays * F - (r.unpaidShown || 0);
+        if (r.coveredEnd) { r.basisEnd = (leaseCap && r.coveredEnd > leaseCap) ? leaseCap : r.coveredEnd; r.basisMode = 'untilCovered'; }
+        else {
+          var ud = F > 0 ? Math.floor((r.unpaidShown || 0) / F) : 0;
+          r.basisEnd = DT.addDays(today, -ud);
+          r.basisMode = 'untilUnpaid';
+        }
+        r.basisDays = (r.basisEnd && r.basisEnd >= E) ? DT.diff(E, r.basisEnd) + 1 : 0;
+        r.basisCharged = Math.max(0, chAmt);
+        r.contractTotal = Math.max(r.ledgerCounted, r.basisCharged);
+      } else {
+        r.basisMode = 'ledgerOnly';
+      }
+      if (r.contractTotal === null && (r.basisMode === 'noStart' || r.basisMode === 'idle' || r.basisMode === 'exempt' || r.basisMode === 'ledgerOnly')) {
+        r.contractTotal = r.ledgerCounted;   // 가정 없이 원장 기준(수수료·범칙금 등 입금 인정 구분만)
+      }
+      r.contractBase = r.contractTotal === null ? r.receivedTotal : r.contractTotal;
+      r.collectRate = r.expected > 0 ? Math.round(r.contractBase / r.expected * 1000) / 10 : null;
       // 보험 가입기간·실제 보험료(경과 기간 비례 원가)
       var ins = v.insurance || {};
       var prem = Number(ins.premium) || 0;
@@ -260,10 +304,10 @@
       r.maintCost = exByVeh[v.id] || 0;
       r.purchaseCost = Number(v.purchaseCost) || 0;
       r.totalCost = r.insCost + r.maintCost + r.purchaseCost;
-      r.netProfit = r.receivedTotal - r.totalCost;                                      // 보험료·원가 제외 누적 순수익
-      r.netProfitProrated = r.receivedTotal - r.insCostProrated - r.maintCost - r.purchaseCost; // 경과분 보험료 반영 참고치
-      r.margin = r.receivedTotal > 0 ? Math.round(r.netProfit / r.receivedTotal * 1000) / 10 : null; // 마진율 %
-      r.marginProrated = r.receivedTotal > 0 ? Math.round(r.netProfitProrated / r.receivedTotal * 1000) / 10 : null;
+      r.netProfit = r.contractBase - r.totalCost;                                      // 계약 기준 누적 수납 − 원가 (누적 순수익)
+      r.netProfitProrated = r.contractBase - r.insCostProrated - r.maintCost - r.purchaseCost; // 경과분 보험료 반영 참고치
+      r.margin = r.contractBase > 0 ? Math.round(r.netProfit / r.contractBase * 1000) / 10 : null; // 마진율 %
+      r.marginProrated = r.contractBase > 0 ? Math.round(r.netProfitProrated / r.contractBase * 1000) / 10 : null;
     });
 
     // 랭크 U(연체일수)·V(미수금액): 1 = 가장 심함 (v2: 원장 기준 연체일수·미수금)
@@ -284,6 +328,9 @@
       if ((l.date || '').slice(0, 7) === today.slice(0, 7)) { monthPay += amt; monthRows.push(l); }
     });
 
+    var contractRev = rows.reduce(function (a, r) { return a + (r.contractTotal || 0); }, 0);
+    var ledgerRev = rows.reduce(function (a, r) { return a + (r.receivedTotal || 0); }, 0);
+    var profitTot = rows.reduce(function (a, r) { return a + (r.netProfit || 0); }, 0);
     var sum = {
       total: rows.length,
       active: rows.filter(function (r) { return r.v.startDate && r.O && r.O >= today; }).length,
@@ -307,9 +354,15 @@
       contractSoon: rows.filter(function (r) { return r.contractSoon; }),
       insuranceSoon: rows.filter(function (r) { return r.insSoon; }),
       insuranceMissing: rows.filter(function (r) { return r.insMissing; }),
-      profitTotal: rows.reduce(function (a, r) { return a + (r.netProfit || 0); }, 0),
+      profitTotal: profitTot,
       profitProratedTotal: rows.reduce(function (a, r) { return a + (r.netProfitProrated || 0); }, 0),
-      revenueTotal: rows.reduce(function (a, r) { return a + (r.receivedTotal || 0); }, 0),
+      revenueTotal: ledgerRev,                 // 원장 확인 입금 합계(실제 입력된 내역)
+      contractRevenueTotal: contractRev,       // 누적 수납 (계약 시작일 기준 · 정상 납부 가정)
+      ledgerRevenueTotal: ledgerRev,
+      ledgerCountedTotal: rows.reduce(function (a, r) { return a + (r.ledgerCounted || 0); }, 0),
+      contractCount: rows.filter(function (r) { return r.contractTotal !== null && r.basisMode !== 'noStart'; }).length,
+      noStartCount: rows.filter(function (r) { return r.basisMode === 'noStart'; }).length,
+      assumedExtraTotal: Math.max(0, contractRev - rows.reduce(function (a, r) { return a + (r.ledgerCounted || 0); }, 0)),
       expectedTotal: rows.reduce(function (a, r) { return a + (r.expected || 0); }, 0),
       insPremiumTotal: rows.reduce(function (a, r) { return a + (r.insPremium || 0); }, 0),
       insPremiumCount: rows.filter(function (r) { return (r.insPremium || 0) > 0; }).length,
@@ -318,9 +371,9 @@
       maintCostTotal: rows.reduce(function (a, r) { return a + (r.maintCost || 0); }, 0),
       purchaseCostTotal: rows.reduce(function (a, r) { return a + (r.purchaseCost || 0); }, 0),
       settleRate: cfg.settleRate,
-      settleCut: Math.round(rows.reduce(function (a, r) { return a + (r.receivedTotal || 0); }, 0) * cfg.settleRate / 100),
-      marginAvg: rows.reduce(function (a, r) { return a + (r.receivedTotal || 0); }, 0) > 0
-        ? Math.round(rows.reduce(function (a, r) { return a + (r.netProfit || 0); }, 0) / rows.reduce(function (a, r) { return a + (r.receivedTotal || 0); }, 0) * 1000) / 10 : null,
+      settleCut: Math.round(contractRev * cfg.settleRate / 100),                    // 계약 기준 누적 수납의 10%
+      ledgerSettleCut: Math.round(ledgerRev * cfg.settleRate / 100),                // 원장 확인 입금 기준 10%
+      marginAvg: contractRev > 0 ? Math.round(profitTot / contractRev * 1000) / 10 : null,
       insCostMissing: rows.filter(function (r) { return r.insCostMissing; }).length,
       weekStart: weekStart, weekEnd: weekEnd
     };
