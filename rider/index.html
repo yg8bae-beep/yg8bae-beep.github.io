@@ -208,14 +208,19 @@
 
       
       <section class="screen" id="screen-chat" aria-label="채팅 · 무전">
+        
         <div class="chat-head" id="chat-head">
+          <button class="chat-back-btn" id="chat-back-map" type="button" data-action="chat-to-map" aria-label="지도로 1탭 복귀"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>지도</span></button>
           <div class="chat-room-info" id="chat-room-info"></div>
+          <button class="chat-myacc-btn" id="chat-myacc-btn" type="button" data-action="toggle-chat-myacc" aria-label="내 계정 표시 정보 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button>
           <div class="chat-my-account" id="chat-my-account" aria-label="내 계정 — 본인 화면에만 표시"></div>
           <div class="chat-head-btns">
             <button class="btn btn-green btn-sm" id="btn-chat-call" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2Z"/></svg> 통화</button>
             <button class="btn btn-ghost btn-sm" id="btn-chat-record" type="button">오늘 기록</button>
           </div>
         </div>
+        
+        <div class="chat-notice-bar hidden" id="chat-notice-bar"></div>
         <div class="notice-strip region-ban-notice hidden" id="region-chat-notice"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/></svg></span><div class="rcn-txt">지사 홍보·외부 링크·광고 작성 및 신고 누적 시 이용이 제한될 수 있어요</div></div>
         
         <div class="group-gate hidden" id="group-gate"></div>
@@ -232,10 +237,13 @@
         </div>
         <div class="ptt-hint hidden" id="ptt-hint" aria-live="polite"></div>
         
+        
+        <div class="chat-mention-pop hidden" id="chat-mention-pop" role="listbox" aria-label="@멘션할 방 참여자"></div>
         <div class="chat-compose" id="chat-compose">
-          <button id="btn-chat-more" class="compose-ico compose-plus" type="button" aria-label="첨부 · 기능 메뉴 (사진·동영상, 위치·사건사고, 음악 대기열, 밥·약속)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button id="btn-chat-more" class="compose-ico compose-plus" type="button" aria-label="첨부 · 기능 메뉴 (오늘 뭐 먹지? · 카메라 촬영 · 앨범 · 위치 공유 · 메뉴 투표)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           <input type="file" id="chat-media-input" accept="image/*,video/*" hidden>
-          <input type="text" id="chat-input" maxlength="500" placeholder="한 줄 채팅 또는 유튜브 링크..." autocomplete="off">
+          <input type="file" id="chat-camera-input" accept="image/*" capture="environment" hidden>
+          <input type="text" id="chat-input" maxlength="500" placeholder="메시지 입력" autocomplete="off">
           <button id="ptt-btn" class="compose-ptt" type="button" aria-label="꾹 눌러서 말하기 · 무전" title="꾹 눌러서 말하기">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg>
           </button>
@@ -278,9 +286,11 @@
 
       
       <section class="screen" id="screen-drive" aria-label="운행 · 장부">
-        <div class="seg" id="drive-seg">
+        
+        <div class="seg seg-3" id="drive-seg">
           <button type="button" class="on" data-drivetab="drive">주행</button>
           <button type="button" data-drivetab="ledger">수익기록</button>
+          <button type="button" data-drivetab="care">차계부</button>
         </div>
         <div id="drive-panel">
           <div class="drive-hud" id="drive-hud">
@@ -427,18 +437,21 @@
             </div>
           </div>
         </div>
+
+        
+        <div id="care-panel" class="hidden"></div>
       </section>
 
       
       <section class="screen" id="screen-neighborhood" aria-label="동네 — 라이더 맛집 · 중고 직거래" data-hl-tabcur="food">
         <div class="seg hl-seg" id="hl-seg">
-          <button type="button" class="on" data-hl-tab="food">동네 맛집</button>
+          <button type="button" class="on" data-hl-tab="food">맛집</button>
           <button type="button" data-hl-tab="used">맥시멈장터</button>
         </div>
         <div id="hl-panel-food" class="hl-panel">
           <div class="hl-hero">
             <div class="hl-hero-row"><div class="hl-hero-title">동네 라이더 맛집</div><button class="info-btn sm" type="button" data-info="hl-food-info" aria-label="동네 라이더 맛집 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button></div>
-            <div class="hl-hero-sub info-box" id="hl-food-info">국밥 · 분식 · 백반 · 기사식당 — 입점 무료 · 라이더 특혜 최소 1개 필수</div>
+            <div class="hl-hero-sub info-box" id="hl-food-info">국밥 · 한식/찌개 · 중식 · 일식/돈가스 등 11종 — 입점 무료 · 사장님 제공 라이더 특혜 최소 1개 필수 · 당일 영수증 확인 후기 · 150m 현장 교차인증</div>
           </div>
           <div class="hl-toolbar">
             <div class="chip-wrap" id="hl-food-cats"></div>
@@ -463,25 +476,9 @@
       </section>
 
       
-      <section class="screen" id="screen-hub" aria-label="더보기 · 라이더 도구">
-        <div class="hub-hero">
-          <div class="hh-main">
-            <div class="hh-title">차량·정비</div>
-            <div class="hh-sub" id="hub-biz-line">영업일 · 06:00 기준</div>
-          </div>
-          <div class="hh-today" id="hub-today"><b>0</b>건 · <b>0</b>원</div>
-        </div>
-        <div class="hub-groups" id="hub-grid"></div>
-        <div class="card tight flat" id="hub-native-card">
-          <div class="card-head" style="margin-bottom:6px"><h3>앱 전용 기능</h3><span class="badge hidden" id="hub-native-badge"></span></div>
-          <div class="sub" id="hub-native-desc" style="font-size:12.5px;color:var(--muted);line-height:1.5"></div>
-          <div class="btn-row" style="margin-top:8px">
-            <button class="btn btn-ghost btn-sm" type="button" id="hub-noti-btn">알림 읽기</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="hub-overlay-btn">플로팅 위젯</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="hub-sensor-btn">센서 추적</button>
-          </div>
-        </div>
-        <button class="btn btn-ghost btn-block" type="button" id="hub-settings-btn" style="margin-bottom:10px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg> 설정 · 프로필</button>
+      
+      <section class="screen" id="screen-settings" aria-label="설정 — 차종·주유소·앱 기능·프로필">
+        <div id="settings-body"></div>
       </section>
     </main>
 
@@ -500,11 +497,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.5 5.8 4h12.4l1.6 5.5"/><path d="M4.2 9.5a2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.2 0"/><path d="M6 12v8h12v-8"/><path d="M10 20v-4h4v4"/></svg>
         <span>동네</span>
       </button>
-      <button class="tab-btn" type="button" data-screen="hub">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5.2 5.2L4 17v3h3l5.3-5.3a4 4 0 0 0 5.2-5.2l-2.4 2.4-2.2-2.2z"/></svg>
-        <span>차량·정비</span>
-      </button>
-      <button class="tab-btn" type="button" id="tab-settings">
+      <button class="tab-btn" type="button" id="tab-settings" data-screen="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
         <span>설정</span>
       </button>
