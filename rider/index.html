@@ -376,6 +376,11 @@
             <span class="lg-st s-cancel"><i></i>취소 <b id="lg-st-cancel">0</b><em class="lg-rej hidden" id="lg-st-reject">거절 0</em></span>
           </div>
           
+          <div class="card tight flat lg-promo-card hidden" id="lg-promo-card" role="status" aria-label="예정 프로모션" aria-live="polite">
+            <div class="lg-promo-head"><b>예정 프로모션</b><span class="lg-promo-count" id="lg-promo-count"></span></div>
+            <div class="lg-promo-list" id="lg-promo-list"></div>
+          </div>
+          
           <div class="hint lg-trust-line info-box" id="lg-info-box"><div id="lg-trust-line">기본은 알림 읽기만으로 자동 집계해요. 설정에서 켠 경우에만 읽기 전용 접근성 자동 집계(배달료·픽업/완료/취소)가 함께 동작하며, 누락된 건은 + 추가 기록으로 간편하게 입력해 주세요.</div><div class="lg-info-sub">배달 완료 알림을 읽거나 + 추가 기록을 누르면 오늘 배달 수익이 여기에 바로 누적돼요. 주요 배달 앱 알림에서 금액·플랫폼·건수를 자동으로 인지하고, 미션·프로모션·보너스 알림은 미션으로 합산해요(배달 건수 제외). 접근성 자동 집계는 100% 선택이며 대리 조작·서버 전송은 하지 않아요.</div></div>
 
           
@@ -424,6 +429,8 @@
               <div>지출<b class="down" id="lg-expense">0원</b></div>
               <div>배달<b id="lg-count">0건</b></div>
             </div>
+            
+            <div class="lh-break" id="lg-income-break">배달료 <b id="lg-break-delivery">0원</b> + 프로모션·미션 <b id="lg-break-mission">0원</b> = 총수입 <b id="lg-break-total">0원</b></div>
           </div>
           <div class="lg-kpi-card" id="lg-kpi-card">
             <div class="mini-stats">
