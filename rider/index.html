@@ -430,8 +430,10 @@
               <div>배달<b id="lg-count">0건</b></div>
             </div>
             
-            <div class="lh-break" id="lg-income-break"><span class="lhb-seg">배달료 <b id="lg-break-delivery">0원</b></span><span class="lhb-seg">+ 프로모션·미션 <b id="lg-break-mission">0원</b></span><span class="lhb-seg">= 총수입 <b id="lg-break-total">0원</b></span></div>
+            <div class="lh-break" id="lg-income-break"><span class="lhb-seg">배달료 <b id="lg-break-delivery">0원</b></span><span class="lhb-seg">+ <span id="lg-break-mission-lbl">프로모션·미션</span> <b id="lg-break-mission">0원</b></span><span class="lhb-seg lhb-partner" id="lg-break-partner-seg" hidden>+ 협력사 미션 <b id="lg-break-partner">0원</b></span><span class="lhb-seg">= 총수입 <b id="lg-break-total">0원</b></span></div>
           </div>
+          
+          <button class="btn btn-ghost btn-sm btn-block lg-partner-btn" id="lg-partner-btn" type="button" data-action="partner-mission" aria-label="협력사 미션 추가 또는 수정"><span class="lgp-plus" aria-hidden="true">＋</span> 협력사 미션 추가/수정 <b id="lg-partner-btn-sum">추가</b></button>
           
           <div class="card tight lg-split-card" id="lg-platform-split" role="group" aria-label="플랫폼별 정산">
             <div class="lgs-head"><b class="lgs-title">플랫폼별 정산</b><span class="lgs-day" id="lg-split-day">오늘 기준</span></div>
