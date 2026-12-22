@@ -90,6 +90,7 @@
           
           <div class="map-ui" id="map-ui">
             <div class="map-top" id="map-top"></div>
+            <button class="center-rec hidden" id="center-rec" type="button" aria-label="가장 가까운 정비센터"></button>
             
             <div id="cam-big-alert" class="cam-big hidden" role="alert" aria-live="assertive" data-over="0">
               <div class="cba-top">
@@ -152,6 +153,10 @@
                   <span class="mc-lbl fab-lbl">카메라</span>
                   <span class="mc-sub" id="fab-cam-sub">후방</span>
                 </button>
+                <button class="map-ctl fab map-toggle" id="fab-center" data-layer="center" type="button" aria-label="정비센터 표시 ON/OFF" aria-pressed="false">
+                  <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.2 5.2L4 17v3h3l5.3-5.3a4 4 0 0 0 5.2-5.2l-2.4 2.4-2.2-2.2z"/></svg>
+                  <span class="mc-lbl fab-lbl">센터</span>
+                </button>
                 <button class="map-ctl fab map-toggle" id="fab-heat" data-layer="heat" type="button" aria-label="콜 열지도 표시 ON/OFF" aria-pressed="false">
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.8 3.4 4.2 5.2 4.2 9.2A4.2 4.2 0 0 1 12 16.4a4.2 4.2 0 0 1-4.2-4.2c0-1.4.6-2.5 1.4-3.5.2 1.5 1 2.3 1.7 2.7C10.6 8.4 11 5.4 12 3Z"/><path d="M12 20.5c-2.4 0-4-1.3-4-3"/></svg>
                   <span class="mc-lbl fab-lbl">열지도</span>
@@ -181,7 +186,7 @@
               <div class="me-emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="44" height="44"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l3.5-7h5.5l2 7M9 9.5h5M14 9.5l4 7"/></svg></div>
               <h2>내 지역 라이더와 함께 달려요</h2>
               <p>지역 오픈 채팅방에 자동으로 입장해요. 같은 동네 라이더와 <b>채팅·사진·현장 정보</b>를 바로 나눠요.</p>
-              <div class="me-fine">전 기능 100% 무료 · 광고·결제 없음</div>
+              <div class="me-fine">모든 기능 무료 · 광고·결제 없음</div>
             </div>
           </div>
         </div>
@@ -191,12 +196,13 @@
       <section class="screen" id="screen-chat" aria-label="채팅 · 무전">
         <div class="chat-head" id="chat-head">
           <div class="chat-room-info" id="chat-room-info"></div>
+          <div class="chat-my-account" id="chat-my-account" aria-label="내 계정 — 본인 화면에만 표시"></div>
           <div class="chat-head-btns">
             <button class="btn btn-green btn-sm" id="btn-chat-call" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2Z"/></svg> 통화</button>
             <button class="btn btn-ghost btn-sm" id="btn-chat-record" type="button">오늘 기록</button>
           </div>
         </div>
-        <div class="notice-strip region-ban-notice hidden" id="region-chat-notice"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/></svg></span><div class="rcn-txt">지사 홍보·외부 링크·광고 작성 및 신고 누적 시 계정이 영구 정지됩니다</div></div>
+        <div class="notice-strip region-ban-notice hidden" id="region-chat-notice"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/></svg></span><div class="rcn-txt">지사 홍보·외부 링크·광고 작성 및 신고 누적 시 이용이 제한될 수 있어요</div></div>
         
         <div class="group-gate hidden" id="group-gate"></div>
         <div class="voice-bar" id="voice-bar"></div>
@@ -221,19 +227,20 @@
           </button>
           <button id="btn-chat-send" class="send-btn" type="button" aria-label="전송"><svg class="send-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-8.5L2 8.5z"/></svg></button>
         </div>
+        <button class="chat-policy-line" id="chat-policy-line" type="button" aria-label="채팅방 운영정책 자세히 보기">성희롱·욕설·명예훼손·홍보·도배 금지 · 수사기관 적법 요청 시 기록 제공 가능<b>운영정책</b></button>
       </section>
 
       
-      <section class="screen" id="screen-restroom" aria-label="화장실 · 라이더 꿀팁">
+      <section class="screen" id="screen-restroom" aria-label="화장실 · 현장 팁">
         <div class="seg" id="rest-seg">
           <button type="button" class="on" data-resttab="rooms">화장실</button>
-          <button type="button" data-resttab="tips">라이더 꿀팁</button>
+          <button type="button" data-resttab="tips">현장 팁</button>
         </div>
         
         <div class="rest-geo-bar" id="rest-geo-bar"></div>
         <div id="rest-panel-rooms">
           
-          <div id="rest-king-card" class="card tight flat rest-king" aria-label="화장실 정보 공유왕 순위"></div>
+          <div id="rest-king-card" class="card tight flat rest-king" aria-label="화장실 정보 기여 순위"></div>
           <div class="list-head-row">
             <div class="filter-row" id="rest-filter" style="flex:1">
               <button class="chip on" type="button" data-filter="all">전체</button>
@@ -271,7 +278,7 @@
             <div class="speed-state" id="d-state">멈춰 있음 · 주행 시작을 눌러주세요</div>
             <div class="hud-row">
               <div class="score-pill" id="d-score-pill"><span>안전점수</span><span class="sp-num" id="d-score">100</span><span>점</span></div>
-              <div class="score-pill" id="d-grade-pill"><span id="d-grade">안전왕</span></div>
+              <div class="score-pill" id="d-grade-pill"><span id="d-grade">우수</span></div>
             </div>
           </div>
 
@@ -313,17 +320,18 @@
           </div>
         </div>
 
-        <div id="ledger-panel" class="hidden">
+        <div id="ledger-panel" class="hidden ledger-slim">
+          <div class="lg-topbar"><b class="lg-topbar-title">운행 장부</b><button class="lg-plus" id="lg-more-btn" type="button" aria-label="수동 기록·스크린샷·내보내기 더보기">+</button></div>
           <button class="btn btn-ghost btn-sm btn-block" id="lg-vehicle-btn" type="button" data-action="open-vehicle" style="margin-bottom:8px">차종: 내연기관 (휘발유) · 주유소 모드</button>
 
           
           <div class="card tight mypoints-card" id="lg-mypoints-card">
             <div class="mp-head">
-              <div class="mp-title"><h3>내 포인트</h3><span class="mp-bal"><b id="lg-mypoints-val">0</b><em>P</em></span></div>
+              <div class="mp-title"><h3>내 포인트</h3><span class="mp-bal"><b id="lg-mypoints-val">0</b><em>P</em><small id="lg-mypoints-won">(0원 상당)</small></span></div>
               <span class="badge yellow" id="lg-mypoints-pending">지급 대기 0건</span>
             </div>
             <div class="mp-sum"><span>오늘 <b id="lg-mypoints-today">+0P</b></span><i>·</i><span>누적 적립 <b id="lg-mypoints-total">0P</b></span></div>
-            <div class="mp-guide">쌓은 포인트는 추후 유료 기능 · 광고 제거 등에 사용할 수 있어요.</div>
+            <div class="mp-guide">1P = 1원 (100P = 100원 상당) · 현금 환급·양도·외부 제휴점 결제 불가 · 앱 내 유료 기능 및 광고 제거 이용 시에만 사용 가능.</div>
             <details class="mp-hist" id="lg-mypoints-hist">
               <summary>최근 적립 내역 <span id="lg-mypoints-hist-count">0건</span></summary>
               <div class="mp-hist-list" id="lg-mypoints-hist-list"></div>
@@ -331,7 +339,9 @@
             <div class="mp-invite">
               <div class="mp-invite-row"><span class="mp-ref" id="lg-invite-link">초대 링크 준비 중</span><button class="btn btn-ghost btn-sm" type="button" id="lg-invite-copy" data-action="copy-ref-link">링크 복사</button></div>
               <button class="btn btn-primary btn-sm btn-block" id="lg-invite-share" type="button" data-action="share-ref-invite">친구 초대하고 포인트 받기</button>
-              <div class="mp-fine" id="lg-invite-fine">신규 Google 1계정 가입 기준 · 양쪽 지급(1일 상한) · 추천 적립은 서버 연동 확인 전까지 <b>지급 대기(로컬 기록)</b>로만 표시돼요 — 잔액에 미리 더하지 않아요.</div>
+              <div class="mp-fine" id="lg-invite-fine">추천인·신규 라이더 <b>양쪽 각 500P (500원 상당)</b> · 신규 Google 1계정 가입 + 첫 운행 완료 시 지급 · 하루 상한 없음 · 추천 적립은 서버 적립 연동 전까지 <b>지급 예정(기기 기록)</b>로만 표시돼요 — 잔액에 미리 더하지 않아요.</div>
+              <button class="btn btn-ghost btn-sm btn-block" id="lg-ad-reward" type="button" style="margin-top:8px">광고 보고 포인트 받기 · 1회 +10P (10원 상당)</button>
+              <div class="mp-fine" id="lg-ad-fine">Google Play 정식 출시 후 순차 오픈됩니다.</div>
             </div>
           </div>
           <div class="card tight goal-card" id="lg-goal-card">
@@ -350,35 +360,6 @@
             <div class="goal-pace-line" id="lg-pace-line">페이스 계산 중…</div>
           </div>
           <button class="btn btn-ghost btn-sm btn-block" id="lg-rank-btn" type="button" style="margin-top:8px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11"/><path d="M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v4M8 21h8M9 18h6"/></svg> 전국 랭킹 보기</button>
-          
-          <div class="card tight" id="lg-timer-card">
-            <div class="tm-head">
-              <span class="tm-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2"/><path d="M9.5 3h5"/></svg> 1건 배달 타이머</span>
-              <span class="tm-state" id="tm-state">대기</span>
-            </div>
-            <div class="tm-clock" id="tm-clock">00:00</div>
-            <div class="tm-steps" id="tm-steps">
-              <span class="tm-step" data-tm-step="accepted">접수</span><i>→</i><span class="tm-step" data-tm-step="picked">픽업</span><i>→</i><span class="tm-step" data-tm-step="done">배달</span>
-            </div>
-            <div class="btn-row tm-btns">
-              <button class="btn btn-primary btn-sm" id="tm-start" type="button">▶ 접수 시작</button>
-              <button class="btn btn-ghost btn-sm" id="tm-pickup" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16z"/><path d="M3.5 8 12 12.5 20.5 8"/><path d="M12 12.5v8"/></svg> 픽업 완료</button>
-              <button class="btn btn-ghost btn-sm" id="tm-done" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"/></svg> 배달 완료</button>
-              <button class="btn btn-ghost btn-sm" id="tm-reset" type="button" aria-label="타이머 초기화">↺</button>
-            </div>
-            <div class="tm-result" id="tm-result"></div>
-          </div>
-          
-          <div class="card tight" id="lg-verdict-card">
-            <div class="card-head" style="margin-bottom:6px"><h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg> 콜 실수령 판정</h3><span class="sub" id="lg-verdict-sub">배민·쿠팡 알림 수신 즉시 계산</span></div>
-            <div id="lg-verdict-body"></div>
-            <div class="vd-calc" id="vd-calc">
-              <div class="vd-field"><label for="vd-price">금액(원)</label><input type="number" id="vd-price" inputmode="numeric" placeholder="4500" min="0" step="100"></div>
-              <div class="vd-field"><label for="vd-km">거리(km)</label><input type="number" id="vd-km" inputmode="decimal" placeholder="2.5" min="0" step="0.1"></div>
-              <div class="vd-field"><label for="vd-min">예상(분)</label><input type="number" id="vd-min" inputmode="numeric" placeholder="18" min="0" step="1"></div>
-              <button class="btn btn-primary btn-sm" id="vd-go" type="button">계산</button>
-            </div>
-          </div>
           <div class="ledger-hero">
             <div class="lh-lbl">오늘 순수익</div>
             <div class="lh-val"><span id="lg-net">0</span><small>원</small></div>
@@ -393,13 +374,9 @@
             <div class="ms"><div class="v" id="lg-avg-travel">0분</div><div class="l">평균 이동</div></div>
             <div class="ms"><div class="v" id="lg-avg-wait">0분</div><div class="l">평균 조리대기</div></div>
           </div>
+          <div class="lg-avg-per" id="lg-avg-per">평균 1건 · —</div>
           <div class="card tight" id="lg-platforms-card" style="margin-top:10px">
             <div id="lg-platforms"></div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="btn-add-delivery" type="button">+ 배달 기록</button>
-            <button class="btn btn-ghost" id="btn-add-expense" type="button">+ 지출</button>
-            <button class="btn btn-ghost" id="btn-add-mission" type="button">+ 미션 캐치</button>
           </div>
           <div class="seg mini-seg" id="ledger-view-seg" style="margin-top:10px">
             <button type="button" class="on" data-lv="today">오늘 내역</button>
@@ -421,10 +398,10 @@
           </div>
           <div class="card tight flat" id="lg-points-card" style="margin-top:12px">
             <div class="card-head" style="margin-bottom:4px"><h3>포인트 적립 안내</h3><span class="sub" id="lg-points-val">0P</span></div>
-            <div class="hint" id="lg-points-hint">쌓은 포인트는 추후 유료 기능 · 광고 제거 등에 사용할 수 있어요. 제보자: 교차인증 10회 통과 시 지급 · 확인 참여자: 다수결과 일치 시 감사 포인트(1일 상한).</div>
+            <div class="hint" id="lg-points-hint">1P = 1원 (100P = 100원 상당). 현금 환급·양도·외부 제휴점 결제 불가 · 앱 내 유료 기능 및 광고 제거 이용 시에만 사용 가능. 제보는 확인이 모이면 지급돼요.</div>
           </div>
           <div class="card tight flat" id="lg-receipt-card" style="margin-top:12px">
-            <div class="card-head" style="margin-bottom:6px"><h3>주유·정비 영수증 경비함</h3><span class="sub">종소세 증빙</span></div>
+            <div class="card-head" style="margin-bottom:6px"><h3>주유·정비 영수증 경비함</h3><span class="sub">종합소득세 증빙</span></div>
             <div class="hint" id="lg-receipt-line">이번 달 영수증 경비를 월별로 모아 CSV·증빙 요약으로 꺼내 쓸 수 있어요.</div>
             <div class="btn-row" style="margin-top:8px">
               <button class="btn btn-primary btn-sm" type="button" data-action="open-receipts">영수증 경비함 열기</button>
@@ -541,7 +518,7 @@
       </div>
       <div class="ob-copy">
         <h1 class="ob-title">맥시멈 라이더</h1>
-        <p class="ob-sub">전국 라이더를 위한 하나의 지도.<br>지도·무전·포인트, 전 기능 무료.</p>
+        <p class="ob-sub">전국 라이더를 위한 하나의 지도.<br>지도·음성 채팅·포인트까지, 모든 기능 무료.</p>
       </div>
       <div class="ob-bottom">
         <button id="btn-google-start" class="ob-google" type="button">

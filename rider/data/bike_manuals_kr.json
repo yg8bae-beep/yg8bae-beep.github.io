@@ -1,0 +1,2598 @@
+{
+ "meta": {
+  "builtAt": "2026-12-22",
+  "title": "한국 배달시장 주요 이륜차 공식 매뉴얼 정비주기 DB (bike_manuals_kr)",
+  "purpose": "맥시멈라이더 앱에서 차종을 고르고 현재 주행거리(km)를 입력하면, 교체·점검 도래 항목을 자동 계산하기 위한 데이터.",
+  "sourcePolicy": "제조사 공식 취급설명서(Owner's Manual)·공식 서비스데이터의 정비표에서 직접 읽은 수치만 기록. 확인되지 않은 값은 null이며 fieldNotes에 사유('매뉴얼 미확인' 등)를 적음. 임의 추정값 없음.",
+  "units": {
+   "km": "주행거리 km (정상 주행 조건 기준)",
+   "months": "개월 (매뉴얼이 '거리 또는 시간 중 먼저 오는 쪽'으로 표기한 경우 함께 기록)"
+  },
+  "fieldSemantics": {
+   "engineOilKm": "엔진오일 정기 교환 주기(km). 'replace' 기준.",
+   "firstOilKm": "초회(신차 첫) 엔진오일 교환 km. 매뉴얼에 초회만 별도 표기된 경우.",
+   "engineOilMonths": "엔진오일 교환 시간 주기(개월) — 매뉴얼이 병기한 경우.",
+   "gearOilKm": "미션/감속기(최종감속기) 오일 교환 주기(km). 시간 기준만 있는 매뉴얼은 null + gearOilMonths.",
+   "gearOilMonths": "미션/감속기 오일 교환 시간 주기(개월).",
+   "airFilterKm": "에어클리너(필터) 교체 주기(km).",
+   "sparkPlugKm": "점화플러그 교체 주기(km).",
+   "driveBeltKm": "구동벨트(V벨트) 교체 주기(km).",
+   "brakePadCheckKm": "브레이크 패드 마모 점검 주기(km).",
+   "brakeFluidMonths": "브레이크액 교환 주기(개월).",
+   "coolantMonths": "냉각수 교환 시간 주기(개월).",
+   "coolantKm": "냉각수 교환 거리 주기(km) — 매뉴얼이 거리 기준을 쓴 경우.",
+   "tireCheckKm": "타이어(마모·공기압) 점검 주기(km).",
+   "valveClearanceKm": "밸브 간극 점검·조정 주기(km).",
+   "oilFilterKm": "엔진오일 필터 교체 주기(km) — 필터가 있는 모델만.",
+   "oilStrainerCleanKm": "오일 스트레이너 스크린/원심필터 청소 주기(km).",
+   "driveChainCheckKm": "구동 체인 점검·급유 주기(km) — 체인 모델만.",
+   "severeFactorNote": "매뉴얼에 적힌 가혹 조건(배달·먼지·우천·고속 등) 관련 단축·주의 문구 원문 요약.",
+   "manualUrl": "확인한 공식 매뉴얼(또는 제조사 공식 배포본) URL."
+  },
+  "appUsage": {
+   "nextDueKm": "마지막 교체/점검 km(lastKm)가 있으면 nextDueKm = lastKm + <항목>Km. 이력이 없으면 초회 기준(firstKm 또는 firstOilKm)부터 시작.",
+   "firstTime": "초회 주기가 따로 있는 항목(엔진오일·오일필터 등)은 firstKm 값을 우선 적용.",
+   "timeBased": "km 외 months 값이 있으면 '거리 또는 시간 중 먼저 오는 쪽'을 도래로 판정(제조사 매뉴얼 공통 규칙).",
+   "null": "null이면 앱에서 임의 수치를 만들지 말고 '매뉴얼 미확인'으로 표시할 것.",
+   "disclaimer": "교체 주기는 주행 환경·기온·오일 등급·차량 상태에 따라 달라질 수 있습니다. 정확한 진단과 정비는 가까운 이륜차 정비 전문가에게 맡기세요."
+  },
+  "total": 29,
+  "verified": 22,
+  "unverified": 7
+ },
+ "models": [
+  {
+   "id": "honda_pcx125_2025",
+   "brand": "혼다(Honda)",
+   "model": "PCX125 (WW125S/A, 2025)",
+   "aliases": [
+    "PCX125",
+    "PCX 125",
+    "PCX",
+    "WW125"
+   ],
+   "category": "스쿠터",
+   "market": "한국(KO)·유럽(ED) 공통 매뉴얼",
+   "manualEdition": "PCX125 (WW125S/A) Owner's Manual 32K1YE00 (©2024 Honda, Destination: ED·KO)",
+   "manualUrl": "https://2rom-prd-data.hondamotopub.com/om/HMEE/WW125S_A%20%28PCX%29/2025/WW125SA_OM_32K1YE00_web.pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": 2024,
+   "verified": true,
+   "engineOilKm": 6000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 12,
+   "gearOilKm": null,
+   "gearOilMonths": 24,
+   "airFilterKm": 18000,
+   "sparkPlugKm": 12000,
+   "driveBeltKm": 24000,
+   "brakePadCheckKm": 6000,
+   "brakeFluidMonths": 24,
+   "coolantMonths": 36,
+   "coolantKm": null,
+   "tireCheckKm": 6000,
+   "valveClearanceKm": 6000,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": 12000,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "Honda 매뉴얼 각주: *2 습기가 많거나 먼지 많은 지역에서 주행할 때는 에어클리너를 더 자주 정비 / *3 비를 맞거나 풀스로틀(전개)로 주행할 때는 크랭크케이스 브리더를 더 자주 정비. '배달·가혹' 전용 단축 주기표는 매뉴얼에 별도로 없음(주행거리·시간 중 먼저 오는 쪽 기준).",
+   "sourceNote": "Maintenance Schedule 인쇄 p.130-131(§129-131). 엔진오일: 초회 1,000 km → 6,000 km마다 또는 1년(오일교환 표시등 초회 1,000 km, 이후 6,000 km). Final Drive Oil·Brake Fluid는 '2 Years', Radiator Coolant는 '3 Years'(거리 기준 없음).",
+   "fieldNotes": {
+    "gearOilKm": "Final Drive Oil: 매뉴얼은 '2 Years' 시간 기준만 표기(거리 기준 없음) → km null",
+    "coolantKm": "Radiator Coolant: '3 Years' 시간 기준만 표기(정기 교환표에 거리 없음) → km null",
+    "brakePadCheckKm": "Brake Pads Wear: 6,000 km 열부터 매 주기 'I'(점검)",
+    "tireCheckKm": "Wheels/Tyres: 6,000 km 열부터 매 주기 'I'",
+    "valveClearanceKm": "Valve Clearance: 6,000 km 열부터 매 주기 'I'",
+    "oilFilterKm": "엔진오일 필터 없음(스트레이너 스크린을 12,000 km마다 청소)"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "Engine Oil",
+     "action": "replace",
+     "km": 6000,
+     "months": 12,
+     "firstKm": 1000
+    },
+    {
+     "name": "최종감속기 오일",
+     "manualItem": "Final Drive Oil",
+     "action": "replace",
+     "km": null,
+     "months": 24
+    },
+    {
+     "name": "에어클리너",
+     "manualItem": "Air Cleaner",
+     "action": "replace",
+     "km": 18000,
+     "note": "6·12·24·30k 점검(I), 18·36k 교체(R)"
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "Spark Plug",
+     "action": "replace",
+     "km": 12000
+    },
+    {
+     "name": "구동벨트",
+     "manualItem": "Drive Belt",
+     "action": "replace",
+     "km": 24000,
+     "note": "12k·36k 점검(I), 24k 교체(R)"
+    },
+    {
+     "name": "브레이크 패드",
+     "manualItem": "Brake Pads Wear",
+     "action": "inspect",
+     "km": 6000
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "Brake Fluid",
+     "action": "replace",
+     "months": 24
+    },
+    {
+     "name": "냉각수",
+     "manualItem": "Radiator Coolant",
+     "action": "replace",
+     "months": 36
+    },
+    {
+     "name": "타이어",
+     "manualItem": "Wheels/Tyres",
+     "action": "inspect",
+     "km": 6000
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Valve Clearance",
+     "action": "inspect",
+     "km": 6000
+    },
+    {
+     "name": "오일 스트레이너 스크린",
+     "manualItem": "Engine Oil Strainer Screen",
+     "action": "clean",
+     "km": 12000
+    }
+   ]
+  },
+  {
+   "id": "honda_pcx160_2026",
+   "brand": "혼다(Honda)",
+   "model": "PCX160 (WW160, 2026)",
+   "aliases": [
+    "PCX160",
+    "PCX 160",
+    "KF47",
+    "WW160"
+   ],
+   "category": "스쿠터",
+   "market": "말레이시아(MY) 매뉴얼 + 한국/일본 사양(KF47) 서비스데이터 대조",
+   "manualEdition": "PCX160 (WW160S) Owner's Manual 32K4PJ000 (©2026 Honda, MY). 한국·일본 사양 8BK-KF47 서비스데이터(Honda Japan webom)",
+   "manualUrl": "https://boonsiewhonda.com.my/wp-content/uploads/2026/10/32K4PJ000_OM_PCX160_EG.pdf",
+   "manualUrlAlt": [
+    "https://webom.hondamotopub.com/webom/HMJ/K1Y250/html/JSC002001.html"
+   ],
+   "sourceType": "official_pdf",
+   "publishedYear": 2026,
+   "verified": true,
+   "engineOilKm": 6000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 12,
+   "gearOilKm": null,
+   "gearOilMonths": 24,
+   "airFilterKm": 18000,
+   "sparkPlugKm": 12000,
+   "driveBeltKm": 24000,
+   "brakePadCheckKm": 6000,
+   "brakeFluidMonths": 24,
+   "coolantMonths": 36,
+   "coolantKm": null,
+   "tireCheckKm": 6000,
+   "valveClearanceKm": 6000,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": 12000,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "Honda 매뉴얼 각주: *2 습기가 많거나 먼지 많은 지역에서 주행할 때는 에어클리너를 더 자주 정비 / *3 비를 맞거나 풀스로틀(전개)로 주행할 때는 크랭크케이스 브리더를 더 자주 정비. '배달·가혹' 전용 단축 주기표는 매뉴얼에 별도로 없음(주행거리·시간 중 먼저 오는 쪽 기준).",
+   "sourceNote": "Maintenance Schedule 인쇄 p.117-118. 한국/일본 사양(8BK-KF47) Honda webom 서비스데이터: 엔진오일 초회 1,000 km 또는 1개월, 이후 6,000 km 또는 1년 / 에어클리너 엘리먼트 20,000 km마다 교환 / 트랜스미션 오일 초회 5년, 이후 4년마다.",
+   "fieldNotes": {
+    "airFilterKm": "MY 2026 매뉴얼은 18,000 km 교체(R). 한국·일본 사양(KF47) 서비스데이터는 20,000 km마다 교환으로 시장별 차이 → KR은 20,000 km 우선 검토",
+    "gearOilKm": "MY 매뉴얼 'Final Drive Oil 2 Years'. 일본 사양은 트랜스미션 오일 초회 5년·이후 4년 → km 값 null",
+    "coolantKm": "'3 Years' 시간 기준만 표기 → km null"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "Engine Oil",
+     "action": "replace",
+     "km": 6000,
+     "months": 12,
+     "firstKm": 1000
+    },
+    {
+     "name": "최종감속기 오일",
+     "manualItem": "Final Drive Oil",
+     "action": "replace",
+     "km": null,
+     "months": 24
+    },
+    {
+     "name": "에어클리너",
+     "manualItem": "Air Cleaner",
+     "action": "replace",
+     "km": 18000,
+     "note": "KR/JP 사양 서비스데이터는 20,000 km"
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "Spark Plug",
+     "action": "replace",
+     "km": 12000
+    },
+    {
+     "name": "구동벨트",
+     "manualItem": "Drive Belt",
+     "action": "replace",
+     "km": 24000
+    },
+    {
+     "name": "브레이크 패드",
+     "manualItem": "Brake Pads Wear",
+     "action": "inspect",
+     "km": 6000
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "Brake Fluid",
+     "action": "replace",
+     "months": 24
+    },
+    {
+     "name": "냉각수",
+     "manualItem": "Radiator Coolant",
+     "action": "replace",
+     "months": 36
+    },
+    {
+     "name": "타이어",
+     "manualItem": "Wheels/Tyres",
+     "action": "inspect",
+     "km": 6000
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Valve Clearance",
+     "action": "inspect",
+     "km": 6000
+    },
+    {
+     "name": "오일 스트레이너 스크린",
+     "manualItem": "Engine Oil Strainer Screen",
+     "action": "clean",
+     "km": 12000
+    }
+   ]
+  },
+  {
+   "id": "honda_forza350_2023",
+   "brand": "혼다(Honda)",
+   "model": "포르자 350 (NSS350A, 2023)",
+   "aliases": [
+    "Forza 350",
+    "포르자350",
+    "NSS350A",
+    "NSS350"
+   ],
+   "category": "스쿠터",
+   "market": "스페인(Honda España) 발행 매뉴얼",
+   "manualEdition": "FORZA 250/350 (NSS250A/350A) Manual del propietario 35K1BF100 (©2023 Honda)",
+   "manualUrl": "https://motos.honda.es/wp-content/uploads/manuales/2023-NSS250-Y-NSS350-35K1BF100_WEB.pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": 2023,
+   "verified": true,
+   "engineOilKm": 12000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 12,
+   "gearOilKm": null,
+   "gearOilMonths": 24,
+   "airFilterKm": 24000,
+   "sparkPlugKm": 12000,
+   "driveBeltKm": 24000,
+   "brakePadCheckKm": 12000,
+   "brakeFluidMonths": 24,
+   "coolantMonths": 36,
+   "coolantKm": null,
+   "tireCheckKm": 12000,
+   "valveClearanceKm": 24000,
+   "oilFilterKm": 24000,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "Honda 매뉴얼 각주: *2 습기가 많거나 먼지 많은 지역에서 주행할 때는 에어클리너를 더 자주 정비 / *3 비를 맞거나 풀스로틀(전개)로 주행할 때는 크랭크케이스 브리더를 더 자주 정비. '배달·가혹' 전용 단축 주기표는 매뉴얼에 별도로 없음(주행거리·시간 중 먼저 오는 쪽 기준).",
+   "sourceNote": "Programa de mantenimiento 인쇄 p.81-82(§81-82, 'Programa de mantenimiento'). ×1000 km 열: 1·12·24·36·48. 엔진오일 R 매 12,000 km 열 + 'Comprobación anual' 열 R → 12,000 km 또는 1년. 오일필터 R 1·24·48k. Aceite de la transmisión final '2 años', Líquido de frenos '2 años', Refrigerante del radiador '3 años'.",
+   "fieldNotes": {
+    "gearOilKm": "Aceite de la transmisión final: '2 años'만 표기 → km null",
+    "coolantKm": "3 años만 표기 → km null",
+    "valveClearanceKm": "Holgura de las válvulas: I at 24k, 48k",
+    "tireCheckKm": "Ruedas/neumáticos: I at 12·24·36·48k"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "Aceite del motor",
+     "action": "replace",
+     "km": 12000,
+     "months": 12,
+     "firstKm": 1000
+    },
+    {
+     "name": "엔진오일 필터",
+     "manualItem": "Filtro de aceite del motor",
+     "action": "replace",
+     "km": 24000,
+     "firstKm": 1000
+    },
+    {
+     "name": "최종감속기 오일",
+     "manualItem": "Aceite de la transmisión final",
+     "action": "replace",
+     "km": null,
+     "months": 24
+    },
+    {
+     "name": "에어클리너",
+     "manualItem": "Filtro de aire",
+     "action": "replace",
+     "km": 24000
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "Bujía",
+     "action": "replace",
+     "km": 12000
+    },
+    {
+     "name": "구동벨트",
+     "manualItem": "Correa de transmisión",
+     "action": "replace",
+     "km": 24000,
+     "note": "12k·36k I, 24k·48k R"
+    },
+    {
+     "name": "브레이크 패드",
+     "manualItem": "Desgaste de las pastillas de freno",
+     "action": "inspect",
+     "km": 12000
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "Líquido de frenos",
+     "action": "replace",
+     "months": 24
+    },
+    {
+     "name": "냉각수",
+     "manualItem": "Refrigerante del radiador",
+     "action": "replace",
+     "months": 36
+    },
+    {
+     "name": "타이어",
+     "manualItem": "Ruedas/neumáticos",
+     "action": "inspect",
+     "km": 12000
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Holgura de las válvulas",
+     "action": "inspect",
+     "km": 24000
+    },
+    {
+     "name": "클러치 슈",
+     "manualItem": "Desgaste de las zapatas del embrague",
+     "action": "inspect",
+     "km": 12000
+    }
+   ]
+  },
+  {
+   "id": "honda_supercub110_ja59",
+   "brand": "혼다(Honda)",
+   "model": "슈퍼커브 110 (8BJ-JA59)",
+   "aliases": [
+    "Super Cub 110",
+    "슈퍼커브110",
+    "JA59",
+    "Super Cub"
+   ],
+   "category": "언더본",
+   "market": "일본(Honda Japan) 취급설명서 서비스데이터",
+   "manualEdition": "スーパーカブ110/スーパーカブ110 Lite 取扱説明書 (Honda webom K4K260) サービスデータ",
+   "manualUrl": "https://webom.hondamotopub.com/webom/HMJ/K4K260/html/JSC002001.html",
+   "manualUrlAlt": [],
+   "sourceType": "official_web",
+   "publishedYear": 2022,
+   "verified": true,
+   "engineOilKm": 3000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 12,
+   "gearOilKm": null,
+   "gearOilMonths": null,
+   "airFilterKm": 20000,
+   "sparkPlugKm": null,
+   "driveBeltKm": null,
+   "brakePadCheckKm": null,
+   "brakeFluidMonths": null,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": null,
+   "valveClearanceKm": null,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": null,
+   "sourceNote": "Honda Japan webom 'スペック-サービスデータ': エンジンオイル交換時期 初回 1,000 km 또는 1개월, 이후 3,000 km 또는 1년. 에어クリーナーエレメント 交換 20,000 km마다. 그 밖의 항목(점화플러그·밸브간극·구동계 등)은 일본 취급설명서 본문의 서비스데이터에 수치가 없고 별도 'メンテナンスノート'에 기재 → 미확인으로 둠.",
+   "fieldNotes": {
+    "gearOilKm": "매뉴얼 미확인(구동 체인 모델, 별도 감속기 오일 규정 없음)",
+    "sparkPlugKm": "매뉴얼 미확인",
+    "driveBeltKm": "구동 체인 모델(구동벨트 없음)",
+    "brakePadCheckKm": "매뉴얼 미확인",
+    "brakeFluidMonths": "매뉴얼 미확인(정기점검표는 별도 メンテナンスノート)",
+    "coolantMonths": "공랭 모델(냉각수 없음)",
+    "coolantKm": "공랭 모델(냉각수 없음)",
+    "tireCheckKm": "매뉴얼 미확인",
+    "valveClearanceKm": "매뉴얼 미확인",
+    "driveChainCheckKm": "매뉴얼 미확인"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "エンジンオイル交換時期",
+     "action": "replace",
+     "km": 3000,
+     "months": 12,
+     "firstKm": 1000
+    },
+    {
+     "name": "에어클리너",
+     "manualItem": "エアクリーナーエレメント",
+     "action": "replace",
+     "km": 20000
+    }
+   ]
+  },
+  {
+   "id": "honda_ct125_ja65",
+   "brand": "혼다(Honda)",
+   "model": "CT125 헌터커브 (8BJ-JA65)",
+   "aliases": [
+    "CT125",
+    "헌터커브",
+    "Hunter Cub",
+    "JA65",
+    "트레일125"
+   ],
+   "category": "언더본",
+   "market": "일본(Honda Japan) 서비스데이터 + 2020 인도네시아판 정비표",
+   "manualEdition": "Honda Japan webom CT125 서비스데이터(K2E250, JA65) + FAQ(JA65) + CT125A 2020 ID Owner's Manual",
+   "manualUrl": "https://webom.hondamotopub.com/webom/HMJ/K2E250/html/JSC002001.html",
+   "manualUrlAlt": [
+    "https://www.honda.co.jp/customer/motor/ct125/faq/qa009/",
+    "https://www.honda.co.jp/customer/motor/ct125/faq/qa010/",
+    "https://www.wahanahonda.com/assets/upload/buku_manual/honda-ct125.pdf"
+   ],
+   "sourceType": "official_web",
+   "publishedYear": 2020,
+   "verified": true,
+   "engineOilKm": 3000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 12,
+   "gearOilKm": null,
+   "gearOilMonths": null,
+   "airFilterKm": 20000,
+   "sparkPlugKm": 12000,
+   "driveBeltKm": null,
+   "brakePadCheckKm": null,
+   "brakeFluidMonths": 24,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": null,
+   "valveClearanceKm": 6000,
+   "oilFilterKm": 12000,
+   "oilStrainerCleanKm": 12000,
+   "driveChainCheckKm": 500,
+   "severeFactorNote": "ID 2020 매뉴얼 각주: *2 습하거나 먼지 많은 지역에서 자주 주행 시 더 자주 정비 / *3 비 또는 고속(풀스로틀) 주행 시 더 자주 정비.",
+   "sourceNote": "JA65 일본 사양: 엔진오일 초회 1,000 km 또는 1개월, 이후 3,000 km 또는 1년(FAQ qa009) / 오일필터 초회 13,000 km, 이후 12,000 km마다(qa010) / 에어클리너 엘리먼트 20,000 km(webom 서비스데이터). 점화플러그·밸브간극·브레이크액·체인·스트레이너는 2020년판 CT125A(ID) 정비표에서 확인: 점화플러그 6,000 km 점검·12,000 km 교체, 밸브간극 6,000 km, 브레이크액 2년, 오일 스트레이너·원심 필터 12,000 km 청소, 구동체인 500 km마다 점검·급유.",
+   "fieldNotes": {
+    "gearOilKm": "구동 체인 모델(감속기 오일 없음)",
+    "driveBeltKm": "구동 체인 모델(구동벨트 없음)",
+    "brakePadCheckKm": "매뉴얼 미확인(정기점검표는 별도 メンテナンスノート)",
+    "coolantMonths": "공랭 모델(냉각수 없음)",
+    "coolantKm": "공랭 모델(냉각수 없음)",
+    "tireCheckKm": "매뉴얼 미확인",
+    "sparkPlugKm": "JA65 일본판 정비표 별도(メンテナンスノート). 값은 2020 CT125A(ID) 정비표 기준 12,000 km 교체",
+    "valveClearanceKm": "값은 2020 CT125A(ID) 정비표 기준 6,000 km 점검",
+    "brakeFluidMonths": "값은 2020 CT125A(ID) 정비표 기준 2년"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "エンジンオイル交換時期",
+     "action": "replace",
+     "km": 3000,
+     "months": 12,
+     "firstKm": 1000
+    },
+    {
+     "name": "오일 필터",
+     "manualItem": "オイルフィルター",
+     "action": "replace",
+     "km": 12000,
+     "firstKm": 13000
+    },
+    {
+     "name": "에어클리너",
+     "manualItem": "エアクリーナーエレメント",
+     "action": "replace",
+     "km": 20000
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "Busi",
+     "action": "replace",
+     "km": 12000,
+     "note": "ID 2020 판: 6,000 km 점검 / 12,000 km 교체"
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Jarak Renggang Klep",
+     "action": "inspect",
+     "km": 6000,
+     "note": "ID 2020 판"
+    },
+    {
+     "name": "오일 스트레이너 스크린",
+     "manualItem": "Saringan Kasa Oli Mesin",
+     "action": "clean",
+     "km": 12000,
+     "note": "ID 2020 판"
+    },
+    {
+     "name": "원심 오일필터",
+     "manualItem": "Saringan Sentrifugal Oli Mesin",
+     "action": "clean",
+     "km": 12000,
+     "note": "ID 2020 판"
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "Minyak rem",
+     "action": "replace",
+     "months": 24,
+     "note": "ID 2020 판"
+    },
+    {
+     "name": "구동 체인",
+     "manualItem": "Rantai Roda",
+     "action": "inspect",
+     "km": 500,
+     "note": "ID 2020 판: 500 km마다 점검·급유"
+    }
+   ]
+  },
+  {
+   "id": "honda_benly110_ja09",
+   "brand": "혼다(Honda)",
+   "model": "벤리 110 (EBJ-JA09)",
+   "aliases": [
+    "Benly 110",
+    "벤리110",
+    "BENLY",
+    "JA09"
+   ],
+   "category": "스쿠터",
+   "market": "일본(Honda Japan) 취급설명서",
+   "manualEdition": "BENLY110/BENLY110 PRO 取扱説明書 30KZPA010 (©2011 Honda)",
+   "manualUrl": "https://www.honda.co.jp/ownersmanual/pdf/motor/benly110/30KZPA010_web.pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": 2011,
+   "verified": true,
+   "engineOilKm": 3000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 12,
+   "gearOilKm": null,
+   "gearOilMonths": 48,
+   "airFilterKm": 20000,
+   "sparkPlugKm": null,
+   "driveBeltKm": null,
+   "brakePadCheckKm": null,
+   "brakeFluidMonths": null,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": null,
+   "valveClearanceKm": null,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": null,
+   "sourceNote": "スペック-サービスデータ 인쇄 p.68-69: エンジンオイル 初回 1,000 km 또는 1개월, 이후 3,000 km 또는 1년 / トランスミッションオイル 初回 5년, 이후 4년 / エアクリーナー 交換 20,000 km마다. 그 밖의 항목은 취급설명서에 수치 없음(별도 メンテナンスノート) → 미확인.",
+   "fieldNotes": {
+    "gearOilKm": "トランスミッションオイル: 초회 5년, 이후 4년(시간 기준만) → km null",
+    "sparkPlugKm": "매뉴얼 미확인",
+    "driveBeltKm": "매뉴얼 미확인",
+    "brakePadCheckKm": "매뉴얼 미확인",
+    "brakeFluidMonths": "매뉴얼 미확인",
+    "coolantMonths": "공랭 모델(냉각수 없음)",
+    "coolantKm": "공랭 모델(냉각수 없음)",
+    "tireCheckKm": "매뉴얼 미확인",
+    "valveClearanceKm": "매뉴얼 미확인"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "エンジンオイル交換時期",
+     "action": "replace",
+     "km": 3000,
+     "months": 12,
+     "firstKm": 1000
+    },
+    {
+     "name": "트랜스미션 오일",
+     "manualItem": "トランスミッションオイル交換時期",
+     "action": "replace",
+     "km": null,
+     "months": 48,
+     "firstMonths": 60
+    },
+    {
+     "name": "에어클리너",
+     "manualItem": "エアクリーナー 交換時期",
+     "action": "replace",
+     "km": 20000
+    }
+   ]
+  },
+  {
+   "id": "honda_lead125_jf45",
+   "brand": "혼다(Honda)",
+   "model": "리드 125 (EBJ-JF45)",
+   "aliases": [
+    "Lead 125",
+    "리드125",
+    "JF45",
+    "LEAD"
+   ],
+   "category": "스쿠터",
+   "market": "일본(Honda Japan) 취급설명서",
+   "manualEdition": "リード125 取扱説明書 30K12A10 (©2015 Honda, ベトナム 생산)",
+   "manualUrl": "https://www.honda.co.jp/ownersmanual/pdf/motor/lead-125/30K12A100_web.pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": 2015,
+   "verified": true,
+   "engineOilKm": 6000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 12,
+   "gearOilKm": null,
+   "gearOilMonths": 48,
+   "airFilterKm": 20000,
+   "sparkPlugKm": null,
+   "driveBeltKm": null,
+   "brakePadCheckKm": null,
+   "brakeFluidMonths": null,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": null,
+   "valveClearanceKm": null,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": null,
+   "sourceNote": "スペック-サービスデータ: エンジンオイル 初回 1,000 km 또는 1개월, 이후 6,000 km 또는 1년 / トランスミッションオイル 初回 5년, 이후 4년 / エアクリーナー 交換 20,000 km마다(ろ紙 비스커스형, 점검·청소 불필요).",
+   "fieldNotes": {
+    "gearOilKm": "トランスミッションオイル: 초회 5년, 이후 4년(시간 기준만) → km null",
+    "sparkPlugKm": "매뉴얼 미확인",
+    "driveBeltKm": "매뉴얼 미확인",
+    "brakePadCheckKm": "매뉴얼 미확인",
+    "brakeFluidMonths": "매뉴얼 미확인",
+    "coolantMonths": "매뉴얼 미확인(수랭)",
+    "coolantKm": "매뉴얼 미확인",
+    "tireCheckKm": "매뉴얼 미확인",
+    "valveClearanceKm": "매뉴얼 미확인"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "エンジンオイル交換時期",
+     "action": "replace",
+     "km": 6000,
+     "months": 12,
+     "firstKm": 1000
+    },
+    {
+     "name": "トランスミッションオイル",
+     "manualItem": "トランスミッション オイル交換時期",
+     "action": "replace",
+     "km": null,
+     "months": 48,
+     "firstMonths": 60
+    },
+    {
+     "name": "에어클리너",
+     "manualItem": "エアクリーナー 交換時期",
+     "action": "replace",
+     "km": 20000
+    }
+   ]
+  },
+  {
+   "id": "honda_vision110_2022",
+   "brand": "혼다(Honda)",
+   "model": "비전 110 (NSC110, 2022)",
+   "aliases": [
+    "Vision 110",
+    "비전110",
+    "SCR110",
+    "NSC110"
+   ],
+   "category": "스쿠터",
+   "market": "스페인(Honda España) 발행 매뉴얼",
+   "manualEdition": "VISION 110 (NSC110) Manual del propietario 35K2CA10 (©2022 Honda)",
+   "manualUrl": "https://motos.honda.es/wp-content/uploads/manuales/NSC110_OM_35K2CA10_SPA_WEB.pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": 2022,
+   "verified": true,
+   "engineOilKm": 6000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 12,
+   "gearOilKm": null,
+   "gearOilMonths": 24,
+   "airFilterKm": 18000,
+   "sparkPlugKm": 12000,
+   "driveBeltKm": 24000,
+   "brakePadCheckKm": 6000,
+   "brakeFluidMonths": 24,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": 6000,
+   "valveClearanceKm": 6000,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": 12000,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "Honda 매뉴얼 각주: *2 습기가 많거나 먼지 많은 지역에서 주행할 때는 에어클리너를 더 자주 정비 / *3 비를 맞거나 풀스로틀(전개)로 주행할 때는 크랭크케이스 브리더를 더 자주 정비. '배달·가혹' 전용 단축 주기표는 매뉴얼에 별도로 없음(주행거리·시간 중 먼저 오는 쪽 기준).",
+   "sourceNote": "Programa de mantenimiento 인쇄 p.60-61(§60-61). ×1000 km 열 1·6·12·18·24·30·36. 엔진오일 R 매 6,000 km 열 + anual R. Aceite del grupo final '2 años', Líquido de frenos '2 años'. 공랭 모델(냉각수 없음).",
+   "fieldNotes": {
+    "gearOilKm": "Aceite del grupo final: '2 años'만 표기 → km null",
+    "coolantMonths": "공랭 모델(냉각수 없음)",
+    "coolantKm": "공랭 모델(냉각수 없음)",
+    "driveBeltKm": "Correa de transmisión: I at 12k, R at 24k",
+    "brakePadCheckKm": "Desgaste de las zapatas/pastillas de freno: I 매 6,000 km"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "Aceite del motor",
+     "action": "replace",
+     "km": 6000,
+     "months": 12,
+     "firstKm": 1000
+    },
+    {
+     "name": "최종감속기 오일",
+     "manualItem": "Aceite del grupo final",
+     "action": "replace",
+     "km": null,
+     "months": 24
+    },
+    {
+     "name": "에어클리너",
+     "manualItem": "Filtro de aire",
+     "action": "replace",
+     "km": 18000
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "Bujía",
+     "action": "replace",
+     "km": 12000,
+     "note": "12·24·36k 교체, 그 사이 6k마다 점검"
+    },
+    {
+     "name": "구동벨트",
+     "manualItem": "Correa de transmisión",
+     "action": "replace",
+     "km": 24000
+    },
+    {
+     "name": "브레이크 패드",
+     "manualItem": "Desgaste de las zapatas/pastillas de freno",
+     "action": "inspect",
+     "km": 6000
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "Líquido de frenos",
+     "action": "replace",
+     "months": 24
+    },
+    {
+     "name": "타이어",
+     "manualItem": "Llantas/neumáticos",
+     "action": "inspect",
+     "km": 6000
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Holgura de las válvulas",
+     "action": "inspect",
+     "km": 6000
+    },
+    {
+     "name": "오일 스트레이너 스크린",
+     "manualItem": "Filtro tamiz de aceite de motor",
+     "action": "clean",
+     "km": 12000
+    }
+   ]
+  },
+  {
+   "id": "yamaha_nmax125_2023",
+   "brand": "야마하(Yamaha)",
+   "model": "NMAX 125 (GPD125-A, 2023)",
+   "aliases": [
+    "NMAX125",
+    "엔맥스",
+    "NMAX 125",
+    "GPD125"
+   ],
+   "category": "스쿠터",
+   "market": "PT Yamaha Indonesia 발행 매뉴얼(2023)",
+   "manualEdition": "NMAX 125 (GPD125-A) Owner's Manual, PT Yamaha Indonesia Motor Mfg., 1st ed. Feb 2023",
+   "manualUrl": "https://ownersmanuals2.com/yamaha/nmax-125-2023-owners-manual-95474",
+   "manualUrlAlt": [
+    "https://www.manuals.co.uk/yamaha/nmax-125-2023/manual"
+   ],
+   "sourceType": "official_pdf",
+   "publishedYear": null,
+   "verified": true,
+   "engineOilKm": 6000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 12,
+   "gearOilKm": 12000,
+   "gearOilMonths": null,
+   "airFilterKm": 18000,
+   "sparkPlugKm": 12000,
+   "driveBeltKm": null,
+   "brakePadCheckKm": 6000,
+   "brakeFluidMonths": 24,
+   "coolantMonths": 36,
+   "coolantKm": null,
+   "tireCheckKm": 6000,
+   "valveClearanceKm": 6000,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": 1000,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "Yamaha 매뉴얼 공통 문구: '주기표의 간격은 정상 주행 조건에서의 일반 지침일 뿐이며, 날씨·지형·지역·개인적 사용에 따라 정비 간격을 단축해야 할 수 있다.' 또한 습하거나 먼지 많은 곳에서는 에어필터 엘리먼트와 V벨트케이스 에어필터를 더 자주 정비.",
+   "sourceNote": "Periodic maintenance chart(인쇄 p.9-2~9-6). 오일교환 표시등: 초회 1,000 km → 5,000 km → 이후 6,000 km마다. 에어필터 엘리먼트 18,000 km마다 교체. 최종감속기 오일 교환 1,000 / 12,000 / 24,000 km. 브레이크액 2년, 냉각수 3년, 브레이크호스 4년. V-벨트는 '교체 표시등 점등 시'로만 표기(거리 수치 없음).",
+   "fieldNotes": {
+    "driveBeltKm": "매뉴얼은 'V-belt replacement indicator flashes or comes on'만 표기(차트에 거리 수치 없음) → null",
+    "gearOilKm": "Final transmission oil 교환: 1,000 km, 12,000 km, 24,000 km(이후 12,000 km 간격)",
+    "oilStrainerCleanKm": "Engine oil strainer: 1,000 km에만 Clean",
+    "coolantKm": "'Every 3 years'만 표기"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "Engine oil",
+     "action": "replace",
+     "km": 6000,
+     "months": 12,
+     "firstKm": 1000,
+     "note": "표시등: 1,000 → 5,000 → 이후 6,000 km마다"
+    },
+    {
+     "name": "최종감속기 오일",
+     "manualItem": "Final transmission oil",
+     "action": "replace",
+     "km": 12000,
+     "firstKm": 1000
+    },
+    {
+     "name": "에어필터",
+     "manualItem": "Air filter element",
+     "action": "replace",
+     "km": 18000
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "Spark plug",
+     "action": "replace",
+     "km": 12000,
+     "note": "6k 점검, 12k·24k 교체"
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Valve clearance",
+     "action": "inspect",
+     "km": 6000
+    },
+    {
+     "name": "브레이크 패드",
+     "manualItem": "Front/Rear brake",
+     "action": "inspect",
+     "km": 6000
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "Brake fluid",
+     "action": "replace",
+     "months": 24
+    },
+    {
+     "name": "냉각수",
+     "manualItem": "Cooling system",
+     "action": "replace",
+     "months": 36
+    },
+    {
+     "name": "타이어",
+     "manualItem": "Tires",
+     "action": "inspect",
+     "km": 6000
+    },
+    {
+     "name": "구동벨트",
+     "manualItem": "V-belt",
+     "action": "replace",
+     "km": null,
+     "note": "교체 표시등 점등 시"
+    }
+   ]
+  },
+  {
+   "id": "yamaha_nmax155_2024",
+   "brand": "야마하(Yamaha)",
+   "model": "NMAX 155 (GPD155-A, 2024)",
+   "aliases": [
+    "NMAX155",
+    "NMAX 155",
+    "GPD155"
+   ],
+   "category": "스쿠터",
+   "market": "튀르키예 Yamaha 공식 배포 매뉴얼(2024)",
+   "manualEdition": "NMAX 155 (GPD155-A) Kullanıcı El Kitabı 2024 (PT Yamaha Indonesia 1st ed. Aug 2023)",
+   "manualUrl": "https://tr-yamaha-motor.com/user_manual/2024/NMAX-155-KULLANICI-EL-KITABI-(2024).pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": null,
+   "verified": true,
+   "engineOilKm": 6000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 12,
+   "gearOilKm": 12000,
+   "gearOilMonths": null,
+   "airFilterKm": 18000,
+   "sparkPlugKm": 12000,
+   "driveBeltKm": null,
+   "brakePadCheckKm": 6000,
+   "brakeFluidMonths": 24,
+   "coolantMonths": 36,
+   "coolantKm": null,
+   "tireCheckKm": 6000,
+   "valveClearanceKm": 6000,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": 1000,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "Yamaha 매뉴얼 공통 문구: '주기표의 간격은 정상 주행 조건에서의 일반 지침일 뿐이며, 날씨·지형·지역·개인적 사용에 따라 정비 간격을 단축해야 할 수 있다.' 또한 습하거나 먼지 많은 곳에서는 에어필터 엘리먼트와 V벨트케이스 에어필터를 더 자주 정비.",
+   "sourceNote": "Periyodik bakım ve yağlama tablosu(인쇄 p.9-2~9-6). 오일교환 표시등: 1,000 km → 5,000 km → 이후 6,000 km마다. 에어필터 18,000 km마다 교체, 점화플러그 12,000·24,000 km 교체, 밸브간극 6,000 km 점검, 최종감속기 오일 1,000·12,000·24,000 km 교환, 브레이크액 2년, 냉각수 3년.",
+   "fieldNotes": {
+    "driveBeltKm": "V kayış: '교체 표시등 점등 시'만 표기(거리 수치 없음) → null",
+    "gearOilKm": "Son aktarma yağı: 1,000·12,000·24,000 km 교환",
+    "coolantKm": "Soğutma sistemi: 'Her 3 yılda' (3년)만 표기 → km null"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "Motor yağı",
+     "action": "replace",
+     "km": 6000,
+     "months": 12,
+     "firstKm": 1000,
+     "note": "표시등: 1,000 → 5,000 → 이후 6,000 km마다"
+    },
+    {
+     "name": "최종감속기 오일",
+     "manualItem": "Son aktarma yağı",
+     "action": "replace",
+     "km": 12000,
+     "firstKm": 1000
+    },
+    {
+     "name": "에어필터",
+     "manualItem": "Hava filtresi elemanı",
+     "action": "replace",
+     "km": 18000
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "Buji",
+     "action": "replace",
+     "km": 12000
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Supap boşluğu",
+     "action": "inspect",
+     "km": 6000
+    },
+    {
+     "name": "브레이크 패드",
+     "manualItem": "Ön/Arka fren",
+     "action": "inspect",
+     "km": 6000
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "Fren hidroliği",
+     "action": "replace",
+     "months": 24
+    },
+    {
+     "name": "냉각수",
+     "manualItem": "Soğutma sistemi",
+     "action": "replace",
+     "months": 36
+    },
+    {
+     "name": "타이어",
+     "manualItem": "Lastikler",
+     "action": "inspect",
+     "km": 6000
+    },
+    {
+     "name": "구동벨트",
+     "manualItem": "V kayış",
+     "action": "replace",
+     "km": null,
+     "note": "교체 표시등 점등 시"
+    }
+   ]
+  },
+  {
+   "id": "yamaha_xmax300_2017",
+   "brand": "야마하(Yamaha)",
+   "model": "XMAX 300 (CZD300-A)",
+   "aliases": [
+    "XMAX300",
+    "엑스맥스",
+    "XMAX 300",
+    "CZD300"
+   ],
+   "category": "스쿠터",
+   "market": "태국 Yamaha 공식 배포 매뉴얼(CZD300-A, 2017 edition)",
+   "manualEdition": "XMAX 300 (CZD300-A) Owner's Manual (©2017 PT Yamaha Indonesia Motor Mfg.)",
+   "manualUrl": "https://www.yamaha-motor.co.th/docs/owner-manual/commuter/en/xmax-en.pdf?Status=Master&sfvrsn=175edc05_4",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": null,
+   "verified": true,
+   "engineOilKm": 5000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 12,
+   "gearOilKm": 10000,
+   "gearOilMonths": null,
+   "airFilterKm": 20000,
+   "sparkPlugKm": 10000,
+   "driveBeltKm": 20000,
+   "brakePadCheckKm": 5000,
+   "brakeFluidMonths": 24,
+   "coolantMonths": 36,
+   "coolantKm": null,
+   "tireCheckKm": 5000,
+   "valveClearanceKm": 10000,
+   "oilFilterKm": 20000,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "Yamaha 매뉴얼 공통 문구: '주기표의 간격은 정상 주행 조건에서의 일반 지침일 뿐이며, 날씨·지형·지역·개인적 사용에 따라 정비 간격을 단축해야 할 수 있다.' 또한 습하거나 먼지 많은 곳에서는 에어필터 엘리먼트와 V벨트케이스 에어필터를 더 자주 정비.",
+   "sourceNote": "Periodic maintenance chart(인쇄 p.8-2~8-5). 주기 열: 1,000/5,000/10,000/15,000/20,000 km(또는 1/5/10/15/20개월) 중 먼저 오는 쪽. 오일교환 표시등: 초회 1,000 km → 4,000 km → 이후 5,000 km마다. 엔진오일·오일필터 카트리지·최종감속기 오일·V벨트·점화플러그·밸브간극 확인 완료.",
+   "fieldNotes": {
+    "gearOilKm": "Final transmission oil: 1,000 km 및 이후 10,000 km마다 교환",
+    "oilFilterKm": "Engine oil filter cartridge: 1,000 km 및 20,000 km마다 교체",
+    "coolantKm": "'Every 3 years'만 표기",
+    "brakePadCheckKm": "Front/Rear brake: 5,000 km 열부터 매 주기 점검(마모 한계 시 교체)"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "Engine oil",
+     "action": "replace",
+     "km": 5000,
+     "months": 12,
+     "firstKm": 1000,
+     "note": "표시등: 1,000 → 4,000 → 이후 5,000 km마다"
+    },
+    {
+     "name": "엔진오일 필터 카트리지",
+     "manualItem": "Engine oil filter cartridge",
+     "action": "replace",
+     "km": 20000,
+     "firstKm": 1000
+    },
+    {
+     "name": "최종감속기 오일",
+     "manualItem": "Final transmission oil",
+     "action": "replace",
+     "km": 10000,
+     "firstKm": 1000
+    },
+    {
+     "name": "에어필터",
+     "manualItem": "Air filter element",
+     "action": "replace",
+     "km": 20000
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "Spark plugs",
+     "action": "replace",
+     "km": 10000,
+     "note": "5k·15k 점검, 10k·20k 교체"
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Valves",
+     "action": "inspect",
+     "km": 10000
+    },
+    {
+     "name": "구동벨트",
+     "manualItem": "V-belt",
+     "action": "replace",
+     "km": 20000,
+     "note": "교체 표시등 주기 [20,000 km마다]"
+    },
+    {
+     "name": "브레이크 패드",
+     "manualItem": "Front/Rear brake",
+     "action": "inspect",
+     "km": 5000
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "Brake fluid",
+     "action": "replace",
+     "months": 24
+    },
+    {
+     "name": "냉각수",
+     "manualItem": "Cooling system",
+     "action": "replace",
+     "months": 36
+    },
+    {
+     "name": "타이어",
+     "manualItem": "Tires",
+     "action": "inspect",
+     "km": 5000
+    }
+   ]
+  },
+  {
+   "id": "yamaha_tricity125_2023",
+   "brand": "야마하(Yamaha)",
+   "model": "트리시티 125 (MWS125-C, 2023)",
+   "aliases": [
+    "Tricity 125",
+    "트리시티",
+    "MWS125"
+   ],
+   "category": "삼륜 스쿠터",
+   "market": "일본(Yamaha Japan) 취급설명서 + 튀르키예 2023 배포본",
+   "manualEdition": "TRICITY125 (MWS125-C) 取扱説明書 BCS-F8199-J0 (2023) / Kullanıcı El Kitabı 2023",
+   "manualUrl": "https://www2.yamaha-motor.co.jp/Manual/pdf/mc/2023BCS3.pdf",
+   "manualUrlAlt": [
+    "https://tr-yamaha-motor.com/user_manual/2023/TRICITY-125-KULLANICI-EL-KITABI-(2023).pdf"
+   ],
+   "sourceType": "official_pdf",
+   "publishedYear": null,
+   "verified": true,
+   "engineOilKm": 6000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 12,
+   "gearOilKm": 10000,
+   "gearOilMonths": null,
+   "airFilterKm": 20000,
+   "sparkPlugKm": null,
+   "driveBeltKm": null,
+   "brakePadCheckKm": null,
+   "brakeFluidMonths": 24,
+   "coolantMonths": 36,
+   "coolantKm": null,
+   "tireCheckKm": null,
+   "valveClearanceKm": 12000,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "Yamaha 매뉴얼 공통 문구: '주기표의 간격은 정상 주행 조건에서의 일반 지침일 뿐이며, 날씨·지형·지역·개인적 사용에 따라 정비 간격을 단축해야 할 수 있다.' 또한 습하거나 먼지 많은 곳에서는 에어필터 엘리먼트와 V벨트케이스 에어필터를 더 자주 정비.",
+   "sourceNote": "일본판 9-4: 엔진오일 초회 1개월 점검 시 또는 1,000 km, 2회째 5,000 km, 3회째 이후 6,000 km마다 또는 1년. ファイナルギヤオイル 초회 1개월 또는 1,000 km, 이후 10,000 km마다. TR 2023 차트: 에어필터 20,000 km, 밸브간극 12,000 km, 브레이크액 2년, 냉각수 3년. 점화플러그·브레이크 패드·타이어의 개별 km는 차트 판독 보류(미확인 처리).",
+   "fieldNotes": {
+    "sparkPlugKm": "매뉴얼 미확인(차트 판독 보류)",
+    "brakePadCheckKm": "매뉴얼 미확인(차트 상 주기 열마다 점검 표기)",
+    "tireCheckKm": "매뉴얼 미확인(차트 판독 보류)",
+    "driveBeltKm": "V벨트 교체 표시등(거리 수치 없음)",
+    "coolantKm": "냉각수는 '3년'만 표기(일본판·TR 차트 모두 거리 수치 없음) → km null"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "エンジンオイル交換時期",
+     "action": "replace",
+     "km": 6000,
+     "months": 12,
+     "firstKm": 1000,
+     "note": "2회째 5,000 km"
+    },
+    {
+     "name": "최종감속기 오일",
+     "manualItem": "ファイナルギヤオイル",
+     "action": "replace",
+     "km": 10000,
+     "firstKm": 1000
+    },
+    {
+     "name": "에어필터",
+     "manualItem": "Hava filtresi elemanı",
+     "action": "replace",
+     "km": 20000
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Supap boşluğu",
+     "action": "inspect",
+     "km": 12000
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "Fren hidroliği",
+     "action": "replace",
+     "months": 24
+    },
+    {
+     "name": "냉각수",
+     "manualItem": "Soğutma sistemi",
+     "action": "replace",
+     "months": 36
+    }
+   ]
+  },
+  {
+   "id": "suzuki_address125_2023",
+   "brand": "스즈키(Suzuki)",
+   "model": "어드레스 125 (UZ125, 2023)",
+   "aliases": [
+    "Address 125",
+    "어드레스125",
+    "UZ125",
+    "ADDRESS"
+   ],
+   "category": "스쿠터",
+   "market": "오스트리아 Suzuki 공식 배포 매뉴얼(독일어판, ab 2023)",
+   "manualEdition": "UZ125M3 ADDRESS ab 2023 Bedienungsanleitung (Suzuki Österreich)",
+   "manualUrl": "https://www.suzuki.at/service/dokumente/bedienungsanleitungen/motorrad/Scooter/UZ125M3%20ADRESS%20ab%202023%20.pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": null,
+   "verified": true,
+   "engineOilKm": 4000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 12,
+   "gearOilKm": 8000,
+   "gearOilMonths": null,
+   "airFilterKm": 12000,
+   "sparkPlugKm": 8000,
+   "driveBeltKm": 20000,
+   "brakePadCheckKm": 4000,
+   "brakeFluidMonths": 24,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": 4000,
+   "valveClearanceKm": 4000,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": 8000,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "Suzuki 매뉴얼 공통 문구: '고부하 상태(연속 풀스로틀) 또는 먼지 많은 환경에서 사용하면 일부 정비를 표보다 더 자주 해야 한다.' 또 '먼지 많거나 침수된 노면에서는 구동벨트·클러치 하우징 점검 간격을 단축하라'는 주의가 별도로 있음(Burgman Street 등).",
+   "sourceNote": "WARTUNGSTABELLE 인쇄 p.3-6~3-7. 열: 2개월/1,000 km, 12개월/4,000 km, 24개월/8,000 km 중 먼저 오는 쪽. Motoröl W 매 4,000 km(초회 1,000 km). Luftfiltereinsatz: 12,000 km마다 교체. Zündkerzen: 8,000 km마다 교체(4,000 km 점검). Getriebeöl: 8,000 km 교환. Antriebsriemen: 20,000 km마다 교체. Bremsflüssigkeit 2년, Bremsschlauch·Kraftstoffschlauch 4년. 오일교환 표시등 기본값 1,000 km(500~4,000 km 범위 설정 가능).",
+   "fieldNotes": {
+    "gearOilKm": "Getriebeöl W at 8,000 km(초회는 표에 없음)",
+    "coolantMonths": "공랭 모델(냉각수 없음)",
+    "coolantKm": "공랭 모델(냉각수 없음)",
+    "brakePadCheckKm": "Bremsen I at 1,000/4,000/8,000 → 4,000 km 간격",
+    "valveClearanceKm": "Ventilspiel I at 1,000/4,000/8,000"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "Motoröl",
+     "action": "replace",
+     "km": 4000,
+     "months": 12,
+     "firstKm": 1000
+    },
+    {
+     "name": "기어오일",
+     "manualItem": "Getriebeöl",
+     "action": "replace",
+     "km": 8000
+    },
+    {
+     "name": "에어클리너",
+     "manualItem": "Luftfiltereinsatz",
+     "action": "replace",
+     "km": 12000
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "Zündkerzen",
+     "action": "replace",
+     "km": 8000,
+     "note": "4,000 km 점검, 8,000 km 교체"
+    },
+    {
+     "name": "구동벨트",
+     "manualItem": "Antriebsriemen",
+     "action": "replace",
+     "km": 20000
+    },
+    {
+     "name": "브레이크 패드",
+     "manualItem": "Bremsen",
+     "action": "inspect",
+     "km": 4000
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "Bremsflüssigkeit",
+     "action": "replace",
+     "months": 24
+    },
+    {
+     "name": "타이어",
+     "manualItem": "Reifen",
+     "action": "inspect",
+     "km": 4000
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Ventilspiel",
+     "action": "inspect",
+     "km": 4000
+    },
+    {
+     "name": "오일 스트레이너",
+     "manualItem": "Ölsieb",
+     "action": "inspect",
+     "km": 8000
+    }
+   ]
+  },
+  {
+   "id": "suzuki_avenis125_2023",
+   "brand": "스즈키(Suzuki)",
+   "model": "아베니스 125 (UN125, 2023)",
+   "aliases": [
+    "Avenis 125",
+    "아베니스125",
+    "UN125"
+   ],
+   "category": "스쿠터",
+   "market": "오스트리아 Suzuki 공식 배포 매뉴얼(독일어판, ab 2023)",
+   "manualEdition": "UN125M3 AVENIS ab 2023 Bedienungsanleitung (Suzuki Österreich)",
+   "manualUrl": "https://www.suzuki.at/service/dokumente/bedienungsanleitungen/motorrad/Scooter/UN125M3%20AVENIS%20ab%202023%20.pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": null,
+   "verified": true,
+   "engineOilKm": 4000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 12,
+   "gearOilKm": 8000,
+   "gearOilMonths": null,
+   "airFilterKm": 12000,
+   "sparkPlugKm": 8000,
+   "driveBeltKm": 20000,
+   "brakePadCheckKm": 4000,
+   "brakeFluidMonths": 24,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": 4000,
+   "valveClearanceKm": 4000,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": 8000,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "Suzuki 매뉴얼 공통 문구: '고부하 상태(연속 풀스로틀) 또는 먼지 많은 환경에서 사용하면 일부 정비를 표보다 더 자주 해야 한다.' 또 '먼지 많거나 침수된 노면에서는 구동벨트·클러치 하우징 점검 간격을 단축하라'는 주의가 별도로 있음(Burgman Street 등).",
+   "sourceNote": "WARTUNGSTABELLE 인쇄 p.3-6. Address 125와 동일 주기표: Motoröl 4,000 km(초회 1,000), Luftfilter 12,000 km 교체, Zündkerzen 8,000 km 교체, Getriebeöl 8,000 km, Antriebsriemen 20,000 km, Bremsflüssigkeit 2년, Ventilspiel 4,000 km 점검.",
+   "fieldNotes": {
+    "coolantMonths": "공랭 모델(냉각수 없음)",
+    "coolantKm": "공랭 모델(냉각수 없음)",
+    "gearOilKm": "Getriebeöl W at 8,000 km"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "Motoröl",
+     "action": "replace",
+     "km": 4000,
+     "months": 12,
+     "firstKm": 1000
+    },
+    {
+     "name": "기어오일",
+     "manualItem": "Getriebeöl",
+     "action": "replace",
+     "km": 8000
+    },
+    {
+     "name": "에어클리너",
+     "manualItem": "Luftfiltereinsatz",
+     "action": "replace",
+     "km": 12000
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "Zündkerzen",
+     "action": "replace",
+     "km": 8000
+    },
+    {
+     "name": "구동벨트",
+     "manualItem": "Antriebsriemen",
+     "action": "replace",
+     "km": 20000
+    },
+    {
+     "name": "브레이크 패드",
+     "manualItem": "Bremsen",
+     "action": "inspect",
+     "km": 4000
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "Bremsflüssigkeit",
+     "action": "replace",
+     "months": 24
+    },
+    {
+     "name": "타이어",
+     "manualItem": "Reifen",
+     "action": "inspect",
+     "km": 4000
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Ventilspiel",
+     "action": "inspect",
+     "km": 4000
+    },
+    {
+     "name": "오일 스트레이너",
+     "manualItem": "Ölsieb",
+     "action": "inspect",
+     "km": 8000
+    }
+   ]
+  },
+  {
+   "id": "suzuki_burgmanstreet125_2022",
+   "brand": "스즈키(Suzuki)",
+   "model": "버그만 스트리트 125 (UB125, 2022)",
+   "aliases": [
+    "Burgman Street 125",
+    "버그만스트리트",
+    "UB125",
+    "BURGMAN STREET"
+   ],
+   "category": "스쿠터",
+   "market": "필리핀 Suzuki 공식 배포 매뉴얼(2022.12)",
+   "manualEdition": "UB125 (BURGMAN STREET) Owner's Manual, Part No. 99011C44K62L31A, Dec 2022",
+   "manualUrl": "https://mc.suzuki.com.ph/wp-content/uploads/2024/04/BURGMAN-STREET.pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": null,
+   "verified": true,
+   "engineOilKm": 4000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 12,
+   "gearOilKm": 8000,
+   "gearOilMonths": null,
+   "airFilterKm": 12000,
+   "sparkPlugKm": 10000,
+   "driveBeltKm": 20000,
+   "brakePadCheckKm": 4000,
+   "brakeFluidMonths": 24,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": 4000,
+   "valveClearanceKm": 4000,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "Suzuki 매뉴얼 공통 문구: '고부하 상태(연속 풀스로틀) 또는 먼지 많은 환경에서 사용하면 일부 정비를 표보다 더 자주 해야 한다.' 또 '먼지 많거나 침수된 노면에서는 구동벨트·클러치 하우징 점검 간격을 단축하라'는 주의가 별도로 있음(Burgman Street 등).",
+   "sourceNote": "MAINTENANCE CHART 인쇄 p.6-4~6-5. 열: 1,000/4,000/8,000/12,000/16,000/20,000 km(1/4/8/12/16/24개월). Air cleaner element: Polyurethane foam 3,000 km마다 교체 / Paper element 12,000 km마다 교체. Spark plug 10,000 km마다 교체. Engine oil 매 4,000 km(초회 1,000). Gear Oil은 표에 8,000·12,000·20,000 km에 R 표기. Drive V-belt 20,000 km마다 교체(또는 필요 시). Brake fluid 2년, brake hose·fuel hose 4년.",
+   "fieldNotes": {
+    "gearOilKm": "표에 8,000 / 12,000 / 20,000 km에 R 표기(첫 교환 8,000 km) — 매뉴얼 표기 그대로",
+    "airFilterKm": "Paper element 12,000 km(스폰지형은 3,000 km마다 교체)",
+    "coolantMonths": "공랭 모델(냉각수 없음)",
+    "coolantKm": "공랭 모델(냉각수 없음)",
+    "sparkPlugKm": "표 각주 'Replace every 10,000 km'",
+    "valveClearanceKm": "Ventilspiel/Valve clearance I at 1,000/4,000/8,000/12,000/16,000/20,000"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "Engine oil",
+     "action": "replace",
+     "km": 4000,
+     "months": 12,
+     "firstKm": 1000
+    },
+    {
+     "name": "기어오일",
+     "manualItem": "Gear Oil",
+     "action": "replace",
+     "km": 8000
+    },
+    {
+     "name": "에어클리너(종이)",
+     "manualItem": "Air cleaner element (Paper element)",
+     "action": "replace",
+     "km": 12000
+    },
+    {
+     "name": "에어클리너(스폰지)",
+     "manualItem": "Air cleaner element (Polyurethane foam)",
+     "action": "replace",
+     "km": 3000
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "Spark plug",
+     "action": "replace",
+     "km": 10000
+    },
+    {
+     "name": "구동벨트",
+     "manualItem": "Drive V-belt",
+     "action": "replace",
+     "km": 20000
+    },
+    {
+     "name": "브레이크 패드",
+     "manualItem": "Brakes",
+     "action": "inspect",
+     "km": 4000
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "Brake fluid",
+     "action": "replace",
+     "months": 24
+    },
+    {
+     "name": "타이어",
+     "manualItem": "Tyres",
+     "action": "inspect",
+     "km": 4000
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Valve clearance",
+     "action": "inspect",
+     "km": 4000
+    }
+   ]
+  },
+  {
+   "id": "sym_joymax_z_plus",
+   "brand": "SYM",
+   "model": "조이맥스 Z+ (LW12W2/LW25W2/LW30W2, 125/250/300)",
+   "aliases": [
+    "Joymax Z+",
+    "조이맥스Z+",
+    "Joymax Z Plus",
+    "Joymax"
+   ],
+   "category": "스쿠터",
+   "market": "SYM Global 공식 발행 매뉴얼(EU)",
+   "manualEdition": "Owner's Manual LW12W2-EU / LW25W2-EU / LW30W2-EU (SYMEN 202103)",
+   "manualUrl": "https://www.sym-global.com/storage/architecture/product~126/product~134/product~166/product~183/JOYMAXZe5MANUAL.pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": null,
+   "verified": true,
+   "engineOilKm": 5000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 3,
+   "gearOilKm": 10000,
+   "gearOilMonths": null,
+   "airFilterKm": 10000,
+   "sparkPlugKm": 15000,
+   "driveBeltKm": 15000,
+   "brakePadCheckKm": 5000,
+   "brakeFluidMonths": 24,
+   "coolantMonths": 12,
+   "coolantKm": 15000,
+   "tireCheckKm": 5000,
+   "valveClearanceKm": 10000,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "SYM 매뉴얼 공통 문구: '먼지 많은 환경에서는 에어클리너를 더 자주(예: 5,000 km마다) 교체하라' / '고속·장거리 주행이나 먼지 많은 환경 등 필요 시 정비를 더 자주 하라'. 가혹 조건 전용 단축 주기표는 별도로 없음.",
+   "sourceNote": "12. Periodic Maintenance(인쇄 p.32). 열: 1,000 km/1개월, 5,000 km/3개월, 10,000 km/6개월, 15,000 km/1년. Engine oil: 초회 1,000 km, 2회째 6,000 km, 이후 5,000 km마다. Transmission Oil: 초회 1,000 km, 이후 10,000 km마다. Air cleaner: 1k I, 5k C, 10k R(먼지 환경 5,000 km마다). Spark plug: 1k·5k I, 15k R. Drive Belt/roller: 10k C, 15k R. Coolant: 1k·5k I, 15k R. Brake fluid: 2년/30,000 km, Brake hose: 4년/60,000 km. Valve clearance: 1k·10k I.",
+   "fieldNotes": {
+    "airFilterKm": "R at 10,000 km(5,000 km C); 먼지 많은 환경에서는 5,000 km마다 교체 권장",
+    "brakeFluidMonths": "'Replace every 2 years / 30,000 km'",
+    "coolantMonths": "Coolant R at 15,000 km(1년) 열",
+    "engineOilMonths": "5,000 km 열 = 3개월"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "Engine oil",
+     "action": "replace",
+     "km": 5000,
+     "months": 3,
+     "firstKm": 1000,
+     "note": "2회째 6,000 km"
+    },
+    {
+     "name": "트랜스미션 오일",
+     "manualItem": "Transmission Oil",
+     "action": "replace",
+     "km": 10000,
+     "firstKm": 1000
+    },
+    {
+     "name": "에어클리너",
+     "manualItem": "Air cleaner element",
+     "action": "replace",
+     "km": 10000,
+     "note": "5,000 km 청소, 먼지 환경 5,000 km마다 교체"
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "Spark plug",
+     "action": "replace",
+     "km": 15000
+    },
+    {
+     "name": "구동벨트",
+     "manualItem": "Drive Belt/roller/Drive Pulley",
+     "action": "replace",
+     "km": 15000,
+     "note": "10,000 km 청소(C)"
+    },
+    {
+     "name": "브레이크 패드",
+     "manualItem": "Brake mechanism/brake lining (pads)",
+     "action": "inspect",
+     "km": 5000
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "Brake Fluid",
+     "action": "replace",
+     "months": 24,
+     "note": "또는 30,000 km"
+    },
+    {
+     "name": "냉각수",
+     "manualItem": "Coolant",
+     "action": "replace",
+     "km": 15000,
+     "months": 12
+    },
+    {
+     "name": "타이어",
+     "manualItem": "Tire, pressure",
+     "action": "inspect",
+     "km": 5000
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Valve clearance",
+     "action": "inspect",
+     "km": 10000
+    },
+    {
+     "name": "오일 필터(메쉬)",
+     "manualItem": "Oil filter (mesh filter)",
+     "action": "clean",
+     "km": 10000
+    }
+   ]
+  },
+  {
+   "id": "sym_cruisym",
+   "brand": "SYM",
+   "model": "크루심 (LV30/LV25/LV12W1, 125/250/300)",
+   "aliases": [
+    "Cruisym",
+    "크루심",
+    "CRUiSYM"
+   ],
+   "category": "스쿠터",
+   "market": "SYM España 공식 배포 매뉴얼(스페인어판)",
+   "manualEdition": "CRUiSYM 300i/250i/125i Manual de Usuario LV30/25/12W1-EU SERIES (SYM)",
+   "manualUrl": "https://www.sym.com.es/downloads/manualdeusuariocruisym125i300i.pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": null,
+   "verified": true,
+   "engineOilKm": 5000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 3,
+   "gearOilKm": 10000,
+   "gearOilMonths": null,
+   "airFilterKm": 10000,
+   "sparkPlugKm": 15000,
+   "driveBeltKm": 15000,
+   "brakePadCheckKm": 5000,
+   "brakeFluidMonths": 24,
+   "coolantMonths": 12,
+   "coolantKm": 15000,
+   "tireCheckKm": 5000,
+   "valveClearanceKm": 10000,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "SYM 매뉴얼 공통 문구: '먼지 많은 환경에서는 에어클리너를 더 자주(예: 5,000 km마다) 교체하라' / '고속·장거리 주행이나 먼지 많은 환경 등 필요 시 정비를 더 자주 하라'. 가혹 조건 전용 단축 주기표는 별도로 없음.",
+   "sourceNote": "16. Calendario de mantenimiento periódico(인쇄 p.31). 열: 1,000 km/1개월, 5,000/3개월, 10,000/6개월, 15,000 km/1년. Aceite del motor: 초회 1,000 km, 2회째 5,000 km, 이후 5,000 km마다. Aceite de transmisión: 초회 1,000 km, 이후 10,000 km마다. Filtro de aire: C at 10,000 km. Bujía: I 1k·5k, C(교환) 15k. Correa de distribución: L 10k, C 15k. Refrigerante: C 15k. Líquido de frenos: 2년/30,000 km. Manguito de frenos: 4년/60,000 km.",
+   "fieldNotes": {
+    "airFilterKm": "C(Cambio=교환) at 10,000 km; 먼지 환경 5,000 km마다 교체",
+    "coolantMonths": "Refrigerante C at 15,000 km 열",
+    "brakeFluidMonths": "'Cambiar cada 2 años / 30,000 km'",
+    "sparkPlugKm": "Bujía C at 15,000 km"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "Aceite del motor",
+     "action": "replace",
+     "km": 5000,
+     "months": 3,
+     "firstKm": 1000,
+     "note": "2회째 5,000 km"
+    },
+    {
+     "name": "트랜스미션 오일",
+     "manualItem": "Aceite de transmisión",
+     "action": "replace",
+     "km": 10000,
+     "firstKm": 1000
+    },
+    {
+     "name": "에어클리너",
+     "manualItem": "Elemento del filtro de aire",
+     "action": "replace",
+     "km": 10000
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "Bujía",
+     "action": "replace",
+     "km": 15000
+    },
+    {
+     "name": "구동벨트",
+     "manualItem": "Correa de distribución/rodillo/polea de tracción",
+     "action": "replace",
+     "km": 15000
+    },
+    {
+     "name": "브레이크 패드",
+     "manualItem": "Mecanismo de freno/revestimiento (almohadillas)",
+     "action": "inspect",
+     "km": 5000
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "Líquido de frenos",
+     "action": "replace",
+     "months": 24,
+     "note": "또는 30,000 km"
+    },
+    {
+     "name": "냉각수",
+     "manualItem": "Refrigerante",
+     "action": "replace",
+     "km": 15000,
+     "months": 12
+    },
+    {
+     "name": "타이어",
+     "manualItem": "Neumáticos, presión",
+     "action": "inspect",
+     "km": 5000
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Recorrido de la válvula",
+     "action": "inspect",
+     "km": 10000
+    }
+   ]
+  },
+  {
+   "id": "sym_jetx",
+   "brand": "SYM",
+   "model": "제트 X (XH12/XH15/XH20, 125~200)",
+   "aliases": [
+    "Jet X",
+    "제트X",
+    "JETX",
+    "Jet X 125"
+   ],
+   "category": "스쿠터",
+   "market": "SYM Global 공식 발행 매뉴얼(EU)",
+   "manualEdition": "Owner's Manual JET X (XH12WW-EU / XH12WX-EU / XH15WW-VNC / XH20W1-EGC 등)",
+   "manualUrl": "https://www.sym-global.com/storage/architecture/product~126/product~134/product~166/product~182/JETX_MANUAL.pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": null,
+   "verified": true,
+   "engineOilKm": 3000,
+   "firstOilKm": 300,
+   "engineOilMonths": 3,
+   "gearOilKm": 5000,
+   "gearOilMonths": null,
+   "airFilterKm": 6000,
+   "sparkPlugKm": 12000,
+   "driveBeltKm": 12000,
+   "brakePadCheckKm": 1000,
+   "brakeFluidMonths": null,
+   "coolantMonths": null,
+   "coolantKm": 12000,
+   "tireCheckKm": 1000,
+   "valveClearanceKm": 6000,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "SYM 매뉴얼 공통 문구: '먼지 많은 환경에서는 에어클리너를 더 자주(예: 5,000 km마다) 교체하라' / '고속·장거리 주행이나 먼지 많은 환경 등 필요 시 정비를 더 자주 하라'. 가혹 조건 전용 단축 주기표는 별도로 없음.",
+   "sourceNote": "15. PERIODICAL MAINTENANCE SCHEDULE(인쇄 p.29). 열: 300 km(신차), 1,000/1개월, 3,000/3개월, 6,000/6개월, 12,000 km/1년. Engine oil: 300 km(신차) R, 이후 3,000 km마다. Transmission oil: 300 km R, 이후 5,000 km(5개월)마다. Air cleaner: 1,000 C, 6,000 R(paper)/12,000 R(sponge). Spark plug: 3,000 I, 12,000 R. Drive belt: 6,000 I, 12,000 R. Valve clearance: 300 I, 6,000 I. Coolant: 1,000 I, 3,000 I, 12,000 R. 브레이크액 항목은 표에 없음.",
+   "fieldNotes": {
+    "airFilterKm": "R(paper) 6,000 km / R(sponge) 12,000 km, 1,000 km C",
+    "brakeFluidMonths": "매뉴얼 정비표에 브레이크액 항목 없음 → 미확인",
+    "coolantMonths": "거리 기준만(12,000 km) → 개월 null",
+    "note": "engineOilKm 3,000(신차 300 km 초회 포함)"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "Engine oil",
+     "action": "replace",
+     "km": 3000,
+     "months": 3,
+     "firstKm": 300
+    },
+    {
+     "name": "트랜스미션 오일",
+     "manualItem": "Transmission oil",
+     "action": "replace",
+     "km": 5000,
+     "firstKm": 300
+    },
+    {
+     "name": "에어클리너(종이)",
+     "manualItem": "Air cleaner element (paper)",
+     "action": "replace",
+     "km": 6000
+    },
+    {
+     "name": "에어클리너(스폰지)",
+     "manualItem": "Air cleaner element (sponge)",
+     "action": "replace",
+     "km": 12000
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "Spark plug",
+     "action": "replace",
+     "km": 12000
+    },
+    {
+     "name": "구동벨트/롤러",
+     "manualItem": "Drive belt/roller",
+     "action": "replace",
+     "km": 12000,
+     "note": "6,000 km 점검"
+    },
+    {
+     "name": "브레이크 패드",
+     "manualItem": "Brake mechanism/brake lining (pad)",
+     "action": "inspect",
+     "km": 1000
+    },
+    {
+     "name": "냉각수",
+     "manualItem": "Coolant",
+     "action": "replace",
+     "km": 12000
+    },
+    {
+     "name": "타이어",
+     "manualItem": "Tire, pressure",
+     "action": "inspect",
+     "km": 1000
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Valve clearance",
+     "action": "inspect",
+     "km": 6000
+    }
+   ]
+  },
+  {
+   "id": "kymco_downtown300i",
+   "brand": "킴코(KYMCO)",
+   "model": "다운타운 300i (SK60)",
+   "aliases": [
+    "Downtown 300i",
+    "다운타운",
+    "DOWNTOWN",
+    "SK60"
+   ],
+   "category": "스쿠터",
+   "market": "KYMCO Downtown 300i Owner's Manual (영문, 2011년판)",
+   "manualEdition": "KYMCO DOWNTOWN 300i Owner's Manual (MAINTENANCE SCHEDULE – DOWNTOWN 300i, 인쇄 p.36)",
+   "manualUrl": "https://www.motorcyclemanuals.info/files/Motocycles%20%26%20ATVs/Kymco/Kymco%20Downtown%20Owner%27s%20Manual.pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": null,
+   "verified": true,
+   "engineOilKm": 5000,
+   "firstOilKm": null,
+   "engineOilMonths": 6,
+   "gearOilKm": 5000,
+   "gearOilMonths": null,
+   "airFilterKm": 5000,
+   "sparkPlugKm": 10000,
+   "driveBeltKm": 20000,
+   "brakePadCheckKm": 5000,
+   "brakeFluidMonths": 12,
+   "coolantMonths": 12,
+   "coolantKm": 10000,
+   "tireCheckKm": 5000,
+   "valveClearanceKm": 5000,
+   "oilFilterKm": 5000,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "KYMCO 매뉴얼: '장시간 고속 운행 또는 비·먼지가 많은 조건에서는 정비표보다 더 자주 정비해야 한다. 개별 사용에 맞는 권장 주기는 KYMCO 대리점에 문의.'",
+   "sourceNote": "MAINTENANCE SCHEDULE–DOWNTOWN 300i(인쇄 p.36). 열: ×1000 km 1·5·10·15·20·25·30 (MONTH 1·6·12·18·24·30·36). Engine Oil R at 5~30k(5,000 km마다), Engine Oil Filter R 5~30k, Air Cleaner R 5~30k, Spark Plugs I(5k) R(10k) I(15k) R(20k) I(25k) R(30k) → 10,000 km마다 교체. Transmission Oil R 5~30k. Drive Belt I 5k·10k·15k, R 20k. Coolant I(5k) R(10k) I(15k) R(20k) → 10,000 km마다 교환. Brake Fluid I(5k) R(10k) I(15k) R(20k) → 10,000 km(12개월)마다 교환. Brake Pad Wear I 5~30k.",
+   "fieldNotes": {
+    "engineOilMonths": "표에서 5,000 km = MONTH 6",
+    "firstOilKm": "표에 초회(1,000 km) 별도 표기 없음(1 열 공란) → null",
+    "brakeFluidMonths": "표 열 10,000 km = MONTH 12 → 10,000 km(12개월)마다 교환",
+    "brakeFluidKm": "표 기준 10,000 km(12개월)마다 교환",
+    "coolantMonths": "Coolant R at 10,000 km 열(12개월)",
+    "oilFilterKm": "Engine Oil Filter R at 5,000 km마다",
+    "valveClearanceKm": "Valve Clearance I(5k) A(10k) I(15k) A(20k) — 5,000 km마다 점검·조정"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "Engine Oil",
+     "action": "replace",
+     "km": 5000,
+     "months": 6
+    },
+    {
+     "name": "엔진오일 필터",
+     "manualItem": "Engine Oil Filter",
+     "action": "replace",
+     "km": 5000
+    },
+    {
+     "name": "트랜스미션 오일",
+     "manualItem": "Transmission Oil",
+     "action": "replace",
+     "km": 5000
+    },
+    {
+     "name": "에어클리너",
+     "manualItem": "Air Cleaner",
+     "action": "replace",
+     "km": 5000
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "Spark Plugs",
+     "action": "replace",
+     "km": 10000
+    },
+    {
+     "name": "구동벨트",
+     "manualItem": "Drive Belt",
+     "action": "replace",
+     "km": 20000,
+     "note": "5k·10k·15k 점검, 20k 교체"
+    },
+    {
+     "name": "브레이크 패드",
+     "manualItem": "Brake Pad Wear",
+     "action": "inspect",
+     "km": 5000
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "Brake Fluid",
+     "action": "replace",
+     "km": 10000,
+     "months": 12
+    },
+    {
+     "name": "냉각수",
+     "manualItem": "Coolant",
+     "action": "replace",
+     "km": 10000,
+     "months": 12
+    },
+    {
+     "name": "타이어",
+     "manualItem": "Wheels / Tires",
+     "action": "inspect",
+     "km": 5000
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "Valve Clearance",
+     "action": "inspect",
+     "km": 5000
+    }
+   ]
+  },
+  {
+   "id": "kymco_gp125i",
+   "brand": "킴코(KYMCO)",
+   "model": "GP125i (일본 2018년판)",
+   "aliases": [
+    "GP125",
+    "GP125i",
+    "지피125"
+   ],
+   "category": "스쿠터",
+   "market": "일본 KYMCO 공식 배포 취급설명서(2018)",
+   "manualEdition": "GP125i 取扱説明書 T300-FC25EA-A1 (©2018 KYMCO)",
+   "manualUrl": "https://kymco.jp/wp-content/uploads/2024/11/um_gp125i.pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": null,
+   "verified": true,
+   "engineOilKm": 1000,
+   "firstOilKm": 300,
+   "engineOilMonths": null,
+   "gearOilKm": 3000,
+   "gearOilMonths": null,
+   "airFilterKm": null,
+   "sparkPlugKm": 10000,
+   "driveBeltKm": null,
+   "brakePadCheckKm": null,
+   "brakeFluidMonths": null,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": null,
+   "valveClearanceKm": null,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "KYMCO 취급설명서: '오일 교환 주의사항 — 항상 자갈길을 달린다 / 항상 짧은 거리를 달린다 / 공회전이 길다 / 추운 곳에서 사용한다 → 오일이 더 쉽게 열화되므로 조기 교환.'",
+   "sourceNote": "본문: 엔진오일 '新車는 300 km에 달하면 교환, 그 후 1,000 km마다 교환'; 기어오일 '新車から300KM、以後3000KMごとに交換'. 주기표(인쇄 p.34)에서 点火プラグ R at 10,000 km 열 확인. 에어필터·구동벨트·브레이크 항목은 판독 보류(미확인). 수랭 아님(공랭) → 냉각수 없음.",
+   "fieldNotes": {
+    "airFilterKm": "매뉴얼 미확인(주기표 판독 보류)",
+    "driveBeltKm": "매뉴얼 미확인(주기표 판독 보류)",
+    "brakePadCheckKm": "매뉴얼 미확인(주기표 판독 보류)",
+    "brakeFluidMonths": "매뉴얼 미확인",
+    "coolantMonths": "공랭 모델(냉각수 없음)",
+    "coolantKm": "공랭 모델(냉각수 없음)",
+    "tireCheckKm": "매뉴얼 미확인",
+    "valveClearanceKm": "매뉴얼 미확인"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "エンジンオイル",
+     "action": "replace",
+     "km": 1000,
+     "firstKm": 300
+    },
+    {
+     "name": "기어오일",
+     "manualItem": "ギアオイル",
+     "action": "replace",
+     "km": 3000,
+     "firstKm": 300
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "点火プラグ",
+     "action": "replace",
+     "km": 10000
+    }
+   ]
+  },
+  {
+   "id": "dna_vf100",
+   "brand": "디앤에이모터스(DNA Motors, 구 대림)",
+   "model": "VF100 (2016년판 사용설명서)",
+   "aliases": [
+    "VF100",
+    "브이에프100",
+    "VF100P",
+    "VF100F"
+   ],
+   "category": "스쿠터",
+   "market": "디앤에이모터스 공식 사용설명서(2016.07 초판)",
+   "manualEdition": "VF100 브이에프100 사용설명서 OM86-1607-01K (대림자동차, 2016.07)",
+   "manualUrl": "https://www.dnamotors.co.kr/upload/20160908085759eeYKX.pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": null,
+   "verified": true,
+   "engineOilKm": 1000,
+   "firstOilKm": 1000,
+   "engineOilMonths": 3,
+   "gearOilKm": 24000,
+   "gearOilMonths": null,
+   "airFilterKm": 6000,
+   "sparkPlugKm": 10000,
+   "driveBeltKm": null,
+   "brakePadCheckKm": 1000,
+   "brakeFluidMonths": 24,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": 1000,
+   "valveClearanceKm": 1000,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": 6000,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "DNA(대림) 매뉴얼 주의 2: '표준적인 사용조건과 다르게 사용하는 경우(배달, 택배, 비포장도로 운행 등)는 부품 내구성이 표준적으로 사용할 때보다 매우 열악하다. 이런 경우 정기점검시기, 소모품, 오일교환주기 등에 관해서는 지정 서비스점에 문의하여 점검.' 또 엔진오일·에어클리너 비고란에 '배달, 택배, 비포장 도로운행 등의 경우는 보다 자주 교환'이라고 명시.",
+   "sourceNote": "정기점검정비표(인쇄 p.49-50). 열: 1,000 km(3개월) / 3,000 km(6개월) / 6,000 km(12개월). Engine oil: 교환 매 1,000 km(비고 '배달·택배·비포장은 더 자주'). Air cleaner: 1k 청소, 3k 청소, 6k 교환. Spark plug: 매 열 점검, 비고 '매 10,000 km마다 교환'. Transmission oil: 비고 '매 24,000 km마다 교환'. Engine oil strainer 6,000 km 청소. Brake fluid 매 2년, Brake hose 매 4년, 휴엘필터 매 10,000 km 교환.",
+   "fieldNotes": {
+    "engineOilKm": "정기점검표상 교환 열이 1,000/3,000/6,000 km 모두 교환 → 1,000 km 주기",
+    "driveBeltKm": "드라이브 벨트는 6,000 km '점검'만 표기(교환 주기 없음) → null",
+    "coolantMonths": "공랭 모델(냉각수 없음)",
+    "coolantKm": "공랭 모델(냉각수 없음)",
+    "valveClearanceKm": "표 각 열 '점검' → 1,000 km마다 점검",
+    "sparkPlugKm": "비고 '매 10,000 km마다 교환'"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "엔진오일",
+     "action": "replace",
+     "km": 1000,
+     "months": 3
+    },
+    {
+     "name": "엔진오일 스크린",
+     "manualItem": "엔진오일 스크린",
+     "action": "clean",
+     "km": 6000
+    },
+    {
+     "name": "에어클리너",
+     "manualItem": "에어크리너(필터)",
+     "action": "replace",
+     "km": 6000
+    },
+    {
+     "name": "점화플러그",
+     "manualItem": "스파크 플러그",
+     "action": "replace",
+     "km": 10000
+    },
+    {
+     "name": "트랜스미션 오일",
+     "manualItem": "트랜스 미션 오일",
+     "action": "replace",
+     "km": 24000
+    },
+    {
+     "name": "브레이크 패드",
+     "manualItem": "브레이크",
+     "action": "inspect",
+     "km": 1000
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "브레이크 오일",
+     "action": "replace",
+     "months": 24
+    },
+    {
+     "name": "타이어",
+     "manualItem": "타이어",
+     "action": "inspect",
+     "km": 1000
+    },
+    {
+     "name": "밸브 간극",
+     "manualItem": "밸브 간극(냉간시)",
+     "action": "inspect",
+     "km": 1000
+    }
+   ]
+  },
+  {
+   "id": "dna_vf125",
+   "brand": "디앤에이모터스(DNA Motors, 구 대림)",
+   "model": "VF125 (2016년판 사용설명서)",
+   "aliases": [
+    "VF125",
+    "브이에프125",
+    "VL125"
+   ],
+   "category": "스탠다드",
+   "market": "디앤에이모터스 공식 사용설명서(2016년판)",
+   "manualEdition": "VF125 사용설명서 (대림자동차, OM38-1008-09K, 2016)",
+   "manualUrl": "https://www.dnamotors.co.kr/upload/201610211227420zQ9R.pdf",
+   "manualUrlAlt": [],
+   "sourceType": "official_pdf",
+   "publishedYear": null,
+   "verified": true,
+   "engineOilKm": 4000,
+   "firstOilKm": 500,
+   "engineOilMonths": 6,
+   "gearOilKm": null,
+   "gearOilMonths": null,
+   "airFilterKm": 4000,
+   "sparkPlugKm": null,
+   "driveBeltKm": null,
+   "brakePadCheckKm": null,
+   "brakeFluidMonths": 24,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": null,
+   "valveClearanceKm": null,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": "DNA(대림) 매뉴얼: '습기나 먼지가 많은 장소는 보다 자주 점검 및 교환', '배달, 택배, 비포장 도로운행 등의 경우는 보다 자주 교환'. 주의 2: 배달·택배·비포장도로 등 표준 조건과 다르게 사용하면 부품 내구성이 매우 열악하므로 정기점검시기·소모품·오일교환주기를 판매점에 문의.",
+   "sourceNote": "정기점검표(인쇄 p.53-54). 열: 500 km(1개월), 4,000 km(6개월), 8,000 km(12개월), 12,000 km(18개월), 16,000 km(24개월). 정기교환부품 안내: 브레이크액 매 2년, 브레이크 호스 매 4년. 엔진오일·오일필터·에어클리너엘레멘트 '처음 500 km, 이후 매 4,000 km'. 스파크플러그·밸브간극 등은 '점검 및 필요하면 교환'으로만 표기(고정 km 없음).",
+   "fieldNotes": {
+    "airFilterKm": "'처음 500 km, 이후 매 4,000 km' + 비포장·배달·택배는 조기 교환 요망",
+    "sparkPlugKm": "매뉴얼 미확인(점검 및 필요 시 교환)",
+    "valveClearanceKm": "매뉴얼 미확인(점검 및 필요 시 교환)",
+    "gearOilKm": "구동 체인 모델(감속기 오일 없음)",
+    "driveBeltKm": "구동 체인 모델(구동벨트 없음)",
+    "brakePadCheckKm": "매뉴얼 미확인",
+    "tireCheckKm": "매뉴얼 미확인",
+    "coolantMonths": "공랭 모델(냉각수 없음)",
+    "coolantKm": "공랭 모델(냉각수 없음)"
+   },
+   "items": [
+    {
+     "name": "엔진오일",
+     "manualItem": "엔진오일",
+     "action": "replace",
+     "km": 4000,
+     "months": 6,
+     "firstKm": 500
+    },
+    {
+     "name": "오일 필터",
+     "manualItem": "오일필터",
+     "action": "replace",
+     "km": 4000,
+     "firstKm": 500
+    },
+    {
+     "name": "에어클리너",
+     "manualItem": "에어클리너엘레멘트",
+     "action": "replace",
+     "km": 4000,
+     "firstKm": 500
+    },
+    {
+     "name": "브레이크액",
+     "manualItem": "브레이크액",
+     "action": "replace",
+     "months": 24
+    }
+   ]
+  },
+  {
+   "id": "dna_em1s",
+   "brand": "디앤에이모터스(DNA Motors)",
+   "model": "EM-1S (전기 스쿠터)",
+   "aliases": [
+    "EM-1S",
+    "EM1S"
+   ],
+   "category": "전기이륜차",
+   "market": null,
+   "manualEdition": null,
+   "manualUrl": "https://www.dnamotors.co.kr/",
+   "manualUrlAlt": [],
+   "sourceType": "none",
+   "publishedYear": null,
+   "verified": false,
+   "engineOilKm": null,
+   "firstOilKm": null,
+   "engineOilMonths": null,
+   "gearOilKm": null,
+   "gearOilMonths": null,
+   "airFilterKm": null,
+   "sparkPlugKm": null,
+   "driveBeltKm": null,
+   "brakePadCheckKm": null,
+   "brakeFluidMonths": null,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": null,
+   "valveClearanceKm": null,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": null,
+   "sourceNote": "제조사 공개 취급설명서 없음(홈페이지·블로그에 제원/배터리 관리법만 공개). 엔진오일 없음(전기구동). 브레이크 패드·타이어·감속기 오일(기어오일)·구동벨트 점검 기준은 매뉴얼 미확인.",
+   "fieldNotes": {
+    "기타": "공식 취급설명서 미확인"
+   },
+   "items": []
+  },
+  {
+   "id": "dna_ed1_eciti",
+   "brand": "디앤에이모터스(DNA Motors)",
+   "model": "eCITI (ED-1 계열, 전기 스쿠터)",
+   "aliases": [
+    "ED-1",
+    "eCITI",
+    "ED-1A",
+    "ED-1B"
+   ],
+   "category": "전기이륜차",
+   "market": null,
+   "manualEdition": null,
+   "manualUrl": "https://www.dnamotors.co.kr/",
+   "manualUrlAlt": [],
+   "sourceType": "none",
+   "publishedYear": null,
+   "verified": false,
+   "engineOilKm": null,
+   "firstOilKm": null,
+   "engineOilMonths": null,
+   "gearOilKm": null,
+   "gearOilMonths": null,
+   "airFilterKm": null,
+   "sparkPlugKm": null,
+   "driveBeltKm": null,
+   "brakePadCheckKm": null,
+   "brakeFluidMonths": null,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": null,
+   "valveClearanceKm": null,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": null,
+   "sourceNote": "제조사 공개 취급설명서 없음. 엔진오일 없음(전기구동). 브레이크 패드·타이어·감속기 오일·구동벨트 점검 기준은 매뉴얼 미확인.",
+   "fieldNotes": {
+    "기타": "공식 취급설명서 미확인"
+   },
+   "items": []
+  },
+  {
+   "id": "zentropy_z",
+   "brand": "젠트로피(ZENTROPY)",
+   "model": "젠트로피 Z (전기 스쿠터)",
+   "aliases": [
+    "Zentropy Z",
+    "젠트로피Z"
+   ],
+   "category": "전기이륜차",
+   "market": null,
+   "manualEdition": null,
+   "manualUrl": "https://www.zentropy.co.kr",
+   "manualUrlAlt": [],
+   "sourceType": "none",
+   "publishedYear": null,
+   "verified": false,
+   "engineOilKm": null,
+   "firstOilKm": null,
+   "engineOilMonths": null,
+   "gearOilKm": null,
+   "gearOilMonths": null,
+   "airFilterKm": null,
+   "sparkPlugKm": null,
+   "driveBeltKm": null,
+   "brakePadCheckKm": null,
+   "brakeFluidMonths": null,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": null,
+   "valveClearanceKm": null,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": null,
+   "sourceNote": "제조사 공개 취급설명서 없음(뉴스·제품 소개만 존재). 엔진오일 없음(전기구동). 브레이크 패드·타이어·감속기 오일·구동벨트 점검 기준은 매뉴얼 미확인.",
+   "fieldNotes": {
+    "기타": "공식 취급설명서 미확인"
+   },
+   "items": []
+  },
+  {
+   "id": "dna_sityace_sitybest",
+   "brand": "디앤에이모터스(DNA Motors)",
+   "model": "시티에이스 / 시티베스트 (CB115 등)",
+   "aliases": [
+    "시티에이스",
+    "시티베스트",
+    "City Ace",
+    "City Best"
+   ],
+   "category": "언더본",
+   "market": null,
+   "manualEdition": null,
+   "manualUrl": "https://www.dnamotors.co.kr/",
+   "manualUrlAlt": [],
+   "sourceType": "none",
+   "publishedYear": null,
+   "verified": false,
+   "engineOilKm": null,
+   "firstOilKm": null,
+   "engineOilMonths": null,
+   "gearOilKm": null,
+   "gearOilMonths": null,
+   "airFilterKm": null,
+   "sparkPlugKm": null,
+   "driveBeltKm": null,
+   "brakePadCheckKm": null,
+   "brakeFluidMonths": null,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": null,
+   "valveClearanceKm": null,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": null,
+   "sourceNote": "공개 취급설명서 PDF 경로를 확인하지 못함(제조사 홈페이지 서비스 자료실은 모델별 파일 링크 확인 필요). 정비 주기 매뉴얼 미확인.",
+   "fieldNotes": {
+    "기타": "공식 취급설명서 미확인"
+   },
+   "items": []
+  },
+  {
+   "id": "dna_uhr125",
+   "brand": "디앤에이모터스(DNA Motors)",
+   "model": "UHR 125",
+   "aliases": [
+    "UHR125",
+    "UHR 125"
+   ],
+   "category": "스쿠터",
+   "market": null,
+   "manualEdition": null,
+   "manualUrl": "https://www.dnamotors.co.kr/upload/pdm/UHR125/Domestic/UHR125.htm",
+   "manualUrlAlt": [],
+   "sourceType": "none",
+   "publishedYear": null,
+   "verified": false,
+   "engineOilKm": null,
+   "firstOilKm": null,
+   "engineOilMonths": null,
+   "gearOilKm": null,
+   "gearOilMonths": null,
+   "airFilterKm": null,
+   "sparkPlugKm": null,
+   "driveBeltKm": null,
+   "brakePadCheckKm": null,
+   "brakeFluidMonths": null,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": null,
+   "valveClearanceKm": null,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": null,
+   "sourceNote": "공개 취급설명서 PDF 경로를 확인하지 못함(파츠리스트만 확인). 정비 주기 매뉴얼 미확인.",
+   "fieldNotes": {
+    "기타": "공식 취급설명서 미확인"
+   },
+   "items": []
+  },
+  {
+   "id": "kr_motors_vf",
+   "brand": "KR모터스",
+   "model": "VF100 / VF125 (KR모터스 표기)",
+   "aliases": [
+    "KR모터스 VF",
+    "VF100",
+    "VF125"
+   ],
+   "category": "스쿠터",
+   "market": null,
+   "manualEdition": null,
+   "manualUrl": "https://en.qqkrmotors.com/service/Download-Center-list.jsp",
+   "manualUrlAlt": [],
+   "sourceType": "none",
+   "publishedYear": null,
+   "verified": false,
+   "engineOilKm": null,
+   "firstOilKm": null,
+   "engineOilMonths": null,
+   "gearOilKm": null,
+   "gearOilMonths": null,
+   "airFilterKm": null,
+   "sparkPlugKm": null,
+   "driveBeltKm": null,
+   "brakePadCheckKm": null,
+   "brakeFluidMonths": null,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": null,
+   "valveClearanceKm": null,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": null,
+   "sourceNote": "확인 결과 VF100·VF125는 디앤에이모터스(구 대림) 모델이며, KR모터스(옛 효성)의 국내 판매 대응 모델은 확인되지 않음. KR모터스 공개 취급설명서 미확인.",
+   "fieldNotes": {
+    "기타": "매뉴얼 미확인"
+   },
+   "items": []
+  },
+  {
+   "id": "sym_jet14",
+   "brand": "SYM",
+   "model": "제트 14 (Jet 14 125)",
+   "aliases": [
+    "Jet 14",
+    "제트14",
+    "JET14"
+   ],
+   "category": "스쿠터",
+   "market": null,
+   "manualEdition": null,
+   "manualUrl": "https://www.sym.com.es/manuales-usuario",
+   "manualUrlAlt": [],
+   "sourceType": "none",
+   "publishedYear": null,
+   "verified": false,
+   "engineOilKm": null,
+   "firstOilKm": null,
+   "engineOilMonths": null,
+   "gearOilKm": null,
+   "gearOilMonths": null,
+   "airFilterKm": null,
+   "sparkPlugKm": null,
+   "driveBeltKm": null,
+   "brakePadCheckKm": null,
+   "brakeFluidMonths": null,
+   "coolantMonths": null,
+   "coolantKm": null,
+   "tireCheckKm": null,
+   "valveClearanceKm": null,
+   "oilFilterKm": null,
+   "oilStrainerCleanKm": null,
+   "driveChainCheckKm": null,
+   "severeFactorNote": null,
+   "sourceNote": "SYM España 사용자 매뉴얼 목록에 Jet 14 LC/AC 125가 있으나 PDF 파일을 직접 열람하지 못함 → 미확인.",
+   "fieldNotes": {
+    "기타": "매뉴얼 미확인"
+   },
+   "items": []
+  }
+ ]
+}
