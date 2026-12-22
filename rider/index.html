@@ -90,6 +90,8 @@
         <div class="map-wrap">
           <div id="map"></div>
           
+          <div id="map-overspeed-glow" class="map-overspeed-glow" aria-hidden="true"></div>
+          
           <div class="map-ui" id="map-ui">
             <div class="map-top" id="map-top"></div>
             <button class="center-rec hidden" id="center-rec" type="button" aria-label="가장 가까운 정비센터"></button>
@@ -351,7 +353,8 @@
               <div class="mp-invite-row"><span class="mp-ref" id="lg-invite-link">초대 링크 준비 중</span><button class="btn btn-ghost btn-sm" type="button" id="lg-invite-copy" data-action="copy-ref-link">링크 복사</button></div>
               <button class="btn btn-primary btn-sm btn-block" id="lg-invite-share" type="button" data-action="share-ref-invite">친구 초대하고 +300 RPM 받기</button>
               <div class="mp-fine" id="lg-invite-fine">추천인·신규 라이더 <b>양쪽 각 +300 RPM (꾸미기 전용 · 현금 원가 0원)</b> · 1인 1회 추천인 등록 + 피추천인 첫 활동(출석·맛집·후기·장터 등) 완료 시 지급 · 자기추천·중복추천 차단 · 서버 원장 기록.</div>
-              <div class="mp-invite-code-row" style="display:flex;gap:6px;margin-top:6px"><input type="text" id="lg-ref-code" maxlength="80" placeholder="추천인 코드 입력 (1인 1회)" style="flex:1;min-width:0"><button class="btn btn-ghost btn-sm" type="button" id="lg-ref-apply" data-action="apply-ref-code">등록</button></div>
+              <div class="mp-invite-code-row" id="lg-ref-row" style="display:flex;gap:6px;margin-top:6px"><input type="text" id="lg-ref-code" maxlength="80" placeholder="추천인 아이디 또는 코드 (1인 1회)" style="flex:1;min-width:0"><button class="btn btn-ghost btn-sm" type="button" id="lg-ref-apply" data-action="apply-ref-code">등록</button></div>
+              <div class="mp-ref-done hidden" id="lg-ref-done" style="margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid rgba(229,185,53,.55);background:rgba(229,185,53,.10);color:#E5B935;font-size:12.5px;font-weight:800;text-align:center">등록 완료</div>
               <button class="btn btn-ghost btn-sm btn-block" id="lg-ad-reward" type="button" style="margin-top:8px">광고 보고 포인트 받기 · 1회 +10P (10원 상당)</button>
               <div class="mp-fine" id="lg-ad-fine">Google Play 정식 출시 후 순차 오픈됩니다.</div>
             </div>
@@ -589,6 +592,13 @@
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9.2" cy="9.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="14.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="9.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="9.2" cy="14.8" r="1.1" fill="currentColor" stroke="none"/></svg>
             </button>
           </div>
+        </div>
+        
+        <div class="ob-field ob-ref-field">
+          <label for="onb-ref">추천인 아이디 / 초대 코드 <i>선택</i></label>
+          <input type="text" id="onb-ref" maxlength="80" placeholder="추천인 아이디 또는 코드 입력 (없으면 비워 두세요)" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div class="ob-ref-auto hidden" id="onb-ref-auto">초대 링크에서 자동 입력됨</div>
+          <div class="ob-ref-hint" id="onb-ref-hint">첫 활동 완료 시 서로 +300 RPM (꾸미기 전용 · 1인 1회)</div>
         </div>
         <div class="ob-field">
           <label for="onb-bike">타는 바이크 <i>선택</i></label>
