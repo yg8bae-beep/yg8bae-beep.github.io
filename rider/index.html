@@ -122,6 +122,7 @@
             <div class="map-mid" id="map-mid">
               
               <div class="map-quick-left" id="map-quick-left">
+                <button class="map-rest-add hidden" id="map-rest-add-pill" type="button" data-action="rest-quick-add" aria-label="현위치 화장실 제보">+ 화장실 제보</button>
                 <button class="map-ctl ql-btn ql-drive" id="q-drive" type="button" aria-label="운행 시작 또는 종료" aria-pressed="false">
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
                   <span class="mc-lbl ql-lbl" id="q-drive-lbl">운행 시작</span>
@@ -145,7 +146,6 @@
                 <button class="map-ctl fab map-toggle" id="fab-rest" data-layer="rest" type="button" aria-label="화장실 핀 표시 ON/OFF" aria-pressed="false">
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="5.5" r="1.8"/><path d="M7.5 9.5v6.5M4.5 16h6"/><circle cx="16.5" cy="5.5" r="1.8"/><path d="M14.2 16l1.2-6.5h2.2l1.2 6.5M16.5 11v5"/></svg>
                   <span class="mc-lbl fab-lbl">화장실</span>
-                  <span class="mc-sub mc-sub-add" id="fab-rest-sub">+추가</span>
                 </button>
                 <button class="map-ctl fab map-toggle" id="fab-cam" data-layer="cam" type="button" aria-label="카메라 핀 표시 ON/OFF" aria-pressed="true">
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.8h6.4L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.2"/></svg>
@@ -224,11 +224,10 @@
       </section>
 
       
-      <section class="screen" id="screen-restroom" aria-label="화장실 · 건물 팁">
+      <section class="screen" id="screen-restroom" aria-label="화장실 · 라이더 꿀팁">
         <div class="seg" id="rest-seg">
           <button type="button" class="on" data-resttab="rooms">화장실</button>
           <button type="button" data-resttab="tips">라이더 꿀팁</button>
-          <button type="button" data-resttab="building">건물 팁</button>
         </div>
         
         <div class="rest-geo-bar" id="rest-geo-bar"></div>
@@ -253,17 +252,6 @@
         </div>
         <div id="rest-panel-tips" class="hidden">
           <div class="tips-list" id="tips-list"></div>
-        </div>
-        <div id="rest-panel-building" class="hidden">
-          <div class="notice-strip">
-            <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5.5L12 3l8 2.5V21"/><path d="M2.5 21h19"/><path d="M9 21v-5h6v5"/><path d="M8 9h2M14 9h2M8 12.5h2M14 12.5h2"/></svg></span>
-            <div><b>기피 건물·뒷문·공동현관 팁</b> 공유 · <b>보안 정보는 적지 마세요.</b></div>
-          </div>
-          <div class="list-head-row">
-            <div class="miniline" id="tip-summary" style="flex:1"></div>
-            <button class="btn btn-primary btn-sm" id="btn-tip-add" type="button" style="flex:0 0 auto;height:40px">+ 팁 등록</button>
-          </div>
-          <div class="rest-list" id="tip-list"></div>
         </div>
       </section>
 
@@ -327,6 +315,25 @@
 
         <div id="ledger-panel" class="hidden">
           <button class="btn btn-ghost btn-sm btn-block" id="lg-vehicle-btn" type="button" data-action="open-vehicle" style="margin-bottom:8px">차종: 내연기관 (휘발유) · 주유소 모드</button>
+
+          
+          <div class="card tight mypoints-card" id="lg-mypoints-card">
+            <div class="mp-head">
+              <div class="mp-title"><h3>내 포인트</h3><span class="mp-bal"><b id="lg-mypoints-val">0</b><em>P</em></span></div>
+              <span class="badge yellow" id="lg-mypoints-pending">지급 대기 0건</span>
+            </div>
+            <div class="mp-sum"><span>오늘 <b id="lg-mypoints-today">+0P</b></span><i>·</i><span>누적 적립 <b id="lg-mypoints-total">0P</b></span></div>
+            <div class="mp-guide">쌓은 포인트는 추후 유료 기능 · 광고 제거 등에 사용할 수 있어요.</div>
+            <details class="mp-hist" id="lg-mypoints-hist">
+              <summary>최근 적립 내역 <span id="lg-mypoints-hist-count">0건</span></summary>
+              <div class="mp-hist-list" id="lg-mypoints-hist-list"></div>
+            </details>
+            <div class="mp-invite">
+              <div class="mp-invite-row"><span class="mp-ref" id="lg-invite-link">초대 링크 준비 중</span><button class="btn btn-ghost btn-sm" type="button" id="lg-invite-copy" data-action="copy-ref-link">링크 복사</button></div>
+              <button class="btn btn-primary btn-sm btn-block" id="lg-invite-share" type="button" data-action="share-ref-invite">친구 초대하고 포인트 받기</button>
+              <div class="mp-fine" id="lg-invite-fine">신규 Google 1계정 가입 기준 · 양쪽 지급(1일 상한) · 추천 적립은 서버 연동 확인 전까지 <b>지급 대기(로컬 기록)</b>로만 표시돼요 — 잔액에 미리 더하지 않아요.</div>
+            </div>
+          </div>
           <div class="card tight goal-card" id="lg-goal-card">
             <div class="goal-head">
               <div class="goal-left"><span class="goal-lbl">오늘 목표</span> <b id="lg-goal-amount">150,000원</b> <button class="goal-edit" type="button" data-action="edit-goal" id="lg-goal-edit" aria-label="목표 금액 변경"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
@@ -342,7 +349,7 @@
             </div>
             <div class="goal-pace-line" id="lg-pace-line">페이스 계산 중…</div>
           </div>
-          <button class="btn btn-ghost btn-sm btn-block" id="lg-rank-btn" type="button" style="margin-top:8px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11"/><path d="M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v4M8 21h8M9 18h6"/></svg> 전국 1등 인원·모임 누구냐 — 전국 대결 보드 보기</button>
+          <button class="btn btn-ghost btn-sm btn-block" id="lg-rank-btn" type="button" style="margin-top:8px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11"/><path d="M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v4M8 21h8M9 18h6"/></svg> 전국 랭킹 보기</button>
           
           <div class="card tight" id="lg-timer-card">
             <div class="tm-head">
@@ -413,8 +420,8 @@
             <div class="log-list" id="mission-list"><div class="log-empty">미션을 잡으면 여기에 기록돼요.</div></div>
           </div>
           <div class="card tight flat" id="lg-points-card" style="margin-top:12px">
-            <div class="card-head" style="margin-bottom:4px"><h3>라이더 포인트</h3><span class="sub" id="lg-points-val">0P</span></div>
-            <div class="hint" id="lg-points-hint">돌발 제보·주유소 가격 더블체크·화장실 제보로 쌓여요. 적립된 마일리지는 추후 오픈되는 유료 기능 이용 시 사용할 수 있습니다.</div>
+            <div class="card-head" style="margin-bottom:4px"><h3>포인트 적립 안내</h3><span class="sub" id="lg-points-val">0P</span></div>
+            <div class="hint" id="lg-points-hint">쌓은 포인트는 추후 유료 기능 · 광고 제거 등에 사용할 수 있어요. 제보자: 교차인증 10회 통과 시 지급 · 확인 참여자: 다수결과 일치 시 감사 포인트(1일 상한).</div>
           </div>
           <div class="card tight flat" id="lg-receipt-card" style="margin-top:12px">
             <div class="card-head" style="margin-bottom:6px"><h3>주유·정비 영수증 경비함</h3><span class="sub">종소세 증빙</span></div>
@@ -494,18 +501,20 @@
   
   <div id="perm-gate" class="hidden" role="dialog" aria-modal="true" aria-label="필수 권한 허용 확인">
     <div class="pg-card">
-      <div class="pg-logo"><img src="icons/logo-hex-128.png" alt="맥시멈 라이더"></div>
-      <h1 class="pg-title">앱 사용을 위해<br><em>필수 권한</em>을 허용해 주세요</h1>
-      <p class="pg-desc">아래 권한을 <b>모두 허용</b>해야 운행·위치 공유·안전운행 안내가 작동해요. 허용하지 않아도 기본 지도·설정·개인정보처리방침은 볼 수 있어요.</p>
-      <div class="pg-prog-row"><span id="perm-gate-prog">0 / 8 허용됨</span><span class="pg-prog-note">필수 시스템 권한</span></div>
+      <div class="pg-top">
+        <div class="pg-logo"><img src="icons/logo-hex-128.png" alt="맥시멈 라이더"></div>
+        <span class="pg-step">시작 전 마지막 단계</span>
+      </div>
+      <h1 class="pg-title">운행에 필요한<br><em>권한</em>을 허용해 주세요</h1>
+      <p class="pg-desc">허용하지 않아도 <b>기본 지도 · 설정</b>은 바로 볼 수 있어요.</p>
+      <div class="pg-prog-row"><span id="perm-gate-prog">0 / 8 허용됨</span><span class="pg-prog-note">위치 · 알림 · 활동</span></div>
       <div class="pg-progbar"><i id="perm-gate-fill" style="width:0%"></i></div>
-      <button class="btn btn-primary btn-block" type="button" id="perm-gate-bulk" style="margin-bottom:8px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg> 기본 권한 한 번에 허용</button>
-      <div class="hint" style="text-align:center;margin:-2px 0 8px">위치 · 알림 · 신체 활동 · 마이크를 한 번에 요청해요</div>
+      <button class="btn btn-primary btn-block pg-bulk" type="button" id="perm-gate-bulk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg> 기본 권한 한 번에 허용</button>
       <div class="pg-list" id="perm-gate-list"></div>
       <div class="pg-foot">
-        <button class="btn btn-primary btn-block" type="button" id="perm-gate-start">권한 허용 후 시작</button>
-        <button class="btn btn-ghost btn-sm btn-block" type="button" id="perm-gate-later" style="margin-top:8px">나중에 — 기본 지도만 보기</button>
-        <div class="pg-links"><a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침 (MXM Systems)</a></div>
+        <button class="btn btn-primary btn-block" type="button" id="perm-gate-start" disabled>권한 허용 후 시작</button>
+        <button class="btn btn-ghost btn-block" type="button" id="perm-gate-later">나중에 — 기본 지도만 보기</button>
+        <div class="pg-links"><a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>
       </div>
     </div>
     
