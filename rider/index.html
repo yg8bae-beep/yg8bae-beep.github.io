@@ -95,26 +95,11 @@
             <button class="center-rec hidden" id="center-rec" type="button" aria-label="가장 가까운 정비센터"></button>
             
             <div id="cam-big-alert" class="cam-big hidden" role="alert" aria-live="assertive" data-over="0">
-              <div class="cba-top">
-                <span class="cba-face" id="cba-face">후방</span>
-                <span class="cba-lbl">안전운행 주의구간</span>
-                <span class="cba-name" id="cba-name"></span>
-              </div>
-              <div class="cba-main">
-                <div class="cba-sign" id="cba-sign" aria-label="제한속도 표지판">
-                  <span class="cba-sign-num" id="cba-limit">50</span>
-                  <span class="cba-sign-unit">km/h</span>
-                </div>
-                <div class="cba-dist-wrap">
-                  <div class="cba-dist"><span id="cba-dist">0</span><small>m</small></div>
-                  <div class="cba-sub" id="cba-sub">남은 거리</div>
-                </div>
-                <div class="cba-speed">
-                  <div class="cba-speed-num" id="cba-speed">0</div>
-                  <div class="cba-speed-lbl">내 속도 km/h</div>
-                </div>
-              </div>
-              <div class="cba-over hidden" id="cba-over">과속 — 속도를 줄이세요!</div>
+              <span class="cba-sign" id="cba-sign" aria-label="제한속도 표지판"><b class="cba-sign-num" id="cba-limit">50</b></span>
+              <span class="cba-face" id="cba-face">전방</span>
+              <span class="cba-name" id="cba-name"></span>
+              <span class="cba-dist"><b id="cba-dist">0</b><small>m</small></span>
+              <span class="cba-speed"><b id="cba-speed">0</b><small>km/h</small></span>
             </div>
             <div id="call-verdict" class="call-verdict hidden" role="status" aria-live="polite"></div>
             <div id="mw-pop" class="mw-pop hidden" role="dialog" aria-label="시간대별 날씨·강수 예보">
