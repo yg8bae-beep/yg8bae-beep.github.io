@@ -459,10 +459,11 @@
       </section>
 
       
-      <section class="screen" id="screen-neighborhood" aria-label="동네 — 라이더 맛집 · 중고 직거래" data-hl-tabcur="food">
-        <div class="seg hl-seg" id="hl-seg">
-          <button type="button" class="on" data-hl-tab="food">맛집</button>
-          <button type="button" data-hl-tab="used">맥시멈장터</button>
+      <section class="screen" id="screen-neighborhood" aria-label="동네 — 라이더 맛집 · 정비센터 · 중고 직거래" data-hl-tabcur="food">
+        <div class="seg hl-seg" id="hl-seg" role="tablist" aria-label="동네 탭">
+          <button type="button" class="on" data-hl-tab="food" role="tab" aria-selected="true">맛집</button>
+          <button type="button" data-hl-tab="center" role="tab" aria-selected="false">정비센터</button>
+          <button type="button" data-hl-tab="used" role="tab" aria-selected="false">장터</button>
         </div>
         <div id="hl-panel-food" class="hl-panel">
           <div class="hl-hero">
@@ -473,6 +474,13 @@
             <div class="chip-wrap hl-fcats-scroll" id="hl-food-cats" aria-label="맛집 카테고리 — 가로로 넘겨 보세요"></div>
           </div>
           <div class="hl-list" id="hl-food-list"></div>
+        </div>
+        <div id="hl-panel-center" class="hl-panel hidden">
+          <div class="hl-hero">
+            <div class="hl-hero-row"><div class="hl-hero-title">가까운 정비센터</div><button class="info-btn sm" type="button" data-info="hl-center-info" aria-label="정비센터 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button></div>
+            <div class="hl-hero-sub info-box" id="hl-center-info">전국 이륜차 정비·수리점 5,880곳 — 내 위치 가까운 순 20곳 · 상호·거리·주소·영업시간 확인 상태·전화·네이버지도 · <b>제휴(광고)</b> 표시는 유료 제휴 센터에만 붙어요.</div>
+          </div>
+          <div class="hl-list" id="hl-center-list"></div>
         </div>
         <div id="hl-panel-used" class="hl-panel hidden">
           <div class="hl-hero">
