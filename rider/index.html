@@ -364,8 +364,9 @@
             </details>
             <div class="mp-invite">
               <div class="mp-invite-row"><span class="mp-ref" id="lg-invite-link">초대 링크 준비 중</span><button class="btn btn-ghost btn-sm" type="button" id="lg-invite-copy" data-action="copy-ref-link">링크 복사</button></div>
-              <button class="btn btn-primary btn-sm btn-block" id="lg-invite-share" type="button" data-action="share-ref-invite">친구 초대하고 포인트 받기</button>
-              <div class="mp-fine" id="lg-invite-fine">추천인·신규 라이더 <b>양쪽 각 500P (500원 상당)</b> · 신규 Google 1계정 가입 + 첫 운행 완료 시 지급 · 하루 상한 없음 · 추천 적립은 서버 적립 연동 전까지 <b>지급 예정(기기 기록)</b>로만 표시돼요 — 잔액에 미리 더하지 않아요.</div>
+              <button class="btn btn-primary btn-sm btn-block" id="lg-invite-share" type="button" data-action="share-ref-invite">친구 초대하고 +300 RPM 받기</button>
+              <div class="mp-fine" id="lg-invite-fine">추천인·신규 라이더 <b>양쪽 각 +300 RPM (꾸미기 전용 · 현금 원가 0원)</b> · 1인 1회 추천인 등록 + 피추천인 첫 활동(출석·맛집·후기·장터 등) 완료 시 지급 · 자기추천·중복추천 차단 · 서버 원장 기록.</div>
+              <div class="mp-invite-code-row" style="display:flex;gap:6px;margin-top:6px"><input type="text" id="lg-ref-code" maxlength="80" placeholder="추천인 코드 입력 (1인 1회)" style="flex:1;min-width:0"><button class="btn btn-ghost btn-sm" type="button" id="lg-ref-apply" data-action="apply-ref-code">등록</button></div>
               <button class="btn btn-ghost btn-sm btn-block" id="lg-ad-reward" type="button" style="margin-top:8px">광고 보고 포인트 받기 · 1회 +10P (10원 상당)</button>
               <div class="mp-fine" id="lg-ad-fine">Google Play 정식 출시 후 순차 오픈됩니다.</div>
             </div>
@@ -449,7 +450,7 @@
         <div id="hl-panel-food" class="hl-panel">
           <div class="hl-hero">
             <div class="hl-hero-row"><div class="hl-hero-title">동네 라이더 맛집</div><button class="info-btn sm" type="button" data-info="hl-food-info" aria-label="동네 라이더 맛집 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button><button class="btn btn-primary btn-sm hl-reg-btn" type="button" id="hl-store-add">+ 가게 등록 <span class="rw-badge">+50 RPM</span></button></div>
-            <div class="hl-hero-sub info-box" id="hl-food-info">국밥 · 한식/찌개 · 중식 · 일식/돈가스 등 11종 — 입점 무료 · 라이더 특혜 최소 1개 · 영수증 후기 <b>+100 MAX</b> · 현장 확인 <b>+20 MAX</b> · 가게 등록 <b>+50 RPM</b>(첫 등록 +50 보너스)</div>
+            <div class="hl-hero-sub info-box" id="hl-food-info">국밥 · 한식/찌개 · 중식 · 일식/돈가스 등 11종 — 입점 무료 · 라이더 특혜 최소 1개 · 당일 영수증 후기 <b>+20 MAX</b> · 현장 확인 <b>+5 MAX</b> · 가게 등록 <b>+50 RPM</b>(첫 등록 +50 보너스)</div>
           </div>
           <div class="hl-fcat-row">
             <div class="chip-wrap hl-fcats-scroll" id="hl-food-cats" aria-label="맛집 카테고리 — 가로로 넘겨 보세요"></div>
@@ -626,7 +627,7 @@
   </div>
 
   
-  <button id="voicetalk-pill" class="voicetalk-pill hidden" type="button" data-action="voice-pill-return" aria-label="보이스톡 통화 중 — 탭하면 채팅방으로 복귀"></button>
+  <button id="voicetalk-pill" class="voicetalk-pill hidden" type="button" data-action="voice-pill-return" aria-label="음성통화 통화 중 — 탭하면 채팅방으로 복귀"></button>
 
   <div id="modal-root"></div>
   
