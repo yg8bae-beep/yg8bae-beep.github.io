@@ -3,7 +3,7 @@ export const $=(sel,root=document)=>root.querySelector(sel);export const $$=(sel
       <div class="sheet-grab"></div>
       <div class="sheet-head">
         <h2>${esc(title)}</h2>
-        <button class="sheet-close" type="button" data-close aria-label="닫기">✕</button>
+        <button class="sheet-close" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       ${desc ? `<p class="sheet-desc">${desc}</p>` : ""}
       <div class="sheet-body">${body}</div>
