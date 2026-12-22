@@ -48,6 +48,8 @@
         <div class="tb-actions">
           <span class="relay-chip hidden" id="relay-chip" title="실시간 연결 상태"><i></i><span id="relay-text">연결 중</span></span>
           
+          <button class="steps-chip" id="hdr-steps" type="button" data-action="open-points" aria-label="오늘 걸음 수 — 1,000보당 1포인트 적립, 눌러서 내 포인트 보기"><svg class="sc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 20c-1.9 0-3.5-1.3-3.5-3.1 0-1.9 1.1-2.9 2.6-4.2 1.2-1 1.9-2.4 2.3-3.9l.8-3.2c.4-1.6 2.6-1.7 3.2-.1l1.2 3.4c.4 1.1.4 2.3.1 3.4l-2 6.3c-.4 1-1.4 1.4-2.4 1.4z"/><path d="M9 17h4.5"/></svg><span id="hdr-steps-val">0보</span></button>
+          
           <button class="points-chip" id="hdr-points" type="button" data-action="open-points" aria-label="내 포인트 — 눌러서 열기"><span id="hdr-points-val">0P</span></button>
           
           <button class="icon-btn theme-capsule" id="btn-theme" type="button" aria-label="화면 모드: 자동 — 탭하면 자동·주간·야간 순환" data-mode="auto">
@@ -166,8 +168,6 @@
                 </button>
                 <div class="map-subpop hidden" id="map-subpop" role="dialog" aria-label="세부 옵션"></div>
               </div>
-            </div>
-            <div class="map-bottom" id="map-bottom">
               
               <div class="map-drive-pill-wrap" id="map-drive-pill-wrap">
                 <button class="map-ctl ql-btn ql-drive q-drive-pill" id="q-drive" type="button" aria-label="운행 시작 또는 종료" aria-pressed="false" data-on="false">
@@ -175,6 +175,9 @@
                   <span class="mc-lbl ql-lbl qdp-lbl" id="q-drive-lbl">운행 시작</span>
                 </button>
               </div>
+            </div>
+            <div class="map-bottom" id="map-bottom">
+              <div class="map-bottom-row" id="map-bottom-row">
               
               <button class="map-chat-bar" id="map-chat-btn" type="button" aria-label="오픈 채팅 열기">
                 <span class="mcb-ico" aria-hidden="true"><svg class="ms-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.7-.8L3 21l1.3-4.8A8.5 8.5 0 1 1 21 12Z"/></svg></span>
@@ -184,6 +187,12 @@
                 <span class="mcb-go" aria-hidden="true"><svg class="ms-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
                 <i class="tab-badge hidden" id="mcb-unread">0</i>
               </button>
+              
+              <button class="map-rank-btn" id="map-rank-btn" type="button" data-action="open-rank" data-tab="solo" aria-label="전국 랭킹 열기">
+                <svg class="mrb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19h15"/><path d="M6 19V9.5l4 2.8L12 6l2 6.3 4-2.8V19"/><path d="M12 3.2V6"/></svg>
+                <span class="mrb-lbl">랭킹</span>
+              </button>
+              </div>
             </div>
           </div>
           <div class="map-empty hidden" id="map-empty">
@@ -322,7 +331,7 @@
         </div>
 
         <div id="ledger-panel" class="hidden ledger-slim">
-          <div class="lg-topbar"><b class="lg-topbar-title">운행 장부</b><button class="lg-plus" id="lg-more-btn" type="button" aria-label="+ 추가 기록 · 스크린샷 · 내보내기 더보기">+</button></div>
+          <div class="lg-topbar"><div class="lg-topbar-l"><b class="lg-topbar-title">운행 장부</b><button class="info-btn" type="button" id="lg-info-btn" data-info="lg-info-box" aria-label="운행 장부 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button></div><button class="lg-plus" id="lg-more-btn" type="button" aria-label="+ 추가 기록 · 스크린샷 · 내보내기 더보기">+</button></div>
           
           <div class="lg-stage-bar" id="lg-stage-bar" role="status" aria-label="오늘 배달 4단계 상태">
             <span class="lg-st s-accept"><i></i>수락 <b id="lg-st-accept">0</b></span>
@@ -330,17 +339,17 @@
             <span class="lg-st s-done"><i></i>완료 <b id="lg-st-done">0</b></span>
             <span class="lg-st s-cancel"><i></i>취소 <b id="lg-st-cancel">0</b></span>
           </div>
-          <div class="hint lg-trust-line" id="lg-trust-line">안전을 위해 화면 감시 대신 알림으로만 자동 집계해요. 누락된 건은 + 추가 기록으로 간편하게 입력해 주세요.</div>
-          <button class="btn btn-ghost btn-sm btn-block" id="lg-vehicle-btn" type="button" data-action="open-vehicle" style="margin-bottom:8px">차종: 내연기관 (휘발유) · 주유소 모드</button>
+          
+          <div class="hint lg-trust-line info-box" id="lg-info-box"><div id="lg-trust-line">안전을 위해 화면 감시 대신 알림으로만 자동 집계해요. 누락된 건은 + 추가 기록으로 간편하게 입력해 주세요.</div><div class="lg-info-sub">배달 완료 알림을 읽거나 + 추가 기록을 누르면 오늘 배달 수익이 여기에 바로 누적돼요. 주요 배달 앱 알림에서 금액·플랫폼·건수를 자동으로 인지하고, 미션·프로모션·보너스 알림은 미션으로 합산해요(배달 건수 제외).</div></div>
 
           
           <div class="card tight mypoints-card" id="lg-mypoints-card">
             <div class="mp-head">
-              <div class="mp-title"><h3>내 포인트</h3><span class="mp-bal"><b id="lg-mypoints-val">0</b><em>P</em><small id="lg-mypoints-won">(0원 상당)</small></span></div>
+              <div class="mp-title"><h3>내 포인트</h3><button class="info-btn sm" type="button" id="mp-info-btn" data-info="mp-guide-box" aria-label="포인트 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button><span class="mp-bal"><b id="lg-mypoints-val">0</b><em>P</em><small id="lg-mypoints-won">(0원 상당)</small></span></div>
               <span class="badge yellow" id="lg-mypoints-pending">지급 대기 0건</span>
             </div>
-            <div class="mp-sum"><span>오늘 <b id="lg-mypoints-today">+0P</b></span><i>·</i><span>누적 적립 <b id="lg-mypoints-total">0P</b></span></div>
-            <div class="mp-guide">1P = 1원 (100P = 100원 상당) · 현금 환급·양도·외부 제휴점 결제 불가 · 앱 내 유료 기능 및 광고 제거 이용 시에만 사용 가능.</div>
+            <div class="mp-sum"><span>오늘 <b id="lg-mypoints-today">+0P</b></span><i>·</i><span>누적 적립 <b id="lg-mypoints-total">0P</b></span><i>·</i><span>만보기 <b id="lg-mypoints-walk">0보</b></span></div>
+            <div class="mp-guide info-box" id="mp-guide-box">1P = 1원 (100P = 100원 상당) · 현금 환급·양도·외부 제휴점 결제 불가 · 앱 내 유료 기능 및 광고 제거 이용 시에만 사용 가능. 만보기 1,000보마다 +1P 자동 적립(하루 한도 없음, 날짜별 중복 지급 없음) · 제보 포인트는 교차인증 확인이 모이면 지급돼요.</div>
             <details class="mp-hist" id="lg-mypoints-hist">
               <summary>최근 적립 내역 <span id="lg-mypoints-hist-count">0건</span></summary>
               <div class="mp-hist-list" id="lg-mypoints-hist-list"></div>
@@ -378,43 +387,43 @@
               <div>배달<b id="lg-count">0건</b></div>
             </div>
           </div>
-          <div class="mini-stats">
-            <div class="ms"><div class="v" id="lg-avg-price">0원</div><div class="l">평균 단가</div></div>
-            <div class="ms"><div class="v" id="lg-avg-travel">0분</div><div class="l">평균 이동</div></div>
-            <div class="ms"><div class="v" id="lg-avg-wait">0분</div><div class="l">평균 조리대기</div></div>
+          <div class="lg-kpi-card" id="lg-kpi-card">
+            <div class="mini-stats">
+              <div class="ms"><div class="v" id="lg-avg-price">0원</div><div class="l">평균 단가</div></div>
+              <div class="ms"><div class="v" id="lg-avg-travel">0분</div><div class="l">평균 이동</div></div>
+              <div class="ms"><div class="v" id="lg-avg-wait">0분</div><div class="l">평균 조리대기</div></div>
+            </div>
+            <div class="lg-avg-per" id="lg-avg-per">평균 1건 · —</div>
           </div>
-          <div class="lg-avg-per" id="lg-avg-per">평균 1건 · —</div>
           <div class="card tight" id="lg-platforms-card" style="margin-top:10px">
             <div id="lg-platforms"></div>
           </div>
-          <div class="seg mini-seg" id="ledger-view-seg" style="margin-top:10px">
+          <div class="seg ledger-view-seg" id="ledger-view-seg" style="margin-top:10px">
             <button type="button" class="on" data-lv="today">오늘 내역</button>
             <button type="button" data-lv="calendar">달력</button>
           </div>
           <div id="ledger-calendar" class="hidden"></div>
           <div class="card tight flat" id="biz-day-card" style="margin-top:12px">
             <div class="biz-nav">
-              <button class="btn btn-ghost btn-sm" type="button" id="biz-prev" data-action="biz-shift" data-dir="-1">◀ 전날</button>
-              <div class="biz-nav-mid"><div class="biz-nav-title" id="biz-day-label">오늘 영업일</div><div class="biz-nav-sub" id="biz-day-range"></div></div>
-              <button class="btn btn-ghost btn-sm" type="button" id="biz-next" data-action="biz-shift" data-dir="1">오늘 ▶</button>
+              <button class="btn btn-ghost btn-sm biz-nav-btn" type="button" id="biz-prev" data-action="biz-shift" data-dir="-1" aria-label="전날">‹</button>
+              <div class="biz-nav-mid"><div class="biz-nav-title" id="biz-day-label">12.22 (화)</div><div class="biz-nav-sub" id="biz-day-range">06:00 기준 영업일</div></div>
+              <button class="btn btn-ghost btn-sm biz-nav-btn" type="button" id="biz-next" data-action="biz-shift" data-dir="1" aria-label="다음 날">›</button>
             </div>
           </div>
-          <div class="section-title" id="ledger-day-title-row"><h2 id="ledger-day-title">오늘 내역</h2><button class="more" id="btn-ledger-export" type="button">CSV 내보내기</button></div>
+          <div class="section-title ledger-day-row" id="ledger-day-title-row">
+            <h2 id="ledger-day-title">오늘 내역</h2>
+            <div class="ldr-actions">
+              <button class="rc-shot-btn" id="btn-receipt-shot" type="button" data-action="receipt-shot" aria-label="영수증 찍어서 오늘 지출로 저장"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.8h6.4L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.2"/></svg>영수증 찍기</button>
+              <button class="rc-csv-btn" id="btn-ledger-export" type="button">CSV</button>
+            </div>
+          </div>
           <div class="entry-list" id="ledger-list"></div>
-          <div class="card tight flat" id="mission-summary">
-            <div class="card-head" style="margin-bottom:4px"><h3>미션 캐치 기록</h3><span class="sub" id="lg-mission-count">0건 · 0원</span></div>
-            <div class="log-list" id="mission-list"><div class="log-empty">미션을 잡으면 여기에 기록돼요.</div></div>
-          </div>
-          <div class="card tight flat" id="lg-points-card" style="margin-top:12px">
-            <div class="card-head" style="margin-bottom:4px"><h3>포인트 적립 안내</h3><span class="sub" id="lg-points-val">0P</span></div>
-            <div class="hint" id="lg-points-hint">1P = 1원 (100P = 100원 상당). 현금 환급·양도·외부 제휴점 결제 불가 · 앱 내 유료 기능 및 광고 제거 이용 시에만 사용 가능. 제보는 확인이 모이면 지급돼요.</div>
-          </div>
           <div class="card tight flat" id="lg-receipt-card" style="margin-top:12px">
-            <div class="card-head" style="margin-bottom:6px"><h3>주유·정비 영수증 경비함</h3><span class="sub">종합소득세 증빙</span></div>
-            <div class="hint" id="lg-receipt-line">이번 달 영수증 경비를 월별로 모아 CSV·증빙 요약으로 꺼내 쓸 수 있어요.</div>
+            <div class="card-head" style="margin-bottom:6px"><h3>주유·정비 영수증 경비함<button class="info-btn sm" type="button" id="lg-receipt-info-btn" data-info="lg-receipt-info" aria-label="영수증 경비함 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button></h3><span class="sub">종합소득세 증빙</span></div>
+            <div class="hint info-box" id="lg-receipt-info">이번 달 영수증 경비를 월별로 모아 CSV·증빙 요약으로 꺼내 쓸 수 있어요. 원본 사진은 기기 안에만 저장하고 서버로 보내지 않아요. 5월 종합소득세 증빙용.</div>
+            <div class="rc-core" id="lg-receipt-line">2026.12 · 0건 · 0원</div>
             <div class="btn-row" style="margin-top:8px">
-              <button class="btn btn-primary btn-sm" type="button" data-action="open-receipts">영수증 경비함 열기</button>
-              <button class="btn btn-ghost btn-sm" type="button" data-action="open-bike">정비 센터·공임 시세</button>
+              <button class="btn btn-primary btn-sm btn-block" type="button" data-action="open-receipts">영수증 경비함 열기</button>
             </div>
           </div>
         </div>
@@ -428,8 +437,8 @@
         </div>
         <div id="hl-panel-food" class="hl-panel">
           <div class="hl-hero">
-            <div class="hl-hero-title">동네 라이더 맛집</div>
-            <div class="hl-hero-sub">국밥 · 분식 · 백반 · 기사식당 — 입점 무료 · 라이더 특혜 최소 1개 필수</div>
+            <div class="hl-hero-row"><div class="hl-hero-title">동네 라이더 맛집</div><button class="info-btn sm" type="button" data-info="hl-food-info" aria-label="동네 라이더 맛집 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button></div>
+            <div class="hl-hero-sub info-box" id="hl-food-info">국밥 · 분식 · 백반 · 기사식당 — 입점 무료 · 라이더 특혜 최소 1개 필수</div>
           </div>
           <div class="hl-toolbar">
             <div class="chip-wrap" id="hl-food-cats"></div>
@@ -439,8 +448,8 @@
         </div>
         <div id="hl-panel-used" class="hl-panel hidden">
           <div class="hl-hero">
-            <div class="hl-hero-title">맥시멈장터</div>
-            <div class="hl-hero-sub">배달용품 중고 직거래 — 수수료 0% · 동네인증 전용 · 사진 1장이면 가격만 입력하고 5초 등록</div>
+            <div class="hl-hero-row"><div class="hl-hero-title">맥시멈장터</div><button class="info-btn sm" type="button" data-info="hl-used-info" aria-label="맥시멈장터 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button></div>
+            <div class="hl-hero-sub info-box" id="hl-used-info">배달용품 중고 직거래 — 수수료 0% · 동네인증 전용 · 사진 1장이면 가격만 입력하고 5초 등록</div>
           </div>
           <div class="hl-toolbar">
             <div class="chip-wrap" id="hl-goods-cats"></div>
