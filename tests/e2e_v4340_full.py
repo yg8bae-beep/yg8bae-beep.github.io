@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """맥시멈 라이더 v4.3.40 E2E 전체 검증 (Playwright, 로컬 정적 서빙)
-  A 정적/버전(4.3.40 · sw v65 · Worker 1.0.14 · Android 45/4.3.40)
+  A 정적/버전(4.3.40 · sw v66 · Worker 1.0.15 · Android 45/4.3.40)
   B 홈 지도 초미니멀 — 상단 커뮤니티/음악 칩 삭제(현황판 하나) · 금액 '오늘' 제거 · [메뉴] 1열 9행 34px · 하단 채팅바 방전환 통합
   C RPM 아이템샵 — 2줄 슬림 · 운세 제거 · 시즌 1줄 롤링 · 첫 화면 카드 4~6개
   D 바이크 정비 주기 — 1줄 접힘 차종 · 다크 입력 · 교체 완료 골드 라인 · 중복 문구 0
@@ -99,7 +99,7 @@ async def main():
         mainact = open("/workspace/downloads/rider_superapp/android/app/src/main/java/com/maximummobility/rider/MainActivity.java", encoding="utf-8").read()
 
         # ═════════════════ A. 정적/버전 ═════════════════
-        check("A1 APP_VERSION 4.3.40 · sw cache v65", 'APP_VERSION="4.3.40"' in appjs and "maximum-rider-shell-v65" in sw)
+        check("A1 APP_VERSION 4.3.40 · sw cache v66", 'APP_VERSION="4.3.40"' in appjs and "maximum-rider-shell-v66" in sw)
         check("A2 CSS v4.3.40 — 메뉴 34px · season-roll · sheet-econ · chat-news · mt-fold · lg-receipt-hub · ct-mm-partner",
               "flex:0 0 34px" in css and ".season-roll{" in css and ".sheet.sheet-econ" in css and ".chat-news-wrap{" in css
               and "#mt-host .mt-fold{" in css and ".lg-receipt-hub-card{" in css and ".ct-mm-partner{" in css and ".tax-guide{" in css)
@@ -118,8 +118,8 @@ async def main():
               and "es-top2" in rs_shop and "seasonRollHTML" in rs_shop and "es-rar-t" in rs_shop and "seasonRollInner" in econjs)
         check("A7 v43 — 송파 상단 제휴 슬롯 맥시멈 모빌리티 · 제휴 배지",
               "ct-mm-partner" in v43js and "맥시멈 모빌리티" in v43js and "제휴" in v43js and "isSongpa" in v43js)
-        check("A8 Worker v1.0.14 — /api/news · [라이더 뉴스] 화이트리스트 · 공식 도메인만",
-              'SERVICE_VERSION = "1.0.14"' in worker_const and "handleNewsList" in worker_news and "isVerifiedNewsShare" in worker_news
+        check("A8 Worker v1.0.15 — /api/news · [라이더 뉴스] 화이트리스트 · 공식 도메인만",
+              'SERVICE_VERSION = "1.0.15"' in worker_const and "handleNewsList" in worker_news and "isVerifiedNewsShare" in worker_news
               and "isVerifiedNewsShare(text) ? \"\" : detectRegionChatBlock(text)" in worker_chat and "hometax.go.kr" in worker_news)
         check("A9 Android — LIVE 삭제 · '오늘' 삭제 · [▶/⏸] 1버튼 · 3초 자동접힘 · 소 플래시 40 · gradle 45/4.3.40 · 4.3.40-native",
               "addLiveBlock(row1)" not in ov and ('"오늘 "' not in ov) and "makePlayBtn(" in ov and "radioPrevBtn" not in ov
@@ -425,7 +425,7 @@ async def main():
                 ns = await page.evaluate("""()=>{const sh=[...document.querySelectorAll('.sheet')].filter(x=>x.getBoundingClientRect().width>0).pop();if(!sh)return null;
                   const cards=[...sh.querySelectorAll('.nw-card')];const links=[...sh.querySelectorAll('.nw-acts a')].map(a=>a.getAttribute('href'));
                   return {title:(sh.querySelector('.sheet-head h2')||{}).textContent||'', n:cards.length, share:[...sh.querySelectorAll('[data-news-share]')].length, links};}""")
-                official = all(any(h in u for h in ["hometax.go.kr", "nts.go.kr", "kcomwel.or.kr", "moel.go.kr", "police.go.kr", "weather.go.kr"]) for u in ns["links"])
+                official = all(any(h in u for h in ["hometax.go.kr", "nts.go.kr", "comwel.or.kr", "moel.go.kr", "police.go.kr", "weather.go.kr"]) for u in ns["links"])
                 check("G7 뉴스 시트 — 공식 기관 카드 6장 · 원문 링크(공식 도메인) · [방에 공유]", ns and ns["n"] == 6 and ns["share"] == 6 and len(ns["links"]) == 6 and official, ns)
                 await page.screenshot(path=os.path.join(OUT, "news_sheet_360.png"))
                 # 방에 공유 (sendChat 스텁)
@@ -434,7 +434,7 @@ async def main():
                 await page.wait_for_timeout(400)
                 shared = await page.evaluate("()=>window.__lastShared")
                 check("G8 [방에 공유] 1탭 → 공식 뉴스 카드 형식([라이더 뉴스] 제목 — 출처 URL)으로 전송",
-                      isinstance(shared, str) and shared.startswith("[라이더 뉴스] ") and " — " in shared and shared.rstrip().endswith(("hometax.go.kr", "nts.go.kr", "kcomwel.or.kr", "moel.go.kr", "police.go.kr", "weather.go.kr")), str(shared)[:120])
+                      isinstance(shared, str) and shared.startswith("[라이더 뉴스] ") and " — " in shared and shared.rstrip().endswith(("hometax.go.kr", "nts.go.kr", "comwel.or.kr", "moel.go.kr", "police.go.kr", "weather.go.kr")), str(shared)[:120])
             check("G9"+tag+" 콘솔 pageerror 0", not errs, errs[:2])
             await ctx.close()
 
