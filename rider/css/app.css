@@ -1269,3 +1269,27 @@ html[data-theme="light"] .cc-leave-btn{border-color:rgba(180,134,36,.26) !import
 #app #screen-map .map-ui #map-iocard .map-io-foot .map-goal-row{flex:1 0 100% !important;width:100% !important;max-width:100% !important;height:20px !important;padding:0 !important;margin:0 !important;}
 #app #screen-map .map-ui #map-iocard .map-io-foot .mg-txt{white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;font-size:10.5px;}
 #app #screen-map .map-ui #map-iocard .map-io-foot .mg-bar{min-width:60px;}
+
+/* ═════════════════════════ v4.3.38: 지도 드래그 60fps — 지도 위 상시 UI backdrop-filter(블러) 제거 + 불투명도 0.92~0.95 보강 ═════════════════════════ */
+:root{--map-glass:rgba(12,14,20,.94);}
+html[data-theme="dark"]{--map-glass:rgba(12,14,20,.94);}
+html[data-theme="light"]{--map-glass:rgba(255,255,255,.95);}
+#app #screen-map .map-ui,#app #screen-map .map-ui *,#app #screen-map .map-ui *::before,#app #screen-map .map-ui *::after,#screen-map .leaflet-control-attribution{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
+html[data-theme="dark"] #app #screen-map .map-ui .map-room-chip,html[data-theme="dark"] #app #screen-map .map-ui .map-radio-chip{background:rgba(12,14,20,.94) !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-room-chip,html[data-theme="light"] #app #screen-map .map-ui .map-radio-chip{background:rgba(255,255,255,.95) !important;}
+html[data-theme="dark"] #app #screen-map .map-ui #map-iocard.map-iocard,html[data-theme="dark"] #app #screen-map .map-ui #map-iocard .map-iocard{background:linear-gradient(180deg,rgba(22,26,34,.95),rgba(10,12,16,.95)) !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-iocard.map-iocard,html[data-theme="light"] #app #screen-map .map-ui #map-iocard .map-iocard{background:rgba(255,255,255,.95) !important;}
+html[data-theme="dark"] #app #screen-map .map-ui .map-bottom-tools .mt-fit{background:rgba(12,14,20,.94) !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-bottom-tools .mt-fit{background:rgba(255,255,255,.95) !important;}
+html[data-theme="dark"] #app #screen-map .map-ui .map-chat-bar{background:rgba(12,14,20,.94) !important;}
+html[data-theme="dark"] #app #screen-map .map-ui .map-rank-btn{background:rgba(12,14,20,.92) !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-rank-btn{background:rgba(255,255,255,.94) !important;}
+html[data-theme="dark"] #app #screen-map .map-ui .mt-card,html[data-theme="dark"] #app #screen-map .map-ui .map-ctl{background:rgba(15,17,22,.94) !important;}
+html[data-theme="light"] #app #screen-map .map-ui .mt-card,html[data-theme="light"] #app #screen-map .map-ui .map-ctl{background:rgba(255,255,255,.95) !important;}
+/* GPU 레이어 남용 제거 */
+.screen.active{will-change:auto !important;}
+
+/* ═════════════════════════ v4.3.38: 야간 모드 '자동' 버튼 아이콘 시커먼 버그 완치 — 아이콘은 버튼 글자색(currentColor)을 따른다 ═════════════════════════ */
+#app #screen-map .map-ui .map-bottom-tools .mt-fit .ms-svg{color:currentColor !important;}
+#app #screen-map .map-ui .map-bottom-tools .mt-fit.manual .ms-svg{color:currentColor !important;}
+html[data-theme="dark"] #app #screen-map .map-ui .map-iocard#map-iocard,html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard,#app #screen-map .map-ui #map-iocard .map-iocard,#app #screen-map .map-ui .mt-card.map-stage-card{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}

@@ -277,7 +277,7 @@ async def main():
 
         # ═════════════════════ E·F. 활성 모임방 전환 칩 · 핀 분리 · 위치 공유 ═════════════════════
         rooms_seed=[{"code":"GRPTST","name":"테스트모임","type":"group","hostId":"h1","pin":"1234","joinedAt":1},
-                    {"code":"ROOMB2","name":"배민아이","type":"group","hostId":"h2","pin":"5678","joinedAt":2},
+                    {"code":"ROOMB2","name":"베타 테스터 소통방","type":"group","hostId":"h2","pin":"5678","joinedAt":2},
                     {"code":"ROOMC3","name":"쿠팡모임","type":"group","hostId":"h3","pin":"9999","joinedAt":3},
                     {"code":"COMMX9","name":"커뮤니티방","type":"group","joinedAt":4}]
         ctx,page,errs=await new_page(browser, extra_init="localStorage.setItem('rider_rooms_v2', JSON.stringify("+json.dumps(rooms_seed,ensure_ascii=False)+")); localStorage.setItem('rider_settings_v2', JSON.stringify({roomLocShare:{ROOMC3:false}, chatMode:'region'}));")
@@ -287,7 +287,7 @@ async def main():
         await page.evaluate("document.querySelector('#map-room-chip').click()")
         await page.wait_for_timeout(400)
         sw1=await page.evaluate("""()=>({txt:document.querySelector('#room-switch-host')?.textContent||'', commRows:document.querySelectorAll('[data-rsw-code="COMMX9"]').length, locBtns:Array.from(document.querySelectorAll('[data-room-loc]')).map(b=>({c:b.dataset.roomLoc,on:b.classList.contains('on'),t:b.textContent.trim()}))})""")
-        check("E2 전환 시트: 지역방 + 저장 모임방(커뮤니티 코드 제외) + 방별 위치 공유 ON/OFF 버튼", ("지역방" in sw1["txt"]) and ("테스트모임" in sw1["txt"]) and ("배민아이" in sw1["txt"]) and sw1["commRows"]==0 and len(sw1["locBtns"])==3, sw1)
+        check("E2 전환 시트: 지역방 + 저장 모임방(커뮤니티 코드 제외) + 방별 위치 공유 ON/OFF 버튼", ("지역방" in sw1["txt"]) and ("테스트모임" in sw1["txt"]) and ("베타 테스터 소통방" in sw1["txt"]) and sw1["commRows"]==0 and len(sw1["locBtns"])==3, sw1)
         onmap={x["c"]:x["on"] for x in sw1["locBtns"]}
         check("E3 방별 위치 공유 기본 ON · ROOMC3 만 OFF(설정값 반영)", onmap.get("GRPTST")==True and onmap.get("ROOMB2")==True and onmap.get("ROOMC3")==False, onmap)
         await page.evaluate("document.querySelector('[data-room-loc=\"ROOMB2\"]').click()")

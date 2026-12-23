@@ -1,0 +1,448 @@
+{
+ "passed": 80,
+ "total": 80,
+ "items": [
+  {
+   "name": "A1 APP_VERSION 4.3.38 · sw v63 · robots Disallow /rider/ · noindex · 클라 배민아이 잔존 0",
+   "ok": true
+  },
+  {
+   "name": "A2 admin-stats: 지정 인원 즉시 지급 카드 + grant-direct + 프리셋 460,225 + econ/audit",
+   "ok": true
+  },
+  {
+   "name": "A3 economy: 5단계 세트 5종 + 신규 칭호 12종(플랫폼명 0건)",
+   "ok": true
+  },
+  {
+   "name": "A4 실시간 콜 더블 사운드 완치: .hl-rbtn·.msp-chip 전역 클릭음 제외(SFX_TAB_SEL)",
+   "ok": true
+  },
+  {
+   "name": "A5 채팅 유튜브 슬림 HTML: mm-panel · 중복 미니바 숨김 · mm-trim(탐색+볼륨 1줄) · mm-extra/mm-vol-row 제거",
+   "ok": true
+  },
+  {
+   "name": "A6 위치공유 look 동봉: realtime(share시 look) · app(payload.look) · map(친구 핀 look)",
+   "ok": true
+  },
+  {
+   "name": "A7 앱 내 관리자 즉시 지급: isAdmin · openAdminGrantSheet · grant-direct",
+   "ok": true
+  },
+  {
+   "name": "A8 admin-stats: 프리셋 버튼 → RPM 460225 · 사유 · 한정판 체크 · 가로 넘침 0",
+   "ok": true
+  },
+  {
+   "name": "B0 APP_VERSION 4.3.38 (런타임)",
+   "ok": true
+  },
+  {
+   "name": "B1 스토어 상단 [세트] 탭 존재",
+   "ok": true
+  },
+  {
+   "name": "B2 세트 탭 = 5단계 라인업(일반→신화) · 판매가·태그·할인 표시",
+   "ok": true
+  },
+  {
+   "name": "B3 세트 카드 탭 → 3곳 데모 시트(지도 핀·채팅·미니홈피) · 세트 4종 효과 실제 내 모습에 적용",
+   "ok": true
+  },
+  {
+   "name": "B4 데모 핀: 지도 영역 가운데 정렬(180±20) · 초성 표시",
+   "ok": true
+  },
+  {
+   "name": "B5 1탭 세트 구매·장착: 690 RPM 차감 · 구성 4종+세트 인벤토리 · 4슬롯 일괄 장착 · 문서 dataset 반영",
+   "ok": true
+  },
+  {
+   "name": "B6 구매 후 세트 카드 '풀세트 장착됨' 상태",
+   "ok": true
+  },
+  {
+   "name": "B7 신규 칭호 '국물 안 흘린 자' 개별 상품 데모(핀 칭호 알약 반영)",
+   "ok": true
+  },
+  {
+   "name": "B8 소리 아이템 데모 시트 [▶ 미리듣기] 버튼",
+   "ok": true
+  },
+  {
+   "name": "B9 월간 요약 카드 테마 데모 — 골드 미니 카드 프리뷰",
+   "ok": true
+  },
+  {
+   "name": "B10 콘솔 pageerror 0 (스토어·데모)",
+   "ok": true
+  },
+  {
+   "name": "D1 메뉴 열림 + 실시간 콜 → 필터 칩 바가 메뉴 위 가로 바로 표시(잘림 0) · 전체·배민·쿠팡 온전한 폭",
+   "ok": true
+  },
+  {
+   "name": "D2 칩 바에서 '배민' 탭 → 필터 변경",
+   "ok": true
+  },
+  {
+   "name": "E1 1km · 5km 버튼 각각 1탭 = 정확히 1회 SFX (2탭 합계 정확히 2회 · 더블클릭 사운드 0)",
+   "ok": true
+  },
+  {
+   "name": "E2 1탭 = 정확히 1회 이벤트(반경 1→5 변경)",
+   "ok": true
+  },
+  {
+   "name": "F1 실시간 콜 OFF → 범례 즉시 숨김(display none)",
+   "ok": true
+  },
+  {
+   "name": "F2 콘솔 pageerror 0 (지도·칩 바)",
+   "ok": true
+  },
+  {
+   "name": "G0 [360x640] 채팅방 헤더 [나가기] 1탭 상시 노출(문 아이콘+텍스트) · 헤더 요소 화면 밖 0 · 잘림 0",
+   "ok": true
+  },
+  {
+   "name": "G1 [360x640] 펼침: 미니바 중복 0 · 헤더 1줄 + 컨트롤 7버튼 1줄 + 탐색/볼륨 1줄 · 버튼 44px↓ · 가로 넘침 0",
+   "ok": true
+  },
+  {
+   "name": "G2 [360x640] 펼침: 플레이어 전체 높이 392px ≤ 화면 65% · 나머지 화면 확보",
+   "ok": true
+  },
+  {
+   "name": "G3 [360x640] 접힘: 1줄 미니바(높이 ≤54px) · 채팅 화면 93%↑ 확보 · 패널 내부 숨김",
+   "ok": true
+  },
+  {
+   "name": "G4 [360x640] 음성통화 바: '같은 방 라…' 문구 제거 · '음성통화 + 시작' 1줄 · 높이 ≤40",
+   "ok": true
+  },
+  {
+   "name": "G5 [360x640] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "G0 [360x780] 채팅방 헤더 [나가기] 1탭 상시 노출(문 아이콘+텍스트) · 헤더 요소 화면 밖 0 · 잘림 0",
+   "ok": true
+  },
+  {
+   "name": "G1 [360x780] 펼침: 미니바 중복 0 · 헤더 1줄 + 컨트롤 7버튼 1줄 + 탐색/볼륨 1줄 · 버튼 44px↓ · 가로 넘침 0",
+   "ok": true
+  },
+  {
+   "name": "G2 [360x780] 펼침: 플레이어 전체 높이 392px ≤ 화면 65% · 나머지 화면 확보",
+   "ok": true
+  },
+  {
+   "name": "G3 [360x780] 접힘: 1줄 미니바(높이 ≤54px) · 채팅 화면 94%↑ 확보 · 패널 내부 숨김",
+   "ok": true
+  },
+  {
+   "name": "G4 [360x780] 음성통화 바: '같은 방 라…' 문구 제거 · '음성통화 + 시작' 1줄 · 높이 ≤40",
+   "ok": true
+  },
+  {
+   "name": "G5 [360x780] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "I1 [360x640 dark] 세트 탭: 가로 넘침 0 · 카드 화면 밖 0 · 글자 잘림 0 · 카드 5",
+   "ok": true
+  },
+  {
+   "name": "I2 [360x640 dark] 3곳 데모 시트: 넘침 0 · 잘림 0",
+   "ok": true
+  },
+  {
+   "name": "I3 [360x640 dark] 홈 지도 가로 넘침 0",
+   "ok": true
+  },
+  {
+   "name": "I1 [360x640 light] 세트 탭: 가로 넘침 0 · 카드 화면 밖 0 · 글자 잘림 0 · 카드 5",
+   "ok": true
+  },
+  {
+   "name": "I2 [360x640 light] 3곳 데모 시트: 넘침 0 · 잘림 0",
+   "ok": true
+  },
+  {
+   "name": "I3 [360x640 light] 홈 지도 가로 넘침 0",
+   "ok": true
+  },
+  {
+   "name": "I1 [360x780 dark] 세트 탭: 가로 넘침 0 · 카드 화면 밖 0 · 글자 잘림 0 · 카드 5",
+   "ok": true
+  },
+  {
+   "name": "I2 [360x780 dark] 3곳 데모 시트: 넘침 0 · 잘림 0",
+   "ok": true
+  },
+  {
+   "name": "I3 [360x780 dark] 홈 지도 가로 넘침 0",
+   "ok": true
+  },
+  {
+   "name": "I1 [360x780 light] 세트 탭: 가로 넘침 0 · 카드 화면 밖 0 · 글자 잘림 0 · 카드 5",
+   "ok": true
+  },
+  {
+   "name": "I2 [360x780 light] 3곳 데모 시트: 넘침 0 · 잘림 0",
+   "ok": true
+  },
+  {
+   "name": "I3 [360x780 light] 홈 지도 가로 넘침 0",
+   "ok": true
+  },
+  {
+   "name": "J1 교차검수 #1: 세트 5·데모 핀·1탭 구매/장착·RPM 49310·넘침 0·에러 0",
+   "ok": true
+  },
+  {
+   "name": "J2 교차검수 #2: 세트 5·데모 핀·1탭 구매/장착·RPM 49310·넘침 0·에러 0",
+   "ok": true
+  },
+  {
+   "name": "J3 교차검수 #3: 세트 5·데모 핀·1탭 구매/장착·RPM 49310·넘침 0·에러 0",
+   "ok": true
+  },
+  {
+   "name": "J4 교차검수 #4: 세트 5·데모 핀·1탭 구매/장착·RPM 49310·넘침 0·에러 0",
+   "ok": true
+  },
+  {
+   "name": "J5 교차검수 #5: 세트 5·데모 핀·1탭 구매/장착·RPM 49310·넘침 0·에러 0",
+   "ok": true
+  },
+  {
+   "name": "J6 교차검수 #6: 세트 5·데모 핀·1탭 구매/장착·RPM 49310·넘침 0·에러 0",
+   "ok": true
+  },
+  {
+   "name": "J7 교차검수 #7: 세트 5·데모 핀·1탭 구매/장착·RPM 49310·넘침 0·에러 0",
+   "ok": true
+  },
+  {
+   "name": "J8 교차검수 #8: 세트 5·데모 핀·1탭 구매/장착·RPM 49310·넘침 0·에러 0",
+   "ok": true
+  },
+  {
+   "name": "J9 교차검수 #9: 세트 5·데모 핀·1탭 구매/장착·RPM 49310·넘침 0·에러 0",
+   "ok": true
+  },
+  {
+   "name": "J10 교차검수 #10: 세트 5·데모 핀·1탭 구매/장착·RPM 49310·넘침 0·에러 0",
+   "ok": true
+  },
+  {
+   "name": "K1 주유소 정상 응답 → 1,840원·경유 1,610원 표시 + localStorage 가격 기억(priceMap) 저장",
+   "ok": true
+  },
+  {
+   "name": "K2 API 503/빈 응답 주입 → 기존 가격 1,840원 그대로 유지('가격 확인'으로 안 바뀜!)",
+   "ok": true
+  },
+  {
+   "name": "K3 가격 필드 빈 값/0 응답 → priceMap 으로 1,840원·1,790원 유지 · 태어나서 한 번도 가격을 본 적 없는 주유소(C0003)만 '가격 확인'",
+   "ok": true
+  },
+  {
+   "name": "K4 새로고침(콜드 스타트) + 빈 가격 응답 → localStorage 기억으로 1,840원 유지 · C0003 만 '가격 확인'",
+   "ok": true
+  },
+  {
+   "name": "K5 워커 stale:true(lastGood) 응답 → 200 그대로 가격 유지(1,840원)",
+   "ok": true
+  },
+  {
+   "name": "K6 주유소 E2E 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "L0 가짜 카카오 SDK 마운트 확인(provider=kakao)",
+   "ok": true
+  },
+  {
+   "name": "L1 드래그 center_changed 120회 → Leaflet setView 왕복 호출 1회로 합침(rAF 1프레임 1회) · 카카오 setCenter 역호출 0회",
+   "ok": true
+  },
+  {
+   "name": "L2 같은 중심·레벨 반복 center_changed/zoom_changed 30회 → 중복 setView 0 · syncDup/zoomDup 무시",
+   "ok": true
+  },
+  {
+   "name": "L3 드래그 중 무거운 renderMapOverlays 30회 → mapView.render 0회(지연) · idle 후 1회 반영(+주기 틱)",
+   "ok": true
+  },
+  {
+   "name": "L4 rAF 프레임 간격 실측 16.67ms avg (p95 16.8ms) — ≤20ms(≈60fps) 유지",
+   "ok": true
+  },
+  {
+   "name": "L5 지도 최적화 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "M1 [dark] '자동' 버튼 아이콘 = 버튼 글자색(currentColor) · 시커먼(#111318) 아님 · 최악 배경 대비 11.79:1 ≥ 4.5",
+   "ok": true
+  },
+  {
+   "name": "M1 [light] '자동' 버튼 아이콘 = 버튼 글자색(currentColor) · 시커먼(#111318) 아님 · 최악 배경 대비 5.94:1 ≥ 4.5",
+   "ok": true
+  },
+  {
+   "name": "N1 [모임방: 베타 테스터 소통방] 헤더 [→ 나가기] 상시 노출(문 아이콘+텍스트) · right ≤ 356 · 헤더 요소 화면 밖 0 · 잘림 0",
+   "ok": true
+  },
+  {
+   "name": "N2 나가기 탭 → 방장(owner) 시트: [나가기 (방 목록에서 제거)] · [조용히 나가기 · 퇴장 문구 없음] · [취소] 3버튼",
+   "ok": true
+  },
+  {
+   "name": "N3 [취소] → 시트 닫힘 · 방 유지(CCA4MD)",
+   "ok": true
+  },
+  {
+   "name": "N4 [조용히 나가기] → 방에서 나가짐(지역방 전환) · 목록 제거는 안 함",
+   "ok": true
+  },
+  {
+   "name": "N5 방장 [나가기 (방 목록에서 제거)] → 방에서 나가짐 + 내 방 목록에서 제거(CCA4MD hidden)",
+   "ok": true
+  },
+  {
+   "name": "N6 비방장 멤버 → 확인 시트 첫 버튼은 '나가기'",
+   "ok": true
+  },
+  {
+   "name": "N7 모임방 나가기 E2E 콘솔 pageerror 0",
+   "ok": true
+  }
+ ],
+ "gate_10x": [
+  {
+   "iter": 1,
+   "ok": true,
+   "detail": {
+    "sets": 5,
+    "demo": true,
+    "equipped": true,
+    "rpm": 49310,
+    "scrollW": 360
+   },
+   "errs": []
+  },
+  {
+   "iter": 2,
+   "ok": true,
+   "detail": {
+    "sets": 5,
+    "demo": true,
+    "equipped": true,
+    "rpm": 49310,
+    "scrollW": 360
+   },
+   "errs": []
+  },
+  {
+   "iter": 3,
+   "ok": true,
+   "detail": {
+    "sets": 5,
+    "demo": true,
+    "equipped": true,
+    "rpm": 49310,
+    "scrollW": 360
+   },
+   "errs": []
+  },
+  {
+   "iter": 4,
+   "ok": true,
+   "detail": {
+    "sets": 5,
+    "demo": true,
+    "equipped": true,
+    "rpm": 49310,
+    "scrollW": 360
+   },
+   "errs": []
+  },
+  {
+   "iter": 5,
+   "ok": true,
+   "detail": {
+    "sets": 5,
+    "demo": true,
+    "equipped": true,
+    "rpm": 49310,
+    "scrollW": 360
+   },
+   "errs": []
+  },
+  {
+   "iter": 6,
+   "ok": true,
+   "detail": {
+    "sets": 5,
+    "demo": true,
+    "equipped": true,
+    "rpm": 49310,
+    "scrollW": 360
+   },
+   "errs": []
+  },
+  {
+   "iter": 7,
+   "ok": true,
+   "detail": {
+    "sets": 5,
+    "demo": true,
+    "equipped": true,
+    "rpm": 49310,
+    "scrollW": 360
+   },
+   "errs": []
+  },
+  {
+   "iter": 8,
+   "ok": true,
+   "detail": {
+    "sets": 5,
+    "demo": true,
+    "equipped": true,
+    "rpm": 49310,
+    "scrollW": 360
+   },
+   "errs": []
+  },
+  {
+   "iter": 9,
+   "ok": true,
+   "detail": {
+    "sets": 5,
+    "demo": true,
+    "equipped": true,
+    "rpm": 49310,
+    "scrollW": 360
+   },
+   "errs": []
+  },
+  {
+   "iter": 10,
+   "ok": true,
+   "detail": {
+    "sets": 5,
+    "demo": true,
+    "equipped": true,
+    "rpm": 49310,
+    "scrollW": 360
+   },
+   "errs": []
+  }
+ ]
+}

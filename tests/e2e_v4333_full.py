@@ -117,17 +117,17 @@ async def main():
         check("A8 Y-8 대문자 도메인 URL 파싱", mod["up"]=="dQw4w9WgXcQ", mod["up"])
         check("A9 PIN_ROTATE_MS 10분(600000)", mod["pinRot"]==600000 and mod["pinWin"]==600000 and 590000<mod["pinRemain"]<=600000, mod)
 
-        # ============ B. 채팅방 목록: 4탭 · 라이트 고대비 · 배민아이=개인방 ============
+        # ============ B. 채팅방 목록: 4탭 · 라이트 고대비 · 베타 테스터 소통방=개인방 ============
         ctx2,page,errs2=await new_page(browser, theme="light")
         await page.click('#tab-chat')
         await page.wait_for_timeout(500)
         await page.evaluate("window.__rider.actions.openChatListView()")
         await page.wait_for_timeout(1000)
-        # 가짜 커뮤니티 목록 주입(배민아이 topic=free legacy + 신규 community 방)
+        # 가짜 커뮤니티 목록 주입(베타 테스터 소통방 topic=free legacy + 신규 community 방)
         await page.evaluate("""()=>{
           const S=window.__rider.state;
           S.community.rooms=[
-            {code:'CCA4MD',name:'배민아이',intro:'배민 라이더 수다방',topic:'free',category:'personal',memberCount:12,msgCount:31,lastMsg:'오늘도 안전운행',lastMsgAt:Date.now()-60000,hasPassword:false,ownerName:'배*장'},
+            {code:'CCA4MD',name:'베타 테스터 소통방',intro:'배민 라이더 수다방',topic:'free',category:'personal',memberCount:12,msgCount:31,lastMsg:'오늘도 안전운행',lastMsgAt:Date.now()-60000,hasPassword:false,ownerName:'배*장'},
             {code:'CTEST1',name:'송파 라이더 수다방',intro:'동네 라이더 모임',topic:'community',category:'community',memberCount:5,msgCount:4,lastMsg:'반갑습니다',lastMsgAt:Date.now()-120000,hasPassword:false,ownerName:'검*수'},
           ];
           S.community.loaded=true; S.community.loading=false; S.community.topic='all';
@@ -139,15 +139,15 @@ async def main():
         ov=await page.evaluate("(()=>{const e=document.querySelector('#cc-topic-chips');return {sw:e.scrollWidth,cw:e.clientWidth};})()")
         check("B2 칩 가로 넘침 0 (C-1)", ov["sw"]<=ov["cw"]+1, ov)
         rows=await page.evaluate("[...document.querySelectorAll('#cc-list .cc-row')].map(r=>({name:(r.querySelector('.cc-name')||{}).textContent,tag:(r.querySelector('.cc-tag')||{}).textContent,av:(r.querySelector('.cc-av')||{}).className}))")
-        bm=[r for r in rows if r["name"]=="배민아이"]; ct=[r for r in rows if r["name"]=="송파 라이더 수다방"]
-        check("B3 배민아이 → 개인방으로 보존", bm and bm[0]["tag"]=="개인방", bm)
+        bm=[r for r in rows if r["name"]=="베타 테스터 소통방"]; ct=[r for r in rows if r["name"]=="송파 라이더 수다방"]
+        check("B3 베타 테스터 소통방 → 개인방으로 보존", bm and bm[0]["tag"]=="개인방", bm)
         check("B4 신규 커뮤니티방 → 커뮤니티 탭 표기", ct and ct[0]["tag"]=="커뮤니티", ct)
-        check("B5 배민아이 아바타 잡색(핑크) 제거 → cc-av-personal", bm and "cc-av-personal" in bm[0]["av"], bm)
+        check("B5 베타 테스터 소통방 아바타 잡색(핑크) 제거 → cc-av-personal", bm and "cc-av-personal" in bm[0]["av"], bm)
         # 개인방 탭 필터
         await page.click('#cc-topic-chips [data-cc-topic="personal"]')
         await page.wait_for_timeout(800)
         rows_p=await page.evaluate("[...document.querySelectorAll('#cc-list .cc-row')].map(r=>(r.querySelector('.cc-name')||{}).textContent)")
-        check("B6 개인방 탭에 배민아이만(커뮤니티 제외)", "배민아이" in rows_p and "송파 라이더 수다방" not in rows_p, rows_p)
+        check("B6 개인방 탭에 베타 테스터 소통방만(커뮤니티 제외)", "베타 테스터 소통방" in rows_p and "송파 라이더 수다방" not in rows_p, rows_p)
         cta=await page.evaluate("!!document.querySelector('#cc-list .cc-group-cta')")
         check("B7 개인방 탭 모임방 만들기 CTA 노출", cta)
         await page.click('#cc-topic-chips [data-cc-topic="all"]'); await page.wait_for_timeout(400)
@@ -460,7 +460,7 @@ async def main():
         await page.wait_for_timeout(400)
         await page.evaluate("window.__rider.actions.openChatListView()")
         await page.wait_for_timeout(500)
-        await page.evaluate("""()=>{const S=window.__rider.state;S.community.rooms=[{code:'CCA4MD',name:'배민아이',topic:'free',memberCount:3,lastMsg:'안녕',lastMsgAt:Date.now()}];S.community.topic='all';S.community.loaded=true;window.__rider.actions.renderChat();}""")
+        await page.evaluate("""()=>{const S=window.__rider.state;S.community.rooms=[{code:'CCA4MD',name:'베타 테스터 소통방',topic:'free',memberCount:3,lastMsg:'안녕',lastMsgAt:Date.now()}];S.community.topic='all';S.community.loaded=true;window.__rider.actions.renderChat();}""")
         await page.wait_for_timeout(400)
         chaos=await page.evaluate("""()=>{const bad=['rgb(244, 114, 182)','rgb(251, 207, 232)','rgb(129, 140, 248)','rgb(52, 211, 153)','rgb(165, 180, 252)','rgb(244, 114, 182)'];
           const els=[...document.querySelectorAll('#cc-list .cc-av, #cc-list .cc-tag')];
@@ -617,7 +617,7 @@ async def main():
         await page.screenshot(path=os.path.join(OUT,"ledger_expense_calendar_360x780.png"))
         await page.click('#tabbar [data-screen="chat"]'); await page.wait_for_timeout(400)
         await page.evaluate("window.__rider.actions.openChatListView()"); await page.wait_for_timeout(600)
-        await page.evaluate("""()=>{const S=window.__rider.state;S.community.rooms=[{code:'CCA4MD',name:'배민아이',intro:'배민 라이더 수다방',topic:'free',category:'personal',memberCount:12,msgCount:31,lastMsg:'오늘도 안전운행',lastMsgAt:Date.now()-60000},{code:'CTEST1',name:'송파 라이더 수다방',intro:'동네 라이더 모임',topic:'community',category:'community',memberCount:5,msgCount:4,lastMsg:'반갑습니다',lastMsgAt:Date.now()-120000}];S.community.topic='all';S.community.loaded=true;window.__rider.actions.renderChat();}""")
+        await page.evaluate("""()=>{const S=window.__rider.state;S.community.rooms=[{code:'CCA4MD',name:'베타 테스터 소통방',intro:'배민 라이더 수다방',topic:'free',category:'personal',memberCount:12,msgCount:31,lastMsg:'오늘도 안전운행',lastMsgAt:Date.now()-60000},{code:'CTEST1',name:'송파 라이더 수다방',intro:'동네 라이더 모임',topic:'community',category:'community',memberCount:5,msgCount:4,lastMsg:'반갑습니다',lastMsgAt:Date.now()-120000}];S.community.topic='all';S.community.loaded=true;window.__rider.actions.renderChat();}""")
         await page.wait_for_timeout(400)
         await page.screenshot(path=os.path.join(OUT,"chat_categories_dark_360x780.png"))
         await page.evaluate("window.__rider.actions.setThemeMode('light')"); await page.wait_for_timeout(500)
@@ -784,16 +784,16 @@ async def main():
 
         # --- 방 목록 클릭 → 실제 채팅방 진입 (치명 버그 수정) + 중복 방 제거 ---
         lst=await page.evaluate("""()=>{const S=window.__rider.state;const a=window.__rider.actions;const B=S.backend;
-          try{B.joinRoom=async(c)=>({ok:true,room:{code:c,name:c==='GRP1'?'1':'배민아이',hostId:null,pin:null}});}catch(e){}
-          try{B.constructor.loadRooms=()=>[{code:'CCA4MD',name:'배민아이',joinedAt:Date.now()},{code:'GRP1',name:'1',joinedAt:Date.now()-1000}];}catch(e){}
-          S.community.rooms=[{code:'CCA4MD',name:'배민아이',intro:'',topic:'free',category:'personal',memberCount:1,msgCount:1,lastMsg:'',lastMsgAt:Date.now()}];
+          try{B.joinRoom=async(c)=>({ok:true,room:{code:c,name:c==='GRP1'?'1':'베타 테스터 소통방',hostId:null,pin:null}});}catch(e){}
+          try{B.constructor.loadRooms=()=>[{code:'CCA4MD',name:'베타 테스터 소통방',joinedAt:Date.now()},{code:'GRP1',name:'1',joinedAt:Date.now()-1000}];}catch(e){}
+          S.community.rooms=[{code:'CCA4MD',name:'베타 테스터 소통방',intro:'',topic:'free',category:'personal',memberCount:1,msgCount:1,lastMsg:'',lastMsgAt:Date.now()}];
           S.community.topic='all';S.community.loaded=true;S.chatListOpen=true;S.screen='chat';a.switchScreen('chat');a.renderChat();
           const rows=[...document.querySelectorAll('.cc-row')].map(r=>({kind:r.dataset.ccKind,code:r.dataset.ccGroup||r.dataset.ccCode,name:(r.querySelector('.cc-name')||{}).textContent}));
           return {rows,listview:document.querySelector('#screen-chat').classList.contains('chat-listview')};}""")
         codeCnt=sum(1 for r in lst["rows"] if (r["code"] or "")=="CCA4MD")
-        nameCnt=sum(1 for r in lst["rows"] if r["name"]=="배민아이")
+        nameCnt=sum(1 for r in lst["rows"] if r["name"]=="베타 테스터 소통방")
         grpRows=[r for r in lst["rows"] if r["kind"]=="group"]
-        check("J29 채팅방 목록: 서버/로컬 같은 코드 중복 0 (배민아이 1줄만)", codeCnt==1 and nameCnt==1 and len(grpRows)==1 and grpRows[0]["code"]=="GRP1", lst)
+        check("J29 채팅방 목록: 서버/로컬 같은 코드 중복 0 (베타 테스터 소통방 1줄만)", codeCnt==1 and nameCnt==1 and len(grpRows)==1 and grpRows[0]["code"]=="GRP1", lst)
         await page.wait_for_timeout(200)
         await page.click('.cc-row[data-cc-kind="group"]'); await page.wait_for_timeout(900)
         ent=await page.evaluate("""()=>{const S=window.__rider.state;return {listOpen:S.chatListOpen,listview:document.querySelector('#screen-chat').classList.contains('chat-listview'),screen:S.screen,roomCode:S.room&&S.room.code,compose:!!(document.querySelector('#chat-compose')&&document.querySelector('#chat-compose').offsetWidth>0)};}""")
