@@ -866,3 +866,120 @@ html[data-theme="light"] .notice-modal .notice-badge.lvl-urgent{background:#FEE2
 .leaflet-marker-icon:has(.mk-place-wrap.fuel.rank3){z-index:650 !important;}
 .mk-place-wrap.fuel.rank1 .mk-place-tag{padding:4px 10px !important;}
 .mk-place-wrap.fuel.rank1 .mk-place-tag b{font-size:15.5px !important;letter-spacing:-.01em;}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  MAXIMUM RIDER v4.3.36 — 주간 시인성 완치 · 메뉴 10초 접힘 · 카메라 4단계(끔) · 조용히 나가기
+ *  · 방별 운행시작 알림/위치공유 · 외부링크 차단 · 실시간콜 초슬림 상단 · 카메라 팝 360 수납
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/* 1a) 주간 모드 펼침 [메뉴] 2열 — 내위치·카테고리·^ 닫기 포함 전 버튼 딥 차콜 #181D26 + 진한 아이콘 + 명확한 테두리 */
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl{background:#FFFFFF !important;border:1.5px solid rgba(15,17,20,.42) !important;color:#181D26 !important;box-shadow:0 4px 10px rgba(15,17,20,.18) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;opacity:1 !important;filter:none !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl .mc-lbl,
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl .mc-sub{color:#181D26 !important;opacity:1 !important;text-shadow:none !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl .mc-svg{color:#181D26 !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl.on{background:#E5B935 !important;border:1.5px solid #8A6300 !important;color:#111318 !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl.on .mc-lbl,
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl.on .mc-sub,
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl.on .mc-svg{color:#111318 !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>#map-fabs.open>.fab-menu-toggle{grid-column:1 / -1 !important;background:#F3EBD5 !important;color:#5A3E00 !important;border:1.5px solid rgba(107,74,0,.6) !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>#map-fabs.open>.fab-menu-toggle .mc-lbl,
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>#map-fabs.open>.fab-menu-toggle .mc-svg{color:#5A3E00 !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl .fab-menu-badge{background:#E5B935;color:#111318;}
+/* 1b) 야간 모드 펼침 버튼 라벨·아이콘도 버튼 색을 그대로 상속(밝은 회색 고정색 제거) */
+#app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl{color:#F5F3EC !important;}
+#app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl .mc-lbl,
+#app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl .mc-sub,
+#app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl .mc-svg{color:inherit !important;opacity:1 !important;text-shadow:none !important;}
+#app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl.on{color:#111318 !important;}
+
+/* 2) 주간 모드 현황판 카드 · 지역방 바 · 음악듣기 · 메뉴 버튼 불투명도 0.88~0.94 (뒤쪽 도로선 겹침 차단) */
+html[data-theme="light"] #app #screen-map .map-ui #map-iocard.map-iocard{background:rgba(255,255,255,.93) !important;border-color:rgba(15,17,20,.14) !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-chat-bar{background:rgba(255,255,255,.94) !important;color:#181D26 !important;border:1.5px solid rgba(168,123,8,.5) !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-chat-bar .mcb-main,
+html[data-theme="light"] #app #screen-map .map-ui .map-chat-bar .mcb-main b,
+html[data-theme="light"] #app #screen-map .map-ui .map-chat-bar .mcb-live,
+html[data-theme="light"] #app #screen-map .map-ui .map-chat-bar .mcb-go{color:#181D26 !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-chat-bar .mcb-ico svg{color:#181D26 !important;}
+html[data-theme="light"] .map-radio-chip,
+html[data-theme="light"] #app #map-top .map-radio-chip{background:rgba(255,255,255,.93) !important;color:#181D26 !important;border:1.5px solid rgba(168,123,8,.55) !important;}
+html[data-theme="light"] .map-radio-chip .mrc-ico,
+html[data-theme="light"] #app #map-top .map-radio-chip .mrc-ico{color:#8A6300 !important;}
+html[data-theme="light"] .map-room-chip{background:rgba(255,255,255,.93) !important;color:#181D26 !important;border:1.5px solid rgba(168,123,8,.55) !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-fabs>.map-ctl.fab-menu-toggle{background:rgba(255,255,255,.93) !important;color:#181D26 !important;border:1.5px solid rgba(168,123,8,.6) !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-fabs>.map-ctl.fab-menu-toggle .mc-lbl,
+html[data-theme="light"] #app #screen-map .map-ui #map-fabs>.map-ctl.fab-menu-toggle .mc-svg{color:#181D26 !important;}
+html[data-theme="light"] .map-bottom-tools .mt-fit{background:rgba(255,255,255,.93) !important;}
+
+/* 3) [카메라] 3버튼 가로 팝업 — 360px 안쪽 일렬 수납(오른쪽 여백 >= 12px) + 간결 라벨 */
+#app #screen-map .fab-cam-pop{max-width:calc(100vw - 24px) !important;box-sizing:border-box !important;gap:4px !important;padding:5px !important;border-radius:16px !important;}
+#app #screen-map .fab-cam-pop .fcp-btn{min-width:0 !important;flex:1 1 auto !important;height:42px !important;padding:0 7px !important;border-radius:11px !important;}
+#app #screen-map .fab-cam-pop .fcp-btn b{font-size:12px !important;letter-spacing:-.02em;}
+#app #screen-map .fab-cam-pop .fcp-btn small{font-size:9.5px !important;}
+#app #screen-map .fab-cam-pop .fcp-alert small{display:none !important;}
+html[data-theme="light"] #app #screen-map .fab-cam-pop{background:rgba(255,255,255,.96) !important;border-color:rgba(168,123,8,.55) !important;box-shadow:0 10px 24px rgba(15,17,20,.22) !important;}
+html[data-theme="light"] #app #screen-map .fab-cam-pop .fcp-btn{background:#F6F4ED !important;border-color:rgba(15,17,20,.32) !important;color:#181D26 !important;}
+html[data-theme="light"] #app #screen-map .fab-cam-pop .fcp-btn small{color:#4B5563 !important;}
+html[data-theme="light"] #app #screen-map .fab-cam-pop .fcp-btn.on{background:#FDE9A8 !important;border-color:#8A6300 !important;}
+html[data-theme="light"] #app #screen-map .fab-cam-pop .fcp-btn.on b{color:#3B2A00 !important;}
+html[data-theme="light"] #app #screen-map .fab-cam-pop .fcp-btn.on small{color:#5A3E00 !important;}
+#app #screen-map .fab-cam-pop .fcp-alert.off{border-color:rgba(148,163,184,.55) !important;background:rgba(148,163,184,.14) !important;}
+#app #screen-map .fab-cam-pop .fcp-alert.off b{color:#94A3B8 !important;}
+html[data-theme="light"] #app #screen-map .fab-cam-pop .fcp-alert.off b{color:#4B5563 !important;}
+
+/* 4) [실시간 콜] 범례 — 하단 제거 → 상단 현황판 카드 바로 아래 초슬림 2줄 */
+#app #screen-map .map-ui #heat-legend{position:static !important;inset:auto !important;left:auto !important;right:auto !important;bottom:auto !important;top:auto !important;margin:0 !important;padding:0 !important;z-index:1150 !important;pointer-events:none;display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:0 !important;max-width:none !important;width:100% !important;box-sizing:border-box !important;}
+#app #screen-map .map-ui #heat-legend .hl-card{pointer-events:auto;display:flex;flex-direction:column;gap:3px !important;padding:4px 8px !important;border-radius:11px !important;max-width:none !important;width:100% !important;box-sizing:border-box !important;box-shadow:0 4px 12px rgba(0,0,0,.3) !important;}
+#app #screen-map .map-ui #heat-legend .hl-top{display:flex;align-items:center;gap:5px !important;font-size:10px !important;font-weight:900;line-height:1.1 !important;white-space:nowrap;overflow:hidden;min-width:0;}
+#app #screen-map .map-ui #heat-legend .hl-top .hl-dot{width:7px !important;height:7px !important;flex:0 0 auto;}
+#app #screen-map .map-ui #heat-legend .hl-cap{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+#app #screen-map .map-ui #heat-legend .hl-radius{display:inline-flex;gap:3px !important;flex:0 0 auto;}
+#app #screen-map .map-ui #heat-legend .hl-rbtn{height:19px !important;min-height:19px !important;padding:0 6px !important;border-radius:10px !important;font-size:10px !important;font-weight:900 !important;line-height:1 !important;display:inline-flex;align-items:center;justify-content:center;}
+#app #screen-map .map-ui #heat-legend .hl-rbtn:not(.on){border:1.5px solid rgba(255,255,255,.42) !important;background:rgba(255,255,255,.08) !important;color:#F5F3EC !important;}
+html[data-theme="light"] #app #screen-map .map-ui #heat-legend .hl-rbtn:not(.on){border-color:rgba(15,17,20,.45) !important;background:#FFFFFF !important;color:#181D26 !important;}
+#app #screen-map .map-ui #heat-legend .hl-rbtn.on{background:#E5B935 !important;color:#111318 !important;border:1.5px solid #8A6300 !important;box-shadow:0 0 0 1px rgba(229,185,53,.35) !important;}
+#app #screen-map .map-ui #heat-legend .hl-total{margin-left:auto;font-size:11px !important;font-weight:900 !important;flex:0 0 auto;font-variant-numeric:tabular-nums;}
+#app #screen-map .map-ui #heat-legend .hl-scale{display:flex;align-items:center;gap:4px !important;font-size:9px !important;font-weight:900;line-height:1 !important;overflow:hidden;white-space:nowrap;}
+#app #screen-map .map-ui #heat-legend .hl-step{font-size:9px !important;gap:2px !important;font-weight:900 !important;}
+#app #screen-map .map-ui #heat-legend .hl-step i{width:10px !important;height:5px !important;border-radius:2px !important;}
+
+/* 5) 모임방 나가기 1탭 — 목록 카드 옆 [나가기] 버튼 + 확인 모달 */
+.cc-row-v{display:flex;align-items:stretch;width:100%;border-bottom:1px solid var(--line);}
+.cc-row-v>.cc-row{border-bottom:0 !important;flex:1 1 auto;min-width:0;}
+.cc-row-v>.cc-leave-btn{flex:0 0 auto;align-self:center;margin-right:8px;height:32px;min-height:32px;padding:0 10px;border-radius:10px;border:1.5px solid rgba(220,38,38,.5);background:rgba(220,38,38,.10);color:#DC2626;font-size:11px;font-weight:900;font-family:inherit;cursor:pointer;white-space:nowrap;}
+html[data-theme="dark"] .cc-row-v>.cc-leave-btn,
+:root:not([data-theme="light"]) .cc-row-v>.cc-leave-btn{color:#FCA5A5;border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.14);}
+.room-opt-list{display:flex;flex-direction:column;gap:8px;}
+.room-opt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);}
+.room-opt-row .ro-txt b{display:block;font-size:13px;font-weight:900;color:var(--text);}
+.room-opt-row .ro-txt small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:2px;line-height:1.35;}
+.room-opt-btn{flex:0 0 auto;min-width:64px;height:34px;padding:0 10px;border-radius:10px;border:1.5px solid rgba(148,163,184,.5);background:rgba(148,163,184,.12);color:var(--muted);font-size:12px;font-weight:900;font-family:inherit;cursor:pointer;}
+.room-opt-btn.on{border-color:#A87B08;background:#E5B935;color:#111318;}
+.ch-act.ch-leave{color:#FCA5A5;}
+html[data-theme="light"] .ch-act.ch-leave{color:#B91C1C;}
+
+/* 6) v4.3.36 스토어 미리듣기 · 월간 요약 카드 테마 미리보기 */
+.es-preview-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;min-height:34px;padding:0 12px;border-radius:10px;border:1.5px solid #A87B08;background:#E5B935;color:#111318;font-size:12px;font-weight:900;font-family:inherit;cursor:pointer;white-space:nowrap;box-shadow:0 3px 8px rgba(15,17,20,.16);}
+.es-preview-btn:active{transform:scale(.97);}
+.es-cardprev{display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;max-width:150px;min-height:52px;padding:6px 10px;border-radius:12px;position:relative;overflow:hidden;text-align:left;}
+.es-cardprev b{font-size:11px;font-weight:900;letter-spacing:-.01em;}
+.es-cardprev em{font-size:9.5px;font-style:normal;font-weight:800;opacity:.9;}
+.es-cardprev .ecp-dot{position:absolute;top:6px;right:7px;width:6px;height:6px;border-radius:50%;}
+.es-cardprev .ecp-bar{display:block;height:4px;border-radius:2px;overflow:hidden;margin-top:2px;}
+.es-cardprev .ecp-bar u{display:block;height:100%;width:64%;border-radius:2px;}
+.es-cardprev.gold{background:linear-gradient(160deg,#FFE7A6 0%,#E5B935 55%,#C8921B 100%);color:#111318;border:1.5px solid #8A6300;box-shadow:inset 0 1px 0 rgba(255,255,255,.6);}
+.es-cardprev.gold .ecp-dot{background:#111318;}
+.es-cardprev.gold .ecp-bar{background:rgba(17,19,24,.25);}
+.es-cardprev.gold .ecp-bar u{background:#111318;}
+.es-cardprev.graphite{background:linear-gradient(160deg,#3A3F47 0%,#1E2228 60%,#14171C 100%);color:#F5F3EC;border:1.5px solid rgba(255,255,255,.22);}
+.es-cardprev.graphite .ecp-dot{background:#E5B935;}
+.es-cardprev.graphite .ecp-bar{background:rgba(255,255,255,.18);}
+.es-cardprev.graphite .ecp-bar u{background:#E5B935;}
+html[data-theme="light"] .es-cardprev.graphite{color:#F5F3EC;}
+
+/* 7) v4.3.36: 펼침 메뉴가 열려 있는 동안 하단 도구(자동·랭킹·채팅 바)를 숨겨 겹침 0 — 360×640에서도 카테고리↔자동 0px */
+#app #screen-map.menu-open #map-bottom{display:none !important;}
+
+/* 8) v4.3.36: 펼침 메뉴 9버튼(2열×4 + 닫기)이 360×640에서도 스크롤·잘림 없이 전부 보이도록 — map-bottom 숨김으로 생긴 12px 예약만 남김 */
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open{max-height:calc(100% - 12px) !important;gap:5px !important;}
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl{height:52px !important;min-height:52px !important;}
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.fab-menu-toggle{height:36px !important;min-height:36px !important;position:sticky !important;bottom:0 !important;z-index:2;}

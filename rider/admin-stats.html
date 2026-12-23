@@ -45,6 +45,15 @@ button:disabled{opacity:.5;cursor:default}
 .pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(229,185,53,.16);border:1px solid rgba(229,185,53,.45);color:var(--gold2);font-size:11px;font-weight:900}
 .noti{font-size:12px;font-weight:700;color:var(--txt);background:#0F1218;border:1px solid rgba(255,255,255,.06);border-radius:11px;padding:9px 10px}
 .noti small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.cv-case{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:#0F1218;border:1px solid rgba(255,255,255,.08);font-size:12.5px;font-weight:700;}
+.cv-case .cv-msg{font-weight:900;color:var(--txt);word-break:break-all;}
+.cv-case .cv-meta{color:var(--mut);font-size:11px;}
+.cv-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.cv-btns button{height:36px;font-size:12px;padding:0 10px;}
+.cv-btns button.false{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.55);color:#BAE6FD;}
+.log-item{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:11px;background:#0F1218;border:1px solid rgba(255,255,255,.06);font-size:12px;font-weight:700;}
+.log-item b{font-weight:900;}
+.log-item small{color:var(--mut);font-size:11px;font-weight:700;}
 footer{margin-top:14px;color:#6B7078;font-size:11px;text-align:center;line-height:1.6}
 </style>
 </head>
@@ -55,7 +64,7 @@ footer{margin-top:14px;color:#6B7078;font-size:11px;text-align:center;line-heigh
     <span class="pill" id="live-pill">인증 필요</span>
   </div>
   <h1>사장님 실시간 현황판</h1>
-  <div class="sub">가입·활성·운행 현황, 지역 분포, 모임방, 최근 비식별 알림 제보 · 베타테스터 원년 멤버/RPM 지급 (현금성 0원)</div>
+  <div class="sub">가입·활성·운행 현황, 지역 분포, 모임방, 최근 비식별 알림 제보 · 베타 한정판 혜택 + 무료 RPM 지급 (현금성 0원) · 자율신고 교차인증 판정</div>
 
   <div class="card" id="auth-card">
     <h2>관리자 인증</h2>
@@ -93,13 +102,13 @@ footer{margin-top:14px;color:#6B7078;font-size:11px;text-align:center;line-heigh
     </div>
 
     <div class="card">
-      <h2>베타테스터 · 원년 멤버 칭호 + RPM 지급</h2>
+      <h2>베타테스터 · 한정판 혜택 + 무료 RPM 지급</h2>
       <div class="row">
         <input id="g-nick" type="text" placeholder="라이더 별명 (nickname)" aria-label="라이더 별명">
         <input id="g-rpm" type="number" inputmode="numeric" min="0" max="500000" step="1000" placeholder="지급 RPM (예: 50000)" aria-label="지급 RPM">
-        <button id="grant" type="button">원년 멤버 지급</button>
+        <button id="grant" type="button">한정판 혜택 지급</button>
       </div>
-      <div class="mut" style="margin-top:8px">원년 멤버 한정판 칭호(tt_wonnyeon) + 지정 RPM 적립 · 같은 날 같은 금액 중복 지급은 서버에서 차단 · 현금·기프티콘 등 현금성 보상 0원.</div>
+      <div class="mut" style="margin-top:8px">한정판 혜택(tt_wonnyeon) + 지정 RPM 적립 · 같은 날 같은 금액 중복 지급은 서버에서 차단 · 현금·기프티콘 등 현금성 보상 0원.</div>
       <div id="grant-msg" class="mut" style="margin-top:6px"></div>
     </div>
 
@@ -120,6 +129,20 @@ footer{margin-top:14px;color:#6B7078;font-size:11px;text-align:center;line-heigh
         <button id="n-off" type="button" class="ghost">공지 내리기</button>
       </div>
       <div id="notice-msg" class="mut" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card" id="cv-card">
+      <h2>자율 신고 · 교차 인증 판정 <span class="mut" id="cv-sum" style="font-weight:700;font-size:12px"></span></h2>
+      <div class="mut" style="margin-bottom:8px">서로 다른 3명 이상이 같은 메시지·계정을 신고하면 자동 임시정지 + 원문·신고자 감사 로그가 남아요. 사장님이 최종 판정해요 — 악성 확정이면 교차인증자 전원에게 RPM 포상(현금 출혈 0원), 허위 신고면 계정 복구 + 지급된 RPM 전액 회수.</div>
+      <div class="list" id="cv-cases"></div>
+      <h2 style="margin-top:12px">교차 인증 감사 로그 (원문 · 신고자)</h2>
+      <div class="list" id="cv-log"></div>
+    </div>
+
+    <div class="card" id="rpm-card">
+      <h2>오늘 RPM 발행 · 사용 · 회수</h2>
+      <div class="grid" id="rpm-grid"></div>
+      <div class="list" id="rpm-top" style="margin-top:8px"></div>
     </div>
   </div>
 
@@ -176,6 +199,12 @@ footer{margin-top:14px;color:#6B7078;font-size:11px;text-align:center;line-heigh
       var txt = (first.text || first.title || JSON.stringify(first)).slice(0, 140);
       return '<div class="noti">' + esc(txt) + '<small>v' + esc(n.version || "-") + ' · ' + esc(n.platform || "-") + ' · ' + fmt(n.entryCount) + '건 · ' + ago(n.createdAt) + '</small></div>';
     }).join("") : '<div class="mut">아직 접수된 비식별 알림 제보가 없어요.</div>';
+    var rpm = (d && d.rpmSummary) || null;
+    if (rpm) {
+      $("rpm-grid").innerHTML = [["오늘 발행", fmt(rpm.issuedToday)], ["오늘 사용(소각)", fmt(rpm.spentToday)], ["오늘 회수", fmt(rpm.clawedToday)]].map(function(c){ return '<div class="stat"><small>' + esc(c[0]) + '</small><b>' + c[1] + '</b></div>'; }).join("");
+      var top = rpm.topEarners || [];
+      $("rpm-top").innerHTML = top.length ? top.map(function(t,i){ return '<div class="li"><b>' + (i+1) + '. ' + esc(t.nickname || '라이더') + '</b><small>+' + fmt(t.earned) + ' RPM</small></div>'; }).join("") : '<div class="mut">오늘 RPM 적립자가 아직 없어요.</div>';
+    }
     $("dash").classList.remove("hide");
     $("auth-card").classList.add("hide");
     $("live-pill").textContent = "인증됨";
@@ -195,10 +224,10 @@ footer{margin-top:14px;color:#6B7078;font-size:11px;text-align:center;line-heigh
   $("login").addEventListener("click", function(){
     var v = String($("token").value || "").trim();
     if (!v) { $("auth-err").textContent = "토큰을 입력해 주세요"; $("auth-err").classList.remove("hide"); return; }
-    setTok(v); $("token").value = ""; load(); loadNotice();
+    setTok(v); $("token").value = ""; load(); loadNotice(); loadCV();
   });
   $("token").addEventListener("keydown", function(e){ if (e.key === "Enter") $("login").click(); });
-  $("refresh").addEventListener("click", load);
+  $("refresh").addEventListener("click", function(){ load(); loadCV(); });
   $("logout").addEventListener("click", function(){ clearTok(); $("dash").classList.add("hide"); $("auth-card").classList.remove("hide"); $("live-pill").textContent = "인증 필요"; $("live-pill").style.color = ""; });
   $("grant").addEventListener("click", function(){
     var nick = String($("g-nick").value || "").trim();
@@ -209,7 +238,7 @@ footer{margin-top:14px;color:#6B7078;font-size:11px;text-align:center;line-heigh
       $("grant").disabled = false;
       if (!r.ok) { $("grant-msg").textContent = "지급 실패: " + ((r.data && (r.data.message || r.data.error)) || r.status); return; }
       var d = r.data || {};
-      $("grant-msg").textContent = "지급 완료 — " + (d.nickname || nick) + " · 원년 멤버 칭호" + (d.rpm ? " · +" + fmt(d.rpm) + " RPM" : "");
+      $("grant-msg").textContent = "지급 완료 — " + (d.nickname || nick) + " · 한정판 혜택" + (d.rpm ? " · +" + fmt(d.rpm) + " RPM" : "");
       load();
     }).catch(function(e){ $("grant").disabled = false; $("grant-msg").textContent = "네트워크 오류"; });
   });
@@ -245,8 +274,41 @@ footer{margin-top:14px;color:#6B7078;font-size:11px;text-align:center;line-heigh
       $("notice-msg").textContent = "공지를 내렸어요 — 앱에서 더 이상 뜨지 않아요";
     }).catch(function(){ $("n-off").disabled = false; $("notice-msg").textContent = "네트워크 오류"; });
   });
-  if (tok()) { load(); loadNotice(); }
-  window.__adminStats = { load: load, loadNotice: loadNotice, renderNotice: renderNotice, api: api, render: render };
+  function cvEscape(s){ return esc(s); }
+  function renderCV(d){
+    d = d || {};
+    var cases = d.cases || [], logs = d.logs || [];
+    $("cv-sum").textContent = "· 대기 " + cases.length + "건 · 3명↑ 자동 임시정지 · 판정 시 신고자 " + fmt(d.rewardRpm || 50) + " RPM 포상";
+    $("cv-cases").innerHTML = cases.length ? cases.map(function(c){
+      return '<div class="cv-case"><div class="cv-msg">“' + esc(c.messageText || "(원문 없음)") + '”</div>' +
+        '<div class="cv-meta">작성자 ' + esc(c.authorName || c.authorUid || '-') + ' (' + esc(c.authorStatus || '-') + ') · 신고자 ' + fmt(c.reporterCount) + '명 · ' + esc(c.reporterNames || '') + ' · ' + ago(c.latestAt) + ' · ' + esc(c.region || '') + '</div>' +
+        '<div class="cv-btns"><button type="button" data-cv-verdict="malicious" data-cv-mid="' + esc(c.messageId) + '">악성 확정: 교차인증자 RPM 포상</button>' +
+        '<button type="button" class="false" data-cv-verdict="false_report" data-cv-mid="' + esc(c.messageId) + '">허위 신고: 계정 복구 + RPM 전액 회수</button></div></div>';
+    }).join("") : '<div class="mut">대기 중인 교차인증 신고가 없어요.</div>';
+    $("cv-log").innerHTML = logs.length ? logs.map(function(l){
+      var label = l.action === "admin_malicious" ? "악성 확정" : l.action === "admin_false_report" ? "허위 신고 판정" : "자동 임시정지";
+      return '<div class="log-item"><b>' + esc(label) + ' · “' + esc(String(l.messageText || "").slice(0, 80)) + '”</b><small>신고자 ' + fmt(l.reporterCount) + '명 · ' + esc(l.actor || "system") + ' · ' + ago(l.createdAt) + '<br>' + esc(l.detail || "") + '</small></div>';
+    }).join("") : '<div class="mut">아직 감사 로그가 없어요.</div>';
+  }
+  function loadCV(){
+    return api("/api/admin/cross-verify").then(function(r){ if (r.ok) renderCV(r.data || {}); }).catch(function(){});
+  }
+  var cvCard = $("cv-card");
+  if (cvCard) cvCard.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-cv-verdict]");
+    if (!b || b.disabled) return;
+    var mid = b.getAttribute("data-cv-mid"), verdict = b.getAttribute("data-cv-verdict");
+    if (!mid) return;
+    var msg = verdict === "malicious" ? "악성 확정 — 교차인증자 전원에게 RPM 포상하고 정지를 유지할까요?" : "허위 신고 판정 — 계정을 복구하고 지급된 RPM을 전액 회수할까요?";
+    if (typeof window.confirm === "function" && !window.confirm(msg)) return;
+    cvCard.querySelectorAll("[data-cv-mid]").forEach(function(x){ x.disabled = true; });
+    api("/api/admin/cross-verify/verdict", { method: "POST", body: { messageId: mid, verdict: verdict } }).then(function(r){
+      if (!r.ok) { alert("판정 실패: " + ((r.data && (r.data.message || r.data.error)) || r.status)); }
+      load(); loadCV();
+    }).catch(function(){ alert("네트워크 오류"); });
+  });
+  if (tok()) { load(); loadNotice(); loadCV(); }
+  window.__adminStats = { load: load, loadNotice: loadNotice, loadCV: loadCV, renderCV: renderCV, renderNotice: renderNotice, api: api, render: render };
 })();
 </script>
 </body>
