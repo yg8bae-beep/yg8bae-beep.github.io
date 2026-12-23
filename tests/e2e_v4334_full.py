@@ -61,7 +61,7 @@ window.AndroidRider = {
   checkActivityPermission: function(){ return false; }, checkBatteryExemption: function(){ return true; }, checkBackgroundLocationPermission: function(){ return true; },
   requestLocationPermission: function(){}, requestMicPermission: function(){}, requestNotificationPermission: function(){}, requestOverlaySettings: function(){}, requestActivityPermission: function(){}, requestBatteryExemption: function(){}, requestBackgroundLocationPermission: function(){}, requestRuntimePermissions: function(){},
   getAutoStartOnDeliveryApp: function(){ return false; }, isDrivingState: function(){ return false; },
-  consumeQuickStartRide: function(){ return ''; }, getPermissionStatus: function(){ return '{}'; },
+  consumeQuickStartRide: function(){ return ''; }, getPermissionStatus: function(){ return JSON.stringify({location:true,notifications:true,activity:true,microphone:true,backgroundLocation:true,overlay:true,notiAccess:true,battery:true}); },
   getVoiceAudioState: function(){ return '{}'; }, setVoiceAudio: function(){ return '{}'; }, stopVoiceAudio: function(){},
   speak: function(){}, vibrate: function(){ return true; }, shareText: function(){ return true; }, exitApp: function(){},
   openMailto: function(){ return true; }, startOverlay: function(){ return false; }, stopOverlay: function(){},
@@ -182,7 +182,12 @@ async def main():
 
         # ═════════════════════ C. 라디오 시트 UI + 채팅 + 3×2 ═════════════════════
         ctx,page,errs=await new_page(browser, native=True)
-        await page.evaluate("""()=>{const S=window.__rider.state;S.chatMode='group';S.settings.chatMode='group';S.room={code:'GRPTST',name:'테스트모임',type:'group',hostId:null};S.hasChat=true;S._sent=[];S.backend.sendRaw=async(m)=>{S._sent.push(m);};window.__rider.actions.setThemeMode('dark');}""")
+        # 네이티브 스텁 → 시작 전 권한 게이트가 뜨므로 [나중에 — 기본 지도만 보기]로 닫고 진행
+        try:
+            if await page.evaluate("(()=>{const g=document.querySelector('#perm-gate');return !!g&&!g.classList.contains('hidden');})()"):
+                await page.click('#perm-gate-later'); await page.wait_for_timeout(400)
+        except Exception: pass
+        await page.evaluate("""()=>{const g=document.querySelector('#perm-gate');if(g)g.classList.add('hidden');const S=window.__rider.state;S.permGateActive=false;S.chatMode='group';S.settings.chatMode='group';S.room={code:'GRPTST',name:'테스트모임',type:'group',hostId:null};S.hasChat=true;S._sent=[];S.backend.sendRaw=async(m)=>{S._sent.push(m);};window.__rider.actions.setThemeMode('dark');}""")
         await page.evaluate("window.__rider.actions.switchScreen('chat')")
         await page.wait_for_timeout(400)
         await page.evaluate("window.__rider.actions.openChatMoreSheet()")
