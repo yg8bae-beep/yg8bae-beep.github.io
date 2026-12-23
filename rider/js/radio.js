@@ -1,9 +1,9 @@
-/* MAXIMUM RIDER v4.3.34 — 모임방 전용 백그라운드 라디오 스테이션
+/* MAXIMUM RIDER v4.3.34 — 크루방 전용 백그라운드 라디오 스테이션
  *  · 검증 통과 공개 스트림(radio-data.js)만 재생: 기기에서 방송사 서버로 HTTPS 직접 연결.
  *  · YouTube 추출·프록시·녹음·토큰 우회 없음. external_link 채널은 공식 앱/웹 1탭 열기 전용.
  *  · Android 네이티브(AndroidRider.radioPlay/…)가 있으면 포그라운드 미디어 서비스 + MediaSession 으로
  *    재생(화면 꺼짐·배민/쿠팡 전환에도 유지, 알림바 재생/정지). 없으면 HTMLAudio 폴백(MP3/AAC).
- *  · 같은 모임방 멤버가 같은 채널을 동시에 듣도록 {t:"radio"} 릴레이 신호를 주고받는다.
+ *  · 같은 크루방 멤버가 같은 채널을 동시에 듣도록 {t:"radio"} 릴레이 신호를 주고받는다.
  *  · 음악(YouTube)과 완전히 독립된 볼륨(0~100%, 기기별 저장) — 자동 덕킹 없음(일정 출력).
  */
 import { RADIO_CHANNELS, RADIO_TOP_IDS, RADIO_GENRE_ORDER, RADIO_VERIFIED_AT } from "./radio-data.js";
@@ -277,7 +277,7 @@ export class RadioStation {
     return this.st.vol;
   }
 
-  /* 같은 모임방 멤버가 고른 채널/재생 상태를 따라간다 */
+  /* 같은 크루방 멤버가 고른 채널/재생 상태를 따라간다 */
   onRemote(p) {
     if (!p || typeof p !== "object") return;
     if (p.from && p.from === this.meId) return;
