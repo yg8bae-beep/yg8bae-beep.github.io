@@ -207,3 +207,87 @@ html[data-theme="light"] .media-viewer.mv-min .mv-mini{background:var(--surface)
 .ms-go-row .btn-row .btn{flex:1 1 0;}
 #btn-chat-youtube{flex:0 0 auto;}
 #chat-head .ch-act.ch-yt{flex:0 0 auto;height:32px;padding:0 9px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:12px;font-weight:900;white-space:nowrap;cursor:pointer;}
+
+/* === v4.3.33: 좌·우 정렬 토글 (안전제보·메뉴 스택·랭킹) + 상단 현황판과 넉넉한 간격 === */
+#app #screen-map .map-ui .map-mid{display:flex !important;flex-direction:column !important;justify-content:flex-start !important;align-items:flex-start !important;gap:8px !important;}
+html[data-hand-side="right"] #app #screen-map .map-ui .map-mid{display:flex !important;flex-direction:column !important;justify-content:flex-start !important;align-items:flex-end !important;gap:8px !important;}
+#app #screen-map .map-ui .map-mid>.map-quick-left{margin-top:44px !important;align-items:flex-start !important;align-self:flex-start !important;flex:0 0 auto !important;}
+html[data-hand-side="right"] #app #screen-map .map-ui .map-mid>.map-quick-left{align-items:flex-end !important;align-self:flex-end !important;}
+#app #screen-map .map-ui .map-mid>.map-fabs{align-items:flex-start !important;align-self:flex-start !important;flex:0 0 auto !important;}
+html[data-hand-side="right"] #app #screen-map .map-ui .map-mid>.map-fabs{align-items:flex-end !important;align-self:flex-end !important;}
+html[data-hand-side="left"] #app #screen-map .map-ui .map-bottom-row{flex-direction:row-reverse !important;}
+html[data-hand-side="right"] #app #screen-map .map-ui .map-bottom-row{flex-direction:row !important;}
+@media (max-height:799px){
+  #app #screen-map .map-ui .map-mid>.map-fabs.open{max-height:calc(100% - 122px) !important;overflow-y:auto;overflow-x:hidden;}
+}
+/* === v4.3.33: 카메라 버튼 옆 가로 바 (전방 / 후방 / 알림: 전방·후방·전체) === */
+.fab-cam-pop{position:fixed;z-index:1166;pointer-events:auto !important;display:flex;align-items:center;gap:6px;padding:6px;border-radius:18px;background:rgba(14,17,23,.88);border:1px solid rgba(229,185,53,.55);box-shadow:0 10px 24px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);}
+.fab-cam-pop.hidden{display:none !important;}
+.fab-cam-pop .fcp-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:62px;height:46px;padding:0 8px;border-radius:13px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#F5F6F8;font-family:inherit;cursor:pointer;}
+.fab-cam-pop .fcp-btn b{font-size:13px;font-weight:900;line-height:1.1;white-space:nowrap;}
+.fab-cam-pop .fcp-btn small{font-size:10px;font-weight:700;color:#9AA3AF;white-space:nowrap;}
+.fab-cam-pop .fcp-btn.on{border-color:#E5B935;background:rgba(229,185,53,.22);}
+.fab-cam-pop .fcp-btn.on b{color:#FFD166;}
+.fab-cam-pop .fcp-btn.on small{color:#E5B935;}
+.fab-cam-pop .fcp-alert{border-color:rgba(56,189,248,.50);background:rgba(56,189,248,.12);}
+.fab-cam-pop .fcp-alert b{color:#38BDF8;}
+.fab-cam-pop .fcp-alert small{color:#7DD3FC;}
+/* === v4.3.33: 채팅 + 시트 초심플 미니멀 (제목·부제·설명 없음 · 3열 아이콘 그리드) === */
+.sheet.sheet-bare{padding-top:8px;}
+.sheet.sheet-bare .sheet-grab{margin-bottom:6px;}
+.sheet.sheet-bare .sheet-body{padding-top:2px;}
+.more-grid.more-compact{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:10px !important;}
+.more-grid.more-compact .more-ctile{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:6px !important;min-height:78px !important;height:78px !important;padding:8px 4px !important;border-radius:16px !important;border:1px solid var(--glass-line-2) !important;background:var(--surface-2) !important;text-align:center;}
+.more-grid.more-compact .more-ctile .mt-ico{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:rgba(229,185,53,.12);font-size:20px;}
+.more-grid.more-compact .more-ctile .mt-svg{width:19px;height:19px;}
+.more-grid.more-compact .more-ctile b{font-size:12.5px !important;font-weight:800 !important;line-height:1.15;}
+.more-grid.more-compact .more-ctile small{display:none !important;}
+/* === v4.3.33: 별명 실시간 중복 확인 상태 === */
+.nick-check{min-height:16px;margin-top:4px;font-size:12.5px;font-weight:800;line-height:1.3;}
+.nick-check.ok{color:#4ADE80;}
+.nick-check.err{color:#F87171;}
+html[data-theme="light"] .nick-check.ok{color:#15803D;}
+html[data-theme="light"] .nick-check.err{color:#B91C1C;}
+
+/* === v4.3.33: YouTube 원본 출처 링크(플레이어를 가리지 않음) === */
+.mm-yt-open{display:inline-flex;align-items:center;margin-left:6px;padding:2px 8px;border-radius:999px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.10);color:#7DD3FC;font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap;}
+.mm-err-open{display:inline-flex;align-items:center;margin-left:6px;padding:4px 10px;border-radius:999px;border:1px solid rgba(56,189,248,.55);background:rgba(56,189,248,.14);color:#7DD3FC;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;}
+
+/* === v4.3.33: 장부 오늘 목표 카드 [목표 변경] 버튼 + RPM 대비 강조 === */
+#lg-goal-card .goal-edit{display:inline-flex !important;align-items:center !important;gap:4px !important;padding:4px 10px !important;border-radius:999px !important;border:1px solid rgba(229,185,53,.65) !important;background:rgba(229,185,53,.14) !important;color:var(--gold) !important;font-family:inherit !important;font-size:12px !important;font-weight:900 !important;line-height:1.1 !important;white-space:nowrap;cursor:pointer;}
+#lg-goal-card .goal-edit .ic{width:13px !important;height:13px !important;display:block;}
+#lg-goal-card .goal-head{align-items:center;}
+.hint .rpm-strong{color:#38BDF8 !important;font-weight:900 !important;}
+html[data-theme="light"] .hint .rpm-strong{color:#0369A1 !important;}
+
+/* === v4.3.33: 장착 아이템 실제 반영 (지도 핀 칭호 칩·기본 테두리 링·말풍선·배경 스킨·채팅 칭호) === */
+.mk-me-title{order:0;z-index:4;margin:0 0 2px !important;padding:1px 6px;border-radius:8px;background:rgba(14,17,23,.92);border:1px solid rgba(229,185,53,.75);color:#FFD166;font-size:10px;font-weight:900;line-height:1.35;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none;}
+.mk[data-econ-bd="bd_classic"]{border-color:#FFFFFF !important;box-shadow:0 0 0 2px #0F1114,0 0 0 4px #FFFFFF,0 4px 10px rgba(0,0,0,.45) !important;}
+.avatar[data-econ-bd="bd_classic"]{border-color:#FFFFFF !important;box-shadow:0 0 0 1px #0F1114,0 0 0 3px rgba(255,255,255,.85) !important;}
+.msg-title{display:inline-flex;align-items:center;margin-left:5px;padding:0 6px;border-radius:999px;background:rgba(229,185,53,.18);border:1px solid rgba(229,185,53,.65);color:#FFD166;font-size:10px;font-weight:900;line-height:1.5;vertical-align:middle;white-space:nowrap;}
+html[data-econ-bubble="bb_standard"] #chat-list .msg-bubble{background:linear-gradient(160deg,#1F2530,#12151B) !important;border:1px solid rgba(229,185,53,.38) !important;}
+html[data-theme="light"][data-econ-bubble="bb_standard"] #chat-list .msg-bubble{background:#FFFFFF !important;border:1px solid rgba(122,86,0,.35) !important;}
+/* 배경 스킨 — 다크 테마에서 앱 배경에 적용 */
+html[data-theme="dark"][data-econ-skin="sk_deepblack"] #app{background:#050608 !important;}
+html[data-theme="dark"][data-econ-skin="sk_midnight"] #app{background:linear-gradient(180deg,#0A1024,#050915) !important;}
+html[data-theme="dark"][data-econ-skin="sk_sunset"] #app{background:linear-gradient(180deg,#2A1410,#12080A) !important;}
+html[data-theme="dark"][data-econ-skin="sk_ocean"] #app{background:linear-gradient(180deg,#06202E,#03101A) !important;}
+html[data-theme="dark"][data-econ-skin="sk_neon_city"] #app{background:linear-gradient(180deg,#1A0B2E,#07040F) !important;}
+html[data-theme="dark"][data-econ-skin="sk_gold_luxe"] #app{background:linear-gradient(180deg,#211A08,#0B0904) !important;}
+html[data-theme="dark"][data-econ-skin="sk_aurora"] #app{background:linear-gradient(180deg,#0B2A26,#071318 55%,#150B2A) !important;}
+html[data-theme="dark"][data-econ-skin="sk_cyber_night"] #app{background:linear-gradient(180deg,#0B1B2A,#120A2A) !important;}
+html[data-theme="dark"][data-econ-skin="sk_galaxy"] #app{background:radial-gradient(circle at 30% 10%,#1B1740,#05060E 70%) !important;}
+html[data-theme="light"][data-econ-skin="sk_deepblack"] #app{background:#F1EFE8 !important;}
+/* === v4.3.33: 지도 상단 MAX · RPM 옆 [샵] 칩 (3도 컬러: 골드·블루·다크 뉴트럴) === */
+.map-econ-chip.shop{display:inline-flex !important;align-items:center !important;gap:2px !important;height:24px !important;padding:0 6px !important;margin-left:2px;border-radius:7px !important;border:1px solid rgba(255,255,255,.28) !important;background:rgba(255,255,255,.08) !important;color:#F5F6F8 !important;font-size:9.5px !important;font-weight:900 !important;letter-spacing:0 !important;}
+.map-econ-chip.shop .ms-svg{width:11px !important;height:11px !important;}
+html[data-theme="light"] .map-econ-chip.shop{color:#0F1114 !important;border-color:rgba(15,17,20,.35) !important;background:rgba(15,17,20,.08) !important;}
+/* === v4.3.33: 라이트 모드 스토어 카드 대비 (신입 라이더·일반·기본 무료) === */
+html[data-theme="light"] .es-prev{background:rgba(15,17,20,.08) !important;}
+html[data-theme="light"] .es-titlechip{color:#5A4000 !important;background:rgba(229,185,53,.24) !important;border-color:rgba(122,86,0,.6) !important;}
+html[data-theme="light"] .es-price{color:#7A5600 !important;}
+html[data-theme="light"] .es-card.rar-common .es-rar{color:#334155 !important;border-color:rgba(51,65,85,.5) !important;}
+html[data-theme="light"] .es-card.rar-rare .es-rar{color:#0369A1 !important;}
+html[data-theme="light"] .es-card.rar-unique .es-rar{color:#5B21B6 !important;}
+html[data-theme="light"] .es-card.rar-legend .es-rar{color:#7A5600 !important;}
+html[data-theme="light"] .es-card.rar-mythic .es-rar{color:#4C1D95 !important;}
