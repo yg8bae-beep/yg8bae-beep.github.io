@@ -112,6 +112,26 @@ footer{margin-top:14px;color:#6B7078;font-size:11px;text-align:center;line-heigh
       <div id="grant-msg" class="mut" style="margin-top:6px"></div>
     </div>
 
+    <div class="card" id="direct-card">
+      <h2>지정 인원 RPM · 한정판 즉시 지급 <span class="pill" style="margin-left:4px">관리자 전용</span></h2>
+      <div class="mut" style="margin-bottom:8px">대상 라이더의 <b>별명 · 이메일 · UID</b> 로 찾아 <b>RPM + (선택) 한정판 혜택</b>을 1탭 즉시 지급합니다. 모든 지급은 <b>원장 감사 로그</b>에 영구 기록돼요.</div>
+      <div class="row" style="margin-bottom:6px">
+        <input id="d-target" type="text" placeholder="대상 별명 / 이메일 / UID" aria-label="대상 라이더 별명 이메일 UID">
+        <input id="d-rpm" type="number" inputmode="numeric" min="0" max="1000000" step="1000" placeholder="지급 RPM (예: 460225)" aria-label="지급 RPM">
+      </div>
+      <div class="row" style="margin-bottom:6px">
+        <input id="d-reason" type="text" maxlength="120" placeholder="사유 메모 (예: 베타 전 상품 체험)" aria-label="지급 사유">
+        <label class="mut" style="display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:0 4px"><input id="d-limited" type="checkbox" style="width:18px;height:18px;flex:0 0 auto"> 한정판 혜택 함께 지급</label>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <button class="ghost" id="d-preset" type="button">베타 전 상품 체험 RPM 지급 프리셋</button>
+        <button id="d-grant" type="button">1탭 즉시 지급</button>
+      </div>
+      <div class="mut">프리셋 = v4.3.37 확정 5단계 풀세트 5종 + 각개 상품 총액 <b>460,225 RPM</b> (세트 합계 79,770 · 각개 합계 380,455) · 한정판 체크 = tt_wonnyeon.</div>
+      <div id="d-msg" class="mut" style="margin-top:6px"></div>
+      <div class="list" id="d-audit" style="margin-top:8px"></div>
+    </div>
+
     <div class="card" id="notice-card">
       <h2>중요 공지 등록 / 내리기 <span class="mut" id="notice-state" style="font-weight:700;font-size:12px"></span></h2>
       <div class="mut" style="margin-bottom:8px">활성 공지가 있으면 앱 로그인·실행 시 1회 모달로 뜨고, 라이더가 [확인]을 누르면 그 공지 ID 는 다시 안 떠요. 새 공지를 게시하면 새 ID 로 다시 1회 떠요.</div>
@@ -242,6 +262,38 @@ footer{margin-top:14px;color:#6B7078;font-size:11px;text-align:center;line-heigh
       load();
     }).catch(function(e){ $("grant").disabled = false; $("grant-msg").textContent = "네트워크 오류"; });
   });
+  var D_PRESET_RPM = 460225, D_PRESET_REASON = "베타 전 상품 체험 RPM 지급";
+  function renderDirectAudit(rows){
+    var host = $("d-audit"); if (!host) return;
+    var list = (rows && rows.audit) || [];
+    var mine = list.filter(function(a){ return a.action === "grant_direct" || a.action === "grant_beta"; }).slice(0, 8);
+    host.innerHTML = mine.length ? mine.map(function(a){
+      return '<div class="log-item"><b>' + esc((a.target === "tt_wonnyeon" ? "한정판" : "RPM")) + ' · ' + esc(a.detail || "") + '</b><small>' + ago(a.createdAt) + ' · uid ' + esc(String(a.uid || "").slice(0, 20)) + '</small></div>';
+    }).join("") : '<div class="mut">아직 즉시 지급 감사 로그가 없어요.</div>';
+  }
+  function loadDirectAudit(){ return api("/api/admin/econ/audit?limit=60").then(function(r){ if (r.ok) renderDirectAudit(r.data || {}); }).catch(function(){}); }
+  var dPreset = $("d-preset");
+  if (dPreset) dPreset.addEventListener("click", function(){
+    $("d-rpm").value = D_PRESET_RPM; $("d-reason").value = D_PRESET_REASON; $("d-limited").checked = true;
+    $("d-msg").textContent = "프리셋 적용 — 대상 입력 후 [1탭 즉시 지급]";
+  });
+  var dGrant = $("d-grant");
+  if (dGrant) dGrant.addEventListener("click", function(){
+    var target = String($("d-target").value || "").trim();
+    var rpm = Math.max(0, Math.min(1000000, Math.round(Number($("d-rpm").value) || 0)));
+    var reason = String($("d-reason").value || "").trim() || "관리자 즉시 지급";
+    var limited = !!$("d-limited").checked;
+    if (!target) { $("d-msg").textContent = "대상 별명·이메일·UID를 입력해 주세요"; return; }
+    if (rpm <= 0 && !limited) { $("d-msg").textContent = "지급할 RPM 또는 한정판 혜택을 선택해 주세요"; return; }
+    dGrant.disabled = true; $("d-msg").textContent = "지급 중…";
+    api("/api/admin/grant-direct", { method: "POST", body: { target: target, rpm: rpm, reason: reason, limited: limited } }).then(function(r){
+      dGrant.disabled = false;
+      if (!r.ok) { $("d-msg").textContent = "지급 실패: " + ((r.data && (r.data.message || r.data.error)) || r.status); return; }
+      var d = r.data || {};
+      $("d-msg").textContent = "지급 완료 — " + (d.nickname || target) + (d.limited ? " · 한정판 혜택" : "") + (d.rpm ? " · +" + fmt(d.rpm) + " RPM" : "") + " · 감사 로그 기록됨";
+      load(); loadDirectAudit();
+    }).catch(function(){ dGrant.disabled = false; $("d-msg").textContent = "네트워크 오류"; });
+  });
   function renderNotice(n){
     var st = $("notice-state");
     if (!st) return;
@@ -307,8 +359,8 @@ footer{margin-top:14px;color:#6B7078;font-size:11px;text-align:center;line-heigh
       load(); loadCV();
     }).catch(function(){ alert("네트워크 오류"); });
   });
-  if (tok()) { load(); loadNotice(); loadCV(); }
-  window.__adminStats = { load: load, loadNotice: loadNotice, loadCV: loadCV, renderCV: renderCV, renderNotice: renderNotice, api: api, render: render };
+  if (tok()) { load(); loadNotice(); loadCV(); loadDirectAudit(); }
+  window.__adminStats = { load: load, loadNotice: loadNotice, loadCV: loadCV, loadDirectAudit: loadDirectAudit, renderDirectAudit: renderDirectAudit, renderCV: renderCV, renderNotice: renderNotice, api: api, render: render };
 })();
 </script>
 </body>
