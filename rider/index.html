@@ -406,10 +406,10 @@
           
           <div class="card tight mypoints-card" id="lg-mypoints-card">
             <div class="mp-head">
-              <div class="mp-title"><h3>내 포인트</h3><button class="info-btn sm" type="button" id="mp-info-btn" data-info="mp-guide-box" aria-label="포인트 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button><span class="mp-bal"><b id="lg-mypoints-val">0</b><em>P</em><small id="lg-mypoints-won">(0원 상당)</small></span></div>
+              <div class="mp-title"><h3>내 포인트</h3><button class="info-btn sm" type="button" id="mp-info-btn" data-info="mp-guide-box" aria-label="포인트 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button><span class="mp-bal"><b id="lg-mypoints-val">0</b><em>RPM</em></span></div>
               <span class="badge yellow" id="lg-mypoints-pending">지급 대기 0건</span>
             </div>
-            <div class="mp-sum"><span>오늘 <b id="lg-mypoints-today">+0P</b></span><i>·</i><span>누적 적립 <b id="lg-mypoints-total">0P</b></span><i>·</i><span>만보기 <b id="lg-mypoints-walk">0보</b></span></div>
+            <div class="mp-sum"><span>오늘 <b id="lg-mypoints-today">+0 RPM</b></span><i>·</i><span>누적 적립 <b id="lg-mypoints-total">0 RPM</b></span><i>·</i><span>만보기 <b id="lg-mypoints-walk">0보</b></span></div>
             <div class="mp-guide info-box" id="mp-guide-box"><b>RPM</b> = 운행·활동·출석으로 모으는 무료 포인트 · <b>MAX</b> = 프리미엄 재화 (정식 출시 시 인앱결제 오픈 예정, 1 MAX ≈ 10원 기준)<br>만보기 1,000보마다 +1 RPM 자동 적립 · 제보 포인트는 10명이 확인하면 지급 · 현금 환급·양도 불가</div>
             <details class="mp-hist" id="lg-mypoints-hist">
               <summary>최근 적립 내역 <span id="lg-mypoints-hist-count">0건</span></summary>
@@ -417,11 +417,11 @@
             </details>
             <div class="mp-invite">
               <div class="mp-invite-row"><span class="mp-ref" id="lg-invite-link">내 초대 링크</span><button class="btn btn-ghost btn-sm" type="button" id="lg-invite-copy" data-action="copy-ref-link">초대 링크 복사</button></div>
-              <button class="btn btn-primary btn-sm btn-block" id="lg-invite-share" type="button" data-action="share-ref-invite">친구 초대하고 +300 RPM 받기</button>
-              <div class="mp-fine" id="lg-invite-fine">친구 등록하고 첫 활동하면 <b>서로 +300 RPM!</b> · 1인 1회 · 자세한 내용은 ⓘ</div>
+              <button class="btn btn-primary btn-sm btn-block" id="lg-invite-share" type="button" data-action="share-ref-invite">친구 초대하고 +600 RPM 받기</button>
+              <div class="mp-fine" id="lg-invite-fine">친구 등록하고 첫 활동하면 <b>서로 +600 RPM!</b> · 1인 1회 · 최대 5명(3,000 RPM) · 자세한 내용은 ⓘ</div>
               <div class="mp-invite-code-row" id="lg-ref-row" style="display:flex;gap:6px;margin-top:6px"><input type="text" id="lg-ref-code" maxlength="80" placeholder="추천인 아이디 또는 코드 (1인 1회)" style="flex:1;min-width:0"><button class="btn btn-ghost btn-sm" type="button" id="lg-ref-apply" data-action="apply-ref-code">등록</button></div>
               <div class="mp-ref-done hidden" id="lg-ref-done" style="margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid rgba(229,185,53,.55);background:rgba(229,185,53,.10);color:#E5B935;font-size:12.5px;font-weight:800;text-align:center">등록 완료</div>
-              <button class="btn btn-ghost btn-sm btn-block" id="lg-ad-reward" type="button" style="margin-top:8px">광고 보고 포인트 받기 · 1회 +10P (10원 상당)</button>
+              <button class="btn btn-ghost btn-sm btn-block" id="lg-ad-reward" type="button" style="margin-top:8px">광고 보고 RPM 받기 · 1회 +10 RPM</button>
               <div class="mp-fine" id="lg-ad-fine">Google Play 정식 출시 후 순차 오픈됩니다.</div>
             </div>
           </div>
@@ -482,6 +482,7 @@
               <div class="biz-nav-mid"><div class="biz-nav-title" id="biz-day-label">12.22 (화)</div><div class="biz-nav-sub" id="biz-day-range">06:00 기준 영업일</div></div>
               <button class="btn btn-ghost btn-sm biz-nav-btn" type="button" id="biz-next" data-action="biz-shift" data-dir="1" aria-label="다음 날">›</button>
             </div>
+            <button class="btn btn-primary btn-sm btn-block" type="button" id="biz-add-income" data-action="add-income-day" aria-label="이 날짜 추가 수입 입력">＋ 추가 수입 입력</button>
           </div>
           <div class="section-title ledger-day-row" id="ledger-day-title-row">
             <h2 id="ledger-day-title">오늘 내역</h2>
@@ -688,7 +689,7 @@
           <label for="onb-ref">추천인 아이디 / 초대 코드 <i>선택</i></label>
           <input type="text" id="onb-ref" maxlength="80" placeholder="추천인 아이디 또는 코드 입력 (없으면 비워 두세요)" autocomplete="off" autocapitalize="off" spellcheck="false">
           <div class="ob-ref-auto hidden" id="onb-ref-auto">초대 링크에서 자동 입력됨</div>
-          <div class="ob-ref-hint" id="onb-ref-hint">친구 등록하고 첫 활동하면 서로 +300 RPM!</div>
+          <div class="ob-ref-hint" id="onb-ref-hint">친구 등록하고 첫 활동하면 서로 +600 RPM! (최대 5명)</div>
         </div>
         <div class="ob-field">
           <label for="onb-bike">타는 바이크 <i>선택</i></label>
