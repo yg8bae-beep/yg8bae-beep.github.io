@@ -38,6 +38,7 @@ UA = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like G
 
 RESULTS = []
 GEOM = []
+CONSOLE_ERRS = []
 
 
 def check(name, cond, detail=""):
@@ -82,6 +83,7 @@ async def new_page(browser, w=360, h=640, theme="dark", econ=None, devnote_seen=
         await page.add_init_script(init_extra)
     errs = []
     page.on("pageerror", lambda e: errs.append(str(e)))
+    page.on("console", lambda m: (m.type == "error") and CONSOLE_ERRS.append(m.text[:240]))
     await page.goto(URL, wait_until="domcontentloaded", timeout=40000)
     try:
         await page.wait_for_function("document.documentElement.dataset.ready==='1'", timeout=30000)
@@ -427,6 +429,12 @@ async def main():
         check("F5b 포춘쿠키 모달 닫기 정상", f3 is False, f3)
         check("F6 홈 화면 콘솔 pageerror 0", not errs, errs[:2])
         await ctx.close()
+
+        # ═════════════════ G. 콘솔 error 0건 ═════════════════
+        env_noise = [t for t in CONSOLE_ERRS if ("CORS policy" in t or "net::ERR_FAILED" in t or "status of 503" in t)]
+        app_console = [t for t in CONSOLE_ERRS if t not in env_noise]
+        check("G1 콘솔 error 0건 (로컬 테스트 오리진 CORS·ERR_FAILED·예상 503 제외 — 앱 오류 0건)", len(app_console) == 0,
+              {"total": len(CONSOLE_ERRS), "env": len(env_noise), "app": app_console[:5]})
 
         # ═════════════════ 저장 ═════════════════
         passed = sum(1 for r in RESULTS if r["ok"])
