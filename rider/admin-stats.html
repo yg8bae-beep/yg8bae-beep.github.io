@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#0B0D11">
+<title>MAXIMUM RIDER · 관리자 현황판</title>
+<style>
+:root{--bg:#0B0D11;--card:#12151B;--card2:#181C24;--line:rgba(229,185,53,.26);--txt:#F5F3EC;--mut:#A8ABB2;--gold:#F5B82E;--gold2:#FFD166;--blue:#38BDF8}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1200px 500px at 50% -10%,rgba(229,185,53,.12),transparent 60%),var(--bg);color:var(--txt);font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:920px;margin:0 auto;padding:18px 14px 60px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;letter-spacing:-.02em}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.brand small{color:var(--mut);font-weight:700;font-size:11px;letter-spacing:0}
+h1{font-size:20px;font-weight:900;margin:8px 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:12.5px;font-weight:700;margin-bottom:12px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.card h2{font-size:13px;font-weight:900;color:var(--gold2);margin:0 0 10px;letter-spacing:.02em}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input,select{flex:1 1 180px;min-width:0;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#0F1218;color:var(--txt);padding:0 12px;font:inherit;font-size:14px}
+input::placeholder{color:#6B7078}
+button{height:42px;border-radius:12px;border:1px solid rgba(229,185,53,.5);background:linear-gradient(180deg,var(--gold2),var(--gold));color:#0F1114;font:inherit;font-weight:900;padding:0 16px;cursor:pointer;white-space:nowrap}
+button.ghost{background:rgba(255,255,255,.06);color:var(--txt);border-color:rgba(255,255,255,.16)}
+button:disabled{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stat{background:#0F1218;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px}
+.stat small{display:block;color:var(--mut);font-size:11.5px;font-weight:800;margin-bottom:4px}
+.stat b{font-size:24px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat b em{font-style:normal;font-size:12px;color:var(--mut);margin-left:2px}
+.stat.hot b{color:var(--gold2)}
+.stat.blue b{color:var(--blue)}
+.list{display:flex;flex-direction:column;gap:6px}
+.li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:11px;background:#0F1218;border:1px solid rgba(255,255,255,.06);font-size:12.5px;font-weight:700}
+.li b{font-weight:900}
+.li small{color:var(--mut);font-size:11px}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;flex:1 1 auto;min-width:40px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.mut{color:var(--mut);font-size:12px;font-weight:700;line-height:1.5}
+.err{color:#FCA5A5;font-size:12.5px;font-weight:800;margin-top:6px}
+.ok{color:#86EFAC;font-size:12.5px;font-weight:800;margin-top:6px}
+.hide{display:none !important}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(229,185,53,.16);border:1px solid rgba(229,185,53,.45);color:var(--gold2);font-size:11px;font-weight:900}
+.noti{font-size:12px;font-weight:700;color:var(--txt);background:#0F1218;border:1px solid rgba(255,255,255,.06);border-radius:11px;padding:9px 10px}
+.noti small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+footer{margin-top:14px;color:#6B7078;font-size:11px;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="brand"><i></i> MAXIMUM RIDER <small>ADMIN · 현황판</small></div>
+    <span class="pill" id="live-pill">인증 필요</span>
+  </div>
+  <h1>사장님 실시간 현황판</h1>
+  <div class="sub">가입·활성·운행 현황, 지역 분포, 모임방, 최근 비식별 알림 제보 · 베타테스터 원년 멤버/RPM 지급 (현금성 0원)</div>
+
+  <div class="card" id="auth-card">
+    <h2>관리자 인증</h2>
+    <div class="row">
+      <input id="token" type="password" autocomplete="off" placeholder="관리자 토큰 (X-Admin-Token)" aria-label="관리자 토큰">
+      <button id="login" type="button">인증하고 불러오기</button>
+    </div>
+    <div class="err hide" id="auth-err"></div>
+    <div class="mut" style="margin-top:8px">토큰은 이 브라우저 탭(sessionStorage)에만 보관되며 서버로는 요청 헤더로만 전송됩니다.</div>
+  </div>
+
+  <div id="dash" class="hide">
+    <div class="card">
+      <h2>실시간 요약 <span class="mut" id="gen-at" style="font-weight:700"></span></h2>
+      <div class="grid" id="stats-grid"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="ghost" id="refresh" type="button">새로고침</button>
+        <button class="ghost" id="logout" type="button">토큰 지우기</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>지역 분포</h2>
+      <div class="list" id="regions"></div>
+    </div>
+
+    <div class="card">
+      <h2>모임방 (최근 활동)</h2>
+      <div class="list" id="rooms"></div>
+    </div>
+
+    <div class="card">
+      <h2>최근 비식별 알림 제보</h2>
+      <div class="list" id="noti"></div>
+    </div>
+
+    <div class="card">
+      <h2>베타테스터 · 원년 멤버 칭호 + RPM 지급</h2>
+      <div class="row">
+        <input id="g-nick" type="text" placeholder="라이더 별명 (nickname)" aria-label="라이더 별명">
+        <input id="g-rpm" type="number" inputmode="numeric" min="0" max="500000" step="1000" placeholder="지급 RPM (예: 50000)" aria-label="지급 RPM">
+        <button id="grant" type="button">원년 멤버 지급</button>
+      </div>
+      <div class="mut" style="margin-top:8px">원년 멤버 한정판 칭호(tt_wonnyeon) + 지정 RPM 적립 · 같은 날 같은 금액 중복 지급은 서버에서 차단 · 현금·기프티콘 등 현금성 보상 0원.</div>
+      <div id="grant-msg" class="mut" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card" id="notice-card">
+      <h2>중요 공지 등록 / 내리기 <span class="mut" id="notice-state" style="font-weight:700;font-size:12px"></span></h2>
+      <div class="mut" style="margin-bottom:8px">활성 공지가 있으면 앱 로그인·실행 시 1회 모달로 뜨고, 라이더가 [확인]을 누르면 그 공지 ID 는 다시 안 떠요. 새 공지를 게시하면 새 ID 로 다시 1회 떠요.</div>
+      <div class="row" style="margin-bottom:8px">
+        <input id="n-title" type="text" maxlength="80" placeholder="공지 제목 (필수 · 80자)" aria-label="공지 제목">
+        <select id="n-level" aria-label="공지 등급" style="background:#0f131c;color:#e5e7eb;border:1px solid #2a3242;border-radius:10px;padding:9px 10px;font:inherit">
+          <option value="info">안내 (info)</option>
+          <option value="warn">주의 (warn)</option>
+          <option value="urgent">긴급 (urgent)</option>
+        </select>
+      </div>
+      <textarea id="n-body" rows="3" maxlength="600" placeholder="공지 본문 (필수 · 600자)" aria-label="공지 본문" style="width:100%;box-sizing:border-box;background:#0f131c;color:#e5e7eb;border:1px solid #2a3242;border-radius:10px;padding:10px;font:inherit;resize:vertical"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="n-post" type="button">중요 공지 게시</button>
+        <button id="n-off" type="button" class="ghost">공지 내리기</button>
+      </div>
+      <div id="notice-msg" class="mut" style="margin-top:6px"></div>
+    </div>
+  </div>
+
+  <footer>맥시멈 라이더 관리자 전용 · 검색엔진 색인 금지(noindex) · 개인정보(이메일·전화) 비노출</footer>
+</div>
+<script>
+(function(){
+  var API = "https://mxm-rider-api.mxm-rider.workers.dev";
+  var $ = function(id){ return document.getElementById(id); };
+  var KEY = "rider_admin_token_v1";
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function tok(){ try{ return sessionStorage.getItem(KEY) || ""; }catch(e){ return window.__admTok || ""; } }
+  function setTok(v){ try{ sessionStorage.setItem(KEY, v); }catch(e){ window.__admTok = v; } }
+  function clearTok(){ try{ sessionStorage.removeItem(KEY); }catch(e){} window.__admTok = ""; }
+  function api(path, opts){
+    opts = opts || {};
+    var h = { "Accept": "application/json", "X-Admin-Token": tok(), "X-Admin-Actor": encodeURIComponent("admin-stats") };
+    if (opts.body) h["Content-Type"] = "application/json";
+    return fetch(API + path, { method: opts.method || "GET", headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, status: r.status, data: j }; }); });
+  }
+  function fmt(n){ return Math.round(Number(n)||0).toLocaleString("ko-KR"); }
+  function ago(ts){ var d = Math.max(0, Math.round((Date.now() - Number(ts||0)) / 1000)); if(!ts) return "-"; if(d < 60) return "방금"; if(d < 3600) return Math.floor(d/60) + "분 전"; if(d < 86400) return Math.floor(d/3600) + "시간 전"; return Math.floor(d/86400) + "일 전"; }
+  var last = null;
+  function render(d){
+    last = d;
+    var s = (d && d.stats) || {};
+    $("gen-at").textContent = d && d.generatedAt ? "· " + new Date(d.generatedAt).toLocaleTimeString("ko-KR") : "";
+    var cells = [
+      ["총 가입자", fmt(s.users), ""],
+      ["오늘 활성", fmt(s.todayActive), "hot"],
+      ["지금 접속(15분)", fmt(s.activeNow), "blue"],
+      ["오늘 신규", fmt(s.newToday), ""],
+      ["모임방", fmt(s.roomsVisible) + "<em>/ " + fmt(s.roomsTotal) + "</em>", ""],
+      ["비식별 제보", fmt(s.notifReportsTotal), ""],
+      ["24시간 메시지", fmt(s.messages24h), ""],
+      ["정지·차단", fmt((Number(s.suspended)||0) + (Number(s.banned)||0)), ""]
+    ];
+    $("stats-grid").innerHTML = cells.map(function(c){
+      return '<div class="stat ' + c[2] + '"><small>' + esc(c[0]) + '</small><b>' + c[1] + '</b></div>';
+    }).join("") + '<div class="stat" style="grid-column:1/-1"><small>지금 접속 기준</small><b style="font-size:12.5px;font-weight:700;color:var(--mut)">' + esc(s.activeNowNote || "최근 15분 내 앱 하트비트") + '</b></div>';
+    var reg = d.regions || [];
+    var maxR = reg.reduce(function(m, r){ return Math.max(m, +r.count || 0); }, 1);
+    $("regions").innerHTML = reg.length ? reg.map(function(r){
+      return '<div class="li"><b>' + esc(r.region || "미설정") + '</b><span class="bar"><i style="width:' + Math.round((+r.count||0)/maxR*100) + '%"></i></span><span>' + fmt(r.count) + '명</span></div>';
+    }).join("") : '<div class="mut">아직 지역 데이터가 없어요.</div>';
+    var rooms = d.rooms || [];
+    $("rooms").innerHTML = rooms.length ? rooms.map(function(r){
+      return '<div class="li"><b>' + esc(r.name) + ' <small>#' + esc(r.code) + '</small></b><small>' + fmt(r.members) + '명 · ' + fmt(r.messages) + '메시지 · ' + ago(r.lastMsgAt) + '</small></div>';
+    }).join("") : '<div class="mut">보이는 모임방이 없어요.</div>';
+    var noti = d.notifRecent || [];
+    $("noti").innerHTML = noti.length ? noti.map(function(n){
+      var first = (n.entries && n.entries[0]) || {};
+      var txt = (first.text || first.title || JSON.stringify(first)).slice(0, 140);
+      return '<div class="noti">' + esc(txt) + '<small>v' + esc(n.version || "-") + ' · ' + esc(n.platform || "-") + ' · ' + fmt(n.entryCount) + '건 · ' + ago(n.createdAt) + '</small></div>';
+    }).join("") : '<div class="mut">아직 접수된 비식별 알림 제보가 없어요.</div>';
+    $("dash").classList.remove("hide");
+    $("auth-card").classList.add("hide");
+    $("live-pill").textContent = "인증됨";
+    $("live-pill").style.color = "#86EFAC";
+  }
+  function load(){
+    $("auth-err").classList.add("hide");
+    return api("/api/admin/stats").then(function(r){
+      if (!r.ok) {
+        if (r.status === 401 || r.status === 403) { $("auth-err").textContent = "관리자 토큰이 맞지 않아요 (" + r.status + ")"; $("auth-err").classList.remove("hide"); $("dash").classList.add("hide"); $("auth-card").classList.remove("hide"); $("live-pill").textContent = "인증 필요"; }
+        else { $("auth-err").textContent = "불러오지 못했어요 (" + r.status + ")"; $("auth-err").classList.remove("hide"); }
+        return;
+      }
+      render(r.data || {});
+    }).catch(function(e){ $("auth-err").textContent = "네트워크 오류: " + (e && e.message || e); $("auth-err").classList.remove("hide"); });
+  }
+  $("login").addEventListener("click", function(){
+    var v = String($("token").value || "").trim();
+    if (!v) { $("auth-err").textContent = "토큰을 입력해 주세요"; $("auth-err").classList.remove("hide"); return; }
+    setTok(v); $("token").value = ""; load(); loadNotice();
+  });
+  $("token").addEventListener("keydown", function(e){ if (e.key === "Enter") $("login").click(); });
+  $("refresh").addEventListener("click", load);
+  $("logout").addEventListener("click", function(){ clearTok(); $("dash").classList.add("hide"); $("auth-card").classList.remove("hide"); $("live-pill").textContent = "인증 필요"; $("live-pill").style.color = ""; });
+  $("grant").addEventListener("click", function(){
+    var nick = String($("g-nick").value || "").trim();
+    var rpm = Math.max(0, Math.min(500000, Math.round(Number($("g-rpm").value) || 0)));
+    if (!nick) { $("grant-msg").textContent = "라이더 별명을 입력해 주세요"; return; }
+    $("grant").disabled = true; $("grant-msg").textContent = "지급 중…";
+    api("/api/admin/grant-beta", { method: "POST", body: { nickname: nick, rpm: rpm, title: true } }).then(function(r){
+      $("grant").disabled = false;
+      if (!r.ok) { $("grant-msg").textContent = "지급 실패: " + ((r.data && (r.data.message || r.data.error)) || r.status); return; }
+      var d = r.data || {};
+      $("grant-msg").textContent = "지급 완료 — " + (d.nickname || nick) + " · 원년 멤버 칭호" + (d.rpm ? " · +" + fmt(d.rpm) + " RPM" : "");
+      load();
+    }).catch(function(e){ $("grant").disabled = false; $("grant-msg").textContent = "네트워크 오류"; });
+  });
+  function renderNotice(n){
+    var st = $("notice-state");
+    if (!st) return;
+    if (n && n.id) { st.textContent = "· 게시 중: " + (n.title || ""); st.style.color = "#86EFAC"; }
+    else { st.textContent = "· 게시 중인 공지 없음"; st.style.color = ""; }
+  }
+  function loadNotice(){
+    return api("/api/notice").then(function(r){ if (r.ok) renderNotice((r.data || {}).notice); }).catch(function(){});
+  }
+  $("n-post").addEventListener("click", function(){
+    var t = String($("n-title").value || "").trim(), b = String($("n-body").value || "").trim(), lv = $("n-level").value;
+    if (!t) { $("notice-msg").textContent = "공지 제목을 입력해 주세요"; return; }
+    if (!b) { $("notice-msg").textContent = "공지 본문을 입력해 주세요"; return; }
+    $("n-post").disabled = true; $("notice-msg").textContent = "게시 중…";
+    api("/api/admin/notice", { method: "POST", body: { title: t, body: b, level: lv, active: true } }).then(function(r){
+      $("n-post").disabled = false;
+      if (!r.ok) { $("notice-msg").textContent = "게시 실패: " + ((r.data && (r.data.message || r.data.error)) || r.status); return; }
+      var n = (r.data || {}).notice || null;
+      renderNotice(n);
+      $("notice-msg").textContent = "게시 완료 — 라이더 앱 로그인·실행 시 1회 팝업으로 표시돼요 (ID " + ((n && n.id) || "-") + ")";
+      $("n-title").value = ""; $("n-body").value = "";
+    }).catch(function(){ $("n-post").disabled = false; $("notice-msg").textContent = "네트워크 오류"; });
+  });
+  $("n-off").addEventListener("click", function(){
+    $("n-off").disabled = true; $("notice-msg").textContent = "내리는 중…";
+    api("/api/admin/notice", { method: "POST", body: { active: false } }).then(function(r){
+      $("n-off").disabled = false;
+      if (!r.ok) { $("notice-msg").textContent = "내리기 실패: " + ((r.data && (r.data.error)) || r.status); return; }
+      renderNotice(null);
+      $("notice-msg").textContent = "공지를 내렸어요 — 앱에서 더 이상 뜨지 않아요";
+    }).catch(function(){ $("n-off").disabled = false; $("notice-msg").textContent = "네트워크 오류"; });
+  });
+  if (tok()) { load(); loadNotice(); }
+  window.__adminStats = { load: load, loadNotice: loadNotice, renderNotice: renderNotice, api: api, render: render };
+})();
+</script>
+</body>
+</html>

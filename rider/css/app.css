@@ -567,3 +567,302 @@ html[data-econ-bubble="bb_sunset_gold"] #chat-list .msg-bubble{background:linear
 /* v4.3.34: 메뉴 열림 스택 항목 높이 42px·간격 4px — 첫 화면에서 카메라 버튼까지 스크롤 없이 완전 노출(스크롤 시 카메라 바 닫힘 방지) */
 #app #screen-map .map-ui .map-mid>.map-fabs.open{gap:4px !important;}
 #app #screen-map .map-ui .map-mid>.map-fabs.open>.map-ctl{height:42px !important;min-height:42px !important;}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  MAXIMUM RIDER v4.3.35 — 지도 relayout·핀 칭호·메뉴 2열·대비·음악듣기·미니홈피 연결·이펙트·꿀잼·열지도
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/* 1) 탭 전환 중에도 지도 컨테이너 레이아웃 크기 유지 (display:none → visibility) */
+#screens>.screen#screen-map{display:block !important;visibility:hidden;pointer-events:none;z-index:0;}
+#screens>.screen#screen-map.active{visibility:visible;pointer-events:auto;z-index:1;}
+#screens>.screen.active:not(#screen-map){z-index:2;}
+
+/* 2) 지도 ‘나’ 핀 칭호 알약 — width:0 부모에서도 절대 찌그러지지 않는 고대비 알약 + 핀 꼬리 +8px 아래 */
+#app .mk-rider-me .mk-me-title{position:absolute !important;left:0 !important;top:14px !important;bottom:auto !important;right:auto !important;
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;width:auto !important;min-width:max-content !important;max-width:none !important;
+  white-space:nowrap !important;padding:3px 10px !important;border-radius:999px !important;line-height:1.25 !important;font-size:10.5px !important;font-weight:900 !important;
+  letter-spacing:-.01em;background:rgba(10,12,17,.97) !important;color:#FFD166 !important;border:1.5px solid rgba(229,185,53,.85) !important;
+  box-shadow:0 2px 8px rgba(0,0,0,.5),0 0 0 2px rgba(255,209,102,.10) !important;transform:translateX(-50%) !important;z-index:5 !important;pointer-events:none !important;text-shadow:none !important;margin:0 !important;order:0 !important;}
+#app .mk-rider-me .mk-me-title[data-rarity="rare"]{border-color:#38BDF8 !important;color:#BAE6FD !important;box-shadow:0 2px 8px rgba(0,0,0,.5),0 0 10px rgba(56,189,248,.55) !important;}
+#app .mk-rider-me .mk-me-title[data-rarity="unique"]{border-color:#A78BFA !important;color:#DDD6FE !important;box-shadow:0 2px 8px rgba(0,0,0,.5),0 0 12px rgba(167,139,250,.6) !important;}
+#app .mk-rider-me .mk-me-title[data-rarity="legend"]{border-color:#FFD166 !important;color:#FFF3C4 !important;background:linear-gradient(180deg,rgba(52,38,4,.97),rgba(10,12,17,.97)) !important;box-shadow:0 2px 8px rgba(0,0,0,.5),0 0 14px rgba(255,209,102,.7) !important;animation:nkLegendPulse 2.4s ease-in-out infinite;}
+#app .mk-rider-me .mk-me-title[data-rarity="mythic"]{border-color:#F0ABFC !important;color:#FFFFFF !important;background:linear-gradient(90deg,rgba(49,46,129,.97),rgba(112,26,117,.97),rgba(120,53,15,.97)) !important;box-shadow:0 2px 8px rgba(0,0,0,.5),0 0 16px rgba(232,121,249,.75) !important;animation:nkLegendPulse 2s ease-in-out infinite;}
+@keyframes nkLegendPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+html[data-theme="light"] #app .mk-rider-me .mk-me-title{background:rgba(12,14,19,.96) !important;color:#FFD166 !important;}
+
+/* 지도 ‘나’ 핀 테두리 등급 글로우 */
+#app .mk-me-wrap .mk-me[data-econ-bd="bd_gold_fire_ring"]{box-shadow:0 0 0 3px #FFB020,0 0 18px 4px rgba(255,120,0,.6) !important;animation:nkFireRing 2.2s ease-in-out infinite !important;}
+#app .mk-me-wrap .mk-me[data-econ-bd="bd_blue_lightning"]{box-shadow:0 0 0 3px #38BDF8,0 0 16px 2px rgba(56,189,248,.65) !important;animation:nkBluePulse 1.8s ease-in-out infinite !important;}
+#app .mk-me-wrap .mk-me[data-econ-bd="bd_chrome_holo"]{box-shadow:0 0 0 3px #E2E8F0,0 0 16px 2px rgba(226,232,240,.55) !important;}
+#app .mk-me-wrap .mk-me[data-econ-bd="bd_royal_flame"]{box-shadow:0 0 0 3px #F97316,0 0 14px 2px rgba(249,115,22,.55) !important;}
+#app .mk-me-wrap .mk-me[data-econ-bd="bd_aurora_glass"]{box-shadow:0 0 0 3px #34D399,0 0 14px 2px rgba(52,211,153,.5) !important;}
+#app .mk-me-wrap .mk-me[data-econ-bd="bd_black_gold_ink"]{box-shadow:0 0 0 3px #F5B82E,0 0 10px rgba(245,184,46,.45) !important;}
+@keyframes nkFireRing{0%,100%{filter:saturate(1)}50%{filter:saturate(1.35) brightness(1.12)}}
+@keyframes nkBluePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+
+/* 3) 지도 [메뉴] 2열 격자 + 불투명 고대비 + 안전제보 현황판 바로 아래 */
+#app #screen-map .map-ui .map-mid{gap:8px !important;}
+#app #screen-map .map-ui .map-mid>.map-quick-left{margin-top:0 !important;}
+#app #screen-map .map-ui .map-quick-left>.map-ctl.fab-safety{width:64px !important;height:56px !important;background:linear-gradient(160deg,#221B0A,#0F1218) !important;border:1px solid rgba(245,184,46,.7) !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-quick-left>.map-ctl.fab-safety{background:linear-gradient(160deg,#FFF9E8,#FFFFFF) !important;border-color:rgba(168,123,8,.55) !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-quick-left>.map-ctl.fab-safety .fab-lbl{color:#7A5200 !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-quick-left>.map-ctl.fab-safety .mc-svg{color:#7A5200 !important;}
+#app #screen-map .map-ui .map-mid>.map-fabs.open{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px !important;width:150px !important;max-height:calc(100% - 92px) !important;overflow-y:auto !important;overflow-x:hidden !important;padding:0 !important;align-items:stretch !important;}
+#app #screen-map .map-ui .map-mid>.map-fabs.open>.map-ctl{width:100% !important;min-width:0 !important;max-width:none !important;height:56px !important;min-height:56px !important;flex-direction:column !important;gap:1px !important;border-radius:14px !important;background:#141821 !important;border:1px solid rgba(255,255,255,.22) !important;color:#F5F3EC !important;box-shadow:0 4px 10px rgba(0,0,0,.35) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;opacity:1 !important;filter:none !important;padding:2px 2px !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>.map-fabs.open>.map-ctl{background:#FFFFFF !important;border:1px solid rgba(15,17,20,.22) !important;color:#0F1114 !important;box-shadow:0 4px 10px rgba(15,17,20,.16) !important;}
+#app #screen-map .map-ui .map-mid>.map-fabs.open>.map-ctl.on{background:#E5B935 !important;border-color:#FFE7A6 !important;color:#111318 !important;}
+#app #screen-map .map-ui .map-mid>.map-fabs.open>.map-ctl .mc-svg{width:19px !important;height:19px !important;}
+#app #screen-map .map-ui .map-mid>.map-fabs.open>.map-ctl .mc-lbl{font-size:11.5px !important;font-weight:900 !important;line-height:1.15 !important;white-space:nowrap !important;}
+#app #screen-map .map-ui .map-mid>.map-fabs.open>.map-ctl .mc-sub{font-size:9px !important;line-height:1.05 !important;opacity:.9 !important;white-space:nowrap !important;}
+#app #screen-map .map-ui .map-mid>.map-fabs.open>.fab-menu-toggle{grid-column:1 / -1 !important;height:42px !important;min-height:42px !important;flex-direction:row !important;gap:6px !important;background:#0D1016 !important;color:#FFD166 !important;border-color:rgba(229,185,53,.6) !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>.map-fabs.open>.fab-menu-toggle{background:#F3EBD5 !important;color:#6B4A00 !important;}
+#app #screen-map .map-ui .map-mid>.map-fabs.open>.map-ctl .mc-sub:empty{display:none !important;}
+html[data-hand-side="right"] #app #screen-map .map-ui .map-mid>.map-fabs.open{justify-items:stretch;}
+
+/* 4) 주·야간 대비 전수 보정 */
+html[data-theme="light"] .lg-promo-head b,
+html[data-theme="light"] .lg-promo-title span{color:#8F6200 !important;}
+html[data-theme="light"] .lg-promo-title,
+html[data-theme="light"] .lg-promo-title b{color:#181D26 !important;}
+html[data-theme="light"] .lg-promo-sub{color:#4B5563 !important;}
+html[data-theme="light"] .mp-bal b,
+html[data-theme="light"] .mp-bal em{color:#8F6200 !important;}
+html[data-theme="light"] .mp-sum b{color:#181D26 !important;}
+html[data-theme="light"] .map-iocard .map-sum-bar .msb-amt,
+html[data-theme="light"] .map-sum-bar .msb-amt{color:#8F6200 !important;}
+html[data-theme="light"] .map-goal-row .mg-txt{color:#3F4652 !important;}
+html[data-theme="light"] .map-goal-row.empty .mg-txt{color:#8F6200 !important;}
+html[data-theme="light"] .msb2.lamp-none{color:#5B6472 !important;}
+html[data-theme="light"] .msb2.lamp-none b{color:#333B47 !important;}
+html[data-theme="light"] .lg-stage-bar .lg-st{color:#3F4652 !important;}
+
+/* 4b) 360px 우측 잘림 0 */
+.mp-sum{flex-wrap:wrap !important;row-gap:2px !important;min-width:0 !important;max-width:100% !important;white-space:normal !important;overflow-wrap:anywhere;}
+.mp-sum span{white-space:nowrap;}
+.mp-sum b{white-space:nowrap;}
+.mypoints-card,.cal-card,.lg-promo-card,.goal-card{min-width:0 !important;max-width:100% !important;overflow:hidden;}
+.cal-note{white-space:normal !important;overflow-wrap:anywhere !important;line-height:1.45;padding-right:2px;}
+.mp-head{flex-wrap:wrap;row-gap:4px;min-width:0;}
+.mp-title{min-width:0;flex-wrap:wrap;}
+.mp-title h3{white-space:nowrap;}
+.mp-bal{flex-wrap:nowrap;flex-shrink:0;}
+
+/* 5) 홈 현황판 카드(S1) — 높이 유지 · 실적 줄 전체폭 크게 · MAX·RPM·샵 하단 왼쪽 + 반투명 글래스 */
+html[data-theme="dark"] #app #screen-map .map-ui .map-iocard#map-iocard,
+#app #screen-map .map-ui .map-iocard#map-iocard{background:rgba(16,20,28,.72) !important;border:1px solid rgba(255,255,255,.14) !important;box-shadow:0 8px 22px rgba(0,0,0,.30) !important;-webkit-backdrop-filter:blur(10px) saturate(1.15) !important;backdrop-filter:blur(10px) saturate(1.15) !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard{background:rgba(255,255,255,.72) !important;border:1px solid rgba(15,17,20,.12) !important;box-shadow:0 8px 20px rgba(15,17,20,.14) !important;-webkit-backdrop-filter:blur(10px) saturate(1.15) !important;backdrop-filter:blur(10px) saturate(1.15) !important;}
+#app #screen-map .map-ui #map-iocard .map-io-stage{display:block !important;padding:2px 8px 1px !important;border-top:1px solid rgba(255,255,255,.10) !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-iocard .map-io-stage{border-top-color:rgba(15,17,20,.10) !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar{display:flex !important;width:100% !important;height:30px !important;max-height:30px !important;justify-content:space-between !important;align-items:center !important;gap:4px !important;padding:0 2px !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar .msb2{font-size:13px !important;font-weight:900 !important;gap:4px !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar .msb2 b{font-size:16px !important;font-weight:900 !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar .msb2 i{width:7px !important;height:7px !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot{display:flex !important;align-items:center !important;gap:6px !important;width:100% !important;padding:1px 8px 2px !important;min-width:0 !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-econ{flex:0 0 auto !important;margin-left:0 !important;justify-content:flex-start !important;display:flex !important;align-items:center !important;gap:3px !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-goal-row{flex:1 1 auto !important;min-width:0 !important;margin:0 !important;height:22px !important;padding:0 2px !important;justify-content:flex-end !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-goal-row .mg-bar{flex:1 1 auto !important;min-width:16px !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-goal-row .mg-txt{flex:0 1 auto !important;min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-econ-chip{height:24px !important;padding:0 6px !important;font-size:10px !important;white-space:nowrap !important;flex:0 0 auto !important;font-variant-numeric:tabular-nums !important;font-feature-settings:"tnum" 1;max-width:122px !important;overflow:hidden !important;text-overflow:ellipsis !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-econ-chip b{white-space:nowrap !important;flex-shrink:0 !important;font-variant-numeric:tabular-nums !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-econ-chip.shop{flex:0 0 auto !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-econ .map-econ-dot{display:none !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-econ.rpm-pop-host{position:relative;}
+
+/* 6) 통합 미디어 칩(음악듣기) + 라디오 UI */
+#app #map-top .map-radio-chip{display:inline-flex !important;align-items:center;gap:5px;}
+#app #map-top .map-radio-chip.hidden{display:inline-flex !important;}
+#app #map-top .map-radio-chip .mrc2-txt{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#app #map-top .map-radio-chip.on{background:linear-gradient(180deg,rgba(229,185,53,.28),rgba(229,185,53,.12)) !important;border-color:rgba(229,185,53,.75) !important;color:#FFD166 !important;}
+.media-tabs{display:flex;gap:6px;margin-bottom:8px;}
+.media-tab{flex:1 1 0;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-weight:900;font-size:13px;}
+.media-tab.on{background:linear-gradient(180deg,#FFD166,#E5B935);color:#111318;border-color:#FFE7A6;}
+.radio-row{position:relative;display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);color:inherit;text-align:left;font:inherit;margin-bottom:6px;cursor:pointer;}
+.radio-row.on{border-color:rgba(229,185,53,.7);background:rgba(229,185,53,.12);}
+.radio-row .rr-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.radio-row .rr-main b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.radio-row .rr-main small{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.radio-row .rr-go{flex:0 0 auto;font-size:11.5px;font-weight:900;color:var(--gold,#E5B935);}
+.radio-row .rr-fav{flex:0 0 auto;width:32px;height:32px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#9AA3B2;font-size:16px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;}
+.radio-row .rr-fav.on{color:#FFD166;border-color:rgba(229,185,53,.7);background:rgba(229,185,53,.16);}
+.radio-tabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px;scrollbar-width:none;}
+.radio-tabs::-webkit-scrollbar{display:none;}
+.radio-tab{flex:0 0 auto;height:32px;padding:0 11px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--text);font:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;}
+.radio-tab.on{background:rgba(229,185,53,.2);border-color:rgba(229,185,53,.7);color:#FFD166;}
+.rn-share-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.rn-share-row .btn{flex:1 1 auto;}
+.radio-share-card{margin:6px 0;padding:10px;border-radius:12px;border:1px solid rgba(56,189,248,.5);background:rgba(56,189,248,.10);font-size:12.5px;font-weight:800;display:flex;flex-direction:column;gap:6px;}
+.radio-share-card .rsc-btns{display:flex;gap:6px;}
+.radio-share-card .rsc-btns button{flex:1 1 0;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--text);font:inherit;font-weight:900;font-size:12px;cursor:pointer;}
+.radio-share-card .rsc-btns button.ok{background:linear-gradient(180deg,#FFD166,#E5B935);color:#111318;border-color:#FFE7A6;}
+.radio-3way{display:flex;flex-direction:column;gap:8px;}
+.radio-3way .r3-btn{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-size:13.5px;font-weight:900;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;}
+.radio-3way .r3-btn small{font-weight:700;color:var(--muted);font-size:11.5px;}
+.radio-3way .r3-btn.primary{border-color:rgba(229,185,53,.7);background:rgba(229,185,53,.14);}
+
+/* 7) 닉네임 이펙트 (전국 채팅·랭킹·미니홈피) */
+.nke-ef_gold_shimmer{background:linear-gradient(90deg,#B8860B,#FFE08A,#C9971C,#FFF1B8,#C9971C);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;-webkit-text-fill-color:transparent;animation:nkeShimmer 3s linear infinite;font-weight:900;}
+.nke-ef_blue_pulse{color:#5AC8FA !important;text-shadow:0 0 8px rgba(56,189,248,.85);animation:nkeBluePulse 1.6s ease-in-out infinite;}
+.nke-ef_chrome_metal{background:linear-gradient(180deg,#FFFFFF,#9CA3AF 45%,#F8FAFC 55%,#6B7280);-webkit-background-clip:text;background-clip:text;color:transparent !important;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6));font-weight:900;}
+.nke-ef_neon_glow{color:#F0ABFC !important;text-shadow:0 0 6px #E879F9,0 0 14px #C026D3;}
+.nke-ef_prism{background:linear-gradient(90deg,#FF8A8A,#FFD166,#7BD88F,#6FD3FF,#C4A7FF,#FF8A8A);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;-webkit-text-fill-color:transparent;animation:nkeShimmer 4s linear infinite;font-weight:900;}
+@keyframes nkeShimmer{0%{background-position:0% 0}100%{background-position:200% 0}}
+.nke-ef_gold_shimmer,.nke-ef_chrome_metal,.nke-ef_prism{filter:drop-shadow(0 1px 1px rgba(0,0,0,.55));}
+html[data-theme="light"] .nke-ef_gold_shimmer{background:linear-gradient(90deg,#7A5200,#C9971C,#8A6200,#E0B030,#8A6200);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;}
+html[data-theme="light"] .nke-ef_chrome_metal{background:linear-gradient(180deg,#4B5563,#9CA3AF 45%,#1F2937 60%,#6B7280);-webkit-background-clip:text;background-clip:text;}
+html[data-theme="light"] .nke-ef_prism{background:linear-gradient(90deg,#B91C1C,#B45309,#15803D,#0369A1,#6D28D9,#B91C1C);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;}
+html[data-theme="light"] .nke-ef_blue_pulse{color:#0369A1 !important;text-shadow:none;}
+html[data-theme="light"] .nke-ef_neon_glow{color:#A21CAF !important;text-shadow:none;}
+
+/* 8) 랭킹 왕관(1~3위) · 추격 게이지 */
+.rk-row.top.r1 .rk-rk{background:linear-gradient(180deg,#FFD166,#E5B935);color:#111318;box-shadow:0 0 12px rgba(255,209,102,.7);}
+.rk-row.top.r1 .rk-nick::before{content:"♛";margin-right:4px;color:#FFD166;text-shadow:0 0 8px rgba(255,209,102,.9);}
+.rk-row.top.r2 .rk-nick::before{content:"✦";margin-right:4px;color:#CBD5E1;}
+.rk-row.top.r3 .rk-nick::before{content:"✦";margin-right:4px;color:#D9A066;}
+.rk-row.top.r1{background:linear-gradient(90deg,rgba(229,185,53,.22),rgba(229,185,53,.04)) !important;border-color:rgba(229,185,53,.55) !important;}
+.rk-row.top.r2{background:linear-gradient(90deg,rgba(203,213,225,.16),rgba(203,213,225,.02)) !important;}
+.rk-row.top.r3{background:linear-gradient(90deg,rgba(217,160,102,.16),rgba(217,160,102,.02)) !important;}
+.rk-nick[data-rider-open]{cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.25);text-underline-offset:2px;}
+.rk-chase{margin:8px 0;padding:9px 11px;border-radius:12px;border:1px solid rgba(229,185,53,.45);background:rgba(229,185,53,.08);font-size:12.5px;font-weight:900;}
+.rk-chase .rk-chase-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden;}
+.rk-chase .rk-chase-bar i{display:block;height:100%;background:linear-gradient(90deg,#E5B935,#FFD166);}
+html[data-theme="light"] .rk-chase{background:rgba(245,184,46,.14);color:#5C4100;}
+.msg-name[data-rider-open],.cy-name[data-rider-open]{cursor:pointer;}
+
+/* 9) 스토어: 이펙트·유틸 미리보기 + 신규 테두리/스킨/칭호 */
+.es-effectprev{display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;padding:2px 6px;}
+.es-utilprev{font-size:11px;font-weight:800;color:var(--muted);display:inline-block;text-align:center;line-height:1.3;}
+.es-card.rar-legend .es-prev,.es-card[data-es-type="effect"] .es-prev{min-height:44px;}
+.es-chip-season{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:8px;background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.5);color:#7DD3FC;font-size:10px;font-weight:900;}
+html[data-theme="light"] .es-chip-season{color:#075985;}
+.es-cd{font-size:10.5px;font-weight:900;color:#FB923C;}
+html[data-theme="light"] .es-cd{color:#C2410C;}
+/* 신규 테두리 */
+.es-ring.bd-bd_gold_fire_ring, .cy-avatar.bd-bd_gold_fire_ring, .mk-me[data-econ-bd="bd_gold_fire_ring"]{background:conic-gradient(from 0deg,#FFB020,#FFE7A6,#F97316,#FFD166,#FFB020);}
+.es-ring.bd-bd_blue_lightning, .cy-avatar.bd-bd_blue_lightning{background:conic-gradient(from 0deg,#0EA5E9,#BAE6FD,#38BDF8,#0369A1,#0EA5E9);}
+.es-ring.bd-bd_chrome_holo, .cy-avatar.bd-bd_chrome_holo{background:conic-gradient(from 0deg,#E2E8F0,#94A3B8,#F8FAFC,#A78BFA,#22D3EE,#E2E8F0);}
+.es-ring.bd-bd_royal_flame, .cy-avatar.bd-bd_royal_flame{background:conic-gradient(from 0deg,#F97316,#FDE68A,#DC2626,#F59E0B,#F97316);}
+.es-ring.bd-bd_aurora_glass, .cy-avatar.bd-bd_aurora_glass{background:conic-gradient(from 0deg,#34D399,#67E8F9,#818CF8,#34D399);}
+.es-ring.bd-bd_black_gold_ink, .cy-avatar.bd-bd_black_gold_ink{background:conic-gradient(from 0deg,#111318,#F5B82E,#111318,#FFD166,#111318);}
+.es-ring.bd-bd_frost_ring, .cy-avatar.bd-bd_frost_ring{background:conic-gradient(from 0deg,#E0F2FE,#7DD3FC,#FFFFFF,#38BDF8,#E0F2FE);}
+/* 신규 스킨 */
+.es-skin.sk-sk_aurora_veil, .cy-card.sk-sk_aurora_veil{background:linear-gradient(160deg,#06281F,#0E4D45 45%,#0B3B5A 100%);}
+.es-skin.sk-sk_seoul_skyline, .cy-card.sk-sk_seoul_skyline{background:linear-gradient(160deg,#060B18,#14213D 55%,#FCA311 130%);}
+.es-skin.sk-sk_cyber_rain, .cy-card.sk-sk_cyber_rain{background:linear-gradient(160deg,#050816,#0B1B3A 50%,#1D4ED8 120%);}
+.es-skin.sk-sk_neon_horizon, .cy-card.sk-sk_neon_horizon{background:linear-gradient(160deg,#1A0B2E,#3B0764 55%,#0EA5E9 130%);}
+.es-skin.sk-sk_snow_night, .cy-card.sk-sk_snow_night{background:linear-gradient(160deg,#0B1220,#1E3A5F 60%,#E0F2FE 130%);}
+.cy-card.sk-sk_seoul_skyline,.cy-card.sk-sk_cyber_rain,.cy-card.sk-sk_aurora_veil,.cy-card.sk-sk_neon_horizon,.cy-card.sk-sk_snow_night{color:#F5F3EC;}
+/* 신규 칭호 */
+.msg-title.tt-tt_dawn_king,.cy-title.tt-tt_dawn_king,.es-titlechip.tt-tt_dawn_king{color:#FDE68A !important;border-color:rgba(253,230,138,.7) !important;background:rgba(253,230,138,.12) !important;}
+.msg-title.tt-tt_lunch_hunter,.cy-title.tt-tt_lunch_hunter,.es-titlechip.tt-tt_lunch_hunter{color:#7DD3FC !important;border-color:rgba(56,189,248,.65) !important;}
+.msg-title.tt-tt_golden_ruler,.cy-title.tt-tt_golden_ruler,.es-titlechip.tt-tt_golden_ruler{color:#FFD166 !important;border-color:rgba(255,209,102,.85) !important;background:rgba(229,185,53,.18) !important;}
+.msg-title.tt-tt_midnight_sprinter,.cy-title.tt-tt_midnight_sprinter,.es-titlechip.tt-tt_midnight_sprinter{color:#C4B5FD !important;border-color:rgba(167,139,250,.7) !important;}
+.msg-title.tt-tt_weekend_warrior,.cy-title.tt-tt_weekend_warrior,.es-titlechip.tt-tt_weekend_warrior{color:#86EFAC !important;border-color:rgba(34,197,94,.65) !important;}
+.msg-title.tt-tt_allday_iron,.cy-title.tt-tt_allday_iron,.es-titlechip.tt-tt_allday_iron{color:#FFFFFF !important;background:linear-gradient(90deg,rgba(49,46,129,.9),rgba(112,26,117,.9)) !important;border-color:rgba(232,121,249,.7) !important;}
+.msg-title.tt-tt_wonnyeon,.cy-title.tt-tt_wonnyeon,.es-titlechip.tt-tt_wonnyeon{color:#0F1114 !important;background:linear-gradient(90deg,#FFD166,#FFE7A6,#F5B82E) !important;border-color:#FFF3C4 !important;box-shadow:0 0 10px rgba(255,209,102,.55);}
+.msg-title.tt-tt_hanpa_edition,.cy-title.tt-tt_hanpa_edition,.es-titlechip.tt-tt_hanpa_edition{color:#BAE6FD !important;border-color:rgba(125,211,252,.7) !important;}
+.msg-title.tt-tt_seollal_2027,.cy-title.tt-tt_seollal_2027,.es-titlechip.tt-tt_seollal_2027{color:#FCA5A5 !important;border-color:rgba(248,113,113,.7) !important;background:rgba(220,38,38,.14) !important;}
+
+/* 10) 미니홈피 친구 전/후 · 응원 · 업적 달성률 */
+.cy-ach-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 4px;font-size:12.5px;font-weight:900;}
+.cy-ach-total{display:flex;align-items:center;gap:6px;}
+.cy-ach-total .cy-ach-bar{width:96px;}
+.cy-time-dex{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px;}
+.cy-time-row{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;}
+.cy-time-row .cy-ach-bar{flex:1 1 auto;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;}
+.cy-time-row .cy-ach-bar i{display:block;height:100%;background:linear-gradient(90deg,#E5B935,#FFD166);}
+.cy-time-row.on b{color:#FFD166;}
+.cy-friend-box{display:flex;flex-direction:column;gap:6px;margin:8px 0;}
+.cy-friend-btn{width:100%;height:40px;border-radius:12px;border:1px solid rgba(229,185,53,.65);background:linear-gradient(180deg,#FFD166,#E5B935);color:#111318;font:inherit;font-weight:900;font-size:13.5px;cursor:pointer;}
+.cy-friend-btn.ghost{background:rgba(255,255,255,.06);color:var(--text);border-color:rgba(255,255,255,.2);}
+.cy-friend-btn:disabled{opacity:.55;cursor:default;}
+.cy-cheer-row{display:flex;gap:6px;margin:6px 0 8px;}
+.cy-cheer-btn{flex:1 1 0;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--text);font:inherit;font-weight:900;font-size:12.5px;cursor:pointer;}
+.cy-cheer-btn:active{transform:scale(.97);}
+.cy-cheer-list{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;}
+.cy-cheer-chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:rgba(229,185,53,.14);border:1px solid rgba(229,185,53,.4);font-size:10.5px;font-weight:800;color:#FFD166;}
+.cy-lock-box{margin:8px 0;padding:10px;border-radius:12px;border:1px dashed rgba(255,255,255,.22);font-size:12px;font-weight:700;color:var(--muted);line-height:1.5;}
+html[data-theme="light"] .cy-cheer-chip{color:#6B4A00;}
+html[data-theme="light"] .cy-friend-btn.ghost{color:#0F1114;}
+html[data-theme="light"] .cy-cheer-btn{color:#0F1114;}
+.cy-title-badge-friend{margin-left:6px;font-size:10px;font-weight:900;color:#86EFAC;}
+
+/* 11) 꿀잼: 운세 카드 · 스트릭 · 시즌 · 유틸 */
+.fortune-card{padding:12px;border-radius:14px;border:1px solid rgba(229,185,53,.5);background:linear-gradient(180deg,rgba(229,185,53,.14),rgba(229,185,53,.03));text-align:center;}
+.fortune-card .fc-text{font-size:14px;font-weight:900;line-height:1.5;margin:6px 0;}
+.fortune-card .fc-sub{font-size:11.5px;color:var(--muted);font-weight:700;}
+.streak-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.45);color:#22C55E;font-size:11px;font-weight:900;}
+html[data-theme="light"] .streak-pill{color:#15803D;}
+.season-strip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;}
+.season-strip::-webkit-scrollbar{display:none;}
+.season-chip{flex:0 0 auto;display:flex;flex-direction:column;gap:1px;padding:6px 10px;border-radius:12px;border:1px solid rgba(56,189,248,.5);background:rgba(56,189,248,.08);font-size:11.5px;font-weight:900;color:#7DD3FC;cursor:pointer;}
+.season-chip small{font-size:10px;color:#FDBA74;font-weight:900;}
+html[data-theme="light"] .season-chip{color:#075985;}
+html[data-theme="light"] .season-chip small{color:#C2410C;}
+
+/* 12) 열지도(실시간 콜) 범례 */
+#app #screen-map #heat-legend{position:absolute;left:8px;right:8px;bottom:54px;z-index:1090;pointer-events:none;display:flex;flex-direction:column;gap:4px;align-items:flex-start;}
+#app #screen-map #heat-legend.hidden{display:none !important;}
+#app #screen-map #heat-legend .hl-card{pointer-events:auto;display:flex;flex-direction:column;gap:4px;padding:7px 10px;border-radius:12px;background:rgba(12,14,19,.9);border:1px solid rgba(255,255,255,.14);color:#F5F3EC;box-shadow:0 6px 16px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);max-width:calc(100vw - 16px);}
+html[data-theme="light"] #app #screen-map #heat-legend .hl-card{background:rgba(255,255,255,.92);border-color:rgba(15,17,20,.14);color:#0F1114;}
+#app #screen-map #heat-legend .hl-top{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:900;color:#FFD166;}
+html[data-theme="light"] #app #screen-map #heat-legend .hl-top{color:#8F6200;}
+#app #screen-map #heat-legend .hl-top .hl-dot{width:7px;height:7px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 2px rgba(34,197,94,.25);}
+#app #screen-map #heat-legend .hl-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10.5px;font-weight:800;}
+#app #screen-map #heat-legend .hl-radius{display:inline-flex;gap:3px;}
+#app #screen-map #heat-legend .hl-rbtn{height:22px;padding:0 7px;border-radius:11px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:10.5px;font-weight:900;cursor:pointer;}
+#app #screen-map #heat-legend .hl-rbtn.on{background:#E5B935;color:#111318;border-color:#FFE7A6;}
+#app #screen-map #heat-legend .hl-scale{display:flex;align-items:center;gap:4px;}
+#app #screen-map #heat-legend .hl-step{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:900;white-space:nowrap;}
+#app #screen-map #heat-legend .hl-step i{width:12px;height:8px;border-radius:2px;display:inline-block;}
+#app #screen-map #heat-legend .hl-total{font-size:10.5px;font-weight:900;color:#7DD3FC;}
+html[data-theme="light"] #app #screen-map #heat-legend .hl-total{color:#075985;}
+
+/* 13) 지도 하단 자동 맞춤 칩(유지) · 라디오 시트 시트 내 스크롤 */
+.radio-list{max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.radio-sec-title{font-size:11.5px;font-weight:900;color:var(--muted);margin:8px 2px 4px;}
+.radio-now{padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);margin-bottom:8px;}
+.rn-row{display:flex;align-items:center;gap:6px;}
+.rn-pill{font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--muted);}
+.rn-pill.on{background:rgba(34,197,94,.18);color:#22C55E;}
+.rn-name{font-size:13.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rn-meta{font-size:11px;color:var(--muted);font-weight:700;margin-top:2px;}
+.rn-vol{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;font-weight:800;}
+.rn-vol input{flex:1 1 auto;min-width:0;}
+.rn-btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.rn-err{font-size:11.5px;color:#FCA5A5;font-weight:800;margin-top:6px;}
+.rn-hint{font-size:11px;color:var(--muted);font-weight:700;margin-top:6px;line-height:1.45;}
+
+/* v4.3.35: 최저가 주유소 핀 강조 — 상단 별도 알약 ‘최저가’ + 가격 1.2배 볼드 + 강조 테두리/그림자 */
+.mk-place-wrap.fuel{position:relative;}
+.mk-place-wrap.fuel .mk-place-lowpill{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-3px);white-space:nowrap;padding:2px 8px;border-radius:999px;background:linear-gradient(180deg,#22C55E,#15803D);color:#fff;font-size:10.5px;font-weight:900;letter-spacing:-.01em;border:1px solid #86EFAC;box-shadow:0 3px 10px rgba(21,128,61,.55);z-index:3;}
+.mk-place-wrap.fuel.rank1 .mk-place-tag{transform:scale(1.2);transform-origin:center bottom;font-weight:900 !important;border:2px solid #22C55E !important;box-shadow:0 4px 14px rgba(21,128,61,.55),0 0 0 2px rgba(134,239,172,.25) !important;background:#0B1F12 !important;color:#D1FAE5 !important;z-index:4;}
+.mk-place-wrap.fuel.rank1 .mk-place-tag b{font-size:12.5px !important;font-weight:900 !important;color:#D1FAE5 !important;}
+html[data-theme="light"] .mk-place-wrap.fuel.rank1 .mk-place-tag{background:#FFFFFF !important;color:#14532D !important;border-color:#16A34A !important;}
+html[data-theme="light"] .mk-place-wrap.fuel.rank1 .mk-place-tag b{color:#14532D !important;}
+.mk-z-place:has(.rank1){z-index:900 !important;}
+
+/* .radio-row 의 rr-main 이 버튼일 때 버튼 기본 스타일 제거 */
+button.rr-main{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;}
+
+/* v4.3.35: 개발자 중요 공지 — 1회 모달 팝업 (지도 상단 배너 없음 · 지도 자리 0px) */
+.notice-modal{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,6,10,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+.notice-modal .notice-card{width:100%;max-width:324px;border-radius:20px;padding:16px 16px 14px;background:#121722;border:1px solid rgba(229,185,53,.55);box-shadow:0 18px 50px rgba(0,0,0,.55);color:#F5F6F8;}
+html[data-theme="light"] .notice-modal .notice-card{background:#FFFFFF;color:#141821;border-color:#C89200;box-shadow:0 18px 50px rgba(0,0,0,.22);}
+.notice-modal .notice-card.lvl-warn{border-color:#F59E0B;}
+.notice-modal .notice-card.lvl-urgent{border-color:#EF4444;box-shadow:0 18px 50px rgba(239,68,68,.25);}
+.notice-modal .notice-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.notice-modal .notice-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(56,189,248,.16);color:#7DD3FC;border:1px solid rgba(56,189,248,.4);}
+.notice-modal .notice-badge.lvl-warn{background:rgba(245,158,11,.18);color:#FCD34D;border-color:rgba(245,158,11,.5);}
+.notice-modal .notice-badge.lvl-urgent{background:rgba(239,68,68,.2);color:#FCA5A5;border-color:rgba(239,68,68,.55);}
+html[data-theme="light"] .notice-modal .notice-badge{background:#E0F2FE;color:#075985;border-color:#7DD3FC;}
+html[data-theme="light"] .notice-modal .notice-badge.lvl-warn{background:#FEF3C7;color:#92400E;border-color:#F59E0B;}
+html[data-theme="light"] .notice-modal .notice-badge.lvl-urgent{background:#FEE2E2;color:#991B1B;border-color:#EF4444;}
+.notice-modal .notice-x{width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font-size:14px;line-height:1;cursor:pointer;}
+.notice-modal .notice-title{margin:2px 0 8px;font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.3;}
+.notice-modal .notice-body{font-size:13.5px;line-height:1.55;opacity:.92;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;margin-bottom:14px;}
+.mk-place-wrap.fuel.rank1 .mk-place-lowpill{bottom:100%;transform:translate(-50%,-9px);}
+.leaflet-marker-icon:has(.mk-place-wrap.fuel.rank1){z-index:900 !important;}
+.leaflet-marker-icon:has(.mk-place-wrap.fuel.rank2){z-index:700 !important;}
+.leaflet-marker-icon:has(.mk-place-wrap.fuel.rank3){z-index:650 !important;}
+.mk-place-wrap.fuel.rank1 .mk-place-tag{padding:4px 10px !important;}
+.mk-place-wrap.fuel.rank1 .mk-place-tag b{font-size:15.5px !important;letter-spacing:-.01em;}
