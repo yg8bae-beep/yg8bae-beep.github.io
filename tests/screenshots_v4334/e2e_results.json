@@ -45,9 +45,14 @@
   "detail": "79"
  },
  {
+  "name": "A10 홈피 검색엔진 숨김: robots.txt Disallow /rider/ + rider/index.html noindex + sitemap /rider/ 0",
+  "ok": true,
+  "detail": "{'rob': True, 'meta': True, 'sitemap': False}"
+ },
+ {
   "name": "B1 채널 재생 → 네이티브 radioPlay(HTTPS 공개 스트림) + playing/engine native",
   "ok": true,
-  "detail": "{'ok': True, 'st': {'channelId': 'soma_groovesalad', 'name': 'SomaFM Groove Salad', 'genre': 'Lo-Fi / 칠홉', 'playing': True, 'status': 'playing', 'error': '', 'vol': 70, 'engine': 'native', 'byName': '검수라이더', 'at': 1798006563125, 'hls': False, 'external': False}, 'calls': [['play', 'https://ice4.somafm.com/groovesalad-128-mp3', 'SomaFM Groove Salad', 'Lo-Fi / 칠홉', '0'], ['vol', 70]], 'sent': [{'t': 'radio', 'channelId': 'soma_groovesalad', 'playing': True, 'name': '검수라이더'}]}"
+  "detail": "{'ok': True, 'st': {'channelId': 'soma_groovesalad', 'name': 'SomaFM Groove Salad', 'genre': 'Lo-Fi / 칠홉', 'playing': True, 'status': 'playing', 'error': '', 'vol': 70, 'engine': 'native', 'byName': '검수라이더', 'at': 1798007085315, 'hls': False, 'external': False}, 'calls': [['play', 'https://ice4.somafm.com/groovesalad-128-mp3', 'SomaFM Groove Salad', 'Lo-Fi / 칠홉', '0'], ['vol', 70]], 'sent': [{'t': 'radio', 'channelId': 'soma_groovesalad', 'playing': True, 'name': '검수라이더'}]}"
  },
  {
   "name": "B2 같은 모임방 동시 청취 신호 {t:'radio', channelId} 전송",
@@ -142,7 +147,7 @@
  {
   "name": "D4 + 추가 → 친구 저장 + 친구 행(초대·삭제 버튼, 같은 방이면 통화·콕)",
   "ok": true,
-  "detail": "{'list': [{'ref': 'fr_aaaabbbbccccdddd', 'nickname': '질주라이더', 'region': '서울 송파', 'bike': 'PCX125', 'addedAt': 1798006586354}], 'rows': 1, 'hasBtn': [False, False, True, True]}"
+  "detail": "{'list': [{'ref': 'fr_aaaabbbbccccdddd', 'nickname': '질주라이더', 'region': '서울 송파', 'bike': 'PCX125', 'addedAt': 1798007100563}], 'rows': 1, 'hasBtn': [False, False, True, True]}"
  },
  {
   "name": "D5 친구 온라인 상태 = 운행 중/휴식 + 1:1 통화·콕 1탭 버튼",

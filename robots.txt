@@ -4,3 +4,4 @@ Allow: /
 Sitemap: https://yg8bae-beep.github.io/sitemap.xml
 
 Disallow: /rental-admin/
+Disallow: /rider/

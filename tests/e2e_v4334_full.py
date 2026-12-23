@@ -131,6 +131,10 @@ async def main():
         check("A7 라디오 스트림 전부 HTTPS · YouTube 추출 0 · external 공식 페이지", mod["allHttps"] and mod["noYt"] and mod["extHome"] and mod["extraHttps"], mod)
         check("A8 장르 탭 10종", len(mod["genres"])==10, len(mod["genres"]))
         check("A9 꾸미기 아이템 대량 확장(신규 5종 이상 포함 총 76+)", mod["items"]>=76 and mod["hasNew"], mod["items"])
+        rob=open(os.path.join(ROOT,"robots.txt"),encoding="utf-8").read()
+        idx=open(os.path.join(RIDER,"index.html"),encoding="utf-8").read()
+        sm=open(os.path.join(ROOT,"sitemap.xml"),encoding="utf-8").read()
+        check("A10 홈피 검색엔진 숨김: robots.txt Disallow /rider/ + rider/index.html noindex + sitemap /rider/ 0", ("Disallow: /rider/" in rob) and ('<meta name="robots" content="noindex, nofollow, noarchive">' in idx) and ("/rider/" not in sm), {"rob": "Disallow: /rider/" in rob, "meta": 'name="robots" content="noindex' in idx, "sitemap": "/rider/" in sm})
         await ctx.close()
 
         # ═════════════════════ B. 라디오 스테이션 (네이티브 스텁) ═════════════════════
