@@ -2379,3 +2379,175 @@ html #app #map-fit-chip.mt-fit.on { background: rgba(11,13,18,.95) !important; c
 #screen-chat .cc-sec-head { padding: 2px 14px 0; }
 #screen-chat .cc-sec-sub { padding: 0 14px; }
 #screen-chat .cc-wrap, #screen-chat .cc-list { max-width: 100%; overflow-x: hidden; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   v4.3.48 — 10단계 등급 컬러 맵 · 3D 피규어 샵 · AAA 프로필 · 운행 시작 2모드 · 스플래시
+   ════════════════════════════════════════════════════════════════════════ */
+/* ── 10단계 프리미엄 등급 아우라 (scratch/tier10_roadmap.md · rider_fx_sets_v2_aaa 기준)
+      1 일반 · 2 레어 · 3 유니크 · 4 레전드 · 5 신화 · 6 마스터 · 7 그랜드 · 8 임페리얼 · 9 이터널 · 10 맥시멈 블랙 ── */
+.tier-common { --tier-c: #9AA3AF; --tier-c2: #C9CDD4; --tier-g: rgba(154,163,175,.42); }
+.tier-rare { --tier-c: #4DA3FF; --tier-c2: #9FD0FF; --tier-g: rgba(77,163,255,.50); }
+.tier-unique { --tier-c: #B07CFF; --tier-c2: #DCC6FF; --tier-g: rgba(176,124,255,.55); }
+.tier-legend { --tier-c: #FFC53D; --tier-c2: #FFE7A6; --tier-g: rgba(255,197,61,.55); }
+.tier-mythic { --tier-c: #E0B64A; --tier-c2: #FFF1C2; --tier-g: rgba(224,182,74,.62); }
+.tier-master { --tier-c: #5AA9FF; --tier-c2: #BBDCFF; --tier-g: rgba(90,169,255,.60); }
+.tier-grand { --tier-c: #2FBF7F; --tier-c2: #9FF0CA; --tier-g: rgba(47,191,127,.58); }
+.tier-imperial { --tier-c: #E0455A; --tier-c2: #FFB3BC; --tier-g: rgba(224,69,90,.58); }
+.tier-eternal { --tier-c: #A8D8FF; --tier-c2: #F2FBFF; --tier-g: rgba(168,216,255,.68); }
+.tier-maximum-black, .tier-maximum { --tier-c: #FFB627; --tier-c2: #FFE9B0; --tier-g: rgba(255,182,39,.72); }
+
+/* ── 스플래시 v4.3.48 — 정중앙 골드 육각 로고 단독 · 맨 하단 from MAXIMUM SYSTEMS. · 2px 골드 헤어라인 ── */
+#intro-splash { background: #0A0C10 !important; }
+#intro-splash .is-crest { position: relative; z-index: 1; }
+#intro-splash .is-logo { width: 160px !important; height: 160px !important; filter: none !important; border-radius: 0 !important; }
+#intro-splash .is-gauge { position: absolute !important; left: 50% !important; right: auto !important; bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important; width: 72px !important; max-width: 72px !important; margin: 0 !important; transform: translateX(-50%) !important; }
+#intro-splash .is-bar { height: 2px !important; background: rgba(245,184,46,.14) !important; }
+#intro-splash .is-bar > i, #intro-splash #is-fill { background: linear-gradient(90deg, #B8860B, #FFD166) !important; }
+#intro-splash .is-sig-v4348 { position: absolute; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom, 0px)); margin: 0 !important; display: flex !important; flex-direction: row !important; align-items: center; justify-content: center; gap: 7px; opacity: 1 !important; animation: isFadeUp .8s ease .3s both; }
+#intro-splash .is-sig-v4348 .is-sig-from { font-size: calc(11px * var(--font-scale, 1)); font-weight: 600; letter-spacing: .02em; color: rgba(236,232,222,.36); }
+#intro-splash .is-sig-v4348 .is-sig-logo { width: 19px !important; height: 19px !important; border-radius: 5px; object-fit: cover; opacity: .88; filter: drop-shadow(0 2px 5px rgba(0,0,0,.4)); }
+#intro-splash .is-sig-v4348 .is-sig-txt { font-size: calc(11px * var(--font-scale, 1)); font-weight: 700; letter-spacing: .18em; color: rgba(236,232,222,.40); }
+
+/* ── 공개방 · 랭킹 피규어 아바타 ── */
+.fig-avatar { display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; background: #0B0D12; flex: 0 0 auto; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.fig-avatar .fig-av-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block; }
+.rk-av-fig { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; background: #0B0D12; flex: 0 0 30px; box-shadow: 0 0 0 1px rgba(245,184,46,.35); }
+.rk-av-fig img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block; }
+.rk-gu-row .rk-av-fig { margin-right: 2px; }
+
+/* ── 아이템샵 2대 탭 [피규어 샵] | [효과 · 꾸미기 샵] ── */
+.es-maintabs { display: flex; gap: 4px; padding: 4px; margin: 6px 0 8px; border-radius: 15px; background: rgba(148,163,184,.12); border: 1px solid rgba(148,163,184,.16); }
+.es-maintab { flex: 1; height: 40px; border-radius: 11px; font-size: calc(14px * var(--font-scale, 1)); font-weight: 900; letter-spacing: -.02em; color: #9CA1AA; white-space: nowrap; }
+.es-maintab.on { background: linear-gradient(135deg, #F5B82E, #FFD166); color: #111318; box-shadow: 0 4px 14px rgba(245,184,46,.30); }
+
+/* ── [피규어 샵] 16종 2열 그리드 ── */
+.fg-eqline { display: flex; align-items: center; gap: 10px; padding: 7px 10px; margin: 2px 0 8px; border-radius: 16px; background: linear-gradient(135deg, rgba(245,184,46,.14), rgba(11,13,18,.35)); border: 1px solid rgba(245,184,46,.30); }
+.fg-eq-ico { width: 36px; height: 46px; border-radius: 10px; overflow: hidden; background: #0B0D12; flex: 0 0 36px; box-shadow: 0 0 0 1px rgba(255,255,255,.10); }
+.fg-eq-ico img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 26%; display: block; }
+.fg-eq-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.fg-eq-txt small { font-size: calc(10.5px * var(--font-scale, 1)); font-weight: 800; color: #9AA3AF; letter-spacing: .01em; }
+.fg-eq-txt b { font-size: calc(13px * var(--font-scale, 1)); font-weight: 900; color: #F5F3EC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fg-eq-go { color: #FFD166; font-size: calc(20px * var(--font-scale, 1)); font-weight: 900; flex: 0 0 auto; }
+.fg-filters { margin-bottom: 2px; }
+.fg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 2px 0 8px; }
+.fg-card { display: flex; flex-direction: column; align-items: stretch; text-align: left; padding: 0; border-radius: 18px; border: 1.5px solid var(--tier-c, rgba(148,163,184,.6)); background: linear-gradient(180deg, rgba(11,13,18,.30), #101319 72%); overflow: hidden; position: relative; box-shadow: 0 6px 16px rgba(0,0,0,.30); }
+.fg-card:active { transform: scale(.985); }
+.fg-thumbwrap { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; background: radial-gradient(70% 58% at 50% 42%, var(--tier-g, rgba(245,184,46,.20)), transparent 70%), #0B0D12; overflow: hidden; }
+.fg-thumb { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+.fg-rarchip { position: absolute; top: 8px; left: 8px; height: 22px; padding: 0 8px; border-radius: 999px; display: inline-flex; align-items: center; background: rgba(11,13,18,.82); border: 1px solid var(--tier-c, #9AA3AF); color: var(--tier-c, #9AA3AF); font-size: calc(10px * var(--font-scale, 1)); font-weight: 900; letter-spacing: .03em; }
+.fg-chip { position: absolute; top: 8px; right: 8px; height: 22px; padding: 0 8px; border-radius: 999px; display: inline-flex; align-items: center; font-size: calc(10px * var(--font-scale, 1)); font-weight: 900; background: rgba(11,13,18,.82); border: 1px solid rgba(255,255,255,.18); color: #D9D6CE; }
+.fg-chip.on { background: linear-gradient(135deg, #F5B82E, #FFD166); color: #111318; border-color: #FFE7A6; }
+.fg-chip.own { border-color: var(--tier-c, #9AA3AF); color: var(--tier-c2, #C9CDD4); }
+.fg-name { padding: 8px 9px 0; font-size: calc(12.5px * var(--font-scale, 1)); font-weight: 900; color: #F3F1EA; line-height: 1.28; min-height: 2.56em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; letter-spacing: -.02em; word-break: keep-all; }
+.fg-meta { padding: 3px 9px 0; font-size: calc(10.5px * var(--font-scale, 1)); font-weight: 700; color: #8B9099; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fg-price { padding: 4px 9px 10px; font-size: calc(11.5px * var(--font-scale, 1)); font-weight: 900; color: var(--tier-c2, #C9CDD4); font-variant-numeric: tabular-nums; }
+.fg-card.owned .fg-price { color: #FFD166; }
+.fg-card.equipped { box-shadow: 0 0 0 1.5px var(--tier-c, #FFD166), 0 0 22px var(--tier-g, rgba(245,184,46,.4)); }
+
+/* ── 피규어 상세 미리보기 모달 ── */
+.sheet-figdetail .sheet-body { padding-top: 4px !important; }
+.fgd { display: flex; flex-direction: column; gap: 8px; }
+.fgd-hero { position: relative; width: 100%; aspect-ratio: 3 / 3.55; border-radius: 18px; overflow: hidden; background: radial-gradient(74% 62% at 50% 42%, var(--tier-g, rgba(245,184,46,.25)), transparent 68%), radial-gradient(100% 100% at 50% 100%, rgba(0,0,0,.35), #0B0D12 70%), #0B0D12; border: 1px solid var(--tier-c, rgba(148,163,184,.5)); display: flex; align-items: flex-end; justify-content: center; }
+.fgd-img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 40%; mix-blend-mode: lighten; filter: drop-shadow(0 14px 26px rgba(0,0,0,.62)) drop-shadow(0 0 18px var(--tier-g, rgba(245,184,46,.35))); }
+.fgd-rar { position: absolute; top: 10px; left: 10px; height: 26px; padding: 0 10px; border-radius: 999px; display: inline-flex; align-items: center; background: rgba(11,13,18,.82); border: 1px solid var(--tier-c, #9AA3AF); color: var(--tier-c, #9AA3AF); font-size: calc(11px * var(--font-scale, 1)); font-weight: 900; }
+.fgd-num { position: absolute; top: 10px; right: 12px; font-size: calc(11px * var(--font-scale, 1)); font-weight: 900; letter-spacing: .12em; color: rgba(255,255,255,.42); }
+.fgd-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.fgd-name { font-size: calc(16px * var(--font-scale, 1)); font-weight: 900; color: #F5F3EC; letter-spacing: -.02em; min-width: 0; }
+.fgd-price { flex: 0 0 auto; font-size: calc(13px * var(--font-scale, 1)); font-weight: 900; color: var(--tier-c2, #FFD166); font-variant-numeric: tabular-nums; }
+.fgd-meta { font-size: calc(12px * var(--font-scale, 1)); font-weight: 800; color: var(--tier-c, #9AA3AF); }
+.fgd-tag { font-size: calc(13px * var(--font-scale, 1)); font-weight: 600; color: #CBD0D8; line-height: 1.5; word-break: keep-all; }
+.fgd-prev-lbl { margin-top: 4px; font-size: calc(11.5px * var(--font-scale, 1)); font-weight: 900; color: #94A3B8; letter-spacing: .02em; }
+.fgd-previews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.fgd-pv { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px; border-radius: 14px; background: #0B0D12; border: 1px solid rgba(255,255,255,.10); min-width: 0; }
+.fgd-pv-cap { font-size: calc(10px * var(--font-scale, 1)); font-weight: 900; color: #8B9099; letter-spacing: .06em; }
+.fgd-avatar { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; background: #0B0D12; box-shadow: 0 0 0 2px var(--tier-c, #FFD166), 0 0 14px var(--tier-g, rgba(245,184,46,.45)); }
+.fgd-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block; }
+.fgd-pv-nick { font-size: calc(11.5px * var(--font-scale, 1)); font-weight: 800; color: #E9E6DD; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.fgd-roomrow { display: flex; align-items: center; gap: 6px; width: 100%; padding: 6px 8px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); min-width: 0; }
+.fgd-rk { font-style: normal; font-size: calc(11px * var(--font-scale, 1)); font-weight: 900; color: #FFD166; flex: 0 0 auto; }
+.fgd-rav { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; background: #0B0D12; flex: 0 0 26px; box-shadow: 0 0 0 1px var(--tier-c, #9AA3AF); }
+.fgd-rav img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block; }
+.fgd-actions { margin-top: 4px; }
+.fgd-actions .btn { border-radius: 15px; }
+
+/* ── AAA 프로필 (옵시디언 스튜디오 · 등급 아우라 · minimal 3탭) ── */
+#econ-profile-host { margin: 0 -2px; }
+.cy-card { background: #0B0D12 !important; border: 1px solid rgba(255,255,255,.08) !important; border-radius: 22px !important; box-shadow: 0 22px 54px rgba(0,0,0,.55) !important; }
+.cy-hero { position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; background: #0B0D12; }
+.cy-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(180deg, transparent, rgba(11,13,18,.86) 60%, #0B0D12 100%); pointer-events: none; z-index: 3; }
+.cy-hero-aura { position: absolute; inset: -6%; width: 112%; height: 112%; border-radius: 0; background: radial-gradient(ellipse 56% 44% at 50% 42%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 34%, var(--tier-g, rgba(245,184,46,.45)) 60%, rgba(0,0,0,0) 84%); mix-blend-mode: screen; filter: blur(7px); opacity: .9; animation: cyAuraBreath 4.8s ease-in-out infinite; pointer-events: none; z-index: 2; }
+@keyframes cyAuraBreath { 0%, 100% { opacity: .58; transform: scale(.985); } 50% { opacity: 1; transform: scale(1.02); } }
+.cy-hero-floor { position: absolute; left: 50%; bottom: 38px; width: 52%; height: 12px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, var(--tier-c, #9AA3AF), transparent 72%); opacity: .35; filter: blur(6px); z-index: 2; pointer-events: none; }
+.cy-hero-art { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; padding: 0; }
+.cy-hero-fig { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; filter: drop-shadow(0 14px 26px rgba(0,0,0,.55)); }
+.cy-hero-photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block; }
+.cy-hero .cy-visits { position: absolute; z-index: 4; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: rgba(11,13,18,.72); border: 1px solid rgba(255,255,255,.10); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-size: 10px; letter-spacing: .08em; color: #AEB3BB; font-weight: 900; }
+.cy-hero .cy-visits b { color: #F5F3EC; font-variant-numeric: tabular-nums; }
+.cy-hero .cy-visits i { font-style: normal; opacity: .4; }
+.cy-hero-foot { position: absolute; z-index: 4; left: 14px; right: 14px; bottom: 12px; display: flex; align-items: center; gap: 7px; min-width: 0; }
+.cy-tier-badge { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; background: rgba(11,13,18,.82); border: 1px solid var(--tier-c, #9AA3AF); color: var(--tier-c, #9AA3AF); font-size: 11px; font-weight: 900; letter-spacing: .03em; flex: 0 0 auto; box-shadow: 0 0 14px var(--tier-g, rgba(154,163,175,.4)); }
+.cy-tier-badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--tier-c, #9AA3AF); box-shadow: 0 0 8px var(--tier-c, #9AA3AF); }
+.cy-hero-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 800; color: #E9E6DD; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 8px rgba(0,0,0,.75); }
+.cy-hero-toggle { flex: 0 0 auto; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(11,13,18,.80); border: 1px solid rgba(255,255,255,.18); color: #E9E6DD; font-size: 11px; font-weight: 800; white-space: nowrap; }
+#cy-card .cy-headwrap { margin-top: 0 !important; padding: 14px 16px 0 !important; display: flex; align-items: center !important; gap: 11px; background: #0B0D12; z-index: 3; }
+#cy-card .cy-avatar { width: 46px !important; height: 46px !important; font-size: calc(16px * var(--font-scale, 1)) !important; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--tier-c, #FFD166), 0 0 14px var(--tier-g, rgba(245,184,46,.4)); background: #14171D; color: #F5F3EC; }
+#cy-card .cy-photo-btn { width: 22px; height: 22px; }
+#cy-card .cy-headmain { padding-bottom: 0; }
+#cy-card .cy-name-row { gap: 5px; }
+#cy-card .cy-name { font-size: calc(17px * var(--font-scale, 1)); color: #F5F3EC; letter-spacing: -.02em; }
+#cy-card .cy-lv { background: rgba(255,255,255,.10); color: var(--tier-c2, #FFD166); border: 1px solid var(--tier-c, #FFD166); padding: 1px 7px; }
+.cy-tier-chip { flex: 0 0 auto; padding: 1px 7px; border-radius: 999px; font-size: calc(10px * var(--font-scale, 1)); font-weight: 900; color: var(--tier-c, #9AA3AF); border: 1px solid var(--tier-c, #9AA3AF); background: rgba(255,255,255,.04); white-space: nowrap; }
+#cy-card .cy-band { color: #A9AEB6; font-weight: 700; }
+#cy-card .cy-titleline { margin-top: 4px; gap: 5px; }
+#cy-card .cy-tlab { background: rgba(255,255,255,.08); color: #9CA1AA; }
+#cy-card .cy-title { color: #FFE7A6; font-weight: 900; }
+#cy-card .cy-badgechip { background: rgba(176,124,255,.16); color: #DDD6FE; border: 1px solid rgba(176,124,255,.45); border-radius: 999px; padding: 1px 7px; font-size: 10px; font-weight: 800; }
+#cy-card .cy-timetag { color: #7C818A; font-size: 10px; margin-top: 3px; }
+#cy-card .cy-timetag b { color: #B9BEC6; font-weight: 700; }
+#cy-card .cy-lvbar { height: 4px; margin: 12px 16px 0; border-radius: 4px; background: rgba(255,255,255,.08); }
+#cy-card .cy-lvbar i { background: linear-gradient(90deg, var(--tier-c, #E5B935), var(--tier-c2, #FFD166)); }
+#cy-card .cy-xp { padding: 6px 16px 0; font-size: 10.5px; color: #8B9099; font-weight: 700; }
+#cy-card .cy-bubbleprev { margin: 12px 16px 0; padding: 0; gap: 7px; }
+#cy-card .cy-bubble { padding: 9px 13px; border-radius: 15px 15px 15px 4px; background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.12); color: #F0EEE7; font-size: calc(13px * var(--font-scale, 1)); font-weight: 700; line-height: 1.4; }
+#cy-card .cy-bubble-edit { height: 26px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: #C9CDD4; }
+#cy-card .cy-mood-show { font-size: 10.5px; color: #8B9099; }
+#cy-card .cy-mood-show b { color: var(--tier-c2, #FFD166); }
+#cy-card .cy-edit-pop { margin: 10px 16px 0; background: #101319; border: 1px solid var(--tier-c, rgba(245,184,46,.35)); }
+#cy-card .cy-tabs { margin: 16px 16px 0; padding: 4px; gap: 4px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07); }
+#cy-card .cy-tab { height: 36px; border-radius: 11px; border: 0; background: transparent; color: #8B9099; font-size: calc(13px * var(--font-scale, 1)); font-weight: 800; letter-spacing: -.01em; }
+#cy-card .cy-tab.on { background: #161A21; color: var(--tier-c2, #FFD166); box-shadow: 0 2px 10px rgba(0,0,0,.5), inset 0 0 0 1px var(--tier-c, rgba(245,184,46,.4)); }
+#cy-card .cy-panel { padding: 12px 16px 2px; }
+#cy-card .cy-today { margin: 0; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08); }
+#cy-card .cy-career { margin: 12px 0 0; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); padding: 12px 4px; }
+#cy-card .cy-cs small { color: #8B9099; }
+#cy-card .cy-cs b { color: #F0EEE7; }
+#cy-card .cy-bikerow { margin: 10px 0 0; }
+#cy-card .cy-earned-sec { padding: 14px 0 4px; border-top: 1px solid rgba(255,255,255,.07); margin-top: 14px; }
+#cy-card .cy-sec-lbl { margin: 0 0 8px; color: #8B9099; letter-spacing: .04em; font-size: 11px; }
+#cy-card .cy-sec-lbl b { color: var(--tier-c, #FFD166); }
+#cy-card .cy-earned-chips { gap: 8px; }
+#cy-card .cy-earned-chip { height: 32px; padding: 0 13px; border-radius: 11px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.10); color: #D9D6CE; font-size: calc(12px * var(--font-scale, 1)); font-weight: 800; }
+#cy-card .cy-earned-chip.title.on { background: rgba(255,255,255,.08); border-color: var(--tier-c, #FFD166); color: var(--tier-c2, #FFE7A6); }
+#cy-card .cy-earned-chip.badge { border-color: rgba(176,124,255,.45); background: rgba(176,124,255,.12); color: #DDD6FE; }
+#cy-card .cy-earned-empty { font-size: 11.5px; color: #6F747C; }
+#cy-card .cy-equip-line { padding: 12px 0 0; color: #9CA1AA; }
+#cy-card .cy-shop-link { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); color: #D0CDD5; border-radius: 13px; padding: 11px 12px; }
+#cy-card .cy-actions { padding: 0; margin-top: 12px; }
+#cy-card .cy-readonly-note { border-color: rgba(255,255,255,.14); color: #8B9099; }
+#cy-card .cy-gb-row { border-bottom: 1px solid rgba(255,255,255,.06); }
+#cy-card .cy-gb-add input { background: #101319; border: 1px solid rgba(255,255,255,.14); color: #F5F3EC; }
+#cy-card .cy-dex-row { border-color: rgba(255,255,255,.08); background: rgba(255,255,255,.03); }
+#cy-card .cy-dex-row.on { border-color: var(--tier-c, rgba(245,196,81,.45)); background: rgba(245,184,46,.07); }
+#cy-card .cy-fine { margin: 12px 0 0; padding: 12px 16px 14px; border-top: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.02); color: #6F747C !important; font-size: 10px; font-weight: 600; }
+
+/* ── 운행 시작 2모드 시트 ── */
+.sheet-start .end-choice { display: flex; flex-direction: column; gap: 10px; }
+.sheet-start .end-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 12px; border-radius: 18px; border: 1.5px solid rgba(255,255,255,.12); background: rgba(255,255,255,.045); color: #F5F3EC; text-align: left; }
+.sheet-start .start-delivery { border-color: rgba(245,184,46,.55); background: linear-gradient(135deg, rgba(245,184,46,.14), rgba(11,13,18,.3)); box-shadow: 0 0 18px rgba(245,184,46,.14); }
+.sheet-start .start-general { border-color: rgba(148,163,184,.38); background: rgba(148,163,184,.07); }
+.sheet-start .end-opt .eo-ico { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; background: rgba(11,13,18,.72); font-size: calc(20px * var(--font-scale, 1)); flex: 0 0 42px; }
+.sheet-start .end-opt .eo-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.sheet-start .end-opt .eo-txt b { font-size: calc(15.5px * var(--font-scale, 1)); font-weight: 900; }
+.sheet-start .end-opt .eo-txt small { font-size: calc(11.5px * var(--font-scale, 1)); color: #C7CBD1; line-height: 1.45; word-break: keep-all; }
+.sheet-start .end-opt .eo-go { color: #FFD166; font-size: calc(20px * var(--font-scale, 1)); font-weight: 900; }
+#tab-drive[data-drive-kind="general"] .td-pill { box-shadow: inset 0 0 0 1.5px rgba(148,163,184,.55); }
