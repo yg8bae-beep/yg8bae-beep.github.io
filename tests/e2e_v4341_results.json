@@ -1,0 +1,586 @@
+{
+ "passed": 145,
+ "total": 145,
+ "items": [
+  {
+   "name": "A1 APP_VERSION 4.3.41 · sw cache v66",
+   "ok": true
+  },
+  {
+   "name": "A2 CSS v4.3.40~41 — 메뉴 34px · season-roll · sheet-econ · chat-news · mt-fold · lg-receipt-hub · ct-mm-partner",
+   "ok": true
+  },
+  {
+   "name": "A3 util — openSheet hideTopClose·sheetClass · openConfirm hideTopClose:true",
+   "ok": true
+  },
+  {
+   "name": "A4 app.js — 상단 mapRoomChipHTML 제거 · fab-music · msb2-amt '오늘' 제거 · 6개 공식 뉴스 · 룸 전환 통합",
+   "ok": true
+  },
+  {
+   "name": "A5 index — lg-receipt-hub(달력 바로 아래) · lg-tax-guide · 옛 lg-receipt-card 제거 · fab-music 버튼",
+   "ok": true
+  },
+  {
+   "name": "A6 economy — 운세/충전/중복설명 제거 · 시즌 롤링 · 2줄 상단(es-top2, es-cats, es-rar-t)",
+   "ok": true
+  },
+  {
+   "name": "A7 v43 — 송파 상단 제휴 슬롯 맥시멈 모빌리티 · 제휴 배지",
+   "ok": true
+  },
+  {
+   "name": "A8 Worker v1.0.15 — /api/news · [라이더 뉴스] 화이트리스트 · 공식 도메인만",
+   "ok": true
+  },
+  {
+   "name": "A9 Android — LIVE 삭제 · '오늘' 삭제 · [▶/⏸] 1버튼 · 3초 자동접힘 · 소 플래시 40 · gradle 46/4.3.41 · 4.3.41-native",
+   "ok": true
+  },
+  {
+   "name": "A10 산출물 — APK v4.3.41 (rider/) · AAB v4.3.41 (playstore_release_v430/)",
+   "ok": true
+  },
+  {
+   "name": "B1[360x640 dark] 상단은 현황판 카드(map-iocard) 하나만 — 커뮤니티/지역방 칩·음악듣기 칩 없음",
+   "ok": true
+  },
+  {
+   "name": "B2[360x640 dark] 금액 표기 '오늘' 제거 → 숫자만(0원)",
+   "ok": true
+  },
+  {
+   "name": "B3[360x640 dark] [메뉴] 슬림 1열 9행(내위치~음악~닫기) · 행 34px · 112px 폭 · 화면 안(잘림 0)",
+   "ok": true
+  },
+  {
+   "name": "B4[360x640 dark] 메뉴 행 겹침 0",
+   "ok": true
+  },
+  {
+   "name": "B5[360x640 dark] [메뉴] 안 음악 버튼 → 음악듣기 시트 열림",
+   "ok": true
+  },
+  {
+   "name": "B6[360x640 dark] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "B1[360x640 light] 상단은 현황판 카드(map-iocard) 하나만 — 커뮤니티/지역방 칩·음악듣기 칩 없음",
+   "ok": true
+  },
+  {
+   "name": "B2[360x640 light] 금액 표기 '오늘' 제거 → 숫자만(0원)",
+   "ok": true
+  },
+  {
+   "name": "B3[360x640 light] [메뉴] 슬림 1열 9행(내위치~음악~닫기) · 행 34px · 112px 폭 · 화면 안(잘림 0)",
+   "ok": true
+  },
+  {
+   "name": "B4[360x640 light] 메뉴 행 겹침 0",
+   "ok": true
+  },
+  {
+   "name": "B6[360x640 light] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "B1[360x780 dark] 상단은 현황판 카드(map-iocard) 하나만 — 커뮤니티/지역방 칩·음악듣기 칩 없음",
+   "ok": true
+  },
+  {
+   "name": "B2[360x780 dark] 금액 표기 '오늘' 제거 → 숫자만(0원)",
+   "ok": true
+  },
+  {
+   "name": "B3[360x780 dark] [메뉴] 슬림 1열 9행(내위치~음악~닫기) · 행 34px · 112px 폭 · 화면 안(잘림 0)",
+   "ok": true
+  },
+  {
+   "name": "B4[360x780 dark] 메뉴 행 겹침 0",
+   "ok": true
+  },
+  {
+   "name": "B5[360x780 dark] [메뉴] 안 음악 버튼 → 음악듣기 시트 열림",
+   "ok": true
+  },
+  {
+   "name": "B6[360x780 dark] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "B1[360x780 light] 상단은 현황판 카드(map-iocard) 하나만 — 커뮤니티/지역방 칩·음악듣기 칩 없음",
+   "ok": true
+  },
+  {
+   "name": "B2[360x780 light] 금액 표기 '오늘' 제거 → 숫자만(0원)",
+   "ok": true
+  },
+  {
+   "name": "B3[360x780 light] [메뉴] 슬림 1열 9행(내위치~음악~닫기) · 행 34px · 112px 폭 · 화면 안(잘림 0)",
+   "ok": true
+  },
+  {
+   "name": "B4[360x780 light] 메뉴 행 겹침 0",
+   "ok": true
+  },
+  {
+   "name": "B6[360x780 light] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "B7 하단 오픈 채팅 바 지역 라벨 탭 → 방 전환 시트 통합",
+   "ok": true
+  },
+  {
+   "name": "B8 오픈 채팅 바 본문 탭 → 채팅 화면 이동",
+   "ok": true
+  },
+  {
+   "name": "B9 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "C1[360x640 dark] 샵 — 운세/충전/중복 설명·자세히보기 전면 삭제",
+   "ok": true
+  },
+  {
+   "name": "C2[360x640 dark] 상단 2줄 — 보유잔액+[출석][교환] · 카테고리 가로 스크롤 · 등급 텍스트 탭 6종",
+   "ok": true
+  },
+  {
+   "name": "C3[360x640 dark] 기간 한정 시즌 = 초슬림 1줄 롤링 배너 (D-표기 · 높이 ≤34 · 중복 라벨 0)",
+   "ok": true
+  },
+  {
+   "name": "C4[360x640 dark] 첫 화면 상품 카드 4개 이상 완전 노출",
+   "ok": true
+  },
+  {
+   "name": "C5[360x640 dark] 가로 넘침 0 · sheet 폭 360",
+   "ok": true
+  },
+  {
+   "name": "C6 시즌 배너 3.5~4초 자동 롤링 전환",
+   "ok": true
+  },
+  {
+   "name": "C7 화면 OFF(document.hidden) → 롤링 정지",
+   "ok": true
+  },
+  {
+   "name": "C8[360x640 dark] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "C1[360x780 dark] 샵 — 운세/충전/중복 설명·자세히보기 전면 삭제",
+   "ok": true
+  },
+  {
+   "name": "C2[360x780 dark] 상단 2줄 — 보유잔액+[출석][교환] · 카테고리 가로 스크롤 · 등급 텍스트 탭 6종",
+   "ok": true
+  },
+  {
+   "name": "C3[360x780 dark] 기간 한정 시즌 = 초슬림 1줄 롤링 배너 (D-표기 · 높이 ≤34 · 중복 라벨 0)",
+   "ok": true
+  },
+  {
+   "name": "C4[360x780 dark] 첫 화면 상품 카드 4개 이상 완전 노출",
+   "ok": true
+  },
+  {
+   "name": "C5[360x780 dark] 가로 넘침 0 · sheet 폭 360",
+   "ok": true
+  },
+  {
+   "name": "C6 시즌 배너 3.5~4초 자동 롤링 전환",
+   "ok": true
+  },
+  {
+   "name": "C7 화면 OFF(document.hidden) → 롤링 정지",
+   "ok": true
+  },
+  {
+   "name": "C8[360x780 dark] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "C1[360x640 light] 샵 — 운세/충전/중복 설명·자세히보기 전면 삭제",
+   "ok": true
+  },
+  {
+   "name": "C2[360x640 light] 상단 2줄 — 보유잔액+[출석][교환] · 카테고리 가로 스크롤 · 등급 텍스트 탭 6종",
+   "ok": true
+  },
+  {
+   "name": "C3[360x640 light] 기간 한정 시즌 = 초슬림 1줄 롤링 배너 (D-표기 · 높이 ≤34 · 중복 라벨 0)",
+   "ok": true
+  },
+  {
+   "name": "C4[360x640 light] 첫 화면 상품 카드 4개 이상 완전 노출",
+   "ok": true
+  },
+  {
+   "name": "C5[360x640 light] 가로 넘침 0 · sheet 폭 360",
+   "ok": true
+  },
+  {
+   "name": "C8[360x640 light] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "D1[360x640] 정비 시트 — 중복 desc 0 · '현재 누적 km를 입력해 주세요' 0 · '매뉴얼 확인' 0",
+   "ok": true
+  },
+  {
+   "name": "D2[360x640] 차종 1줄 접힘 '혼다 PCX125 · 0.0 km [변경]' (탭 전 접힘)",
+   "ok": true
+  },
+  {
+   "name": "D3[360x640] 누적 km 입력 = 다크 테마 일체형(어두운 배경 · 밝은 글씨)",
+   "ok": true
+  },
+  {
+   "name": "D4[360x640] 정비 항목 버튼 = 차분한 골드 라인 [교체 완료] (노란 채움 0)",
+   "ok": true
+  },
+  {
+   "name": "D5[360x640] 가로 넘침 0",
+   "ok": true
+  },
+  {
+   "name": "D6 [변경] 탭 → 차종 검색/선택 펼쳐짐",
+   "ok": true
+  },
+  {
+   "name": "D7 [교체 완료] 탭 → 정비 이력 기록",
+   "ok": true
+  },
+  {
+   "name": "D8[360x640] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "D1[360x780] 정비 시트 — 중복 desc 0 · '현재 누적 km를 입력해 주세요' 0 · '매뉴얼 확인' 0",
+   "ok": true
+  },
+  {
+   "name": "D2[360x780] 차종 1줄 접힘 '혼다 PCX125 · 0.0 km [변경]' (탭 전 접힘)",
+   "ok": true
+  },
+  {
+   "name": "D3[360x780] 누적 km 입력 = 다크 테마 일체형(어두운 배경 · 밝은 글씨)",
+   "ok": true
+  },
+  {
+   "name": "D4[360x780] 정비 항목 버튼 = 차분한 골드 라인 [교체 완료] (노란 채움 0)",
+   "ok": true
+  },
+  {
+   "name": "D5[360x780] 가로 넘침 0",
+   "ok": true
+  },
+  {
+   "name": "D6 [변경] 탭 → 차종 검색/선택 펼쳐짐",
+   "ok": true
+  },
+  {
+   "name": "D7 [교체 완료] 탭 → 정비 이력 기록",
+   "ok": true
+  },
+  {
+   "name": "D8[360x780] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "E1 '운행 종료할까요?' 확인 시트 — 상단 [v 닫기] 숨김 · 자체 [계속 운행/운행 종료] 유지",
+   "ok": true
+  },
+  {
+   "name": "E2 마감 km 시트 순서 — [입력 없이 운행 종료] 위 · 입력칸 바로 밑 [마감 저장하고 운행 종료] 한 묶음",
+   "ok": true
+  },
+  {
+   "name": "E3 [입력 없이 운행 종료] 탭 → 운행 종료",
+   "ok": true
+  },
+  {
+   "name": "E4 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "F1[360x640] 달력 바로 밑 '이번 달 영수증 · 경비함' 상시 섹션 · 1탭 내보내기 · 면책 고정",
+   "ok": true
+  },
+  {
+   "name": "F2[360x640] 라이더 정산·소득신고 자가점검 가이드 (3자 대조·홈택스 3.3%·보수월액·증빙 보관)",
+   "ok": true
+  },
+  {
+   "name": "F3[360x640] 가로 넘침 0",
+   "ok": true
+  },
+  {
+   "name": "F4 달력 날짜 클릭 → 통합 일별 기록 시트 ([+ 추가 수입 입력] + [+ 경비 / 영수증 입력])",
+   "ok": true
+  },
+  {
+   "name": "F5 [+ 추가 수입 입력] → 추가 수입 입력 시트",
+   "ok": true
+  },
+  {
+   "name": "F6 [+ 경비 / 영수증 입력] — '어디에·얼마' 2칸 2초 폴백 + 영수증 사진 첨부(기기 저장 안내)",
+   "ok": true
+  },
+  {
+   "name": "F7 수기 경비 저장 → 지출·영수증 등록 · 달력/허브 합산 자동 반영",
+   "ok": true
+  },
+  {
+   "name": "F8 영수증 사진 첨부 시트(#rs-file) 열림",
+   "ok": true
+  },
+  {
+   "name": "F9 세무사 제출용 1탭 내보내기 → 장부 CSV + 영수증 묶음 2파일 생성",
+   "ok": true
+  },
+  {
+   "name": "F10 차계부 — 계기판 km 카드 달력(맨) 위 · '정비 센터' 1줄(2줄 줄바꿈 제거)",
+   "ok": true
+  },
+  {
+   "name": "F11[360x640] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "F1[360x780] 달력 바로 밑 '이번 달 영수증 · 경비함' 상시 섹션 · 1탭 내보내기 · 면책 고정",
+   "ok": true
+  },
+  {
+   "name": "F2[360x780] 라이더 정산·소득신고 자가점검 가이드 (3자 대조·홈택스 3.3%·보수월액·증빙 보관)",
+   "ok": true
+  },
+  {
+   "name": "F3[360x780] 가로 넘침 0",
+   "ok": true
+  },
+  {
+   "name": "F4 달력 날짜 클릭 → 통합 일별 기록 시트 ([+ 추가 수입 입력] + [+ 경비 / 영수증 입력])",
+   "ok": true
+  },
+  {
+   "name": "F5 [+ 추가 수입 입력] → 추가 수입 입력 시트",
+   "ok": true
+  },
+  {
+   "name": "F6 [+ 경비 / 영수증 입력] — '어디에·얼마' 2칸 2초 폴백 + 영수증 사진 첨부(기기 저장 안내)",
+   "ok": true
+  },
+  {
+   "name": "F7 수기 경비 저장 → 지출·영수증 등록 · 달력/허브 합산 자동 반영",
+   "ok": true
+  },
+  {
+   "name": "F8 영수증 사진 첨부 시트(#rs-file) 열림",
+   "ok": true
+  },
+  {
+   "name": "F9 세무사 제출용 1탭 내보내기 → 장부 CSV + 영수증 묶음 2파일 생성",
+   "ok": true
+  },
+  {
+   "name": "F10 차계부 — 계기판 km 카드 달력(맨) 위 · '정비 센터' 1줄(2줄 줄바꿈 제거)",
+   "ok": true
+  },
+  {
+   "name": "F11[360x780] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "G1[360x640] 채팅 탭 상단 초슬림 1줄 라이더 뉴스 티커 (목록보다 위 · 높이 ≤34)",
+   "ok": true
+  },
+  {
+   "name": "G2[360x640] 오늘의 운세가 채팅 탭으로 이동 (아이템샵엔 없음)",
+   "ok": true
+  },
+  {
+   "name": "G3[360x640] 가로 넘침 0",
+   "ok": true
+  },
+  {
+   "name": "G4 뉴스 티커 4~5초 자동 롤링 전환",
+   "ok": true
+  },
+  {
+   "name": "G5 화면 OFF → 뉴스 티커 정지",
+   "ok": true
+  },
+  {
+   "name": "G6 오늘의 운세 뽑기 → 적립 문구·RPM 표시",
+   "ok": true
+  },
+  {
+   "name": "G7 뉴스 시트 — 공식 기관 카드 6장 · 원문 링크(공식 도메인) · [방에 공유]",
+   "ok": true
+  },
+  {
+   "name": "G8 [방에 공유] 1탭 → 공식 뉴스 카드 형식([라이더 뉴스] 제목 — 출처 URL)으로 전송",
+   "ok": true
+  },
+  {
+   "name": "G9[360x640] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "G1[360x780] 채팅 탭 상단 초슬림 1줄 라이더 뉴스 티커 (목록보다 위 · 높이 ≤34)",
+   "ok": true
+  },
+  {
+   "name": "G2[360x780] 오늘의 운세가 채팅 탭으로 이동 (아이템샵엔 없음)",
+   "ok": true
+  },
+  {
+   "name": "G3[360x780] 가로 넘침 0",
+   "ok": true
+  },
+  {
+   "name": "G4 뉴스 티커 4~5초 자동 롤링 전환",
+   "ok": true
+  },
+  {
+   "name": "G5 화면 OFF → 뉴스 티커 정지",
+   "ok": true
+  },
+  {
+   "name": "G6 오늘의 운세 뽑기 → 적립 문구·RPM 표시",
+   "ok": true
+  },
+  {
+   "name": "G7 뉴스 시트 — 공식 기관 카드 6장 · 원문 링크(공식 도메인) · [방에 공유]",
+   "ok": true
+  },
+  {
+   "name": "G8 [방에 공유] 1탭 → 공식 뉴스 카드 형식([라이더 뉴스] 제목 — 출처 URL)으로 전송",
+   "ok": true
+  },
+  {
+   "name": "G9[360x780] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "H1 송파 정비센터 — 상단 제휴 슬롯에 맥시멈 모빌리티 상시 노출 · [제휴] 배지(표시광고 준수)",
+   "ok": true
+  },
+  {
+   "name": "H2 비송파 지역에서는 맥시멈 모빌리티 제휴 슬롯 미노출",
+   "ok": true
+  },
+  {
+   "name": "H3 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "J1 [light 360x640] 주간 모드 — 9행 메뉴 34px 화면 안 · 샵 카드 4+ · 채팅 티커/운세 한 줄 · 가로 넘침 0",
+   "ok": true
+  },
+  {
+   "name": "J2 [light 360x640] 정비 다크 입력 일체형 유지(라이트에서도 가독)",
+   "ok": true
+  },
+  {
+   "name": "J3 [light 360x640] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "J1 [light 360x780] 주간 모드 — 9행 메뉴 34px 화면 안 · 샵 카드 4+ · 채팅 티커/운세 한 줄 · 가로 넘침 0",
+   "ok": true
+  },
+  {
+   "name": "J2 [light 360x780] 정비 다크 입력 일체형 유지(라이트에서도 가독)",
+   "ok": true
+  },
+  {
+   "name": "J3 [light 360x780] 콘솔 pageerror 0",
+   "ok": true
+  },
+  {
+   "name": "K1 하단 맵 채팅바 라벨 = '채팅' (지역명 + 오픈 채팅 제거)",
+   "ok": true
+  },
+  {
+   "name": "K2 헤더 로고 — 둥근 사각 테두리·배경 박스 제거(투명 배경 · 로고만)",
+   "ok": true
+  },
+  {
+   "name": "K3 헤더 작동등 — 대기 어두운 소등(#5A606B, 깜빡임 0) · 운행 중 빨간 램프(#FF453A, tdLivePulse 깜빡임)",
+   "ok": true
+  },
+  {
+   "name": "K3b 헤더 작동등 JS — S.driving 동기화(working 클래스)",
+   "ok": true
+  },
+  {
+   "name": "K10 mapSafeInsets — iocard·채팅바·메뉴 테두리 안쪽 ≥16px (상·하·좌 40+)",
+   "ok": true
+  },
+  {
+   "name": "K11 자동 맞춤·내 위치 — mapSafeInsets 를 fitBounds 패딩·안전 중앙 좌표·레벨 산정에 사용 · 메뉴 열고닫음 리핏",
+   "ok": true
+  },
+  {
+   "name": "K4a '날씨·피크·쉼터 전체 보기' 버튼 완전 삭제",
+   "ok": true
+  },
+  {
+   "name": "K4 시간대별 예보 — iocard 아래(겹침 0px) · 불투명 옵시디언(rgba(11,13,18,0.96)) · 골드 1px · 예보 4칸(1줄)+ = 4",
+   "ok": true
+  },
+  {
+   "name": "K5 예보 팝업 [X] 닫기 — 즉시 닫힘 + aria-expanded=false",
+   "ok": true
+  },
+  {
+   "name": "K6 날씨 버튼 1탭 토글 — 열기 → 다시 누르면 닫기",
+   "ok": true
+  },
+  {
+   "name": "K7 날씨 열기 → 지도 빈 곳 1탭 → 즉시 닫힘",
+   "ok": true
+  },
+  {
+   "name": "K8 [메뉴 열기] → 지도 빈 곳 1탭 → 즉시 닫힘",
+   "ok": true
+  },
+  {
+   "name": "K9 [카메라 열기] → 지도 빈 곳 1탭 → 카메라 팝업·메뉴 즉시 닫힘",
+   "ok": true
+  },
+  {
+   "name": "K12 라디오 채널행 — [▶]/[☆] 각각 44×44 · 간격 12px · [▶]는 버튼",
+   "ok": true
+  },
+  {
+   "name": "K13 라디오 [☆] 탭 — 즐겨찾기만 토글(재생 시작 안 됨)",
+   "ok": true
+  },
+  {
+   "name": "K14 정비 센터 카드 아이콘 — 자전거 → 매장(집/가게) SVG",
+   "ok": true
+  },
+  {
+   "name": "K15 근로복지공단 토탈서비스 링크 — total.comwel.or.kr (kcomwel 오타 0)",
+   "ok": true
+  },
+  {
+   "name": "K16 v4.3.41 작업등/로고 CSS 원문",
+   "ok": true
+  },
+  {
+   "name": "K17 콘솔 pageerror 0",
+   "ok": true
+  }
+ ]
+}
