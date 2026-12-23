@@ -27,6 +27,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="맥시멈 라이더">
+  <link rel="preconnect" href="https://dapi.kakao.com" crossorigin>
+  <link rel="dns-prefetch" href="//dapi.kakao.com">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icons/favicon-64.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -142,10 +144,6 @@
                   <span class="fab-cam-gear" id="fab-cam-gear" aria-label="단속카메라·과속 알림 설정">⚙</span>
                 </button>
                 
-                <button class="map-ctl fab map-toggle fab-oneway" id="fab-oneway" data-layer="oneway" type="button" aria-label="일방통행 화살표 표시 ON/OFF" aria-pressed="true">
-                  <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12h15"/><path d="M12.5 5.8 18.7 12l-6.2 6.2"/><path d="M6.8 8.2 10.6 12l-3.8 3.8"/></svg>
-                  <span class="mc-lbl fab-lbl">일방통행</span>
-                </button>
                 <button class="map-ctl fab map-toggle" id="fab-center" data-layer="center" type="button" aria-label="정비센터 표시 ON/OFF" aria-pressed="false">
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.2 5.2L4 17v3h3l5.3-5.3a4 4 0 0 0 5.2-5.2l-2.4 2.4-2.2-2.2z"/></svg>
                   <span class="mc-lbl fab-lbl">센터</span>
@@ -703,6 +701,7 @@
   <div id="media-viewer" class="media-viewer hidden" aria-label="사진·동영상 크게 보기"></div>
   <div id="toast-root" aria-live="polite"></div>
 
+  <script>window.__RIDER_KAKAO_KEY__ = window.__RIDER_KAKAO_KEY__ || "e6226dedabe795164a1a270afcea2d6d"; /* v4.3.31 카카오디벨로퍼스 JavaScript 키 — 이 따옴표 안이 비면 OSM 자동 폴백 */</script>
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/noble/secp256k1.js"></script>
   <script type="module" src="js/app.js"></script>
