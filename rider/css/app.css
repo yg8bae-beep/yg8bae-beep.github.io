@@ -1585,7 +1585,7 @@ html[data-theme="light"] #mt-host .mt-item .mt-check{color:#8A6A00 !important;bo
 .tax-guide .tg-links{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
 .tax-guide .tg-disc{margin-top:8px;font-size:10.5px;color:var(--dim);font-weight:700;line-height:1.4;}
 
-/* D12) 채팅 탭 상단 라이더 뉴스 롤링 티커 + 오늘의 운세 */
+/* D12) 채팅 탭 상단 라이더 뉴스 롤링 티커 */
 .chat-news-wrap{flex:0 0 auto;padding:7px 10px 5px;display:flex;flex-direction:column;gap:5px;background:var(--surface);border-bottom:1px solid var(--line);}
 .chat-news-ticker{display:flex;align-items:center;gap:6px;width:100%;height:30px;padding:0 9px;border-radius:10px;background:#0B0D12;border:1px solid rgba(232,189,75,.34);color:#F5F3EC;font-size:12px;font-weight:800;overflow:hidden;text-align:left;}
 .chat-news-ticker .cnt-kicker{flex:0 0 auto;font-size:9.5px;font-weight:900;color:#111318;background:linear-gradient(90deg,#F5B82E,#FFD166);padding:2px 6px;border-radius:6px;}
@@ -1598,12 +1598,6 @@ html[data-theme="light"] #mt-host .mt-item .mt-check{color:#8A6A00 !important;bo
 @keyframes cntIn{from{opacity:0;transform:translateX(14px);}to{opacity:1;transform:translateX(0);}}
 html[data-theme="light"] .chat-news-ticker{background:#FFFFFF;border-color:rgba(180,134,36,.42);color:#14171C;}
 html[data-theme="light"] .chat-news-ticker .cnt-src,html[data-theme="light"] .chat-news-ticker .cnt-go{color:#8A6A00;}
-.chat-fortune .cf-bar{display:flex;align-items:center;gap:8px;width:100%;height:30px;padding:0 9px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);color:var(--text);font-size:12px;font-weight:800;text-align:left;overflow:hidden;}
-.chat-fortune .cf-k{flex:0 0 auto;color:#E8BD4B;font-weight:900;}
-.chat-fortune .cf-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);}
-.chat-fortune .cf-rpm{flex:0 0 auto;color:#FFD166;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;}
-html[data-theme="light"] .chat-fortune .cf-k{color:#8A6A00;}
-html[data-theme="light"] .chat-fortune .cf-rpm{color:#7A5200;}
 .nw-list{display:flex;flex-direction:column;gap:8px;}
 .nw-card{border:1px solid var(--line);border-radius:14px;background:var(--surface-2);padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
 .nw-card .nw-top{display:flex;align-items:center;gap:6px;}
@@ -1646,7 +1640,7 @@ html[data-theme="light"] .ct-mm-partner{border-color:rgba(180,134,36,.55) !impor
 #mt-host .mt-opts.hidden{display:none !important;}
 #mt-host .mt-item .mt-line{gap:6px !important;}
 
-/* D12 후속) 채팅 탭 상단 뉴스 티커·운세 — 방 목록 보기(chat-listview)에서도 항상 상단 노출 */
+/* D12 후속) 채팅 탭 상단 뉴스 티커 — 방 목록 보기(chat-listview)에서도 항상 상단 노출 */
 #screen-chat.chat-listview>#chat-news-wrap{display:flex !important;}
 
 /* v4.3.41 핫픽스) 라디오 채널행 [▶]·[☆] 분리 — 간격 12px · 각각 44×44 터치 영역 · 눌림/연결 중/재생 중 피드백 */
@@ -1861,3 +1855,37 @@ html[data-theme="light"] #hl-food-cats.hl-fcats-scroll::-webkit-scrollbar-thumb,
 .sq-more-btn:active{transform:scale(.98);}
 html[data-theme="light"] .sq-more-btn{background:#FFFFFF;border-color:rgba(15,17,20,.16);color:#181D26;}
 html[data-theme="light"] .sq-more-btn small{color:#5B6472;}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  MAXIMUM RIDER v4.3.44 — 펼침 [메뉴] 초슬림(100px) · 카메라 상태 배지 여유 · MAX 탭 대기업 바이브 정리
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/* 1) 펼침 [메뉴] — 폭 112px → 100px (아이콘+1줄 라벨 유지, 오른쪽 지도 최대 노출) */
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open{width:100px !important;min-width:100px !important;max-width:100px !important;}
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl,
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.fab-menu-toggle{gap:5px !important;padding:0 6px 0 8px !important;}
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl .mc-svg,
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.fab-menu-toggle .mc-svg{width:15px !important;height:15px !important;flex:0 0 15px !important;}
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl .mc-lbl,
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.fab-menu-toggle .mc-lbl{font-size:11.5px !important;letter-spacing:-.04em !important;}
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl .mc-sub{font-size:8px !important;letter-spacing:-.03em !important;}
+
+/* 2) MAX 탭 — 얇은 다크 골드 헤어라인 배지 · 2칸 잔액 카드 · 4등분 퀵버튼 · 토스/은행 스타일 전환 */
+.econ-panel#econ-panel-max{gap:10px;padding-bottom:6px;}
+.econ-max-banner{display:flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border-radius:999px;background:transparent;border:1px solid rgba(232,189,75,.36);color:#E8BD4B;font-size:11.5px;font-weight:800;letter-spacing:.01em;text-align:center;}
+html[data-theme="light"] .econ-max-banner{border-color:rgba(138,106,0,.38);color:#6B4A00;}
+.ex-host{gap:10px;}
+.ex-box{padding:12px 10px;border-radius:14px;}
+.ex-box small{font-size:11px;letter-spacing:-.01em;}
+.ex-box b{font-size:24px;}
+.ex-head{display:flex;flex-direction:column;gap:3px;text-align:left;margin-top:2px;}
+.ex-head .ex-title{font-size:15px;font-weight:900;color:var(--text);letter-spacing:-.02em;line-height:1.2;}
+.ex-head .ex-sub{margin-top:0;font-size:11.5px;font-weight:600;color:var(--muted);text-align:left;letter-spacing:-.01em;line-height:1.3;}
+.ex-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.ex-quick{height:40px;padding:0 2px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;cursor:pointer;text-align:center;white-space:nowrap;}
+.ex-quick:active{background:var(--surface-3);}
+.ex-preview:empty{display:none;}
+.ex-guide{border-top:1px solid var(--line);padding-top:8px;}
+.ex-guide summary{font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;letter-spacing:-.01em;}
+.ex-go{font-size:15.5px;font-weight:900;letter-spacing:-.02em;}
+.econ-panel#econ-panel-max .econ-ledger-title{margin-top:2px;font-size:12px;font-weight:900;color:var(--text);}
