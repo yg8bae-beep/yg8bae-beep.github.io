@@ -1,4 +1,4 @@
-/* MAXIMUM RIDER v4.3.34 — 합법·무료 인터넷 라디오 카탈로그 (2026-12-23 실측 검증)
+/* MAXIMUM RIDER v4.3.34 — 무료 인터넷 라디오 카탈로그 (2026-12-23 실측 검증)
  *  출처: scratch/verified_radio_channels.json · downloads/RADIO_CHANNELS_CATALOG_20261223.md
  *  · in_app 52 core(음악 50 + 뉴스 2) + external_link 11(공식 앱/웹 1탭 열기) + 예비 검증 통과 50
  *  · YouTube 추출·토큰 우회·프록시·녹음 없음. 기기에서 방송사 서버로 HTTPS 직접 재생.

@@ -1,4 +1,4 @@
-/* MAXIMUM RIDER v4.3.34 — 모임방 전용 합법 백그라운드 라디오 스테이션
+/* MAXIMUM RIDER v4.3.34 — 모임방 전용 백그라운드 라디오 스테이션
  *  · 검증 통과 공개 스트림(radio-data.js)만 재생: 기기에서 방송사 서버로 HTTPS 직접 연결.
  *  · YouTube 추출·프록시·녹음·토큰 우회 없음. external_link 채널은 공식 앱/웹 1탭 열기 전용.
  *  · Android 네이티브(AndroidRider.radioPlay/…)가 있으면 포그라운드 미디어 서비스 + MediaSession 으로

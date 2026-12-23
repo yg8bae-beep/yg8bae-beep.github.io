@@ -13,11 +13,15 @@ function mapSafeInsets(){
   const W=rect.width||(rect.right-rect.left),H=rect.height||(rect.bottom-rect.top);
   const vis=(sel)=>{try{const el=document.querySelector(sel);if(!el)return null;const cs=(typeof getComputedStyle==="function")?getComputedStyle(el):null;if(cs&&(cs.display==="none"||cs.visibility==="hidden"||Number(cs.opacity)===0))return null;const r=el.getBoundingClientRect();if(!(r.width>1)||!(r.height>1))return null;if(r.bottom<=rect.top||r.top>=rect.bottom||r.right<=rect.left||r.left>=rect.right)return null;return r;}catch(e){return null;}};
   let top=GAP,right=GAP,bottom=GAP,left=GAP;
+  /* v4.3.46: 가시 안전영역 = 상단 현황판(#map-iocard) 아래 ~ 하단 탭바 위, 좌/우는 '실제로 펼쳐진 메뉴'만 제외.
+   *  · 접힌 [메뉴] 토글(56px)·하단 랭킹 버튼은 상시 고정 장애물이 아니므로 중앙 계산에서 제외 → 내 위치가 화면 정중앙.
+   *  · 메뉴가 열려 있으면(open) 그 폭(~96px)+GAP 만큼만 해당 손 방향 여백으로 빼서 가시 영역 정중앙 유지. */
   const io=vis("#map-iocard"); if(io) top=Math.max(top,Math.round(io.bottom-rect.top+GAP));
-  const cb=vis("#map-chat-bar")||vis("#map-bottom-row")||vis("#map-bottom")||vis("#tabbar"); if(cb) bottom=Math.max(bottom,Math.round(rect.bottom-cb.top+GAP));
+  const tb=vis("#tabbar"); if(tb) bottom=Math.max(bottom,Math.round(rect.bottom-tb.top+GAP));
+  const cb=vis("#map-chat-bar"); if(cb) bottom=Math.max(bottom,Math.round(rect.bottom-cb.top+GAP));
   let side="left"; try{side=document.documentElement.getAttribute("data-hand-side")==="right"?"right":"left";}catch(e){}
   let sideInset=GAP;
-  for(const sel of ["#map-fabs",".map-quick-left","#map-menu"]){ const r=vis(sel); if(!r)continue; const d=side==="left"?(r.right-rect.left):(rect.right-r.left); if(d>0)sideInset=Math.max(sideInset,Math.round(d+GAP)); }
+  for(const sel of ["#map-fabs.open","#map-menu.open"]){ const r=vis(sel); if(!r)continue; const d=side==="left"?(r.right-rect.left):(rect.right-r.left); if(d>0)sideInset=Math.max(sideInset,Math.round(d+GAP)); }
   if(side==="left")left=Math.max(left,sideInset); else right=Math.max(right,sideInset);
   const maxSide=Math.max(GAP,Math.round(W*0.42)),maxVert=Math.max(GAP,Math.round(H*0.42));
   left=Math.min(left,maxSide); right=Math.min(right,maxSide); top=Math.min(top,maxVert); bottom=Math.min(bottom,maxVert);
