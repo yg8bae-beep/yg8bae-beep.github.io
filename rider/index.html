@@ -22,6 +22,7 @@
   <meta name="twitter:title" content="맥시멈 라이더 — 전국 배달 라이더 필수 앱">
   <meta name="twitter:description" content="실시간 주유소·배터리 스테이션·단속카메라·개방화장실·지역 오픈채팅 — 전국 라이더를 위한 하나의 앱, 전 기능 무료.">
   <meta name="twitter:image" content="https://yg8bae-beep.github.io/rider/icons/og-rider-v421.png">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#0A0C10">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -204,7 +205,10 @@
         <div class="cc-wrap" id="chat-community" aria-label="채팅방 목록">
           <div class="cc-head">
             <div class="cc-title">채팅방</div>
-            <button class="cc-create" id="cc-create-btn" type="button" aria-label="새 커뮤니티 방 만들기">+ 방 만들기</button>
+            <div class="cc-head-btns">
+              <button class="cc-create cc-group" id="cc-group-btn" type="button" data-action="open-group-room-sheet" aria-label="모임방 만들기 · 초대코드 입장">모임방</button>
+              <button class="cc-create" id="cc-create-btn" type="button" aria-label="새 커뮤니티 방 만들기">+ 방 만들기</button>
+            </div>
           </div>
           
           <button class="cc-invite-row" id="cc-invite-hub" type="button" aria-label="친구 초대 · 앱 공유 · 추천인 등록 열기">
@@ -218,11 +222,9 @@
           </div>
           <div class="cc-topic-chips" id="cc-topic-chips" role="tablist" aria-label="주제">
             <button type="button" class="cc-chip on" role="tab" aria-selected="true" data-cc-topic="all">전체</button>
+            <button type="button" class="cc-chip" role="tab" aria-selected="false" data-cc-topic="community">커뮤니티</button>
             <button type="button" class="cc-chip" role="tab" aria-selected="false" data-cc-topic="region">지역</button>
-            <button type="button" class="cc-chip" role="tab" aria-selected="false" data-cc-topic="bike">정비·바이크</button>
-            <button type="button" class="cc-chip" role="tab" aria-selected="false" data-cc-topic="night">야간조</button>
-            <button type="button" class="cc-chip" role="tab" aria-selected="false" data-cc-topic="rookie">초보</button>
-            <button type="button" class="cc-chip" role="tab" aria-selected="false" data-cc-topic="free">자유</button>
+            <button type="button" class="cc-chip" role="tab" aria-selected="false" data-cc-topic="personal">개인방</button>
           </div>
           <div class="cc-sort-row">
             <div class="cc-sort-chips" id="cc-sort-chips" role="group" aria-label="정렬">
@@ -313,9 +315,9 @@
       <section class="screen" id="screen-drive" aria-label="운행 · 장부">
         
         <div class="seg seg-3" id="drive-seg">
-          <button type="button" class="on" data-drivetab="drive">주행</button>
-          <button type="button" data-drivetab="ledger">수익기록</button>
+          <button type="button" class="on" data-drivetab="ledger">수익기록</button>
           <button type="button" data-drivetab="care">차계부</button>
+          <button type="button" data-drivetab="drive">주행</button>
         </div>
         <div id="drive-panel">
           <div class="drive-hud" id="drive-hud">
@@ -372,6 +374,7 @@
             <button class="lg-acc-x" type="button" id="lg-acc-close" aria-label="이 안내 닫기">×</button>
           </div>
           <div class="lg-topbar"><div class="lg-topbar-l"><b class="lg-topbar-title">운행 장부</b><button class="info-btn" type="button" id="lg-info-btn" data-info="lg-info-box" aria-label="운행 장부 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button></div><button class="lg-plus" id="lg-more-btn" type="button" aria-label="+ 추가 기록 · 스크린샷 · 내보내기 더보기">+</button></div>
+          <div id="lg-month-top" class="lg-month-top"></div>
           
           <div class="lg-stage-bar" id="lg-stage-bar" role="status" aria-label="오늘 배달 4단계 상태">
             <span class="lg-st s-accept"><i></i>수락 <b id="lg-st-accept">0</b></span>
@@ -498,7 +501,7 @@
         </div>
         <div id="hl-panel-food" class="hl-panel">
           <div class="hl-hero">
-            <div class="hl-hero-row"><div class="hl-hero-title">동네 라이더 맛집</div><button class="info-btn sm" type="button" data-info="hl-food-info" aria-label="동네 라이더 맛집 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button><button class="btn btn-primary btn-sm hl-reg-btn" type="button" id="hl-store-add">+ 가게 등록 <span class="rw-badge">+50 RPM</span></button></div>
+            <div class="hl-hero-row"><div class="hl-hero-title">동네 라이더 맛집</div><button class="info-btn sm" type="button" data-info="hl-food-info" aria-label="동네 라이더 맛집 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button><button class="btn btn-primary btn-sm hl-reg-btn" type="button" id="hl-store-add">+ 가게 등록 <span class="rw-badge rpm">+50 RPM</span></button></div>
             <div class="hl-hero-sub info-box" id="hl-food-info">국밥 · 한식/찌개 · 중식 · 일식/돈가스 등 11종 — 입점 무료 · 라이더 특혜 최소 1개 · 당일 영수증 후기 <b>+20 MAX</b> · 현장 확인 <b>+5 MAX</b> · 가게 등록 <b>+50 RPM</b>(첫 등록 +50 보너스)</div>
           </div>
           <div class="hl-fcat-row">
@@ -524,7 +527,7 @@
           </div>
           <div class="hl-toolbar hl-goods-cats-row">
             <div class="chip-wrap" id="hl-goods-cats"></div>
-            <button class="btn btn-primary btn-sm hl-reg-btn" type="button" id="hl-goods-add">+ 사진으로 등록 <span class="rw-badge">+20 RPM</span></button>
+            <button class="btn btn-primary btn-sm hl-reg-btn" type="button" id="hl-goods-add">+ 사진으로 등록 <span class="rw-badge rpm">+20 RPM</span></button>
           </div>
           <div class="hl-toolbar hl-sort-row">
             <div class="chip-wrap" id="hl-goods-view"></div>
@@ -553,7 +556,7 @@
         <i class="tab-badge hidden" id="chat-unread">0</i>
       </button>
       <button class="tab-btn tab-drive" id="tab-drive" type="button" aria-label="운행 시작 또는 운행 종료" aria-pressed="false">
-        <span class="td-pill"><span class="td-ico" id="tab-drive-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z"/></svg></span></span>
+        <span class="td-pill"><span class="td-ico" id="tab-drive-ico" aria-hidden="true" data-on="false"><span class="td-in">운행</span><span class="td-in">시작</span></span></span>
         <span class="td-lbl" id="tab-drive-lbl">운행 시작</span>
       </button>
       <button class="tab-btn" type="button" data-screen="drive" aria-label="장부 — 운행 장부">
