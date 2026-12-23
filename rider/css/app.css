@@ -2551,3 +2551,63 @@ html #app #map-fit-chip.mt-fit.on { background: rgba(11,13,18,.95) !important; c
 .sheet-start .end-opt .eo-txt small { font-size: calc(11.5px * var(--font-scale, 1)); color: #C7CBD1; line-height: 1.45; word-break: keep-all; }
 .sheet-start .end-opt .eo-go { color: #FFD166; font-size: calc(20px * var(--font-scale, 1)); font-weight: 900; }
 #tab-drive[data-drive-kind="general"] .td-pill { box-shadow: inset 0 0 0 1.5px rgba(148,163,184,.55); }
+
+/* ═══════════ v4.3.49: 아이템샵 1탭 정렬 필터 · 세트 말풍선 미리보기 잘림 완치 · 10단계 FX 패키지 ═══════════ */
+.shop-sortrow{display:flex;justify-content:flex-end;margin:2px 0 8px;position:relative;z-index:6;}
+.shop-sortdd{position:relative;}
+.shop-sortbtn{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:11px;border:1px solid rgba(245,184,46,.55);background:rgba(245,184,46,.1);color:#FFD166;font-size:calc(11.5px * var(--font-scale,1));font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;}
+.shop-sortbtn b{font-weight:900;color:#FFE7A6;}
+.shop-sortbtn .ssb-caret{font-style:normal;font-size:10px;opacity:.85;}
+.shop-sortmenu{position:absolute;right:0;top:calc(100% + 5px);min-width:180px;padding:5px;border-radius:13px;background:#14171C;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 28px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px;z-index:40;}
+.shop-sortmenu.hidden{display:none !important;}
+.shop-sortopt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:38px;padding:0 11px;border:0;border-radius:9px;background:transparent;color:#D8DEE9;font-size:calc(12px * var(--font-scale,1));font-weight:700;font-family:inherit;text-align:left;cursor:pointer;white-space:nowrap;}
+.shop-sortopt.on{background:rgba(245,184,46,.18);color:#FFD166;font-weight:900;}
+.shop-sortopt.on::after{content:"✓";font-size:12px;color:#FFD166;}
+html[data-theme="light"] .shop-sortmenu{background:#FFFFFF;border-color:rgba(15,17,20,.18);}
+html[data-theme="light"] .shop-sortopt{color:#1F2937;}
+html[data-theme="light"] .shop-sortopt.on{background:rgba(245,184,46,.24);color:#7A5600;}
+
+/* 세트 카드 미리보기 — 2줄 그리드(링·닉 / 말풍선·스킨)로 재배치해 말풍선 하단 잘림 0 */
+#econ-shop-host .es-card.es-aaa.es-setcard .es-prev.es-setprev{height:auto !important;min-height:80px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:auto;gap:5px 6px;align-items:center;justify-items:center;padding:6px 5px;overflow:visible;}
+#econ-shop-host .es-setcard .es-setprev .ld-swring{width:22px;height:22px;border-width:3px;}
+#econ-shop-host .es-setcard .es-setprev .ld-swnick{align-self:center;justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#econ-shop-host .es-setcard .es-setprev .ld-swbubble{justify-self:start;line-height:1.3;white-space:nowrap;}
+#econ-shop-host .es-setcard .es-setprev .ld-swskin{width:24px;height:20px;}
+#econ-shop-host .es-card.es-aaa.es-setcard.fx-setcard .es-prev.es-setprev.fx-prev{display:block;min-height:0;height:auto !important;padding:0;overflow:hidden;border-radius:9px;line-height:0;}
+#econ-shop-host .es-setcard .es-setprev.fx-prev .fx-sheetimg{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:9px;}
+
+/* 10단계(고급·에픽·마스터·그랜드·임페리얼·이터널·맥시멈 블랙) 등급 프레임 */
+.es-card.rar-advanced{border-color:rgba(94,180,140,.55);}
+.es-card.rar-epic{border-color:rgba(200,120,255,.62);}
+.es-card.rar-master{border-color:rgba(90,169,255,.7);}
+.es-card.rar-grand{border-color:rgba(47,191,127,.7);}
+.es-card.rar-imperial{border-color:rgba(224,69,90,.75);}
+.es-card.rar-eternal{border-color:rgba(168,216,255,.85);}
+.es-card.rar-maximum-black{border-color:rgba(255,182,39,.95);box-shadow:0 0 18px rgba(255,182,39,.25);}
+.es-card.rar-advanced .es-rar{color:#86E0B4;}
+.es-card.rar-epic .es-rar{color:#E0A8FF;}
+.es-card.rar-master .es-rar{color:#9FD0FF;}
+.es-card.rar-grand .es-rar{color:#7FE6B8;}
+.es-card.rar-imperial .es-rar{color:#FF9AAA;}
+.es-card.rar-eternal .es-rar{color:#D6F0FF;}
+.es-card.rar-maximum-black .es-rar{color:#FFD166;}
+html[data-theme="light"] .es-card.rar-advanced .es-rar{color:#0F6B4A !important;}
+html[data-theme="light"] .es-card.rar-epic .es-rar{color:#6B1FA8 !important;}
+html[data-theme="light"] .es-card.rar-master .es-rar{color:#0B4F8A !important;}
+html[data-theme="light"] .es-card.rar-grand .es-rar{color:#0E6B45 !important;}
+html[data-theme="light"] .es-card.rar-imperial .es-rar{color:#8A1220 !important;}
+html[data-theme="light"] .es-card.rar-eternal .es-rar{color:#245B8A !important;}
+html[data-theme="light"] .es-card.rar-maximum-black .es-rar{color:#7A4A00 !important;}
+/* 피규어 카드 한정 태그 */
+.fg-limitchip{position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:8px;font-size:calc(9px * var(--font-scale,1));font-weight:900;background:rgba(15,17,20,.72);color:#FFD166;border:1px solid rgba(255,209,102,.55);}
+
+/* v4.3.49: 피규어 상세 — 커스텀 파츠 슬롯 연계 준비 표시 */
+.fgd-parts{margin:10px 0 4px;}
+.fgd-parts .fgd-prev-lbl small{font-weight:700;color:var(--muted);margin-left:4px;}
+.fgd-parts-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px;}
+.fgd-part{display:flex;flex-direction:column;gap:1px;min-width:0;padding:7px 9px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);}
+.fgd-part i{font-style:normal;font-size:calc(10px * var(--font-scale,1));font-weight:800;color:#FFD166;}
+.fgd-part b{font-size:calc(12px * var(--font-scale,1));font-weight:900;color:#F2F4F8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fgd-part small{font-size:calc(10px * var(--font-scale,1));font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html[data-theme="light"] .fgd-part{background:rgba(15,17,20,.05);border-color:rgba(15,17,20,.14);}
+html[data-theme="light"] .fgd-part b{color:#111318;}

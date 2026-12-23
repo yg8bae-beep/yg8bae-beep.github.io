@@ -1,17 +1,17 @@
 {
  "meta": {
-  "generatedAt": "2026-12-22T01:40:00+09:00",
-  "total": 2356,
+  "generatedAt": "2026-12-24T06:30:00+09:00",
+  "total": 2353,
   "byBrand": {
-   "kooroo": 913,
+   "kooroo": 912,
    "dstation": 272,
-   "other": 929,
+   "other": 927,
    "aims": 242
   },
   "byOperator": {
-   "LG에너지솔루션(KooRoo)": 913,
+   "LG에너지솔루션(KooRoo)": 912,
    "디앤에이모터스(DNA Motors)": 272,
-   "젠트로피(ZENTROPY)": 392,
+   "젠트로피(ZENTROPY)": 390,
    "E3모빌리티": 171,
    "닷스테이션(바이크뱅크)": 20,
    "무빙(에버온)": 7,
@@ -8837,21 +8837,6 @@
    "addr": "서울 구로구 도림천로 336",
    "lat": 37.495018,
    "lng": 126.893756,
-   "hours": null,
-   "models": [
-    "이누리 EM06 KS",
-    "이누리 OK1 KS",
-    "대동모빌리티 GS100 KS",
-    "대동모빌리티 GS100 Lite KS"
-   ]
-  },
-  {
-   "id": "kooroo-HX0218001A1",
-   "brand": "kooroo",
-   "name": "GS25금천독산로점",
-   "addr": "서울 금천구 독산로24길 15 1층",
-   "lat": 37.455227,
-   "lng": 126.906791,
    "hours": null,
    "models": [
     "이누리 EM06 KS",
@@ -19984,18 +19969,6 @@
    ]
   },
   {
-   "id": "zentropy-692",
-   "brand": "other",
-   "name": "세븐일레븐 주안남광로얄점",
-   "addr": "인천 미추홀구 인하로257번길 21 1층",
-   "lat": 37.4492892475754,
-   "lng": 126.67672834312,
-   "hours": null,
-   "models": [
-    "젠트로피 Z(ZENTROPY Z)"
-   ]
-  },
-  {
    "id": "zentropy-693",
    "brand": "other",
    "name": "세븐일레븐 용현인하대점",
@@ -20182,18 +20155,6 @@
    "addr": "서울 은평구 진관3로 15-35",
    "lat": 37.6424906932298,
    "lng": 126.917321258805,
-   "hours": null,
-   "models": [
-    "젠트로피 Z(ZENTROPY Z)"
-   ]
-  },
-  {
-   "id": "zentropy-741",
-   "brand": "other",
-   "name": "세븐일레븐 인천시청점",
-   "addr": "인천 남동구 정각로 14 102호 103호",
-   "lat": 37.4547900245991,
-   "lng": 126.703361481586,
    "hours": null,
    "models": [
     "젠트로피 Z(ZENTROPY Z)"
