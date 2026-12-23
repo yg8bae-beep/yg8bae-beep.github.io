@@ -1478,3 +1478,173 @@ html[data-theme="light"] #toast-root .toast.ok{color:#5A3E00 !important; border-
 /* v4.3.39: 5칸 대칭 줄 — 첫 칸 왼쪽 정렬선(상단 날짜·MAX·목표 바와 칼같이) / 마지막 칸은 오른쪽 정렬선 */
 #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2:first-child{justify-self:start !important;}
 #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2.s-cancel{justify-self:end !important;}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  MAXIMUM RIDER v4.3.40 — 대기업 바이브 대개편 (지도 초미니멀 · 샵/정비 다이어트 · 장부 허브 · 뉴스 티커)
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/* A2) 펼침 [메뉴] — 9항목(음악 포함) 도 360×640 안에: 행 높이 34px 컴팩트 핏 */
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl,
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.fab-menu-toggle{height:34px !important;min-height:34px !important;max-height:34px !important;flex:0 0 34px !important;}
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl .mc-lbl,
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.fab-menu-toggle .mc-lbl{font-size:11.5px !important;}
+
+/* B4) RPM 아이템샵 — 상단 2줄 슬림 + 등급 텍스트 탭 + 1줄 롤링 시즌 배너 */
+.season-roll{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;margin:0 0 10px;border-radius:10px;background:#0B0D12;border:1px solid rgba(232,189,75,.34);color:#F5F3EC;font-size:12.5px;font-weight:800;overflow:hidden;text-align:left;}
+.season-roll .sr-k{flex:0 0 auto;font-size:9.5px;font-weight:900;letter-spacing:.02em;color:#111318;background:linear-gradient(90deg,#F5B82E,#FFD166);padding:2px 6px;border-radius:6px;}
+.season-roll .sr-track{flex:1;min-width:0;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.season-roll .sr-season{color:#C9A54A;font-size:11px;font-weight:800;}
+.season-roll .sr-name{font-weight:900;color:#FFD166;}
+.season-roll .sr-dot{font-style:normal;color:#8A8D93;}
+.season-roll .sr-days{color:#E8BD4B;font-variant-numeric:tabular-nums;font-weight:900;}
+.season-roll .sr-go{margin-left:auto;color:#E8BD4B;flex:0 0 auto;}
+.season-roll .sr-track.sr-in{animation:srIn .35s ease;}
+@keyframes srIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+html[data-theme="light"] .season-roll{background:#FFFFFF;border-color:rgba(180,134,36,.42);color:#14171C;}
+html[data-theme="light"] .season-roll .sr-name{color:#7A5200;}
+html[data-theme="light"] .season-roll .sr-days,html[data-theme="light"] .season-roll .sr-go{color:#8A6A00;}
+html[data-theme="light"] .season-roll .sr-season{color:#8A6A00;}
+
+#econ-shop-host .es-top2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;}
+#econ-shop-host .es-wallet{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:var(--text);white-space:nowrap;}
+#econ-shop-host .es-wallet b{font-size:15px;font-weight:900;color:#FFD166;font-variant-numeric:tabular-nums;}
+#econ-shop-host .es-wallet em{font-style:normal;font-size:10.5px;color:var(--muted);font-weight:800;}
+#econ-shop-host .es-wallet i{font-style:normal;color:var(--dim);}
+#econ-shop-host .es-topchips{display:flex;gap:6px;flex:0 0 auto;}
+#econ-shop-host .es-mini{height:28px;padding:0 11px;border-radius:14px;border:1px solid rgba(232,189,75,.5);background:rgba(229,185,53,.12);color:#FFD166;font-size:12px;font-weight:900;white-space:nowrap;}
+#econ-shop-host .es-mini.off{opacity:.5;}
+html[data-theme="light"] #econ-shop-host .es-mini{background:#FBF2D5;color:#4A3800;border-color:rgba(180,134,36,.5);}
+#econ-shop-host .es-cats{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding:0 0 6px;scrollbar-width:none;margin:0 !important;}
+#econ-shop-host .es-cats::-webkit-scrollbar{display:none;}
+#econ-shop-host .es-cat{flex:0 0 auto;height:30px;padding:0 12px;border-radius:15px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-size:12.5px;font-weight:800;white-space:nowrap;}
+#econ-shop-host .es-cat.on{background:linear-gradient(90deg,#F5B82E,#FFD166);color:#111318;border-color:transparent;font-weight:900;}
+#econ-shop-host .es-rars{display:flex;gap:12px;margin:0 0 8px;padding:0 2px;overflow-x:auto;scrollbar-width:none;}
+#econ-shop-host .es-rars::-webkit-scrollbar{display:none;}
+#econ-shop-host .es-rar-t{flex:0 0 auto;height:24px;padding:0 1px;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font-size:12px;font-weight:800;white-space:nowrap;}
+#econ-shop-host .es-rar-t.on{color:#FFD166;border-bottom-color:#E8BD4B;font-weight:900;}
+html[data-theme="light"] #econ-shop-host .es-rar-t.on{color:#7A5200;border-bottom-color:#B48624;}
+#econ-shop-host .es-grid{margin-top:2px !important;}
+
+/* B5) 바이크 정비 주기 — 1줄 접힘 차종 + 다크 입력창 + 차분한 골드 라인 [교체 완료] */
+#mt-host .mt-fold{border:1px solid var(--line);border-radius:14px;background:var(--surface-2);margin-bottom:10px;overflow:hidden;}
+#mt-host .mt-fold-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:44px;padding:0 12px;background:transparent;color:var(--text);font-size:14px;font-weight:800;text-align:left;}
+#mt-host .mt-fold-model{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#mt-host .mt-fold-model b{color:#FFD166;font-variant-numeric:tabular-nums;font-weight:900;}
+#mt-host .mt-fold-change{flex:0 0 auto;font-size:12px;font-weight:800;color:#E8BD4B;border:1px solid rgba(232,189,75,.45);border-radius:10px;padding:3px 9px;}
+#mt-host .mt-opts{padding:8px 12px 12px;border-top:1px solid var(--line);}
+html[data-theme="light"] #mt-host .mt-fold-model b{color:#7A5200;}
+html[data-theme="light"] #mt-host .mt-fold-change{color:#8A6A00;border-color:rgba(180,134,36,.5);}
+#mt-host .mt-km-card{margin-bottom:10px;}
+#mt-host .mt-opt-lbl{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:5px;}
+#mt-host .mt-km-row{display:flex;gap:8px;align-items:center;}
+#mt-host #mt-km{flex:1;min-width:0;width:auto;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line-2);background:#0B0D12 !important;color:#F5F3EC !important;font-size:15px;font-weight:800;outline:none;-webkit-appearance:none;appearance:none;}
+#mt-host #mt-km::placeholder{color:#6E747E;}
+html[data-theme="light"] #mt-host #mt-km{background:#FFFFFF !important;color:#14171C !important;border-color:var(--line-2);}
+#mt-host .mt-item .mt-check{background:transparent !important;color:#E8BD4B !important;border:1px solid rgba(232,189,75,.5) !important;box-shadow:none !important;font-weight:800 !important;}
+html[data-theme="light"] #mt-host .mt-item .mt-check{color:#8A6A00 !important;border-color:rgba(180,134,36,.5) !important;}
+
+/* B7) 운행 종료 — 오늘 마감 km 시트 순서 */
+.odo-end-skip{margin-bottom:12px !important;}
+.odo-end-group .odo-end-save{margin-top:8px !important;}
+
+/* C8/C9/C10) 장부 달력 허브 · 이번 달 영수증 경비함 · 세무 가이드 */
+.dh-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+.dh-cell{background:var(--surface-2);border-radius:12px;padding:8px 6px;text-align:center;border:1px solid var(--line);}
+.dh-cell small{display:block;font-size:11px;font-weight:800;color:var(--muted);}
+.dh-cell b{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;}
+.dh-btns{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.dx-two{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;}
+.dx-two .field{margin-bottom:8px;}
+.dx-div{display:flex;align-items:center;gap:8px;margin:12px 0 10px;color:var(--dim);font-size:11.5px;font-weight:800;}
+.dx-div::before,.dx-div::after{content:"";flex:1;height:1px;background:var(--line);}
+.dx-list{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
+.dx-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;background:var(--surface-2);}
+.dx-main{min-width:0;display:flex;flex-direction:column;}
+.dx-main b{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dx-main small{font-size:11.5px;color:var(--muted);font-weight:700;}
+.dx-amt{flex:0 0 auto;font-size:13.5px;font-weight:900;color:#F25555;font-variant-numeric:tabular-nums;}
+.lg-receipt-hub-card{margin:10px 0 4px !important;padding:12px 14px !important;}
+.lg-receipt-hub-card .rh-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.lg-receipt-hub-card .rh-head h3{font-size:14px;font-weight:900;letter-spacing:-.02em;}
+.lg-receipt-hub-card .rh-sum{font-size:11.5px;font-weight:800;color:#E8BD4B;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.lg-receipt-hub-card .rh-list{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;}
+.lg-receipt-hub-card .rh-row{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:10px;background:var(--surface-2);text-align:left;color:var(--text);}
+.lg-receipt-hub-card .rh-date{flex:0 0 auto;font-size:11px;font-weight:900;color:#E8BD4B;min-width:30px;font-variant-numeric:tabular-nums;}
+.lg-receipt-hub-card .rh-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.lg-receipt-hub-card .rh-main b{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lg-receipt-hub-card .rh-main small{font-size:10.5px;color:var(--muted);font-weight:700;}
+.lg-receipt-hub-card .rh-amt{flex:0 0 auto;font-size:12.5px;font-weight:900;color:#F25555;font-variant-numeric:tabular-nums;}
+.lg-receipt-hub-card .rh-btns{display:flex;flex-direction:column;gap:6px;}
+.lg-receipt-hub-card .rh-empty{font-size:12px;padding:8px 4px;}
+.lg-receipt-hub-card .rh-disc{margin-top:8px;font-size:10.5px;font-weight:700;color:var(--dim);line-height:1.4;}
+.tax-guide{margin-top:10px !important;}
+.tax-guide .tg-list{margin:0;padding:0 0 0 16px;display:flex;flex-direction:column;gap:8px;}
+.tax-guide .tg-list li{font-size:12.5px;line-height:1.5;}
+.tax-guide .tg-list li b{display:block;font-size:13px;font-weight:900;color:#E8BD4B;}
+.tax-guide .tg-list li span{color:var(--muted);font-weight:600;}
+.tax-guide .tg-links{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.tax-guide .tg-disc{margin-top:8px;font-size:10.5px;color:var(--dim);font-weight:700;line-height:1.4;}
+
+/* D12) 채팅 탭 상단 라이더 뉴스 롤링 티커 + 오늘의 운세 */
+.chat-news-wrap{flex:0 0 auto;padding:7px 10px 5px;display:flex;flex-direction:column;gap:5px;background:var(--surface);border-bottom:1px solid var(--line);}
+.chat-news-ticker{display:flex;align-items:center;gap:6px;width:100%;height:30px;padding:0 9px;border-radius:10px;background:#0B0D12;border:1px solid rgba(232,189,75,.34);color:#F5F3EC;font-size:12px;font-weight:800;overflow:hidden;text-align:left;}
+.chat-news-ticker .cnt-kicker{flex:0 0 auto;font-size:9.5px;font-weight:900;color:#111318;background:linear-gradient(90deg,#F5B82E,#FFD166);padding:2px 6px;border-radius:6px;}
+.chat-news-ticker .cnt-track{flex:1;min-width:0;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;}
+.chat-news-ticker .cnt-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;}
+.chat-news-ticker .cnt-dot{font-style:normal;color:#8A8D93;}
+.chat-news-ticker .cnt-src{flex:0 0 auto;color:#E8BD4B;font-weight:900;}
+.chat-news-ticker .cnt-go{flex:0 0 auto;color:#E8BD4B;}
+.chat-news-ticker .cnt-track.cnt-in{animation:cntIn .4s ease;}
+@keyframes cntIn{from{opacity:0;transform:translateX(14px);}to{opacity:1;transform:translateX(0);}}
+html[data-theme="light"] .chat-news-ticker{background:#FFFFFF;border-color:rgba(180,134,36,.42);color:#14171C;}
+html[data-theme="light"] .chat-news-ticker .cnt-src,html[data-theme="light"] .chat-news-ticker .cnt-go{color:#8A6A00;}
+.chat-fortune .cf-bar{display:flex;align-items:center;gap:8px;width:100%;height:30px;padding:0 9px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);color:var(--text);font-size:12px;font-weight:800;text-align:left;overflow:hidden;}
+.chat-fortune .cf-k{flex:0 0 auto;color:#E8BD4B;font-weight:900;}
+.chat-fortune .cf-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);}
+.chat-fortune .cf-rpm{flex:0 0 auto;color:#FFD166;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;}
+html[data-theme="light"] .chat-fortune .cf-k{color:#8A6A00;}
+html[data-theme="light"] .chat-fortune .cf-rpm{color:#7A5200;}
+.nw-list{display:flex;flex-direction:column;gap:8px;}
+.nw-card{border:1px solid var(--line);border-radius:14px;background:var(--surface-2);padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
+.nw-card .nw-top{display:flex;align-items:center;gap:6px;}
+.nw-card .nw-src{font-size:11px;font-weight:900;color:#111318;background:linear-gradient(90deg,#F5B82E,#FFD166);padding:2px 7px;border-radius:6px;}
+.nw-card .nw-tag{font-size:10.5px;font-weight:800;color:#E8BD4B;border:1px solid rgba(232,189,75,.4);padding:1px 6px;border-radius:6px;}
+.nw-card .nw-title{font-size:13.5px;font-weight:800;line-height:1.4;}
+.nw-card .nw-acts{display:flex;gap:6px;}
+.nw-card .nw-acts .btn{flex:1;height:34px !important;font-size:12.5px !important;}
+
+/* D13) 송파 정비센터 상단 제휴 슬롯 — 맥시멈 모빌리티 */
+.ct-mm-partner{border:1px solid rgba(232,189,75,.55) !important;background:linear-gradient(180deg,rgba(229,185,53,.14),rgba(229,185,53,.04)) !important;}
+html[data-theme="light"] .ct-mm-partner{border-color:rgba(180,134,36,.55) !important;background:linear-gradient(180deg,rgba(245,184,46,.18),rgba(245,184,46,.05)) !important;}
+
+/* B4 후속) RPM 아이템샵 시트 컴팩트 — 첫 화면에 상품 카드 4~6개 노출 */
+.sheet.sheet-econ{padding-left:12px !important;padding-right:12px !important;}
+.sheet.sheet-econ .sheet-grab{margin-bottom:4px !important;}
+.sheet.sheet-econ .sheet-top-close{height:34px !important;min-height:34px !important;margin-bottom:2px !important;font-size:13px !important;}
+.sheet.sheet-econ .sheet-head{margin-bottom:0 !important;}
+.sheet.sheet-econ .sheet-head h2{font-size:14px !important;line-height:1.1 !important;}
+.sheet.sheet-econ .econ-tabs{margin:0 0 6px !important;}
+.sheet.sheet-econ .econ-tab{height:32px !important;min-height:32px !important;padding:4px 4px 8px !important;font-size:13px !important;}
+#econ-shop-host .season-roll{margin-bottom:6px !important;height:30px !important;}
+#econ-shop-host .es-top2{margin-bottom:6px !important;}
+#econ-shop-host .es-cats{padding-bottom:4px !important;}
+#econ-shop-host .es-rars{margin-bottom:6px !important;}
+#econ-shop-host .es-grid{gap:6px !important;}
+#econ-shop-host .es-card{padding:6px !important;gap:3px !important;border-radius:12px !important;}
+#econ-shop-host .es-card .es-prev{height:38px !important;min-height:38px !important;border-radius:8px !important;}
+#econ-shop-host .es-card .es-name{font-size:11.5px !important;}
+#econ-shop-host .es-card .es-meta{font-size:10px !important;}
+#econ-shop-host .es-card .es-rar{font-size:9.5px !important;padding:1px 5px !important;}
+#econ-shop-host .es-card .es-price{font-size:10.5px !important;}
+#econ-shop-host .es-card .es-btn,
+#econ-shop-host .es-card .es-card .es-btn{min-height:30px !important;height:30px !important;font-size:11px !important;border-radius:9px !important;}
+#econ-shop-host .es-card .es-demo-link{display:none !important;}
+#econ-shop-host .es-card .es-setdesc,#econ-shop-host .es-card .es-prog{font-size:10px !important;}
+#econ-shop-host .es-card .es-prog{margin:0 !important;}
+
+/* B5 후속) 정비 시트 접힘 옵션 강제 숨김 (기존 .mt-opts display:flex !important 덮음) */
+#mt-host .mt-opts.hidden{display:none !important;}
+#mt-host .mt-item .mt-line{gap:6px !important;}
+
+/* D12 후속) 채팅 탭 상단 뉴스 티커·운세 — 방 목록 보기(chat-listview)에서도 항상 상단 노출 */
+#screen-chat.chat-listview>#chat-news-wrap{display:flex !important;}
