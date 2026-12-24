@@ -54,7 +54,7 @@
         </div>
         <div class="tb-actions">
           
-          <button class="steps-chip" id="hdr-steps" type="button" data-action="open-points" aria-label="오늘 걸음 수 — 1,000보당 1포인트 적립, 눌러서 내 포인트 보기"><svg class="sc-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="translate(6.4 9.6) rotate(-8)"><path d="M0,-1.2 C-2.5,-1.2 -3.2,0.8 -3.2,3.2 C-3.2,5.6 -2.4,7.2 -2.3,9.6 C-2.2,11.2 -1.3,11.8 0,11.8 C1.3,11.8 2.2,11.2 2.3,9.6 C2.4,7.2 3.2,5.6 3.2,3.2 C3.2,0.8 2.5,-1.2 0,-1.2 Z"/><ellipse cx="2.0" cy="-3.5" rx="1.1" ry="1.3"/><ellipse cx="0.1" cy="-4.2" rx="0.95" ry="1.2"/><ellipse cx="-1.6" cy="-4.0" rx="0.85" ry="1.1"/><ellipse cx="-3.0" cy="-3.2" rx="0.72" ry="0.95"/></g><g transform="translate(17.2 6.0) rotate(8)"><path d="M0,-1.2 C-2.5,-1.2 -3.2,0.8 -3.2,3.2 C-3.2,5.6 -2.4,7.2 -2.3,9.6 C-2.2,11.2 -1.3,11.8 0,11.8 C1.3,11.8 2.2,11.2 2.3,9.6 C2.4,7.2 3.2,5.6 3.2,3.2 C3.2,0.8 2.5,-1.2 0,-1.2 Z"/><ellipse cx="-2.0" cy="-3.5" rx="1.1" ry="1.3"/><ellipse cx="-0.1" cy="-4.2" rx="0.95" ry="1.2"/><ellipse cx="1.6" cy="-4.0" rx="0.85" ry="1.1"/><ellipse cx="3.0" cy="-3.2" rx="0.72" ry="0.95"/></g></svg><span id="hdr-steps-val">0보</span><span id="hdr-steps-pts" class="sc-pts hidden"></span></button>
+          
           
           <button class="icon-btn theme-capsule" id="btn-theme" type="button" aria-label="화면 모드: 자동 — 탭하면 자동·주간·야간 순환" data-mode="auto">
             <span class="tc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></span><span class="tc-txt">자동</span>
@@ -162,6 +162,10 @@
                   <span class="mc-lbl fab-lbl">음악</span>
                   <span class="mc-sub" id="fab-music-sub"></span>
                 </button>
+                <button class="map-ctl fab map-toggle" id="fab-mapopts" data-layer="opts" type="button" aria-label="지도 · 운행 옵션 열기 — 차종·카메라 · 플로팅 세부 옵션">
+                  <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.54V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.54 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.54-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.96 4.6h.08A1.7 1.7 0 0 0 10 3.06V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.54 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.54 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+                  <span class="mc-lbl fab-lbl">옵션</span>
+                </button>
                 <button class="map-ctl fab fab-map-btn fab-menu-toggle" id="fab-menu-toggle" type="button" aria-label="지도 메뉴 펼치기" aria-expanded="false" aria-controls="map-fabs">
                   <svg class="mc-svg fmi-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
                   <svg class="mc-svg fmi-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14.5 12 8.5l6 6"/></svg>
@@ -215,6 +219,7 @@
               <button class="cc-view-btn on" type="button" role="tab" data-cc-view="friends" aria-selected="true">친구</button>
               <button class="cc-view-btn" type="button" role="tab" data-cc-view="chat" aria-selected="false">채팅</button>
             </div>
+            <button class="cc-tools-btn" id="cc-tools-btn" type="button" aria-label="채팅 · 음성 도구 열기 — 소음제거 · 소리 · 프라이버시 · 라디오">≡</button>
           </div>
           <button class="cc-invite-row" id="cc-invite-hub" type="button" aria-label="친구 초대 · 추천인 등록 열기">
             <span class="ccir-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-4A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="9.5" cy="8" r="3.2"/><path d="M19 8v6M16 11h6"/></svg></span>
@@ -225,11 +230,13 @@
             <span class="cc-search-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></span>
             <input type="search" id="cc-search" maxlength="30" placeholder="방 이름·소개 검색" autocomplete="off" aria-label="채팅방 검색">
           </div>
-          <div class="cc-sort-row">
-            <div class="cc-sort-chips" id="cc-sort-chips" role="group" aria-label="정렬">
-              <button type="button" class="cc-sort on" data-cc-sort="recent">최근 대화</button>
-              <button type="button" class="cc-sort" data-cc-sort="popular">인기순</button>
+          <div class="cc-sort-row cc-tab-row">
+            <div class="cc-sort-chips cc-tab-chips" id="cc-tab-chips" role="tablist" aria-label="채팅 목록 구분 — 최근 대화 · 크루방 · 지역 채팅">
+              <button type="button" class="cc-sort on" role="tab" aria-selected="true" data-cc-tab="recent">최근 대화</button>
+              <button type="button" class="cc-sort" role="tab" aria-selected="false" data-cc-tab="crew">크루방</button>
+              <button type="button" class="cc-sort" role="tab" aria-selected="false" data-cc-tab="region">지역 채팅</button>
             </div>
+            <button type="button" class="cc-sort-toggle" id="cc-sort-btn" aria-label="정렬 바꾸기 — 최근 대화순 · 인기순">인기순</button>
             <span class="cc-count" id="cc-count"></span>
           </div>
           <div class="cc-list" id="cc-list" role="list"></div>
@@ -354,7 +361,7 @@
               <div class="trip-tile"><div class="tv" id="d-max">0</div><div class="tl">최고속도 km/h</div></div>
               <div class="trip-tile"><div class="tv" id="d-time">0:00</div><div class="tl">주행시간</div></div>
             </div>
-            <div class="walk-line"><span>오늘 걸음 수</span><b class="num" id="d-steps">0</b><span>걸음</span></div>
+            
           </div>
 
           <div class="section-title"><h2>실시간 방 순위</h2><span class="sub" id="rank-updated" style="font-size:calc(12.5px * var(--font-scale,1));color:var(--muted);font-weight:600"></span></div>
@@ -680,8 +687,8 @@
               <div class="mp-title"><h3>내 포인트</h3><button class="info-btn sm" type="button" id="mp-info-btn" data-info="mp-guide-box" aria-label="포인트 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button><span class="mp-bal"><b id="lg-mypoints-val">0</b><em>RPM</em></span></div>
               <span class="badge yellow" id="lg-mypoints-pending">지급 대기 0건</span>
             </div>
-            <div class="mp-sum"><span>오늘 <b id="lg-mypoints-today">+0 RPM</b></span><i>·</i><span>누적 적립 <b id="lg-mypoints-total">0 RPM</b></span><i>·</i><span>만보기 <b id="lg-mypoints-walk">0보</b></span></div>
-            <div class="mp-guide info-box" id="mp-guide-box"><b>RPM</b> = 운행·활동·출석으로 모으는 무료 포인트 · <b>MAX</b> = 프리미엄 재화 (정식 출시 시 인앱결제 오픈 예정, 1 MAX = 1 RPM = 1원 (1:1))<br>만보기 1,000보마다 +1 RPM 자동 적립 · 제보 포인트는 10명이 확인하면 지급 · 현금 환급·양도 불가</div>
+            <div class="mp-sum"><span>오늘 <b id="lg-mypoints-today">+0 RPM</b></span><i>·</i><span>누적 적립 <b id="lg-mypoints-total">0 RPM</b></span></div>
+            <div class="mp-guide info-box" id="mp-guide-box"><b>RPM</b> = 운행·활동·출석으로 모으는 무료 포인트 · <b>MAX</b> = 프리미엄 재화 (정식 출시 시 인앱결제 오픈 예정, 1 MAX = 1 RPM = 1원 (1:1))<br>제보 포인트는 10명이 확인하면 지급 · 현금 환급·양도 불가</div>
             <details class="mp-hist" id="lg-mypoints-hist">
               <summary>최근 적립 내역 <span id="lg-mypoints-hist-count">0건</span></summary>
               <div class="mp-hist-list" id="lg-mypoints-hist-list"></div>

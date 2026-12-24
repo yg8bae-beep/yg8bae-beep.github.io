@@ -3358,3 +3358,85 @@ html[data-theme="light"] #toast-root .toast.err{background:rgba(190,30,30,.96) !
 #st-hud-alpha{accent-color:#E5B935 !important;touch-action:pan-x !important;}
 #st-hud-alpha::-webkit-slider-thumb{-webkit-appearance:none !important;appearance:none !important;width:22px !important;height:22px !important;margin-top:-8px !important;border-radius:50% !important;background:radial-gradient(circle at 35% 30%,#FFF1C9,#F5B82E 60%,#B8860B) !important;border:2px solid #0F1114 !important;box-shadow:0 2px 6px rgba(0,0,0,.35),0 0 0 2px rgba(245,184,46,.3) !important;}
 #st-hud-alpha::-webkit-slider-runnable-track{height:6px !important;border-radius:3px !important;background:linear-gradient(90deg,#B8860B,#FFD166) !important;}
+
+/* ════════════ v4.3.54: 2.5D 드레스룸 · 내 핀 프로필 보조줄 · 설정 대청소 · 지도 옵션/채팅 ≡/랭킹 ⚙ ════════════ */
+.fg-packchip{position:absolute;bottom:8px;left:8px;height:20px;padding:0 7px;border-radius:999px;display:inline-flex;align-items:center;background:rgba(229,185,53,.16);border:1px solid rgba(229,185,53,.55);color:#FFD166;font-size:calc(9.5px * var(--font-scale,1));font-weight:900;}
+.cy-pininfo{display:flex;align-items:center;gap:6px;margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-size:calc(11.5px * var(--font-scale,1));font-weight:700;line-height:1.35;}
+.cy-pininfo-ico{color:var(--gold);font-weight:900;}
+.dr-host{display:block;}
+.dr-top{display:flex;gap:10px;align-items:flex-start;}
+.dr-stage{flex:0 0 44%;max-width:188px;min-width:120px;}
+.dr-canvas{position:relative;width:100%;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 35%,var(--surface-2),var(--surface) 70%);border:1px solid var(--line);}
+.dr-base,.dr-layer{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;transition:none;}
+.dr-base{left:0;top:0;width:100%;height:100%;visibility:visible;}
+.dr-layer{visibility:hidden;}
+.dr-layer.on{visibility:visible;}
+.dr-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+.dr-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.dr-title b{font-size:calc(14px * var(--font-scale,1));font-weight:900;color:var(--text);}
+.dr-sub{font-size:calc(11.5px * var(--font-scale,1));color:var(--muted);line-height:1.4;}
+.dr-now{display:flex;flex-direction:column;gap:2px;font-size:calc(11px * var(--font-scale,1));color:var(--muted);}
+.dr-now span{display:flex;gap:5px;justify-content:space-between;border-bottom:1px dashed var(--line);padding:1px 0;}
+.dr-now i{font-style:normal;font-weight:700;}
+.dr-now b{color:var(--text);font-weight:800;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dr-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;}
+.dr-slot{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer;min-width:0;}
+.dr-slot b{font-size:calc(11.5px * var(--font-scale,1));font-weight:800;white-space:nowrap;}
+.dr-slot small{font-size:calc(9.5px * var(--font-scale,1));color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dr-slot.on{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-ink);}
+.dr-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;}
+.dr-opt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 9px;border-radius:11px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer;text-align:left;min-width:0;}
+.dr-opt-name{font-size:calc(12px * var(--font-scale,1));font-weight:800;line-height:1.25;}
+.dr-opt-meta{font-size:calc(10px * var(--font-scale,1));color:var(--muted);font-weight:700;}
+.dr-opt-grade{position:absolute;top:5px;right:6px;font-size:calc(9px * var(--font-scale,1));font-weight:900;color:var(--muted);opacity:.85;}
+.dr-opt.own .dr-opt-meta{color:var(--mint);}
+.dr-opt.on{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 0 1px var(--gold) inset;}
+.dr-opt.on .dr-opt-meta{color:var(--gold-ink);}
+.dr-hint{margin-top:8px;font-size:calc(11px * var(--font-scale,1));color:var(--muted);line-height:1.4;}
+.st-perm-list{display:flex;flex-direction:column;gap:6px;}
+.st-perm-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:var(--surface-2);}
+.st-perm-dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--red);}
+.st-perm-row.ok .st-perm-dot{background:var(--mint);}
+.st-perm-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.st-perm-main b{font-size:calc(13px * var(--font-scale,1));font-weight:800;color:var(--text);}
+.st-perm-main small{font-size:calc(11px * var(--font-scale,1));color:var(--muted);line-height:1.3;}
+.app-info-head{display:flex;align-items:center;gap:10px;}
+.app-info-txt{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.app-info-txt b{font-size:calc(14px * var(--font-scale,1));font-weight:900;color:var(--text);letter-spacing:.02em;}
+.app-info-txt small{font-size:calc(11px * var(--font-scale,1));color:var(--muted);font-weight:700;}
+.mos-host{display:flex;flex-direction:column;gap:10px;}
+.mos-card{padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);}
+.mos-card .veh-row{width:100%;}
+.cc-head-tabs{display:flex;align-items:center;gap:8px;}
+.cc-head-tabs .cc-view-seg{flex:1;min-width:0;}
+.cc-tools-btn{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-size:20px;font-weight:900;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}
+.rk-headrow{display:flex;align-items:flex-start;gap:8px;}
+.rk-headrow .rk-tabs{flex:1;min-width:0;}
+.rk-gear{flex:0 0 auto;height:38px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-size:calc(12px * var(--font-scale,1));font-weight:800;cursor:pointer;white-space:nowrap;}
+/* v4.3.54: 채팅 목록 3탭 필터(최근 대화 · 크루방 · 지역 채팅) + 정렬 토글 */
+.cc-tab-row{gap:6px;}
+.cc-tab-chips{flex:1 1 auto;min-width:0;gap:2px;}
+.cc-tab-chips .cc-sort{flex:1 1 0;min-width:0;text-align:center;white-space:nowrap;padding:0 2px;font-size:calc(12.5px * var(--font-scale,1));}
+.cc-sort-toggle{flex:0 0 auto;height:24px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:calc(10.5px * var(--font-scale,1));font-weight:800;cursor:pointer;white-space:nowrap;}
+.cc-sort-toggle.on{border-color:var(--gold);color:var(--gold);background:var(--gold-soft);}
+.cc-sec-all .cc-sec-head{margin-top:6px;}
+/* v4.3.54: 현황판 펼침 상태에서 오늘 건수 1곳만 — 상단 요약 바의 건수 중복 제거(단계 램프 '완료 N'만) */
+.map-iocard:not(.io-folded) #map-sum-bar .msb-cnt,
+.map-iocard:not(.io-folded) #map-sum-bar .msb-cnt-dot{display:none !important;}
+/* v4.3.54: 채팅 탭 헤더 — 친구|채팅 세그와 ≡ 버튼 한 줄 정렬 */
+.cc-head-tabs{display:flex;align-items:center;gap:8px;}
+.cc-head-tabs .cc-view-seg{width:auto !important;flex:1 1 auto !important;min-width:0;margin:0 !important;}
+/* v4.3.54: 현황판 목표 건수·금액 둘 다 설정 시 목표 줄을 2번째 줄 전체 폭으로 — 경제 칩과 겹침 0 */
+.map-io-foot .map-econ{min-width:max-content !important;}
+.map-io-foot .map-goal-row.both{flex:1 1 100% !important;width:100% !important;justify-content:flex-start !important;padding:0 2px 0 2px !important;margin-top:1px !important;}
+.map-io-foot .map-goal-row.both .mg-txt{flex:0 0 auto !important;overflow:visible !important;text-overflow:clip !important;}
+.map-io-foot .map-goal-row.both .mg-bar{flex:1 1 auto !important;min-width:18px !important;}
+/* v4.3.54: 현황판 목표(건수·금액 둘 다) 2번째 줄 전체 폭 — 고특이도 규칙 대응 */
+#app #screen-map .map-ui #map-iocard .map-io-foot{flex-wrap:wrap !important;row-gap:1px !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-econ{flex:0 0 auto !important;min-width:max-content !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-goal-row.both{flex:1 1 100% !important;width:100% !important;max-width:100% !important;justify-content:flex-start !important;margin-left:0 !important;height:22px !important;padding:0 2px 2px !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-goal-row.both .mg-txt{flex:0 0 auto !important;overflow:visible !important;text-overflow:clip !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-goal-row.both .mg-bar{flex:1 1 auto !important;min-width:16px !important;}
+/* v4.3.54: 현황판 목표 건수·금액 둘 다 → 발치 줄이 2줄로 늘어나며 카드 높이도 자동 확장(잘림 0) */
+#app #screen-map .map-ui #map-iocard .map-io-foot.goal-both{height:auto !important;min-height:44px !important;flex-wrap:wrap !important;row-gap:0 !important;padding-bottom:3px !important;align-items:center !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot.goal-both .map-econ{flex:0 0 auto !important;}
