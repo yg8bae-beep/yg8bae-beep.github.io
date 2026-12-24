@@ -3535,3 +3535,23 @@ html[data-theme="light"] .lgs-surge{color:#7A5600;}
   #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt{min-width:76px !important;padding:0 5px !important;}
   #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt b{font-size:calc(11.5px * var(--font-scale,1)) !important;}
 }
+
+/* ════════ v4.3.65: (1) 오늘 데이터 다시 읽기(초기화) 버튼 — 정산 시트/장부 하단 고정 ════════ */
+.lgs-reset-today-row{display:flex;justify-content:flex-end;margin-top:6px;}
+.lgs-today-reset-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border-radius:10px;border:1px solid rgba(229,185,53,.55);background:rgba(229,185,53,.10);color:#FFD166;font-family:inherit;font-size:calc(11.5px * var(--font-scale,1));font-weight:900;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;}
+.lgs-today-reset-btn.danger{border-color:#EF4444 !important;color:#fff !important;background:#7f1d1d !important;}
+html[data-theme="light"] .lgs-today-reset-btn{background:rgba(168,123,8,.10);color:#7A5600;border-color:rgba(168,123,8,.55);}
+/* ════════ v4.3.65: (2) [맞춤] 버튼 아이콘 색 — 기존 #app #screen-map .map-ui .mt-fit .ms-svg(#111318)가 on 배경을 덮어
+ *  어두운 배경 위 검은 아이콘(안 보임)이 되던 것 완치. on/off·주야간 모두 선명. ════════ */
+html #app #screen-map .map-ui #map-fit-chip.mt-fit .ms-svg,
+html #app #screen-map .map-ui #map-fit-chip.mt-fit svg{color:#FFD166 !important;stroke:currentColor !important;}
+html #app #screen-map .map-ui #map-fit-chip.mt-fit.manual .ms-svg,
+html #app #screen-map .map-ui #map-fit-chip.mt-fit.manual svg{color:#F8FAFC !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-fit-chip.mt-fit .ms-svg,
+html[data-theme="light"] #app #screen-map .map-ui #map-fit-chip.mt-fit svg{color:#7A5600 !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-fit-chip.mt-fit.manual .ms-svg,
+html[data-theme="light"] #app #screen-map .map-ui #map-fit-chip.mt-fit.manual svg{color:#0F1114 !important;}
+/* ════════ v4.3.65: (3) 지도 화면 위아래 떨림 — 스크롤 앵커링·레이아웃 시프트 차단 ════════ */
+html,body,#app,#screens,#screen-map,.map-wrap,#map,.map-ui{overflow-anchor:none !important;}
+#screen-map,#screen-map .map-wrap{overscroll-behavior:none !important;}
+#screen-map .map-ui{backface-visibility:hidden;}
