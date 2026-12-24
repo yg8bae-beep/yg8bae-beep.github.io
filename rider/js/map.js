@@ -19,6 +19,8 @@ function mapSafeInsets(){
   const io=vis("#map-iocard"); if(io) top=Math.max(top,Math.round(io.bottom-rect.top+GAP));
   const tb=vis("#tabbar"); if(tb) bottom=Math.max(bottom,Math.round(rect.bottom-tb.top+GAP));
   const cb=vis("#map-chat-bar"); if(cb) bottom=Math.max(bottom,Math.round(rect.bottom-cb.top+GAP));
+  /* v4.3.50 (#25): 플로팅 음성통화 알약도 하단 안전영역으로 제외 */
+  const vp=vis("#voicetalk-pill"); if(vp) bottom=Math.max(bottom,Math.round(rect.bottom-vp.top+GAP));
   let side="left"; try{side=document.documentElement.getAttribute("data-hand-side")==="right"?"right":"left";}catch(e){}
   let sideInset=GAP;
   for(const sel of ["#map-fabs.open","#map-menu.open"]){ const r=vis(sel); if(!r)continue; const d=side==="left"?(r.right-rect.left):(rect.right-r.left); if(d>0)sideInset=Math.max(sideInset,Math.round(d+GAP)); }
