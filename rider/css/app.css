@@ -1904,7 +1904,8 @@ html[data-theme="light"] .econ-max-banner{border-color:rgba(138,106,0,.38);color
 .cc-avstack{display:inline-flex;align-items:center;}
 .cc-avstack .cc-mini-av{width:22px!important;height:22px!important;min-width:22px;font-size:calc(9.5px * var(--font-scale,1))!important;border:1.5px solid rgba(10,12,16,.95);margin-left:-7px;}
 .cc-avstack .cc-mini-av:first-child{margin-left:0;}
-.cc-mini-more{display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:22px;margin-left:-7px;padding:0 5px;border-radius:999px;background:rgba(229,185,53,.16);border:1px solid rgba(229,185,53,.45);color:#FFD166;font-size:calc(9.5px * var(--font-scale,1));font-weight:900;}
+/* v4.3.58: +N 배지가 마지막 아바타와 맞닿던 간격 보정(margin-left -7px → 2px) + 줄어듦 방지 */
+.cc-mini-more{display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:22px;margin-left:2px;flex:0 0 auto;padding:0 5px;border-radius:999px;background:rgba(229,185,53,.16);border:1px solid rgba(229,185,53,.45);color:#FFD166;font-size:calc(9.5px * var(--font-scale,1));font-weight:900;}
 
 /* v4.3.45: 지도 핀 별명·칭호 2단 정렬 (겹침 0 · 내 핀 별명 항상 표시 · 친구 핀 별명+칭호) */
 .mk-me-wrap .mk-me-tag{max-width:120px !important;overflow:hidden !important;text-overflow:ellipsis !important;}
