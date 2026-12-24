@@ -3512,3 +3512,26 @@ html[data-theme="light"] .lgs-surge{color:#7A5600;}
 #app #screen-map .map-ui #map-iocard .map-io-foot{height:auto !important;min-height:24px !important;}
 #app #screen-map .map-ui #map-iocard .map-io-foot.goal-both{min-height:44px !important;}
 #app #screen-map .map-ui #map-iocard .map-stage-fix{display:flex !important;align-items:center;justify-content:center;width:max-content;max-width:calc(100% - 16px);height:22px;margin:6px auto 4px !important;padding:0 10px;position:static !important;flex:0 0 auto !important;box-sizing:border-box;}
+
+/* ════════ v4.3.64: 360px 현황판 6자리 금액 + 2자리 카운트(수락 13 · 픽업 25 · 231,850원 · 완료 15 · 취소 4) 여백 미세 조정 ════════
+ *  실측 360×640: 왼쪽 그룹 텍스트 끝 140.3px ↔ 금액 배지 132~228px 로 8.3px 겹쳐 '픽업 25'의 5가 배지 밑에 잘리고,
+ *  배지 ↔ 오른쪽 그룹 gap 0.4px 맞닿음(필요 317.9px > 가용 298px).
+ *  → ≤380px 에서만 금액 배지 min-width·패딩, 그룹 gap·자간·글자 크기를 미세 조정해 겹침·맞닿음 0px 확보(412 이상 무변경). */
+@media (max-width:380px){
+  #app #screen-map .map-ui #map-iocard .map-stage-bar{gap:4px !important;}
+  #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp{gap:3px !important;}
+  #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2{font-size:calc(11px * var(--font-scale,1)) !important;letter-spacing:-.05em !important;gap:2px !important;}
+  #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2 b{font-size:calc(13.5px * var(--font-scale,1)) !important;letter-spacing:-.03em !important;}
+  #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2 i{width:5px !important;height:5px !important;flex:0 0 5px !important;}
+  #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2-sep{font-size:calc(9px * var(--font-scale,1)) !important;}
+  #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt{min-width:84px !important;padding:0 7px !important;gap:2px !important;}
+  #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt b{font-size:calc(12.5px * var(--font-scale,1)) !important;letter-spacing:-.03em !important;}
+}
+/* 340px 이하 초소형 폭은 한 단계 더 조인다 */
+@media (max-width:340px){
+  #app #screen-map .map-ui #map-iocard .map-stage-bar{gap:3px !important;}
+  #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2{font-size:calc(10px * var(--font-scale,1)) !important;}
+  #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2 b{font-size:calc(12.5px * var(--font-scale,1)) !important;}
+  #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt{min-width:76px !important;padding:0 5px !important;}
+  #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt b{font-size:calc(11.5px * var(--font-scale,1)) !important;}
+}
