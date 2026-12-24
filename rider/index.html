@@ -124,6 +124,8 @@
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 6v5.6c0 4.4-3.1 8-7.5 9.2-4.4-1.2-7.5-4.8-7.5-9.2V6z"/><path d="M12 8.4v4.2"/><circle cx="12" cy="15.6" r=".9" fill="currentColor" stroke="none"/></svg>
                   <span class="mc-lbl fab-lbl">안전제보</span>
                 </button>
+                <!-- v4.3.55: 관리자(마스터 계정) 전용 LOG 버튼 — 일반·다른 테스터 계정에서는 JS 가 hidden 유지 -->
+                <button class="map-log-btn hidden" id="map-log-btn" type="button" aria-label="관리자 알림 진단 로그 (LOG)">LOG</button>
               </div>
               
               <div class="map-fabs collapsed" id="map-fabs" role="group" aria-label="지도 표시">

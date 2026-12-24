@@ -3440,3 +3440,10 @@ html[data-theme="light"] #toast-root .toast.err{background:rgba(190,30,30,.96) !
 /* v4.3.54: 현황판 목표 건수·금액 둘 다 → 발치 줄이 2줄로 늘어나며 카드 높이도 자동 확장(잘림 0) */
 #app #screen-map .map-ui #map-iocard .map-io-foot.goal-both{height:auto !important;min-height:44px !important;flex-wrap:wrap !important;row-gap:0 !important;padding-bottom:3px !important;align-items:center !important;}
 #app #screen-map .map-ui #map-iocard .map-io-foot.goal-both .map-econ{flex:0 0 auto !important;}
+
+/* v4.3.55: 관리자 전용 LOG 버튼(메인 지도 왼쪽 [안전제보] 아래 · 마스터 계정에서만 표시) */
+.map-quick-left .map-log-btn{width:56px;height:30px;border-radius:15px;display:grid;place-items:center;font-size:12px;font-weight:900;letter-spacing:.08em;color:#FFD166;background:rgba(12,14,20,.92);border:1px solid rgba(245,184,46,.7);box-shadow:0 6px 14px rgba(0,0,0,.25);}
+.map-quick-left .map-log-btn:active{transform:scale(.95);}
+html[data-theme="light"] .map-quick-left .map-log-btn{color:#7A5200;background:rgba(255,255,255,.94);border-color:rgba(168,123,8,.6);}
+.map-quick-left .map-log-btn.hidden{display:none !important;}
+.admin-log-pre{max-height:46vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.5;margin:0;}
