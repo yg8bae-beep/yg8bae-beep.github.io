@@ -7,12 +7,12 @@ import{haversineKm,bearingDeg,clamp}from"./util.js";export const RULES={HARSH_DV
  *  ④ 동일 지점 중복 통합: 40~60m 안의 카메라는 1회 알림으로 병합
  *  ⑤ 통과 1회 세션 + 저속 뮤트(<=8km/h): 구간을 벗어날 때까지 재경고 금지 · 통과 순간 통과음 1회
  *  ⑥ 지속 과속(2초↑) 판정 → UI 중앙 확대용 centerExpand */
-export const CAM_ENGINE = { MIN_M: 80, MAX_M: 500, LEAD_PER_SEC: 13.5, LEAD_SEC_MIN: 12, LEAD_SEC_MAX: 15, CORRIDOR_M: 22, CONE_DEG: 40, DIR_TOL_DEG: 45, OPPOSITE_DEG: 120, DEDUPE_M: 50, PASS_MIN_M: 15, PASS_MAX_M: 45, PASS_ANGLE_DEG: 100, COOLDOWN_MS: 30000, MUTE_KMH: 8, OVER_HOLD_MS: 2000, RELEASE_M: 90 };
+export const CAM_ENGINE = { TRIGGER_M: 100, MIN_M: 80, MAX_M: 500, LEAD_PER_SEC: 13.5, LEAD_SEC_MIN: 12, LEAD_SEC_MAX: 15, CORRIDOR_M: 22, CONE_DEG: 40, DIR_TOL_DEG: 45, OPPOSITE_DEG: 120, DEDUPE_M: 50, PASS_MIN_M: 15, PASS_MAX_M: 45, PASS_ANGLE_DEG: 100, COOLDOWN_MS: 30000, MUTE_KMH: 8, OVER_HOLD_MS: 2000, RELEASE_M: 90 };
 function _angDiff(a, b) { const d = Math.abs((((+a || 0) - (+b || 0)) % 360) + 360) % 360; return d > 180 ? 360 - d : d; }
+/* v4.3.67 (사용자 04:51·04:53): 단속 카메라 경고는 카메라 100m 전부터 — 속도와 무관하게 100m 진입에서 1회 */
 export function cameraLeadDistM(speedKmh, cfg = CAM_ENGINE) {
-  const s = Math.max(0, +speedKmh || 0);
-  const sec = Math.max(cfg.LEAD_SEC_MIN, Math.min(cfg.LEAD_SEC_MAX, cfg.LEAD_PER_SEC));
-  return Math.max(cfg.MIN_M, Math.min(cfg.MAX_M, s * (sec / 3.6)));
+  const trig = +cfg.TRIGGER_M;
+  return Math.max(10, Math.min(500, trig > 0 ? trig : 100));
 }
 export function cameraVectorCheck(lat, lng, headingDeg, cam, cfg = CAM_ENGINE) {
   if (!cam || cam.lat == null || cam.lng == null) return { ok: false, reason: "no_coord" };
@@ -60,7 +60,7 @@ export function createCameraAlertEngine(custom = {}) {
       const ang = _angDiff(brg, hd);
       const lateral = Math.abs(dM * Math.sin((ang * Math.PI) / 180));
       const behind = dM * Math.cos((ang * Math.PI) / 180) <= 0;
-      if (!s.passed && behind && ang >= cfg.PASS_ANGLE_DEG && dM >= cfg.PASS_MIN_M && dM <= cfg.PASS_MAX_M && !s.over && (now - lastPassAt) > cfg.COOLDOWN_MS) {
+      if (!s.passed && behind && ang >= cfg.PASS_ANGLE_DEG && dM >= cfg.PASS_MIN_M && dM <= cfg.PASS_MAX_M && (now - lastPassAt) > cfg.COOLDOWN_MS) {
         s.passed = true; lastPassAt = now; res.passChime = true; res.event = "pass";
       }
       /* 세션 해제: 통과 후 충분히 멀어졌거나, 이미 지나쳤는데 통과음 조건을 벗어난 경우 · 옆으로 크게 벗어난 경우만 */

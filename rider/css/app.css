@@ -3555,3 +3555,13 @@ html[data-theme="light"] #app #screen-map .map-ui #map-fit-chip.mt-fit.manual sv
 html,body,#app,#screens,#screen-map,.map-wrap,#map,.map-ui{overflow-anchor:none !important;}
 #screen-map,#screen-map .map-wrap{overscroll-behavior:none !important;}
 #screen-map .map-ui{backface-visibility:hidden;}
+
+/* v4.3.67: [지난 기록 훑기 (최대 2주)] + 달력 하단 1줄 안내 */
+.biz-past{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(229,185,53,.22);display:flex;flex-direction:column;gap:6px}
+.biz-past-note{font-size:11px;line-height:1.38;color:var(--txt-dim,#9aa3b2);word-break:keep-all;letter-spacing:-.02em}
+.biz-past-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.biz-past-btn{flex:0 0 auto;height:34px;padding:0 10px;font-size:12px;white-space:nowrap}
+.biz-past-btn.on{border-color:#E5B935;color:#E5B935}
+.biz-past-chip{font-size:11px;line-height:1.3;color:var(--txt-dim,#9aa3b2);word-break:keep-all}
+.biz-past-chip.on{color:#E5B935}
+.biz-past-progress{font-size:11px;line-height:1.3;color:var(--txt-dim,#9aa3b2)}
