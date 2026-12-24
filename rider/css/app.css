@@ -3504,3 +3504,11 @@ html[data-theme="light"] #toast-root .toast{background:rgba(255,255,255,.98) !im
 .lgs-surge{margin-top:5px;padding:4px 7px;border-radius:8px;border:1px solid rgba(229,185,53,.30);background:rgba(229,185,53,.10);font-size:calc(9.5px * var(--font-scale,1));font-weight:800;color:#E5B935;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 html[data-theme="light"] .lgs-surge{color:#7A5600;}
 .lgs-gross{color:var(--muted) !important;}
+
+/* ════════ v4.3.63: [꼬인 카운트 정리] 버튼 ↔ 목표 게이지 바 겹침 완치 ════════
+ *  실측(360×640·360×780·412) — 금액 목표만 설정(goal-both 아님)일 때 .map-io-foot 고정 높이 24px 안에서
+ *  목표 줄이 둘째 줄로 접혀 footer 밖으로 넘치고, 그 자리에 놓인 [꼬인 카운트 정리] 버튼이 게이지 바와 겹쳤다.
+ *  → footer 를 내용 높이만큼 자동 확장(height:auto)하고, 버튼은 위 여백 6px 로 독립 줄 배치한다(겹침 0). */
+#app #screen-map .map-ui #map-iocard .map-io-foot{height:auto !important;min-height:24px !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot.goal-both{min-height:44px !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-fix{display:flex !important;align-items:center;justify-content:center;width:max-content;max-width:calc(100% - 16px);height:22px;margin:6px auto 4px !important;padding:0 10px;position:static !important;flex:0 0 auto !important;box-sizing:border-box;}
