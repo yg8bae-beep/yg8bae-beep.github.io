@@ -666,6 +666,14 @@
           <label for="onb-bike">타는 바이크 <i>선택</i></label>
           <input type="text" id="onb-bike" maxlength="20" placeholder="예: 스쿠터 125cc · 전기 스쿠터">
         </div>
+        <div class="ob-field ob-role-field">
+          <div class="ob-field-label">라이더 유형 <i>하나만 선택</i></div>
+          <div class="ob-role" id="onb-role" role="radiogroup" aria-label="라이더 유형 선택">
+            <button class="ob-role-card" type="button" role="radio" aria-checked="false" data-ob-role="casual"><i class="role-dot role-dot--casual"></i><b>라이더</b><small>투어 · 취미 바이크</small></button>
+            <button class="ob-role-card" type="button" role="radio" aria-checked="false" data-ob-role="delivery"><i class="role-dot role-dot--delivery"></i><b>전업 라이더</b><small>배달 · 정산</small></button>
+          </div>
+          <p class="ob-role-note">나중에 언제든 바꿀 수 있어요 · RPM은 두 모드가 함께 써요</p>
+        </div>
         <div class="ob-share">
           <div class="ob-field-label">크루방 위치 공유</div>
           <div class="seg onb-share-seg" id="onb-share-seg" role="group" aria-label="위치 공유 설정">
@@ -724,6 +732,7 @@
   <script src="js/mode-garage.js"></script>
   <script src="js/cafe-stamp.js"></script>
   <script src="js/navi-deeplink.js"></script>
+  <script src="js/dual-mode-77.js"></script>
   <script src="js/tour-ui.js"></script>
   <script src="js/community-ui.js"></script>
   <script type="module" src="js/app.js"></script>
