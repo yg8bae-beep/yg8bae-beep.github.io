@@ -207,10 +207,39 @@
         '</div>' + (o.tag === false ? "" : '<span class="mk-ava-halo" aria-hidden="true"></span>');
     } catch (e) { return ""; }
   }
+  /* v4.3.72: 스프라이트별 '아바타 실제 머리 꼭대기(앵커 위 px)' — 62px 환산 · 알파 최상단 픽셀을 8방향(flip·±12° 리닝) 변환해 사전 계산.
+   *  · row = [side 0°, side flip+ 12°, side flip+ -12°, side flip- 12°, side flip- -12°, front, rear]
+   *  · 이름표 레이어(avatar-nameplate-layer)가 이 값 + 5px 간격으로 머리 꼭대기를 밀착 추종한다(고정 96px 기준 공백 제거). */
+  var AVA_HEAD={"bike_adventure_dual":[46.5,46.7,45.6,45.6,46.7,54.0,54.0],"bike_classic_cafe":[41.9,41.7,41.6,41.6,41.7,54.0,54.0],"bike_mid_cruiser":[40.0,40.4,39.0,39.0,40.4,54.0,54.0],"bike_sport_superbike":[45.8,45.2,45.7,45.7,45.2,54.0,54.0],"bike_street_naked":[45.1,44.9,44.6,44.6,44.9,54.0,54.0],"bike_touring_gt":[41.2,41.0,40.8,40.8,41.0,54.0,54.0],"box_black":[49.4,49.3,48.5,48.5,49.3,54.0,54.0],"box_black_alu_top":[47.0,46.7,46.6,46.6,46.7,54.0,54.0],"box_carbon":[47.8,47.5,46.9,46.9,47.5,54.0,54.0],"box_darkgreen":[48.5,48.2,47.9,47.9,48.2,54.0,54.0],"box_monoblack_slim":[43.4,43.1,42.9,42.9,43.1,54.0,54.0],"box_silver_alu_top":[44.4,44.1,43.8,43.8,44.1,54.0,54.0],"box_touring_trilogy_set":[41.5,41.3,41.0,41.0,41.3,54.0,54.0],"fig_27_m_master_sapphire":[53.6,53.6,52.6,52.6,53.6,54.0,54.0],"fig_28_f_master_sapphire":[54.0,55.3,50.8,50.8,55.3,54.0,54.0],"fig_29_m_grand_emerald":[48.2,47.7,47.9,47.9,47.7,54.0,54.0],"fig_30_f_grand_emerald":[52.6,50.5,52.7,52.7,50.5,54.0,54.0],"fig_31_m_imperial_crimson":[51.9,51.5,51.6,51.6,51.5,54.0,54.0],"fig_32_f_imperial_crimson":[51.6,50.4,52.1,52.1,50.4,54.0,54.0],"fig_33_m_eternal_aurora":[54.0,53.8,53.5,53.5,53.8,54.0,54.0],"fig_34_f_eternal_aurora":[54.0,53.3,53.8,53.8,53.3,54.0,54.0],"fig_35_m_maxblack_titan":[54.0,53.8,53.9,53.9,53.8,54.0,54.0],"fig_36_f_maxblack_empress":[54.0,52.2,53.9,53.9,52.2,54.0,54.0],"fig_58_m_master_gunmetal":[49.9,49.7,49.3,49.3,49.7,54.0,54.0],"fig_59_m_imperial_general":[51.4,50.7,51.4,51.4,50.7,54.0,54.0],"fig_60_m_maxblack_king":[49.9,48.9,50.5,50.5,48.9,54.0,54.0],"fig_68_m_max_125":[47.8,47.7,47.1,47.1,47.7,54.0,54.0],"fig_69_f_lounge_125":[53.6,53.4,52.7,52.7,53.4,54.0,54.0],"fig_70_m_classic_125":[53.3,52.9,52.9,52.9,52.9,54.0,54.0],"fig_71_m_grand_350":[49.2,49.0,48.4,48.4,49.0,54.0,54.0],"fig_72_f_smart_electric":[54.0,54.1,53.3,53.3,54.1,54.0,54.0],"fig_79_f_cute_cherry_blossom":[53.1,52.9,52.4,52.4,52.9,54.0,54.0],"fig_80_f_cute_rosegold_crown":[54.0,53.6,53.5,53.5,53.6,54.0,54.0],"helmet_aero_fullface":[48.5,48.4,47.8,47.8,48.4,54.0,54.0],"helmet_modular_touring":[49.0,48.8,48.3,48.3,48.8,54.0,54.0],"helmet_retro_openface":[47.0,46.9,46.4,46.4,46.9,54.0,54.0],"jacket_classic_leather":[45.3,45.2,44.7,44.7,45.2,54.0,54.0],"kit_night":[51.6,51.5,50.7,50.7,51.5,54.0,54.0],"kit_rain":[52.1,51.9,51.3,51.3,51.9,54.0,54.0],"kit_summer":[50.4,50.3,49.7,49.7,50.3,54.0,54.0],"kit_touring_gt":[43.4,43.2,43.1,43.1,43.2,54.0,54.0],"kit_winter":[48.0,47.7,47.4,47.4,47.7,54.0,54.0],"scooter_black_gold":[47.8,47.4,47.2,47.2,47.4,54.0,54.0],"scooter_electric":[53.1,52.8,52.3,52.3,52.8,54.0,54.0],"scooter_white":[50.7,50.7,49.7,49.7,50.7,54.0,54.0],"suit_onepiece_racing":[50.4,50.1,49.9,49.9,50.1,54.0,54.0],"suit_touring_adventure":[45.6,45.5,44.9,44.9,45.5,54.0,54.0]};
+  function avatarBucket() {
+    var tp = myPos();
+    var heading = (tp && tp.heading != null && isFinite(Number(tp.heading))) ? Number(tp.heading) : 0;
+    return bucketForHeading(heading);
+  }
+  function headTopPxFor(base, b) {
+    var row = AVA_HEAD[base] || AVA_HEAD.bike_touring_gt;
+    if (!row) return 50;
+    if (b.view === "front") return row[5];
+    if (b.view === "rear") return row[6];
+    if (b.rot === 12) return b.flip === -1 ? row[3] : row[1];
+    if (b.rot === -12) return b.flip === -1 ? row[4] : row[2];
+    return row[0];
+  }
+  function avatarHeadPx() {
+    try {
+      var base = spriteBaseFor(currentMode());
+      return headTopPxFor(base, avatarBucket());
+    } catch (e) { return 50; }
+  }
   window.__mxmAvatar = {
     enabled: avatarEnabled,
     setEnabled: setAvatarEnabled,
     bucketForHeading: bucketForHeading,
+    bucket: avatarBucket,
+    headPx: avatarHeadPx,
+    headTopPx: headTopPxFor,
+    riding: function () { var tp = myPos(); return num(tp && tp.speed) > 1; },
+    headTable: AVA_HEAD,
     base: spriteBaseFor,
     html: avatarHTML,
     mode: currentMode,

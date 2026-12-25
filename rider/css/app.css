@@ -4316,3 +4316,39 @@ html[data-theme="light"] .tour-navi-hub-btn{background:#FFFFFF !important;border
 #lg-platform-split .lgs-m.faceavg .lgs-v{color:#B6F2D8;}
 html[data-theme="light"] #lg-platform-split .lgs-m.face .lgs-v,html[data-theme="light"] #lg-platform-split .lgs-m.faceavg .lgs-v{color:#0B6B4A;}
 .lgs-foot-face b{color:var(--text);}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.72 — 지도 아바타 ↔ 이름표 레이어 완전 분리 · 머리 꼭대기 5px 밀착 추종
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* 1) 아바타 레이어 — 단독 회전·flipX·±12° 리닝·이동(riding) 애니메이션 전용. 이름표는 절대 여기 넣지 않는다 */
+.mk-me-wrap .avatar-motion-layer,.mk-friend-wrap .avatar-motion-layer{position:absolute !important;left:0 !important;top:0 !important;width:0 !important;height:0 !important;min-width:0 !important;padding:0 !important;margin:0 !important;display:block !important;overflow:visible !important;pointer-events:none !important;}
+/* 향후 주행 오라·잔상 이펙트 슬롯(지금은 빈 슬롯 — 시각 영향 0) */
+.avatar-fx-slot{position:absolute !important;left:-40px !important;top:-62px !important;width:80px !important;height:80px !important;pointer-events:none !important;display:block !important;}
+/* 2) 이름표 레이어 — 아바타 레이어와 DOM/컴포지터 완전 분리 · 항상 수평 정자세(회전·flipX·기울기 0)
+      bottom = 스프라이트별 실제 머리 꼭대기(--ava-head) + 4~6px(기본 5px) */
+.avatar-nameplate-layer{position:absolute !important;left:0 !important;top:auto !important;right:auto !important;bottom:calc(var(--ava-head, 61px) + var(--anp-gap, 5px)) !important;transform:translateX(-50%) !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:flex-end !important;gap:2px !important;width:max-content !important;max-width:150px !important;margin:0 !important;padding:0 !important;z-index:6 !important;pointer-events:none !important;}
+/* 향후 칭호 이펙트·테두리·반짝임·배지 슬롯(빈 슬롯 — 시각 영향 0) */
+.anp-fx-slot{position:absolute !important;left:-3px !important;right:-3px !important;top:-3px !important;bottom:-3px !important;pointer-events:none !important;display:block !important;}
+/* 레이어 안의 칭호·별명은 일반 흐름(세로 flex) — 기존 개별 absolute bottom 규칙을 전부 무효화 */
+#app #screen-map .mk-me-wrap .avatar-nameplate-layer .mk-me-title,
+#app #screen-map .mk-me-wrap .avatar-nameplate-layer .mk-me-tag,
+#app #screen-map .mk-friend-wrap .avatar-nameplate-layer .mk-friend-title,
+#app #screen-map .mk-friend-wrap .avatar-nameplate-layer .mk-name{position:static !important;left:auto !important;right:auto !important;top:auto !important;bottom:auto !important;transform:none !important;margin:0 !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;white-space:nowrap !important;width:auto !important;min-width:0 !important;max-width:146px !important;overflow:hidden !important;flex:0 0 auto !important;}
+/* 위아래 순서 고정 — 칭호(위) → 별명(아래) */
+#app #screen-map .avatar-nameplate-layer .mk-me-title,#app #screen-map .avatar-nameplate-layer .mk-friend-title,#app #screen-map .avatar-nameplate-layer .mk-pill-title{order:1 !important;}
+#app #screen-map .avatar-nameplate-layer .mk-me-tag,#app #screen-map .avatar-nameplate-layer .mk-name{order:2 !important;}
+/* 3) 주행 중(riding) — 아바타 이동 애니메이션과 같은 파형·주기로 이름표 레이어도 수평 그대로 미세 추종(간격 유지) */
+@keyframes anpRide{from{transform:translateX(-50%) translateY(0)}to{transform:translateX(-50%) translateY(-1.5px)}}
+#app #screen-map .mk-me-wrap.riding .avatar-nameplate-layer,#app #screen-map .mk-friend-wrap.riding .avatar-nameplate-layer{animation:anpRide .55s ease-in-out infinite alternate !important;}
+html.app-bg #screen-map .avatar-nameplate-layer{animation-play-state:paused !important;}
+/* 4) 우측 하단 [랭킹] 버튼 ↔ © OpenStreetMap contributors 접촉 0 (좌손 모드에서 랭킹 왼쪽으로 70px 비켜) */
+html[data-hand-side="left"] #screen-map .leaflet-control-attribution{margin-right:70px !important;}
+/* 5) 설정 → [배달앱 열면] 2옵션 세그먼트 — 360px 2버튼 한 줄 · 터치 44px+ · 라벨 14.5px */
+#app #st-launch-card .seg.mini-seg{max-width:none !important;width:100% !important;margin:0 0 6px !important;}
+#app #st-launch-card #st-launch-mode button{min-height:44px !important;font-size:calc(14.5px * var(--font-scale,1)) !important;padding:0 6px !important;letter-spacing:-.02em;white-space:nowrap !important;}
+#app #st-launch-card #st-launch-hint{margin:0 !important;line-height:1.45;}
+/* 6) v4.3.72 (사용자 #55447): 아바타 스프라이트 모드에선 노란 핀 점 제거 — 바퀴 접지점 = GPS 좌표(앵커 128/232) · 아주 연한 타원 접지 그림자만 */
+.avatar-ground-shadow{position:absolute !important;left:-19px !important;top:-4px !important;width:38px !important;height:9px !important;border-radius:50% !important;background:rgba(0,0,0,.16) !important;filter:blur(2px) !important;pointer-events:none !important;z-index:0 !important;display:block !important;}
+html[data-theme="dark"] .avatar-ground-shadow{background:rgba(0,0,0,.22) !important;}
+/* 7) v4.3.72 (#55447): 바퀴 접지 중심(256×256 기준 128,232) = GPS 앵커 정확 일치 — 62px 환산 31px / 56.1875px(232/256×62) */
+.mk-ava{left:-31px !important;top:-56.1875px !important;transform-origin:31px 56.1875px !important;}
