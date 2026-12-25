@@ -48,7 +48,10 @@
   }
   function saveMode() { try { var tg = TG(); if (tg && tg.saveModeGarageState) tg.saveModeGarageState(modeState); else lset(LS_MODE, modeState); } catch (e) {} }
   function currentMode() { return loadMode().mode === "delivery" ? "delivery" : "casual"; }
-  function modeLabel(m) { return m === "delivery" ? "배달 라이더" : "일반 라이더"; }
+  function modeLabel(m) { return m === "delivery" ? "전업 라이더" : "라이더"; }
+  /* v4.3.71: 2.5D 입체 아바타 전량 교체 — 47세트 141장. 구 2D 세트 ID 는 가장 가까운 2.5D 세트로 폴백 */
+  var AVATAR_FALLBACK = { bag_side_leather_tool: "box_touring_trilogy_set", bag_tank_magnetic: "box_monoblack_slim", bike_adventure_desert_tan: "bike_adventure_dual", bike_cafe_cream_white: "bike_classic_cafe", bike_cruiser_matte_black: "bike_mid_cruiser", bike_naked_olive_matte: "bike_street_naked", deco_barend_mirror_chrome: "bike_street_naked", goggles_bubble_shield: "helmet_aero_fullface", helmet_half_matte_black: "helmet_retro_openface", jacket_black_denim: "jacket_classic_leather", jacket_touring_windbreaker: "jacket_classic_leather", kit_cafe_starter: "kit_touring_gt", neck_classic_muffler_wrap: "kit_touring_gt", neck_gaiter_touring: "kit_touring_gt", neck_retro_check_muffler: "kit_touring_gt", neck_warmer_classic_check: "kit_touring_gt", pants_kevlar_denim: "suit_touring_adventure", shirt_flannel_protector: "suit_touring_adventure", vest_summer_cool_mesh: "suit_touring_adventure" };
+  function avatarSetOf(id) { return AVATAR_FALLBACK[id] || id || (currentMode() === "delivery" ? "scooter_white" : "bike_touring_gt"); }
 
   function setMode(m) {
     var tg = TG();
@@ -124,7 +127,7 @@
       : items.filter(function (it) { return it.slot === "bike" || /^kit_/.test(it.id); });
     var cards = list.map(function (it) {
       var on = it.id === cur.id;
-      var img = mode === "delivery" ? ("assets/map_avatars/" + it.id + "_side.webp") : (it.lobby || ("assets/map_avatars/" + it.id + "_side.webp"));
+      var img = mode === "delivery" ? ("assets/map_avatars/" + avatarSetOf(it.id) + "_side.webp") : (it.lobby || ("assets/map_avatars/" + avatarSetOf(it.id) + "_side.webp"));
       var meta = it.rpm ? (fmtInt(it.rpm) + " RPM · " + (it.gradeLabel || "")) : (it.subtitle || "");
       return '<button class="tour-garage-card' + (on ? " on" : "") + '" type="button" data-tour-equip="' + esc(it.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
         '<span class="tgc-img"><img src="' + esc(img) + '" alt="" loading="lazy" decoding="async"></span>' +
@@ -183,7 +186,7 @@
   }
   function spriteBaseFor(mode) {
     var g = garageEquippedFor(mode);
-    return g.id;
+    return avatarSetOf(g.id);
   }
   function avatarHTML(member, opts) {
     try {
@@ -198,8 +201,9 @@
       var src = "assets/map_avatars/" + base + "_" + b.view + ".webp";
       var o = opts || {};
       var spd = num(tp && tp.speed);
-      return '<div class="mk-ava' + (spd > 1 ? " riding" : "") + '" data-ava-dir="' + b.dir + '" data-ava-view="' + b.view + '" data-ava-base="' + esc(base) + '" data-ava-mode="' + mode + '" data-ava-flip="' + b.flip + '" data-ava-rot="' + b.rot + '" style="--ava-rot:' + b.rot + 'deg;--ava-flip:' + b.flip + '">' +
-        '<img class="mk-ava-img" src="' + esc(src) + '" alt="" draggable="false" decoding="async">' +
+      var fb = (mode === "delivery" ? "scooter_white" : "bike_touring_gt") + "_" + b.view + ".webp";
+      return '<div class="mk-ava ava-25d' + (spd > 1 ? " riding" : "") + '" data-ava-dir="' + b.dir + '" data-ava-view="' + b.view + '" data-ava-base="' + esc(base) + '" data-ava-mode="' + mode + '" data-ava-flip="' + b.flip + '" data-ava-rot="' + b.rot + '" style="--ava-rot:' + b.rot + 'deg;--ava-flip:' + b.flip + '">' +
+        '<img class="mk-ava-img" src="' + esc(src) + '" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.src=\'assets/map_avatars/' + fb + '\'">' +
         '</div>' + (o.tag === false ? "" : '<span class="mk-ava-halo" aria-hidden="true"></span>');
     } catch (e) { return ""; }
   }
@@ -665,8 +669,8 @@
     var mode = currentMode();
     var av = avatarEnabled();
     var body = '<div class="tour-settings">' +
-      '<div class="tour-set-row"><div><b>모드</b><small>일반 라이더가 기본이에요</small></div>' +
-      '<div class="tour-seg" id="tour-set-mode"><button type="button" data-set-mode="casual" class="' + (mode === "casual" ? "on" : "") + '">일반</button><button type="button" data-set-mode="delivery" class="' + (mode === "delivery" ? "on" : "") + '">배달</button></div></div>' +
+      '<div class="tour-set-row"><div><b>모드</b><small>라이더가 기본이에요</small></div>' +
+      '<div class="tour-seg" id="tour-set-mode"><button type="button" data-set-mode="casual" class="' + (mode === "casual" ? "on" : "") + '">라이더</button><button type="button" data-set-mode="delivery" class="' + (mode === "delivery" ? "on" : "") + '">전업</button></div></div>' +
       '<div class="tour-set-row"><div><b>지도 아바타</b><small>장착한 바이크가 8방향으로 달려요</small></div>' +
       '<div class="tour-seg" id="tour-set-avatar"><button type="button" data-set-avatar="1" class="' + (av ? "on" : "") + '">ON</button><button type="button" data-set-avatar="0" class="' + (!av ? "on" : "") + '">OFF</button></div></div>' +
       '<button class="tour-btn tour-btn-ghost tour-btn-block" type="button" id="tour-set-garage">내 차고 열기</button>' +
@@ -674,7 +678,7 @@
       '<button class="tour-btn tour-btn-ghost tour-btn-block" type="button" id="tour-set-pins">개인 핀 · 메모</button>' +
       '</div>';
     openSheetSafe({
-      title: "일반·배달 모드 · 아바타", desc: "", sheetClass: "sheet-tour-settings", body: body,
+      title: "라이더 모드 · 아바타", desc: "", sheetClass: "sheet-tour-settings", body: body,
       onMount: function (el, close) {
         el.querySelectorAll("[data-set-mode]").forEach(function (b) { b.addEventListener("click", function () { setMode(b.dataset.setMode); close(); }); });
         el.querySelectorAll("[data-set-avatar]").forEach(function (b) { b.addEventListener("click", function () { setAvatarEnabled(b.dataset.setAvatar === "1"); toast(b.dataset.setAvatar === "1" ? "지도 아바타 ON" : "지도 아바타 OFF"); close(); }); });
@@ -700,10 +704,10 @@
     el.id = "tour-modebar";
     el.className = "tour-modebar";
     el.setAttribute("role", "tablist");
-    el.setAttribute("aria-label", "라이더 모드 — 일반 라이더 · 배달 라이더");
+    el.setAttribute("aria-label", "라이더 모드 — 라이더 · 전업 라이더");
     el.innerHTML =
-      '<button class="tour-mode-btn" type="button" role="tab" data-tour-mode="casual" aria-selected="true"><span class="tmb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l3.5-7h5.5l2 7M9 9.5h5M14 9.5l4 7"/></svg></span>일반 라이더</button>' +
-      '<button class="tour-mode-btn" type="button" role="tab" data-tour-mode="delivery" aria-selected="false"><span class="tmb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="11" rx="2.5"/><path d="M8 7V4.5h8V7M9 13h6"/></svg></span>배달 라이더</button>' +
+      '<button class="tour-mode-btn" type="button" role="tab" data-tour-mode="casual" aria-selected="true"><span class="tmb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l3.5-7h5.5l2 7M9 9.5h5M14 9.5l4 7"/></svg></span>라이더</button>' +
+      '<button class="tour-mode-btn" type="button" role="tab" data-tour-mode="delivery" aria-selected="false"><span class="tmb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="11" rx="2.5"/><path d="M8 7V4.5h8V7M9 13h6"/></svg></span>전업 라이더</button>' +
       '<button class="tour-mode-garage" type="button" id="tour-open-garage" aria-label="내 차고 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M8 20v-6h8v6"/></svg></button>';
     document.body.appendChild(el);
     el.addEventListener("click", function (e) {
@@ -727,7 +731,13 @@
     var topPx = 84;
     if (top) { var r = top.getBoundingClientRect(); if (r.height > 0) topPx = Math.max(44, r.bottom + 6); }
     el.style.top = Math.round(topPx) + "px";
-    try { document.documentElement.style.setProperty("--tour-promo-top", Math.round(topPx + 58) + "px"); } catch (e) {}
+    try { document.documentElement.style.setProperty("--tour-promo-top", Math.round(topPx + 58) + "px");
+      /* v4.3.71: 모드 바(56px) 아래로 지도 좌/우 버튼 열을 내려 겹침 0px — map-mid padding-top 으로 밀어냄 */
+      var mid = document.querySelector("#screen-map .map-mid");
+      var pad = 0;
+      if (mid) { var mr = mid.getBoundingClientRect(); pad = Math.max(0, Math.round(topPx + 62 - mr.top)); }
+      document.documentElement.style.setProperty("--tour-mid-pad", pad + "px");
+    } catch (e) {}
     var rpm = rpmSummary();
     var rc = document.getElementById("tour-mode-rpm");
     if (rc) rc.textContent = fmtKm(rpm.dayKm * 1000) + "km · +" + rpm.dayRpm + " RPM";
@@ -779,7 +789,7 @@
     addPin: addPin, listPins: listPins, savePins: savePins, tryStampSpot: tryStampSpot, stampTitle: stampTitle, seedSpots: seedSpots,
     rpmSummary: rpmSummary, ingestRpmTick: ingestRpmTick, loadRpm: loadRpm, saveRpm: saveRpm,
     avatarHTML: avatarHTML, setAvatarEnabled: setAvatarEnabled, avatarEnabled: avatarEnabled,
-    bucketForHeading: bucketForHeading, spriteBaseFor: spriteBaseFor,
+    bucketForHeading: bucketForHeading, spriteBaseFor: spriteBaseFor, avatarSetOf: avatarSetOf, AVATAR_FALLBACK: AVATAR_FALLBACK,
     capsuleHTML: capsuleHTML, capsuleData: capsuleData,
     onPromos: onPromos, onPromoSheetClosed: onPromoSheetClosed, promoShimmerState: promoShimmerState, chimeOnce: chimeOnce,
     applyShimmer: applyShimmer,

@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════════
  * MAXIMUM RIDER v4.3.70 — 커뮤니티 탭 통합 (하단 채팅→커뮤니티 · 내부 3탭 [친구]|[채팅]|[게시판])
  *  · 4대 보드: 모임·번개투어 / 내 바이크·투어 후기 / 정비 Q&A / 회원 간 직거래(수수료 0)
- *  · 일반 라이더 전용 동호회(클럽) — 배달 라이더 모드에서는 미노출
+ *  · 라이더 전용 동호회(클럽) — 전업 라이더 모드에서는 미노출
  *  · 배달 지사·협력사 모집·홍보 필터 차단(모드 무관) — 게시물 즉시 삭제 + 계정 영구 정지 대상
  *  · Worker API 미배포 상태에서도 안전한 로컬/폴백 UX (기기 저장 글 · 서버 호출 실패 시 조용히 폴백)
  * ═══════════════════════════════════════════════════════════════════════════════ */
@@ -164,7 +164,7 @@
     var search = '<div class="cm-search-row"><input class="cm-search" id="cm-search" type="search" placeholder="' + esc(bTab.ph) + '" value="' + esc(state.q) + '" aria-label="' + esc(bTab.full) + ' 검색"></div>';
     var head = '<div class="cm-board-head"><div class="cm-bh-main"><b>' + esc(bTab.full) + '</b><small>' + esc(bTab.desc) + '</small></div><button class="cm-btn cm-btn-gold" type="button" data-cm-write="1">+ 글쓰기</button></div>';
     var cards = posts.length ? posts.map(cardHTML).join("") : '<div class="cm-empty"><b>아직 글이 없어요</b><span>첫 글을 남겨 보세요</span></div>';
-    var notice = '<div class="cm-notice"><b>일반 라이더 커뮤니티</b> · ' + (casual ? '동호회는 일반 라이더 모드에서 열려요' : '배달 모드에서는 동호회가 숨겨져요') + ' · 결제·수수료 0원 · 지사·협력사 모집·홍보 글은 즉시 삭제 + 영구 정지</div>';
+    var notice = '<div class="cm-notice"><b>라이더 커뮤니티</b> · ' + (casual ? '동호회는 라이더 모드에서 열려요' : '배달 모드에서는 동호회가 숨겨져요') + ' · 결제·수수료 0원 · 지사·협력사 모집·홍보 글은 즉시 삭제 + 영구 정지</div>';
     host.innerHTML = notice + clubStrip + tabs + head + search + chips + '<div class="cm-list" id="cm-list">' + cards + '</div>';
 
     var inp = host.querySelector("#cm-search");
@@ -252,7 +252,7 @@
     var body = '<div class="cm-policy">' +
       '<p><b>1. 결제·수수료 0원</b> — 직거래는 회원 간 직접 만남 전용이에요. 결제 중개·에스크로·배송은 제공하지 않아요.</p>' +
       '<p><b>2. 배달 지사·협력사 모집·홍보 금지</b> — 모드와 무관하게 금지해요. 적발 시 게시물 즉시 삭제 + 계정 영구 정지.</p>' +
-      '<p><b>3. 동호회는 일반 라이더 전용</b> — 배달 라이더 모드에서는 동호회가 보이지 않아요.</p>' +
+      '<p><b>3. 동호회는 라이더 전용</b> — 전업 라이더 모드에서는 동호회가 보이지 않아요.</p>' +
       '<p><b>4. 개인정보</b> — 전화번호는 자동으로 가려지고, 계좌번호·송금 유도는 등록할 수 없어요. 구글 인증 계정만 글을 쓸 수 있어요.</p>' +
       '<p><b>5. 신고</b> — 서로 다른 회원 3명 신고 시 자동 임시 숨김, 운영자 검토 후 삭제·복구. 지사·모집 홍보 신고는 1건만으로 즉시 숨김.</p></div>';
     openSheetSafe({ title: "커뮤니티 운영정책", desc: "", sheetClass: "sheet-cm-policy", body: body });
@@ -269,7 +269,7 @@
       '<div class="cm-club-sec"><b>내 동호회</b>' + (my.length ? my.map(clubCard).join("") : '<div class="cm-empty"><span>가입한 동호회가 없어요</span></div>') + '</div>' +
       '<div class="cm-club-sec"><b>동호회 찾기</b>' + find.map(clubCard).join("") + '</div>' +
       '<button class="cm-btn cm-btn-ghost cm-btn-block" type="button" id="cm-club-create">＋ 새 동호회 만들기</button>' +
-      '<p class="tour-note">동호회는 일반 라이더 모드 전용이에요 · 배달 모드에서는 열리지 않아요</p></div>';
+      '<p class="tour-note">동호회는 라이더 모드 전용이에요 · 배달 모드에서는 열리지 않아요</p></div>';
     openSheetSafe({
       title: "라이더 동호회", desc: "", sheetClass: "sheet-cm-clubs", body: body,
       onMount: function (el, close) {

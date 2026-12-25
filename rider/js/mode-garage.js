@@ -3,7 +3,7 @@
  * 위치: scratch/tour_mode_prep/ 전용 설계 모듈 (앱·서버·배포 미반영, v4.3.68 소스 수정 0건)
  *
  * 설계 원칙
- *  - [일반 라이더] 좌측 기본 · [배달 라이더] 우측 — 1탭 전환, 일반 우선(casual first)
+ *  - [라이더] 좌측 기본 · [전업 라이더] 우측 — 1탭 전환, 일반 우선(casual first)
  *  - 모드 전환 시 내 차고 프리셋 자동 전환: 일반 = 취미 바이크 + 탑박스/삼박스, 배달 = 업무용 스쿠터 + 배달통
  *  - 주행 1km당 +1 RPM (배달·일반 공통), GPS 텔레포트 · 140km/h 초과 · 정확도 불량 · 일일 상한으로 어뷰징 차단
  *  - RPM은 현금 환급 불가 앱 전용 포인트 → 회사 현금 출혈 0원
@@ -28,7 +28,7 @@
   var UI_RULES = Object.freeze({
     minTouchPx: 48,          // 핵심 버튼 최소 터치 높이(px)
     minTouchFloorPx: 44,     // 절대 하한(px) — 360dp 좁은 화면에서도 이 아래 금지
-    modeTabMinHeightPx: 48,  // [일반 라이더] | [배달 라이더] 좌우 2분할 버튼 높이
+    modeTabMinHeightPx: 48,  // [라이더] | [전업 라이더] 좌우 2분할 버튼 높이
     sheetHeader: Object.freeze({
       closeButtonPosition: 'top-center', // 상단 가운데 닫기 바
       opaque: true,                      // 불투명(sticky) 헤더 — 스크롤 시 본문을 덮지 않음
@@ -40,17 +40,17 @@
   });
 
   /* =====================================================================
-   * 1. 모드 상태 — [일반 라이더] | [배달 라이더] (일반 우선 · 좌측 기본)
+   * 1. 모드 상태 — [라이더] | [전업 라이더] (일반 우선 · 좌측 기본)
    * ===================================================================== */
   var MODE_CASUAL = 'casual';
   var MODE_DELIVERY = 'delivery';
-  // 화면 좌 → 우 순서. 일반 라이더가 좌측 기본(첫 번째).
+  // 화면 좌 → 우 순서. 라이더가 좌측 기본(첫 번째).
   var MODE_IDS = Object.freeze([MODE_CASUAL, MODE_DELIVERY]);
 
   var MODE_META = Object.freeze({
     casual: Object.freeze({
       id: 'casual',
-      label: '일반 라이더',
+      label: '라이더',
       shortLabel: '일반',
       side: 'left',
       order: 0,
@@ -60,7 +60,7 @@
     }),
     delivery: Object.freeze({
       id: 'delivery',
-      label: '배달 라이더',
+      label: '전업 라이더',
       shortLabel: '배달',
       side: 'right',
       order: 1,
@@ -83,19 +83,19 @@
    * ===================================================================== */
   var GARAGE_SLOTS = Object.freeze(['bike', 'box', 'outfit', 'helmet', 'shoes']);
 
-  // 일반 라이더 취미 바이크 6종 (downloads/rider_general_touring_v1 카탈로그 ID)
+  // 라이더 취미 바이크 6종 (downloads/rider_general_touring_v1 카탈로그 ID)
   var HOBBY_BIKE_IDS = Object.freeze([
     'bike_street_naked', 'bike_sport_superbike', 'bike_touring_gt',
     'bike_adventure_dual', 'bike_classic_cafe', 'bike_mid_cruiser'
   ]);
-  // 일반 라이더 적재·박스 4종 (탑박스 3 + 삼박스 1)
+  // 라이더 적재·박스 4종 (탑박스 3 + 삼박스 1)
   var HOBBY_BOX_IDS = Object.freeze([
     'box_black_alu_top', 'box_silver_alu_top', 'box_monoblack_slim', 'box_touring_trilogy_set'
   ]);
   var HOBBY_TOPBOX_IDS = Object.freeze([
     'box_black_alu_top', 'box_silver_alu_top', 'box_monoblack_slim', 'box_touring_trilogy_set'
   ]);
-  // 배달 라이더 업무용 스쿠터 + 배달통 (기존 파츠 카탈로그 ID)
+  // 전업 라이더 업무용 스쿠터 + 배달통 (기존 파츠 카탈로그 ID)
   var WORK_BIKE_IDS = Object.freeze(['bike_work_scooter']);
   var WORK_BOX_IDS = Object.freeze(['box_matte_black_100l', 'box_gold', 'box_black_soft', 'box_silver_alu']);
 
@@ -189,7 +189,7 @@
   }
 
   /**
-   * 모드·차고 상태 생성. 기본값은 항상 '일반 라이더'(좌측) 우선.
+   * 모드·차고 상태 생성. 기본값은 항상 '라이더'(좌측) 우선.
    * @param {{mode?:string, autoPreset?:boolean, activePresetId?:string, presets?:object, inventory?:string[], now?:number}} [opts]
    */
   function createModeGarageState(opts) {
@@ -227,7 +227,7 @@
   }
 
   /**
-   * [일반 라이더] ↔ [배달 라이더] 1탭 전환.
+   * [라이더] ↔ [전업 라이더] 1탭 전환.
    * autoPreset=true면 다음 모드의 기본 프리셋(일반=hobby, 배달=work)을 자동 장착.
    * 보유 아이템(inventory)·RPM·수집 요소는 그대로 유지한다.
    */
@@ -325,7 +325,7 @@
     return false;
   }
 
-  /** 좌우 2분할 모드 바 뷰모델 — 좌측=일반 라이더(기본 선택), 우측=배달 라이더. */
+  /** 좌우 2분할 모드 바 뷰모델 — 좌측=라이더(기본 선택), 우측=전업 라이더. */
   function getModeBarModel(state) {
     var current = state && isMode(state.mode) ? state.mode : MODE_CASUAL;
     var items = MODE_IDS.slice().sort(function (a, b) {

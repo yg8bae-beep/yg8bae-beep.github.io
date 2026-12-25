@@ -4261,3 +4261,58 @@ html[data-theme="light"] .tour-mode-btn.on{color:#0F1114;}
 .mr-foot{margin:12px 0 0;text-align:center;font-size:calc(11.5px * var(--font-scale,1));color:var(--muted);font-weight:700;}
 .sheet.sheet-media .radio-dom-row{min-height:48px;}
 .sheet.sheet-media .radio-dom-row .btn{min-height:44px;}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.71 — 2.5D 아바타 전량 교체 · 모드 선택 시트 · 겹침/대비/여백 완치
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* 1) 모드 바 ↔ 지도 좌/우 버튼 겹침 0px */
+#app #screen-map .map-ui .map-mid{padding-top:var(--tour-mid-pad,52px) !important;}
+#app #screen-map .map-ui .map-mid>.map-quick-left{margin-top:0 !important;}
+/* 2) 2.5D 아바타 35% 축소 (96px → 62px) + 이름표/칭호 비율 축소 */
+.mk-ava{left:-31px !important;top:-56px !important;width:62px !important;height:62px !important;transform-origin:31px 56px !important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)) !important;}
+.mk-ava-img{width:62px !important;height:62px !important;}
+.mk-ava-halo{left:-16px !important;top:-20px !important;width:32px !important;height:32px !important;}
+.mk-ava.riding .mk-ava-img{animation:mkAvaRide .55s ease-in-out infinite alternate;}
+.mk-me-wrap .mk-me-tag{font-size:calc(9.5px * var(--font-scale,1)) !important;padding:1px 5px !important;border-radius:7px !important;bottom:53px !important;line-height:1.25 !important;}
+#app .mk-rider-me .mk-me-title,#app #screen-map .mk-me-wrap .mk-me-title,#app #screen-map .mk-rider-me .mk-me-title{bottom:82px !important;font-size:calc(9px * var(--font-scale,1)) !important;padding:1px 5px !important;line-height:1.25 !important;}
+/* 3) [길찾기] 고대비 불투명 카드 배경 */
+.tour-navi-hub-btn{background:linear-gradient(180deg,#2A2410,#14120A) !important;border:1px solid rgba(245,184,46,.8) !important;color:#FFD166 !important;box-shadow:0 6px 16px rgba(0,0,0,.32) !important;text-shadow:none !important;}
+html[data-theme="light"] .tour-navi-hub-btn{background:#FFFFFF !important;border:1px solid #C29A20 !important;color:#6B4A00 !important;box-shadow:0 6px 16px rgba(15,17,20,.18) !important;}
+/* 4) ● 프로모션 칩 고대비 솔리드 골드 캡슐 */
+#map-promo-chip.promo-shimmer{background:linear-gradient(110deg,#F5B82E 10%,#FFE08A 42%,#F5B82E 70%) !important;border-color:#7A5200 !important;color:#12100A !important;box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 0 1px rgba(122,82,0,.35) !important;text-shadow:none !important;}
+#map-promo-chip.promo-shimmer b{color:#12100A !important;}
+#map-promo-chip.promo-shimmer .mpc-dot{background:#12100A !important;box-shadow:none !important;}
+/* 5) 뉴스 티커 — 좌우 12px · 말줄임 · 배지 shrink 0 */
+.chat-news-wrap{padding:8px 12px 6px !important;}
+.chat-news-ticker{padding:0 12px !important;overflow:hidden !important;}
+.chat-news-ticker .cnt-kicker{flex:0 0 auto !important;white-space:nowrap !important;}
+.chat-news-ticker .cnt-track{flex:1 1 auto !important;min-width:0 !important;overflow:hidden !important;}
+.chat-news-ticker .cnt-title{flex:1 1 auto !important;min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;display:block !important;}
+.chat-news-ticker .cnt-src{max-width:40% !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;}
+/* 6) 커뮤니티 좌우 여백 14px 통일 · [≡] 한 줄 정렬 */
+#screen-chat .cc-head.cc-head-tabs{display:flex !important;align-items:center !important;gap:8px !important;padding:10px 14px 6px !important;}
+#screen-chat .cc-head-tabs .cc-view-seg{flex:1 1 auto !important;min-width:0 !important;width:auto !important;}
+#screen-chat .cc-head-tabs .cc-tools-btn{width:44px !important;height:44px !important;flex:0 0 auto !important;margin:0 !important;}
+#screen-chat .cc-wrap .friends-list{padding:0 14px 12px !important;}
+#screen-chat .cc-wrap .cc-search-row{margin-left:14px !important;margin-right:14px !important;}
+#screen-chat .cc-wrap .cc-sort-row{margin-left:14px !important;margin-right:14px !important;}
+/* 7) 시트 상단 드래그 핸들 1줄 — 닫기 바 내부 핸들만 유지 */
+.sheet .sheet-top-close::before{content:"";position:absolute;left:50%;top:6px;transform:translateX(-50%);width:44px;height:4px;border-radius:2px;background:var(--line-2);opacity:.9;}
+/* 8) 운행 시작 모드 선택 시트 — 대형 48px+ 버튼 2종 */
+.mode-pick{display:flex;flex-direction:column;gap:10px;padding:4px 0 8px;}
+.mode-pick-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 16px;border-radius:16px;border:1.5px solid var(--line-2);background:var(--surface-2);color:var(--text);font-family:inherit;text-align:left;cursor:pointer;}
+.mode-pick-btn .mpb-ico{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;background:var(--surface);font-size:26px;line-height:1;}
+.mode-pick-btn .mpb-txt{flex:1 1 auto;min-width:0;}
+.mode-pick-btn .mpb-txt b{display:block;font-size:calc(19px * var(--font-scale,1));font-weight:900;letter-spacing:-.02em;}
+.mode-pick-btn .mpb-txt small{display:block;margin-top:2px;font-size:calc(12.5px * var(--font-scale,1));font-weight:700;color:var(--muted);line-height:1.35;}
+.mode-pick-btn .mpb-go{flex:0 0 auto;font-size:22px;font-weight:900;color:var(--muted);}
+.mode-pick-btn.start-delivery{border-color:rgba(229,185,53,.75);background:linear-gradient(180deg,rgba(245,184,46,.22),rgba(245,184,46,.07));}
+.mode-pick-btn.start-delivery .mpb-ico{background:linear-gradient(180deg,#FFD166,#E5B935);color:#12100A;}
+.mode-pick-btn:active{transform:scale(.985);}
+/* 9) 액면가/액면가 평균 칸 색 구분 */
+#lg-platform-split .lgs-m.face{border-color:rgba(110,231,183,.30);background:rgba(110,231,183,.07);}
+#lg-platform-split .lgs-m.face .lgs-v{color:#8FE9C4;}
+#lg-platform-split .lgs-m.faceavg{border-color:rgba(110,231,183,.24);background:rgba(110,231,183,.045);}
+#lg-platform-split .lgs-m.faceavg .lgs-v{color:#B6F2D8;}
+html[data-theme="light"] #lg-platform-split .lgs-m.face .lgs-v,html[data-theme="light"] #lg-platform-split .lgs-m.faceavg .lgs-v{color:#0B6B4A;}
+.lgs-foot-face b{color:var(--text);}
