@@ -53,6 +53,15 @@
   var AVATAR_FALLBACK = { bag_side_leather_tool: "box_touring_trilogy_set", bag_tank_magnetic: "box_monoblack_slim", bike_adventure_desert_tan: "bike_adventure_dual", bike_cafe_cream_white: "bike_classic_cafe", bike_cruiser_matte_black: "bike_mid_cruiser", bike_naked_olive_matte: "bike_street_naked", deco_barend_mirror_chrome: "bike_street_naked", goggles_bubble_shield: "helmet_aero_fullface", helmet_half_matte_black: "helmet_retro_openface", jacket_black_denim: "jacket_classic_leather", jacket_touring_windbreaker: "jacket_classic_leather", kit_cafe_starter: "kit_touring_gt", neck_classic_muffler_wrap: "kit_touring_gt", neck_gaiter_touring: "kit_touring_gt", neck_retro_check_muffler: "kit_touring_gt", neck_warmer_classic_check: "kit_touring_gt", pants_kevlar_denim: "suit_touring_adventure", shirt_flannel_protector: "suit_touring_adventure", vest_summer_cool_mesh: "suit_touring_adventure" };
   function avatarSetOf(id) { return AVATAR_FALLBACK[id] || id || (currentMode() === "delivery" ? "scooter_white" : "bike_touring_gt"); }
 
+  function syncMode(kind) {
+    try {
+      var next = (kind === "general" || kind === "casual") ? "casual" : "delivery";
+      loadMode(); modeState.mode = next; saveMode();
+      try { document.documentElement.dataset.riderMode = next === "casual" ? "general" : "delivery"; } catch (e) {}
+      renderModeBar();
+    } catch (e) {}
+    return currentMode();
+  }
   function setMode(m) {
     var tg = TG();
     var next = m === "delivery" ? "delivery" : "casual";
@@ -60,6 +69,9 @@
     if (!modeState || modeState.mode !== next) { loadMode(); modeState.mode = next; }
     saveMode();
     try { lset("rider_tour_mode_v1", next); } catch (e) {}
+    /* v4.3.73: 모드 바 [라이더 | 전업 라이더] ↔ 운행 모드(driveKind) 단일 동기 */
+    try { var _ad = (window.__rider && window.__rider.actions) || {}; if (typeof _ad.setDriveKind === "function") _ad.setDriveKind(next === "delivery" ? "delivery" : "general"); } catch (e) {}
+    try { document.documentElement.dataset.riderMode = next === "delivery" ? "delivery" : "general"; } catch (e) {}
     renderModeBar();
     try { A().renderMapOverlays && A().renderMapOverlays(); } catch (e) {}
     try { refreshGarageBadge(); } catch (e) {}
@@ -202,7 +214,7 @@
       var o = opts || {};
       var spd = num(tp && tp.speed);
       var fb = (mode === "delivery" ? "scooter_white" : "bike_touring_gt") + "_" + b.view + ".webp";
-      return '<div class="mk-ava ava-25d' + (spd > 1 ? " riding" : "") + '" data-ava-dir="' + b.dir + '" data-ava-view="' + b.view + '" data-ava-base="' + esc(base) + '" data-ava-mode="' + mode + '" data-ava-flip="' + b.flip + '" data-ava-rot="' + b.rot + '" style="--ava-rot:' + b.rot + 'deg;--ava-flip:' + b.flip + '">' +
+      return '<div class="mk-ava ava-25d' + (spd > 2 ? " riding" : "") + '" data-ava-dir="' + b.dir + '" data-ava-view="' + b.view + '" data-ava-base="' + esc(base) + '" data-ava-mode="' + mode + '" data-ava-flip="' + b.flip + '" data-ava-rot="' + b.rot + '" style="--ava-rot:' + b.rot + 'deg;--ava-flip:' + b.flip + '">' +
         '<img class="mk-ava-img" src="' + esc(src) + '" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.src=\'assets/map_avatars/' + fb + '\'">' +
         '</div>' + (o.tag === false ? "" : '<span class="mk-ava-halo" aria-hidden="true"></span>');
     } catch (e) { return ""; }
@@ -210,7 +222,7 @@
   /* v4.3.72: 스프라이트별 '아바타 실제 머리 꼭대기(앵커 위 px)' — 62px 환산 · 알파 최상단 픽셀을 8방향(flip·±12° 리닝) 변환해 사전 계산.
    *  · row = [side 0°, side flip+ 12°, side flip+ -12°, side flip- 12°, side flip- -12°, front, rear]
    *  · 이름표 레이어(avatar-nameplate-layer)가 이 값 + 5px 간격으로 머리 꼭대기를 밀착 추종한다(고정 96px 기준 공백 제거). */
-  var AVA_HEAD={"bike_adventure_dual":[46.5,46.7,45.6,45.6,46.7,54.0,54.0],"bike_classic_cafe":[41.9,41.7,41.6,41.6,41.7,54.0,54.0],"bike_mid_cruiser":[40.0,40.4,39.0,39.0,40.4,54.0,54.0],"bike_sport_superbike":[45.8,45.2,45.7,45.7,45.2,54.0,54.0],"bike_street_naked":[45.1,44.9,44.6,44.6,44.9,54.0,54.0],"bike_touring_gt":[41.2,41.0,40.8,40.8,41.0,54.0,54.0],"box_black":[49.4,49.3,48.5,48.5,49.3,54.0,54.0],"box_black_alu_top":[47.0,46.7,46.6,46.6,46.7,54.0,54.0],"box_carbon":[47.8,47.5,46.9,46.9,47.5,54.0,54.0],"box_darkgreen":[48.5,48.2,47.9,47.9,48.2,54.0,54.0],"box_monoblack_slim":[43.4,43.1,42.9,42.9,43.1,54.0,54.0],"box_silver_alu_top":[44.4,44.1,43.8,43.8,44.1,54.0,54.0],"box_touring_trilogy_set":[41.5,41.3,41.0,41.0,41.3,54.0,54.0],"fig_27_m_master_sapphire":[53.6,53.6,52.6,52.6,53.6,54.0,54.0],"fig_28_f_master_sapphire":[54.0,55.3,50.8,50.8,55.3,54.0,54.0],"fig_29_m_grand_emerald":[48.2,47.7,47.9,47.9,47.7,54.0,54.0],"fig_30_f_grand_emerald":[52.6,50.5,52.7,52.7,50.5,54.0,54.0],"fig_31_m_imperial_crimson":[51.9,51.5,51.6,51.6,51.5,54.0,54.0],"fig_32_f_imperial_crimson":[51.6,50.4,52.1,52.1,50.4,54.0,54.0],"fig_33_m_eternal_aurora":[54.0,53.8,53.5,53.5,53.8,54.0,54.0],"fig_34_f_eternal_aurora":[54.0,53.3,53.8,53.8,53.3,54.0,54.0],"fig_35_m_maxblack_titan":[54.0,53.8,53.9,53.9,53.8,54.0,54.0],"fig_36_f_maxblack_empress":[54.0,52.2,53.9,53.9,52.2,54.0,54.0],"fig_58_m_master_gunmetal":[49.9,49.7,49.3,49.3,49.7,54.0,54.0],"fig_59_m_imperial_general":[51.4,50.7,51.4,51.4,50.7,54.0,54.0],"fig_60_m_maxblack_king":[49.9,48.9,50.5,50.5,48.9,54.0,54.0],"fig_68_m_max_125":[47.8,47.7,47.1,47.1,47.7,54.0,54.0],"fig_69_f_lounge_125":[53.6,53.4,52.7,52.7,53.4,54.0,54.0],"fig_70_m_classic_125":[53.3,52.9,52.9,52.9,52.9,54.0,54.0],"fig_71_m_grand_350":[49.2,49.0,48.4,48.4,49.0,54.0,54.0],"fig_72_f_smart_electric":[54.0,54.1,53.3,53.3,54.1,54.0,54.0],"fig_79_f_cute_cherry_blossom":[53.1,52.9,52.4,52.4,52.9,54.0,54.0],"fig_80_f_cute_rosegold_crown":[54.0,53.6,53.5,53.5,53.6,54.0,54.0],"helmet_aero_fullface":[48.5,48.4,47.8,47.8,48.4,54.0,54.0],"helmet_modular_touring":[49.0,48.8,48.3,48.3,48.8,54.0,54.0],"helmet_retro_openface":[47.0,46.9,46.4,46.4,46.9,54.0,54.0],"jacket_classic_leather":[45.3,45.2,44.7,44.7,45.2,54.0,54.0],"kit_night":[51.6,51.5,50.7,50.7,51.5,54.0,54.0],"kit_rain":[52.1,51.9,51.3,51.3,51.9,54.0,54.0],"kit_summer":[50.4,50.3,49.7,49.7,50.3,54.0,54.0],"kit_touring_gt":[43.4,43.2,43.1,43.1,43.2,54.0,54.0],"kit_winter":[48.0,47.7,47.4,47.4,47.7,54.0,54.0],"scooter_black_gold":[47.8,47.4,47.2,47.2,47.4,54.0,54.0],"scooter_electric":[53.1,52.8,52.3,52.3,52.8,54.0,54.0],"scooter_white":[50.7,50.7,49.7,49.7,50.7,54.0,54.0],"suit_onepiece_racing":[50.4,50.1,49.9,49.9,50.1,54.0,54.0],"suit_touring_adventure":[45.6,45.5,44.9,44.9,45.5,54.0,54.0]};
+  var AVA_HEAD={"bike_adventure_dual":[46.5,46.7,45.6,45.6,46.7,54.0,54.0],"bike_classic_cafe":[41.9,41.7,41.6,41.6,41.7,54.0,54.0],"bike_mid_cruiser":[40.0,40.4,39.0,39.0,40.4,54.0,54.0],"bike_sport_superbike":[45.8,45.2,45.7,45.7,45.2,54.0,54.0],"bike_street_naked":[45.1,44.9,44.6,44.6,44.9,54.0,54.0],"bike_touring_gt":[41.2,41.0,40.8,40.8,41.0,54.0,54.0],"box_black":[49.4,49.3,48.5,48.5,49.3,54.0,54.0],"box_black_alu_top":[47.0,46.7,46.6,46.6,46.7,54.0,54.0],"box_carbon":[47.8,47.5,46.9,46.9,47.5,54.0,54.0],"box_darkgreen":[48.5,48.2,47.9,47.9,48.2,54.0,54.0],"box_monoblack_slim":[43.4,43.1,42.9,42.9,43.1,54.0,54.0],"box_silver_alu_top":[44.4,44.1,43.8,43.8,44.1,54.0,54.0],"box_touring_trilogy_set":[41.5,41.3,41.0,41.0,41.3,54.0,54.0],"fig_01_m_pulse_white":[53.8,53.2,53.3,53.3,53.2,54.0,54.0],"fig_02_f_pulse_white":[54.0,53.9,53.2,53.2,53.9,54.0,54.0],"fig_03_m_pulse_black":[54.0,53.7,53.3,53.3,53.7,54.0,54.0],"fig_04_f_trail_olive":[52.1,52.1,51.1,51.1,52.1,54.0,54.0],"fig_05_m_max125_gray":[46.0,45.9,45.8,45.8,45.9,54.0,54.0],"fig_06_m_pulse_red":[51.6,51.3,51.0,51.0,51.3,54.0,54.0],"fig_07_f_max125_blue":[47.2,48.2,46.8,46.8,48.2,54.0,54.0],"fig_08_m_adventure_sand":[52.6,52.4,51.7,51.7,52.4,54.0,54.0],"fig_09_f_rain_neon":[49.4,48.9,49.1,49.1,48.9,54.0,54.0],"fig_10_m_helmet_arm":[53.5,52.7,53.4,53.4,52.7,54.0,54.0],"fig_11_m_grand350_carbon":[45.3,45.3,44.5,44.5,45.3,54.0,54.0],"fig_12_f_trail_yellow":[50.4,50.2,49.7,49.7,50.2,54.0,54.0],"fig_13_m_max300_gold":[48.2,48.1,47.5,47.5,48.1,54.0,54.0],"fig_14_m_gold_vip":[47.7,47.6,47.0,47.0,47.6,54.0,54.0],"fig_15_f_gold_vip":[51.6,50.3,51.0,51.0,50.3,54.0,54.0],"fig_16_mythic_stealth":[47.2,46.9,46.7,46.7,46.9,54.0,54.0],"fig_17_f_lounge_white":[53.3,53.0,52.5,52.5,53.0,54.0,54.0],"fig_18_m_classic_black":[53.8,53.5,53.1,53.1,53.5,54.0,54.0],"fig_19_f_retro_green":[54.0,53.6,53.4,53.4,53.6,54.0,54.0],"fig_20_m_ev_silver":[51.8,51.7,51.0,51.0,51.7,54.0,54.0],"fig_21_f_retro_yellow":[54.0,53.8,53.2,53.2,53.8,54.0,54.0],"fig_22_m_pulse_pearlgray":[46.3,45.9,45.7,45.7,45.9,54.0,54.0],"fig_23_f_max125_milky":[45.3,44.9,44.9,44.9,44.9,54.0,54.0],"fig_24_m_highway_blue":[43.6,43.4,43.0,43.0,43.4,54.0,54.0],"fig_25_f_adventure_khaki":[54.0,54.0,53.2,53.2,54.0,54.0,54.0],"fig_26_m_ev_gunblack":[52.3,52.2,51.5,51.5,52.2,54.0,54.0],"fig_27_m_master_sapphire":[53.6,53.6,52.6,52.6,53.6,54.0,54.0],"fig_28_f_master_sapphire":[54.0,55.3,50.8,50.8,55.3,54.0,54.0],"fig_29_m_grand_emerald":[48.2,47.7,47.9,47.9,47.7,54.0,54.0],"fig_30_f_grand_emerald":[52.6,50.5,52.7,52.7,50.5,54.0,54.0],"fig_31_m_imperial_crimson":[51.9,51.5,51.6,51.6,51.5,54.0,54.0],"fig_32_f_imperial_crimson":[51.6,50.4,52.1,52.1,50.4,54.0,54.0],"fig_33_m_eternal_aurora":[54.0,53.8,53.5,53.5,53.8,54.0,54.0],"fig_34_f_eternal_aurora":[54.0,53.3,53.8,53.8,53.3,54.0,54.0],"fig_35_m_maxblack_titan":[54.0,53.8,53.9,53.9,53.8,54.0,54.0],"fig_36_f_maxblack_empress":[54.0,52.2,53.9,53.9,52.2,54.0,54.0],"fig_37_m_uncommon_mint":[54.0,53.6,53.6,53.6,53.6,54.0,54.0],"fig_38_f_uncommon_coral":[54.0,55.5,53.4,53.4,55.5,54.0,54.0],"fig_39_m_uncommon_navy":[52.8,52.5,52.6,52.6,52.5,54.0,54.0],"fig_40_f_uncommon_cream":[54.0,53.8,53.2,53.2,53.8,54.0,54.0],"fig_41_m_epic_neon":[54.0,53.7,53.3,53.3,53.7,54.0,54.0],"fig_42_f_epic_cyber":[53.0,54.0,50.7,50.7,54.0,54.0,54.0],"fig_43_m_epic_graphite":[49.9,49.8,49.1,49.1,49.8,54.0,54.0],"fig_44_f_epic_crimson_lite":[51.8,51.5,51.1,51.1,51.5,54.0,54.0],"fig_45_m_winter_arctic":[54.0,54.0,52.2,52.2,54.0,54.0,52.8],"fig_46_f_sakura_spring":[53.8,53.5,53.1,53.1,53.5,54.0,54.0],"fig_47_m_monsoon_storm":[54.0,53.6,53.4,53.4,53.6,54.0,54.0],"fig_48_f_midnight_galaxy":[54.0,53.3,53.7,53.7,53.3,54.0,54.0],"fig_49_m_delivery_vet":[53.3,53.0,52.8,52.8,53.0,54.0,54.0],"fig_50_m_hoodie_street":[54.0,53.8,53.2,53.2,53.8,54.0,54.0],"fig_51_m_flannel_classic":[52.3,52.2,51.5,51.5,52.2,54.0,54.0],"fig_52_m_racer_crimson":[45.0,45.0,44.4,44.4,45.0,54.0,54.0],"fig_53_m_adventure_tactical":[51.3,51.3,50.5,50.5,51.3,54.0,54.0],"fig_54_m_cyber_cobalt":[44.8,44.5,43.7,43.7,44.5,54.0,52.6],"fig_55_m_carbon_ninja":[45.8,45.8,45.1,45.1,45.8,54.0,54.0],"fig_56_m_gold_trim_boss":[47.5,47.5,46.7,46.7,47.5,54.0,54.0],"fig_57_m_24k_captain":[46.5,46.2,46.1,46.1,46.2,54.0,54.0],"fig_58_m_master_gunmetal":[49.9,49.7,49.3,49.3,49.7,54.0,54.0],"fig_59_m_imperial_general":[51.4,50.7,51.4,51.4,50.7,54.0,54.0],"fig_60_m_maxblack_king":[49.9,48.9,50.5,50.5,48.9,54.0,54.0],"fig_61_m_standard_125":[52.8,52.6,52.1,52.1,52.6,54.0,54.0],"fig_62_m_daily_110":[54.0,53.9,53.2,53.2,53.9,54.0,54.0],"fig_63_f_urban_125":[54.0,53.5,53.5,53.5,53.5,54.0,54.0],"fig_64_m_business_cargo_110":[51.3,51.2,50.6,50.6,51.2,54.0,54.0],"fig_65_m_swap_electric":[48.7,48.6,48.0,48.0,48.6,54.0,54.0],"fig_66_m_emotion_electric":[52.6,52.4,51.8,51.8,52.4,54.0,54.0],"fig_67_m_highway_125_winter":[45.0,45.0,44.4,44.4,45.0,54.0,54.0],"fig_68_m_max_125":[47.8,47.7,47.1,47.1,47.7,54.0,54.0],"fig_69_f_lounge_125":[53.6,53.4,52.7,52.7,53.4,54.0,54.0],"fig_70_m_classic_125":[53.3,52.9,52.9,52.9,52.9,54.0,54.0],"fig_71_m_grand_350":[49.2,49.0,48.4,48.4,49.0,54.0,54.0],"fig_72_f_smart_electric":[54.0,54.1,53.3,53.3,54.1,54.0,54.0],"fig_73_f_cute_mint_retro":[54.0,53.8,53.2,53.2,53.8,54.0,54.0],"fig_74_f_cute_peach_curve":[54.0,54.0,53.1,53.1,54.0,54.0,54.0],"fig_75_f_cute_lavender_cat":[54.0,53.6,53.2,53.2,53.6,54.0,54.0],"fig_76_f_cute_butter_quilt":[53.5,54.4,53.1,53.1,54.4,54.0,54.0],"fig_77_f_cute_rosegold_pearl":[54.0,53.9,53.1,53.1,53.9,54.0,54.0],"fig_78_f_cute_opal_earmuff":[54.0,53.6,52.8,52.8,53.6,54.0,54.0],"fig_79_f_cute_cherry_blossom":[53.1,52.9,52.4,52.4,52.9,54.0,54.0],"fig_80_f_cute_rosegold_crown":[54.0,53.6,53.5,53.5,53.6,54.0,54.0],"helmet_aero_fullface":[48.5,48.4,47.8,47.8,48.4,54.0,54.0],"helmet_modular_touring":[49.0,48.8,48.3,48.3,48.8,54.0,54.0],"helmet_retro_openface":[47.0,46.9,46.4,46.4,46.9,54.0,54.0],"jacket_classic_leather":[45.3,45.2,44.7,44.7,45.2,54.0,54.0],"kit_night":[51.6,51.5,50.7,50.7,51.5,54.0,54.0],"kit_rain":[52.1,51.9,51.3,51.3,51.9,54.0,54.0],"kit_summer":[50.4,50.3,49.7,49.7,50.3,54.0,54.0],"kit_touring_gt":[43.4,43.2,43.1,43.1,43.2,54.0,54.0],"kit_winter":[48.0,47.7,47.4,47.4,47.7,54.0,54.0],"scooter_black_gold":[47.8,47.4,47.2,47.2,47.4,54.0,54.0],"scooter_electric":[53.1,52.8,52.3,52.3,52.8,54.0,54.0],"scooter_white":[50.7,50.7,49.7,49.7,50.7,54.0,54.0],"suit_onepiece_racing":[50.4,50.1,49.9,49.9,50.1,54.0,54.0],"suit_touring_adventure":[45.6,45.5,44.9,44.9,45.5,54.0,54.0]};
   function avatarBucket() {
     var tp = myPos();
     var heading = (tp && tp.heading != null && isFinite(Number(tp.heading))) ? Number(tp.heading) : 0;
@@ -238,7 +250,7 @@
     bucket: avatarBucket,
     headPx: avatarHeadPx,
     headTopPx: headTopPxFor,
-    riding: function () { var tp = myPos(); return num(tp && tp.speed) > 1; },
+    riding: function () { var tp = myPos(); return num(tp && tp.speed) > 2; },
     headTable: AVA_HEAD,
     base: spriteBaseFor,
     html: avatarHTML,
@@ -618,7 +630,7 @@
   function onPromoSheetClosed() {
     var ack = loadAck();
     var list = [];
-    try { list = (window.__rider.getState().promos || []); } catch (e) {}
+    try { list = (window.__rider.promoShimmerList ? window.__rider.promoShimmerList() : (window.__rider.getState().promos || [])); } catch (e) {}
     list.forEach(function (p) { ack.acked[promoKey(p)] = Date.now(); });
     saveAck();
     promoShimmer = false;
@@ -753,9 +765,18 @@
   function positionModeBar() {
     var el = document.getElementById("tour-modebar"); if (!el) return;
     var s = state();
-    var show = s && s.screen === "map";
+    /* v4.3.73 (#55526): 대기 지도 화면에서는 모드 바 숨김 → 지도 ~65px 더 시원하게. 모드 선택은 [운행 시작] 시트에서만 */
+    var show = s && s.screen === "map" && !!s.driving;
     el.classList.toggle("hidden", !show);
-    if (!show) return;
+    if (!show) {
+      try {
+        var _t0 = document.getElementById("map-top"); var _tp0 = 84;
+        if (_t0) { var _tr0 = _t0.getBoundingClientRect(); if (_tr0.height > 0) _tp0 = Math.max(44, _tr0.bottom + 6); }
+        document.documentElement.style.setProperty("--tour-promo-top", Math.round(_tp0 + 6) + "px");
+        document.documentElement.style.setProperty("--tour-mid-pad", "0px");
+      } catch (e) {}
+      return;
+    }
     var top = document.getElementById("map-top");
     var topPx = 84;
     if (top) { var r = top.getBoundingClientRect(); if (r.height > 0) topPx = Math.max(44, r.bottom + 6); }
@@ -809,7 +830,7 @@
     try { if (window.__mxmCommunity && window.__mxmCommunity.init) window.__mxmCommunity.init(); } catch (e) {}
   }
   window.__riderTour = {
-    getMode: currentMode, setMode: setMode, modeLabel: modeLabel,
+    getMode: currentMode, setMode: setMode, syncMode: syncMode, modeLabel: modeLabel,
     garageEquippedFor: garageEquippedFor, equipGarageItem: equipGarageItem,
     openGarageSheet: garageSheet, openStampSheet: stampSheet, openPinSheet: pinSheet,
     openSettingsSheet: settingsSheet, openCapsulePreview: capsulePreviewSheet,
