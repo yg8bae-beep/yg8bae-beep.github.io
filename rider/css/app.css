@@ -5221,3 +5221,22 @@ html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-b
 .fp-hud-small .fp-live{width:6px;height:6px;}
 .fp-cnt{font-weight:900;color:#F5F6F8;font-variant-numeric:tabular-nums;}
 .fp-hud.fp-demo .fp-live{background:#F87171;box-shadow:0 0 0 2.5px rgba(248,113,113,.25);}
+/* ════════════════════════════ v4.3.85 아이템샵·설정 전수 완치 ════════════════════════════ */
+/* 1) P1-A 피규어 등급 고급(advanced)·에픽(epic) 티어 컬러 복구 (ECON_RARITY 기준) */
+.tier-advanced { --tier-c: #5EB48C; --tier-c2: #A8E8C8; --tier-g: rgba(94,180,140,.45); }
+.tier-epic { --tier-c: #C878FF; --tier-c2: #E8C4FF; --tier-g: rgba(200,120,255,.52); }
+/* 2) P1-E 피규어 샵 대표 아바타 행 — 이제 누를 수 있는 버튼(장착창 열기) */
+.fg-eqline{cursor:pointer;}
+.fg-eqline:active{transform:scale(.99);}
+/* 3) P1-D 잠긴 아이템 버튼 — 조건 요약을 두 줄까지 표시(잘림 0) · 탭하면 자세한 조건 토스트 */
+#econ-shop-host .es-card .es-btn[data-es-action="locked"]{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.22 !important;font-size:calc(10.5px * var(--font-scale,1)) !important;height:auto !important;min-height:32px !important;padding:4px 6px !important;opacity:.9;word-break:keep-all;}
+#econ-shop-host .es-card .es-btn[data-es-action="locked"]{border-color:rgba(148,163,184,.32);color:#9CA1AA;background:transparent;}
+/* 4) P2-1 아이템샵 제목 3중 중복 제거 — 시트 머리 제목 숨김(머리 "MAXIMUM RIDER / 아이템샵" 한 곳만) */
+#modal-root .sheet.sheet-econ .sheet-head{display:none !important;}
+/* 5) P2-2 전업 라이더 4탭 — 85px 빽빽함 해소(12px · 좌우 여백) */
+.es-maintabs-4{gap:3px !important;}
+.es-maintabs-4 .es-maintab{font-size:calc(12px * var(--font-scale,1)) !important;padding:0 2px !important;letter-spacing:-.03em !important;}
+/* 6) P2-9 설정 계정 행 부제 2px 말줄임 해소 — 넘치면 줄바꿈 */
+.st-google-row .sgr-main small{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.35 !important;}
+/* 7) P2-7 설정 Google 계정 행 — 누르면 로그인 경로 안내 토스트 */
+.st-google-row#st-google-row{cursor:pointer;}
