@@ -4961,3 +4961,22 @@ html[data-theme="light"] #app #topbar .tb-actions>#btn-settings.icon-btn{backgro
 @media (prefers-reduced-motion: reduce){
   .v77-stage *, .v77-lobby *, .v77-card, .v77-shop *{animation:none !important;transition:none !important;}
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.78 — 장착창(pro_equip) 마감: 하단 좌우 슬롯(수트/자켓 · 칭호·테두리)을 ±8px 바깥으로 밀고
+   중앙 2.5D 아바타를 줄여(피규어 150px · 세트 116px) 스쿠터 모서리와 간격 8px 이상 확보
+   + APK 업데이트 필요 배너 (web 버전 > 설치 APK 버전일 때만 표시)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.v77-equip .v77-slotcol.left .v77-slot:nth-child(3){transform:translateX(-8px);}
+.v77-equip .v77-slotcol.right .v77-slot:nth-child(3){transform:translateX(8px);}
+.v77-equip .v77-hero-btn{width:178px;height:237px;}
+.v77-equip .v77-hero-btn .v77-hero{width:150px;height:200px;margin:37px auto 0;object-fit:cover;object-position:50% 34%;}
+.v77-equip .v77-hero-btn[data-hero-kind="set"] .v77-hero{width:112px;height:112px;margin:104px auto 0;object-fit:contain;object-position:50% 50%;border-radius:0;-webkit-mask-image:none;mask-image:none;filter:drop-shadow(0 12px 10px rgba(0,0,0,.55));}
+.apk-upd-banner{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2147483000;width:min(340px,calc(100vw - 20px));display:flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;border-radius:13px;background:linear-gradient(180deg,#3A2E12,#241C0A);border:1px solid rgba(247,215,130,.62);box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.35);color:#F7E9C4;font-family:inherit;line-height:1.25;cursor:pointer;}
+.apk-upd-banner:active{transform:translateX(-50%) scale(.985);}
+.apk-upd-banner b{display:block;font-size:12.5px;font-weight:900;letter-spacing:-.01em;color:#FFE7A8;white-space:nowrap;}
+.apk-upd-banner span{display:block;font-size:10.5px;font-weight:700;color:#C9B88E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.apk-upd-banner em{flex:0 0 auto;font-style:normal;font-size:11.5px;font-weight:900;padding:6px 10px;border-radius:9px;background:linear-gradient(180deg,#F7D782,#D9A93F);color:#1A1408;}
+html[data-theme="light"] .apk-upd-banner{background:linear-gradient(180deg,#FFF6DC,#F3E3B8);border-color:#C79A2A;box-shadow:0 10px 22px rgba(60,44,10,.28);color:#3A2E12;}
+html[data-theme="light"] .apk-upd-banner b{color:#5A3F0A;}
+html[data-theme="light"] .apk-upd-banner span{color:#7A6330;}

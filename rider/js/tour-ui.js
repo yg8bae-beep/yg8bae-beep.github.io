@@ -319,8 +319,12 @@
     var es = econState();
     var rpm = es ? es.rpm : 0;
     var fig = (items.figurine || "fig_01_m_pulse_white");
-    var hero = "assets/figurines/thumbs/" + fig + ".webp";
-    var figName = itemNameOf(fig) || "2.5D 아바타";
+    /* v4.3.78: 중앙 2.5D 이미지 — 마지막에 장착한 쪽(세트 avatar="set" / 피규어 avatar="fig")을 그대로 보여준다 */
+    var wantSet = (items.avatar === "set") || !items.figurine;
+    var setBase = "";
+    if (wantSet) { try { setBase = spriteSetForPreset(mode, items); } catch (eS) { setBase = ""; } }
+    var hero = (wantSet && setBase) ? ("assets/map_avatars/" + setBase + "_side.webp") : ("assets/figurines/thumbs/" + fig + ".webp");
+    var figName = (wantSet && setBase) ? ((itemNameOf(items.bike) || "2.5D 세트") + " 세트") : (itemNameOf(fig) || "2.5D 아바타");
     var title = (items.deco && items.deco.title) || "tt_rookie";
     var rar = "v77-rar--legend";
     var cls = econItems().filter(function (it) { return it.id === title; })[0];
@@ -345,7 +349,7 @@
       '<div class="v77-beam"></div>' +
       '<div class="v77-slotcol left">' + left + '</div><div class="v77-slotcol right">' + right + '</div>' +
       '<div class="v77-pedestal"></div>' +
-      '<button class="v77-hero-btn" type="button" id="v77-eq-hero-btn" aria-label="대표 아바타 교체"><img class="v77-hero" id="v77-eq-hero" src="' + esc(hero) + '" alt="' + esc(figName) + '"></button>' +
+      '<button class="v77-hero-btn" type="button" id="v77-eq-hero-btn" data-hero-kind="' + ((wantSet && setBase) ? "set" : "fig") + '" aria-label="대표 아바타 교체"><img class="v77-hero" id="v77-eq-hero" src="' + esc(hero) + '" alt="' + esc(figName) + '"></button>' +
       '<div class="v77-plate"><div class="row"><span class="v77-rar ' + rar + '">2.5D</span><b id="v77-eq-figname">' + esc(figName) + '</b></div>' +
       '<small>대표 2.5D · ' + esc(itemNameOf(items.box)) + ' · ' + esc(itemNameOf(items.helmet)) + '</small></div>' +
       '<div class="v77-lobby-note">지도 아바타는 대표 2.5D 세트로 반영 · 개별 파츠 합성은 다음 업데이트</div>' +
@@ -495,17 +499,42 @@
     } catch (e) {}
     return "";
   }
+  /* v4.3.78: 프리셋의 마지막 장착 슬롯(avatarSlot) → 실제 존재하는 2.5D 세트 스프라이트 매핑.
+   *  바이크·배달통·헬멧·수트/자켓(BOX·HELMET·SUIT·JACKET 2.5D 스프라이트 보유)을 바꾸면 그 세트가 지도에 반영된다.
+   *  스프라이트가 없는 슬롯(장갑·부츠 등)은 바이크 대표 세트로 폴백. */
+  function spriteSetForPreset(mode, items) {
+    var it = items || {};
+    var order = [String(it.avatarSlot || "bike"), "bike", "box", "helmet", "outfit"];
+    for (var i = 0; i < order.length; i += 1) {
+      var slot = order[i];
+      var id = String(it[slot] || "").trim();
+      if (!id) continue;
+      if (slot === "outfit") {
+        if (/winter|겨울|한파/i.test(id)) return "kit_winter";
+        if (/rain|레인|우천/i.test(id)) return "kit_rain";
+      }
+      var base = avatarSetOf(id);
+      if (AVA_HEAD[base]) return base;
+    }
+    var D = DM();
+    if (D && typeof D.mapSetForPreset === "function") { try { var b2 = avatarSetOf(D.mapSetForPreset(mode, it)); if (AVA_HEAD[b2]) return b2; } catch (e) {} }
+    return (mode === "delivery" ? "scooter_white" : "kit_touring_gt");
+  }
   function spriteBaseFor(mode) {
     var m = mode === "delivery" ? "delivery" : (mode === "casual" ? "casual" : currentMode());
     var D = DM();
     if (D && typeof D.presetOf === "function") {
       try {
-        var _pf = presetFigurine(m);
-        if (_pf) return _pf;
-        /* 피규어가 없으면(또는 미보유) 대표 2.5D 세트 매핑 (§7.2 · 개별 파츠 합성 아님, 정직 표기) */
-        var _set = avatarSetOf(D.mapSetForPreset(m, D.presetOf(m).items || {}));
-        if (!AVA_HEAD[_set]) _set = (m === "delivery" ? "scooter_white" : "kit_touring_gt");
-        return _set;
+        var _items = (D.presetOf(m).items || {});
+        /* v4.3.78: 지도 2.5D 아바타 우선순위 — 프리셋의 avatar("fig"|"set") 를 따른다.
+         *  종전에는 피규어(기본 fig_01/fig_49)가 항상 우선이라 바이크·수트·헬멧·배달통을 바꿔도 지도가 같은 피규어로 고정됐다. */
+        var _wantSet = (_items.avatar === "set") || !_items.figurine;
+        if (!_wantSet) {
+          var _pf = presetFigurine(m);
+          if (_pf) return _pf;
+        }
+        /* 피규어가 없거나(또는 아이템 장착 직후) 대표 2.5D 세트 매핑 (§7.2 · 개별 파츠 합성 아님, 정직 표기) */
+        return spriteSetForPreset(m, _items);
       } catch (e) {}
     }
     var fig = equippedFigurineId();

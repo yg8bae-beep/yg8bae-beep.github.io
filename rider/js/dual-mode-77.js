@@ -142,7 +142,7 @@
     var d = DEFAULTS[mode] || DEFAULTS.casual;
     return {
       bike: d.bike, helmet: d.helmet, outfit: d.outfit, box: d.box, gloves: d.gloves, boots: d.boots,
-      extra: {}, figurine: d.figurine, deco: clone(DEFAULT_DECO)
+      extra: {}, figurine: d.figurine, avatar: "fig", avatarSlot: "bike", deco: clone(DEFAULT_DECO)
     };
   }
   function defaultPreset(mode) {
@@ -188,7 +188,7 @@
   function sanitizePreset(mode, items) {
     var base = defaultItems(mode);
     var src = (items && typeof items === "object") ? items : {};
-    var out = { bike: "", helmet: "", outfit: "", box: "", gloves: "", boots: "", extra: {}, figurine: "", deco: clone(DEFAULT_DECO) };
+    var out = { bike: "", helmet: "", outfit: "", box: "", gloves: "", boots: "", extra: {}, figurine: "", avatar: "fig", avatarSlot: "bike", deco: clone(DEFAULT_DECO) };
     GEAR_SLOTS.forEach(function (slot) {
       var id = typeof src[slot] === "string" ? src[slot] : "";
       if (id && itemModeOf(id) !== "both" && visibleInMode(id, mode) && id !== "__none__") out[slot] = id;
@@ -197,6 +197,10 @@
     var ex = (src.extra && typeof src.extra === "object") ? src.extra : {};
     Object.keys(ex).forEach(function (k) { if (typeof ex[k] === "string" && ex[k]) out.extra[k] = ex[k]; });
     out.figurine = (src.figurine === "") ? "" : normalizeFig(src.figurine == null ? base.figurine : src.figurine, mode);   /* "" = 피규어 없음(대표 세트 폴백) */
+    /* v4.3.78: 지도 2.5D 아바타 우선순위 — 마지막으로 장착한 쪽("fig" 피규어 / "set" 바이크·수트·배달통 세트).
+     *  종전에는 피규어가 항상 우선이라 바이크·수트·헬멧·배달통을 바꿔도 지도가 같은 피규어로 고정됐다. */
+    out.avatar = (!out.figurine || src.avatar === "set") ? "set" : "fig";
+    out.avatarSlot = (GEAR_SLOTS.indexOf(src.avatarSlot) >= 0) ? src.avatarSlot : "bike";
     var d = (src.deco && typeof src.deco === "object") ? src.deco : {};
     DECO_SLOTS.forEach(function (k) {
       if (typeof d[k] === "string") out.deco[k] = d[k];
@@ -375,6 +379,7 @@
     if (slot === "figurine") {
       if (v && !visibleInMode(v, mode)) return { ok: false, reason: "mode_locked", code: "mode_locked" };
       p.items.figurine = v ? normalizeFig(v, mode) : "";   /* 빈 값 = 피규어 없음 → 대표 2.5D 세트 폴백 */
+      p.items.avatar = v ? "fig" : "set";                  /* v4.3.78: 피규어를 고르면 지도 아바타 = 피규어 */
     } else if (DECO_SLOTS.indexOf(slot) >= 0) {
       if (v && !visibleInMode(v, mode)) return { ok: false, reason: "mode_locked", code: "mode_locked" };
       p.items.deco = p.items.deco || clone(DEFAULT_DECO);
@@ -383,6 +388,8 @@
       if (!v || v === DEFAULTS[mode][slot]) { p.items[slot] = DEFAULTS[mode][slot]; }
       else if (!visibleInMode(v, mode) || itemModeOf(v) === "both") return { ok: false, reason: "mode_locked", code: "mode_locked" };
       else p.items[slot] = v;
+      p.items.avatar = "set";                              /* v4.3.78: 바이크·헬멧·수트·배달통을 바꾸면 지도 아바타 = 2.5D 세트 */
+      p.items.avatarSlot = slot;                           /* v4.3.78: 마지막으로 바꾼 슬롯의 2.5D 스프라이트를 지도에 표시 */
     } else {
       return { ok: false, reason: "invalid_slot", code: "invalid_slot" };
     }
