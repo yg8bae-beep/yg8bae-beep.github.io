@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "4.3.77";
+  var VERSION = "4.3.79";
   var STATE_PREFIX = "mxm_dual_v1::";
   var LEGACY_OWNER_KEY = "mxm_legacy_owner_v1";
   var ROLE_CACHE_KEY = "mxm_role_cache_v1";
@@ -38,6 +38,8 @@
   ];
 
   var GEAR_SLOTS = ["bike", "helmet", "outfit", "box", "gloves", "boots"];
+  /* v4.3.79: 투어링 38 신규 슬롯(목·가방·하의·고글·장식) — 프리셋 items.extra 보조 슬롯에 저장 */
+  var EXTRA_SLOTS = ["neck", "bag", "pants", "eyewear", "deco"];
   var DECO_SLOTS = ["title", "border", "badge", "effect", "skin", "bubble"];
   var DEFAULT_DECO = { title: "tt_rookie", border: "bd_classic", badge: "", effect: "ef_none", skin: "sk_deepblack", bubble: "bb_standard" };
   var DEFAULT_FIG = "fig_01_m_pulse_white";
@@ -164,6 +166,8 @@
     } catch (e) { return true; }
   }
   var _ownCache = { at: 0, set: null };
+  /* v4.3.79: 구매·서버 동기화 직후 보유 캐시(1.5초)가 옛 목록을 돌려주지 않게 즉시 무효화 */
+  function invalidateOwn() { _ownCache = { at: 0, set: null }; }
   function figOwned(id) {
     if (!id) return false;
     if (id === DEFAULT_FIG) return true;
@@ -180,8 +184,9 @@
   function normalizeFig(id, mode) {
     var v = String(id || "").trim();
     if (!/^fig_\d\d_[a-z0-9_]+$/.test(v)) v = "";
-    if (v && figExists(v) && figOwned(v)) return v;
-    if (mode === "delivery" && figExists(DELIVERY_FIG) && figOwned(DELIVERY_FIG)) return DELIVERY_FIG;
+    /* v4.3.79: 전업 라이더 기본 피규어(fig_49)는 미보유여도 fig_01 로 강등하지 않는다 — 결제/RPM 지급 규칙 변경 0 */
+    if (v && figExists(v) && (figOwned(v) || (mode === "delivery" && v === DELIVERY_FIG))) return v;
+    if (mode === "delivery" && figExists(DELIVERY_FIG)) return DELIVERY_FIG;
     return DEFAULT_FIG;
   }
   /* 모드별 프리셋 정리(불변식: 반대 모드 아이템이 절대 남지 않는다 · 빈 슬롯은 기본값) */
@@ -320,6 +325,33 @@
   }
 
   /* ─────────────────────────── 5) 계정 바인딩 ─────────────────────────── */
+  /* v4.3.79: 인증 복원(비동기) 전에도 로그인 세션이 기기에 남아 있는지 — 남아 있으면 guest 는 레거시 소유권을 선점하지 않는다 */
+  function hasPendingAuthSession() {
+    try {
+      var raw = lsGetRaw("rider_auth_session_v1");
+      if (!raw) return false;
+      var s = jparse(raw, null);
+      return !!(s && (s.token || s.uid));
+    } catch (e) { return false; }
+  }
+  /* v4.3.77 이하가 owner="guest" 로 선점한 기기 보정 — guest 스코프에 복사돼 있던 프리셋·키를 실제 계정으로 1회 이관 */
+  function adoptGuestScope(u) {
+    if (!u || u === "guest") return null;
+    try {
+      SCOPED_KEYS.forEach(function (base) {
+        var g = lsGetRaw(keyFor(base, "guest"));
+        if (g != null && lsGetRaw(keyFor(base, u)) == null) lsSetRaw(keyFor(base, u), g);
+      });
+      var gs = jparse(lsGetRaw(stateKey("guest")), null);
+      if (gs && typeof gs === "object" && gs.v) {
+        var st = normalizeState(gs, u);
+        st.uid = u;
+        st.legacyImported = true;
+        return st;
+      }
+    } catch (e) {}
+    return migrateLegacy(u);
+  }
   function bindAccount(u) {
     var next = String(u || "guest");
     _uid = next;
@@ -329,8 +361,18 @@
     } else {
       var owner = lsGetRaw(LEGACY_OWNER_KEY) || "";
       if (!owner) {
+        if (next === "guest" && hasPendingAuthSession()) {
+          /* v4.3.79: 인증 복원 전 guest 선점 금지 — 실제 uid 확정(bindAccount(uid)) 후에만 레거시 소유권을 기록 */
+          _st = defaultState(next);
+        } else {
+          copyLegacyScoped(next);
+          _st = migrateLegacy(next);
+          lsSetRaw(LEGACY_OWNER_KEY, next);
+        }
+      } else if (next !== "guest" && owner === "guest") {
+        /* v4.3.79: guest 가 선점해 둔 레거시를 이 계정으로 이관(구버전 설치본 복구) */
         copyLegacyScoped(next);
-        _st = migrateLegacy(next);
+        _st = adoptGuestScope(next) || defaultState(next);
         lsSetRaw(LEGACY_OWNER_KEY, next);
       } else {
         _st = defaultState(next);
@@ -384,6 +426,11 @@
       if (v && !visibleInMode(v, mode)) return { ok: false, reason: "mode_locked", code: "mode_locked" };
       p.items.deco = p.items.deco || clone(DEFAULT_DECO);
       p.items.deco[slot] = v || DEFAULT_DECO[slot];
+    } else if (EXTRA_SLOTS.indexOf(slot) >= 0) {
+      /* v4.3.79: 투어링 새 슬롯 9종(목4·가방2·하의1·고글1·장식1) — items.extra 보조 슬롯에 저장 */
+      if (!v) { if (p.items.extra) delete p.items.extra[slot]; }
+      else if (!visibleInMode(v, mode)) return { ok: false, reason: "mode_locked", code: "mode_locked" };
+      else { p.items.extra = p.items.extra || {}; p.items.extra[slot] = v; }
     } else if (GEAR_SLOTS.indexOf(slot) >= 0) {
       if (!v || v === DEFAULTS[mode][slot]) { p.items[slot] = DEFAULTS[mode][slot]; }
       else if (!visibleInMode(v, mode) || itemModeOf(v) === "both") return { ok: false, reason: "mode_locked", code: "mode_locked" };
@@ -557,6 +604,8 @@
     roleCardsHTML: roleCardsHTML,
     SCOPED_KEYS: SCOPED_KEYS.slice(),
     GEAR_SLOTS: GEAR_SLOTS.slice(),
+    EXTRA_SLOTS: EXTRA_SLOTS.slice(),
+    invalidateOwn: invalidateOwn,
     DECO_SLOTS: DECO_SLOTS.slice(),
     DEFAULT_DECO: clone(DEFAULT_DECO),
     DEFAULTS: clone(DEFAULTS)

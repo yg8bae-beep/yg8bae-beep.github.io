@@ -62,7 +62,8 @@
   }
   function modeLabel(m) { return m === "delivery" ? "전업 라이더" : "라이더"; }
   /* v4.3.71: 2.5D 입체 아바타 전량 교체 — 47세트 141장. 구 2D 세트 ID 는 가장 가까운 2.5D 세트로 폴백 */
-  var AVATAR_FALLBACK = { bag_side_leather_tool: "box_touring_trilogy_set", bag_tank_magnetic: "box_monoblack_slim", bike_adventure_desert_tan: "bike_adventure_dual", bike_cafe_cream_white: "bike_classic_cafe", bike_cruiser_matte_black: "bike_mid_cruiser", bike_naked_olive_matte: "bike_street_naked", deco_barend_mirror_chrome: "bike_street_naked", goggles_bubble_shield: "helmet_aero_fullface", helmet_half_matte_black: "helmet_retro_openface", jacket_black_denim: "jacket_classic_leather", jacket_touring_windbreaker: "jacket_classic_leather", kit_cafe_starter: "kit_touring_gt", neck_classic_muffler_wrap: "kit_touring_gt", neck_gaiter_touring: "kit_touring_gt", neck_retro_check_muffler: "kit_touring_gt", neck_warmer_classic_check: "kit_touring_gt", pants_kevlar_denim: "suit_touring_adventure", shirt_flannel_protector: "suit_touring_adventure", vest_summer_cool_mesh: "suit_touring_adventure" };
+  /* v4.3.79: 38종에 없는 유령 키 kit_cafe_starter 제거 · 대체 세트가 없던 장갑 3·부츠 1 폴백 추가(끊긴 스프라이트 참조 0) */
+  var AVATAR_FALLBACK = { bag_side_leather_tool: "box_touring_trilogy_set", bag_tank_magnetic: "box_monoblack_slim", bike_adventure_desert_tan: "bike_adventure_dual", bike_cafe_cream_white: "bike_classic_cafe", bike_cruiser_matte_black: "bike_mid_cruiser", bike_naked_olive_matte: "bike_street_naked", boots_touring_highcut: "suit_touring_adventure", deco_barend_mirror_chrome: "bike_street_naked", glove_allseason_short: "suit_touring_adventure", glove_half_finger_tour: "suit_touring_adventure", glove_long_racing: "suit_onepiece_racing", goggles_bubble_shield: "helmet_aero_fullface", helmet_half_matte_black: "helmet_retro_openface", jacket_black_denim: "jacket_classic_leather", jacket_touring_windbreaker: "jacket_classic_leather", neck_classic_muffler_wrap: "kit_touring_gt", neck_gaiter_touring: "kit_touring_gt", neck_retro_check_muffler: "kit_touring_gt", neck_warmer_classic_check: "kit_touring_gt", pants_kevlar_denim: "suit_touring_adventure", shirt_flannel_protector: "suit_touring_adventure", vest_summer_cool_mesh: "suit_touring_adventure" };
   function avatarSetOf(id) { return AVATAR_FALLBACK[id] || id || (currentMode() === "delivery" ? "scooter_white" : "bike_touring_gt"); }
 
   function syncMode(kind) {
@@ -72,6 +73,8 @@
       if (D && typeof D.forceMode === "function") { try { D.forceMode(next); } catch (e0) {} }
       loadMode(); if (modeState) modeState.mode = next; saveMode();
       try { document.documentElement.dataset.riderMode = next === "casual" ? "general" : "delivery"; } catch (e) {}
+      /* v4.3.79: 모드가 바뀌면 ECON.equipped(칭호·테두리·효과·스킨·말풍선·피규어)도 그 모드 프리셋 기준으로 즉시 전환 */
+      try { if (window.ECON && typeof window.ECON.applyModePreset === "function") window.ECON.applyModePreset(next); } catch (e1) {}
       renderModeBar();
     } catch (e) {}
     return currentMode();
@@ -96,6 +99,8 @@
     try { var _ad = (window.__rider && window.__rider.actions) || {}; if (typeof _ad.setDriveKind === "function") _ad.setDriveKind(next === "delivery" ? "delivery" : "general"); } catch (e) {}
     try { document.documentElement.dataset.riderMode = next === "delivery" ? "delivery" : "general"; } catch (e) {}
     try { if (D && D.applyModeVisibility) D.applyModeVisibility(); } catch (e) {}
+    /* v4.3.79: 모드 전환 시 ECON.equipped 를 새 모드 프리셋(deco·figurine)으로 동기화 → applyEquipped/onEquipChange 로 프로필·랭킹·이름표 데코 즉시 전환 */
+    try { if (window.ECON && typeof window.ECON.applyModePreset === "function") window.ECON.applyModePreset(next); } catch (e1) {}
     renderModeBar();
     try { A().renderMapOverlays && A().renderMapOverlays(); } catch (e) {}
     try { if (D && D.refresh) D.refresh(); } catch (e) {}
@@ -228,7 +233,8 @@
     if (mode === "casual") {
       var map = { bike: "bike", helmet: "helmet", outfit: "outfit", box: "cargo_box", gloves: "glove", boots: "shoes" };
       var wants = slotDef.slots.map(function (s) { return map[s]; });
-      ((T && T.items) || []).forEach(function (it) { if (wants.indexOf(it.slot) >= 0) out.push({ id: it.id, slot: slotDef.slots[0], name: it.label, sub: (it.slotLabel || "") + " · " + (it.gradeLabel || ""), owned: true }); });
+      /* v4.3.79: '장갑/부츠' 칸은 slots[0] 고정이 아니라 아이템 실제 슬롯으로 저장 — 부츠가 장갑 칸에 덮어쓰이던 버그 완치 */
+      ((T && T.items) || []).forEach(function (it) { if (wants.indexOf(it.slot) >= 0) { var _rs = (it.slot === "shoes") ? "boots" : (it.slot === "glove" ? "gloves" : slotDef.key); out.push({ id: it.id, slot: _rs, name: it.label, sub: (it.slotLabel || "") + " · " + (it.gradeLabel || ""), owned: true }); } });
       return out;
     }
     /* delivery */
@@ -507,6 +513,8 @@
     var order = [String(it.avatarSlot || "bike"), "bike", "box", "helmet", "outfit"];
     for (var i = 0; i < order.length; i += 1) {
       var slot = order[i];
+      /* v4.3.79: 장갑·부츠는 2.5D 대표 스프라이트가 없다 — 폴백 세트로 대표를 덮지 않고 다음 후보(바이크 등)로 넘긴다 */
+      if (slot === "gloves" || slot === "boots") continue;
       var id = String(it[slot] || "").trim();
       if (!id) continue;
       if (slot === "outfit") {
