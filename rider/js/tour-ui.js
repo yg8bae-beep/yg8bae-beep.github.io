@@ -1,0 +1,795 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.70 — 투어 모드 UI 통합 (일반·배달 모드 바 · 내 차고 · 74곳 스탬프 ·
+ *   개인 핀 · 1km당 RPM · 외부 내비 허브 · 지도 8방향 아바타 · 프로모션 반짝임 · 프리미엄 캡슐)
+ *  · 원본 모듈: TourModeGarage(mode-garage.js) · TourCafeStamp(cafe-stamp.js) · TourNaviDeeplink(navi-deeplink.js)
+ *  · 비용 0원 · 외부 SDK/키 0 · 개인 핀은 localStorage 전용(공유 0건 · 0 RPM) · 회사 출혈 0원
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+
+  var LS_MODE = "mr_mode_garage_v1";
+  var LS_RPM = "mr_rpm_ledger_v1";
+  var LS_PINS = "mr_personal_pins_v1";
+  var LS_STAMP = "mr_cafe_stamp_v1";
+  var LS_PROMO = "rider_promo_ack_v2";
+  var LS_AVATAR = "rider_map_avatar_v1";
+
+  function TG() { return window.TourModeGarage || null; }
+  function CS() { return window.TourCafeStamp || null; }
+  function ND() { return window.TourNaviDeeplink || null; }
+  function R() { return window.__rider || null; }
+  function A() { return (window.__rider && window.__rider.actions) || {}; }
+  function toast(m, t) { try { if (R() && R().toast) return R().toast(m, t || ""); } catch (e) {} }
+  function sfx(k) { try { if (A().sfx) return A().sfx(k || "tick"); } catch (e) {} }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function lget(k, d) { try { var raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : d; } catch (e) { return d; } }
+  function lset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function state() { try { return R().getState(); } catch (e) { return {}; } }
+  function myPos() { var s = state(); return s && s.myPos ? s.myPos : null; }
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function fmtInt(n) { return Math.round(num(n)).toLocaleString("ko-KR"); }
+  function fmtKm(m) { var km = num(m) / 1000; return km >= 10 ? km.toFixed(1) : km.toFixed(2); }
+  function haversineKm(lat1, lng1, lat2, lng2) {
+    var Rr = 6371, toRad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * toRad, dLng = (lng2 - lng1) * toRad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * Rr * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  function isDriving() { var s = state(); return !!(s && (s.driving || s.tripActive)); }
+
+  /* ─────────────────────────── 1) 모드 · 내 차고 ─────────────────────────── */
+  var modeState = null;
+  function loadMode() {
+    if (modeState) return modeState;
+    var tg = TG();
+    try { modeState = tg && tg.loadModeGarageState ? tg.loadModeGarageState() : (tg ? tg.createModeGarageState() : { mode: "casual" }); } catch (e) { modeState = { mode: "casual" }; }
+    if (!modeState || (modeState.mode !== "casual" && modeState.mode !== "delivery")) modeState = { mode: "casual" };
+    return modeState;
+  }
+  function saveMode() { try { var tg = TG(); if (tg && tg.saveModeGarageState) tg.saveModeGarageState(modeState); else lset(LS_MODE, modeState); } catch (e) {} }
+  function currentMode() { return loadMode().mode === "delivery" ? "delivery" : "casual"; }
+  function modeLabel(m) { return m === "delivery" ? "배달 라이더" : "일반 라이더"; }
+
+  function setMode(m) {
+    var tg = TG();
+    var next = m === "delivery" ? "delivery" : "casual";
+    if (tg && tg.switchMode) { try { modeState = tg.switchMode(loadMode(), next).state || tg.switchMode(loadMode(), next); } catch (e) {} }
+    if (!modeState || modeState.mode !== next) { loadMode(); modeState.mode = next; }
+    saveMode();
+    try { lset("rider_tour_mode_v1", next); } catch (e) {}
+    renderModeBar();
+    try { A().renderMapOverlays && A().renderMapOverlays(); } catch (e) {}
+    try { refreshGarageBadge(); } catch (e) {}
+    try { if (window.__mxmCommunity && window.__mxmCommunity.render) window.__mxmCommunity.render(); } catch (e) {}
+    var g = garageEquippedFor(next);
+    toast(modeLabel(next) + " 모드 · 내 차고 " + (g ? g.label : "기본") + " 로 자동 전환", "ok");
+    return currentMode();
+  }
+
+  /* 내 차고: 일반 = 취미 바이크/투어링 키트, 배달 = 배달 스쿠터/날씨 키트 */
+  var TOURING = null;
+  function touring() {
+    if (TOURING) return TOURING;
+    try { TOURING = window.__RIDER_TOURING_197__ || null; } catch (e) { TOURING = null; }
+    return TOURING;
+  }
+  function touringItem(id) {
+    var t = touring(); if (!t) return null;
+    for (var i = 0; i < t.items.length; i += 1) if (t.items[i].id === id) return t.items[i];
+    return null;
+  }
+  function deliveryItem(id) {
+    var t = touring(); if (!t) return null;
+    for (var i = 0; i < t.delivery.length; i += 1) if (t.delivery[i].id === id) return t.delivery[i];
+    return null;
+  }
+  var DEFAULT_CASUAL = "kit_touring_gt";
+  var DEFAULT_DELIVERY = "scooter_white";
+  function garageEquippedFor(mode) {
+    var st = loadMode();
+    var presets = st.presets || {};
+    var pid = (st.activePresetId && presets[st.activePresetId]) ? st.activePresetId : (mode === "delivery" ? "work" : "hobby");
+    var p = presets[pid] || null;
+    var items = (p && p.items) || {};
+    var bikeId = items.bike || (mode === "delivery" ? DEFAULT_DELIVERY : DEFAULT_CASUAL);
+    if (mode === "delivery") {
+      var d = deliveryItem(bikeId);
+      if (!d) bikeId = DEFAULT_DELIVERY;
+      return { id: bikeId, label: (deliveryItem(bikeId) || {}).label || "기본 화이트 스쿠터", item: deliveryItem(bikeId), preset: pid };
+    }
+    var it = touringItem(bikeId);
+    if (!it || it.slot !== "bike") { bikeId = DEFAULT_CASUAL; it = touringItem(bikeId); }
+    return { id: bikeId, label: (it && it.label) || "투어링 GT", item: it, preset: pid };
+  }
+  function equipGarageItem(mode, itemId) {
+    var st = loadMode();
+    if (!st.presets) st.presets = {};
+    var pid = mode === "delivery" ? "work" : "hobby";
+    if (!st.presets[pid]) st.presets[pid] = { id: pid, label: mode === "delivery" ? "업무용" : "취미용", items: {} };
+    st.presets[pid].items = st.presets[pid].items || {};
+    st.presets[pid].items.bike = itemId;
+    if (mode === "casual") st.presets[pid].items.outfit = st.presets[pid].items.outfit || "";
+    saveMode();
+    try { A().renderMapOverlays && A().renderMapOverlays(); } catch (e) {}
+    refreshGarageBadge();
+  }
+
+  function garageSheet() {
+    var mode = currentMode();
+    var items = (touring() && touring().items) || [];
+    var dItems = (touring() && touring().delivery) || [];
+    var cur = garageEquippedFor(mode);
+    var list = mode === "delivery"
+      ? dItems.filter(function (it) { return /^(scooter_|kit_)/.test(it.id); })
+      : items.filter(function (it) { return it.slot === "bike" || /^kit_/.test(it.id); });
+    var cards = list.map(function (it) {
+      var on = it.id === cur.id;
+      var img = mode === "delivery" ? ("assets/map_avatars/" + it.id + "_side.webp") : (it.lobby || ("assets/map_avatars/" + it.id + "_side.webp"));
+      var meta = it.rpm ? (fmtInt(it.rpm) + " RPM · " + (it.gradeLabel || "")) : (it.subtitle || "");
+      return '<button class="tour-garage-card' + (on ? " on" : "") + '" type="button" data-tour-equip="' + esc(it.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span class="tgc-img"><img src="' + esc(img) + '" alt="" loading="lazy" decoding="async"></span>' +
+        '<span class="tgc-main"><b>' + esc(it.label) + '</b><small>' + esc(meta) + '</small></span>' +
+        '<span class="tgc-go">' + (on ? "장착됨" : "장착") + '</span></button>';
+    }).join("");
+    var body = '<div class="tour-garage">' +
+      '<div class="tour-garage-head"><span class="tour-pill">' + esc(modeLabel(mode)) + '</span><span class="tour-garage-sub">모드를 바꾸면 내 차고가 자동으로 바뀌어요</span></div>' +
+      '<div class="tour-garage-grid" id="tour-garage-grid">' + (cards || '<div class="tour-empty">차고 아이템이 없어요</div>') + '</div>' +
+      '<div class="tour-shortcuts">' +
+      '<button class="tour-btn tour-btn-ghost" type="button" id="tour-go-stamp">74곳 스탬프</button>' +
+      '<button class="tour-btn tour-btn-ghost" type="button" id="tour-go-pins">개인 핀</button>' +
+      '<button class="tour-btn tour-btn-ghost" type="button" id="tour-go-capsule">캡슐 미리보기</button>' +
+      '<button class="tour-btn tour-btn-ghost" type="button" id="tour-go-settings">모드 설정</button>' +
+      '</div>' +
+      '<p class="tour-note">지도에는 장착한 바이크가 8방향으로 달려요 · 장착은 기기에만 저장돼요</p></div>';
+    openSheetSafe({
+      title: "내 차고", desc: "", sheetClass: "sheet-tour-garage",
+      body: body,
+      onMount: function (el, close) {
+        el.querySelectorAll("[data-tour-equip]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            equipGarageItem(mode, b.dataset.tourEquip);
+            sfx("toggle");
+            close();
+            setTimeout(garageSheet, 40);
+          });
+        });
+        var _gs = el.querySelector("#tour-go-stamp"); if (_gs) _gs.addEventListener("click", function () { close(); setTimeout(stampSheet, 40); });
+        var _gp = el.querySelector("#tour-go-pins"); if (_gp) _gp.addEventListener("click", function () { close(); setTimeout(pinSheet, 40); });
+        var _gc = el.querySelector("#tour-go-capsule"); if (_gc) _gc.addEventListener("click", function () { close(); setTimeout(capsulePreviewSheet, 40); });
+        var _gt = el.querySelector("#tour-go-settings"); if (_gt) _gt.addEventListener("click", function () { close(); setTimeout(settingsSheet, 40); });
+      },
+    });
+  }
+
+  /* ─────────────────────────── 2) 지도 8방향 아바타 ─────────────────────────── */
+  /* heading(GPS: 0=북, 90=동) → 화면 기준 각도(0=오른쪽) → 8방향 버킷 */
+  var BUCKET = [
+    { dir: "E", view: "side", flip: 1, rot: 0 },
+    { dir: "SE", view: "side", flip: 1, rot: 12 },
+    { dir: "S", view: "front", flip: 1, rot: 0 },
+    { dir: "SW", view: "side", flip: -1, rot: -12 },
+    { dir: "W", view: "side", flip: -1, rot: 0 },
+    { dir: "NW", view: "side", flip: -1, rot: 12 },
+    { dir: "N", view: "rear", flip: 1, rot: 0 },
+    { dir: "NE", view: "side", flip: 1, rot: -12 },
+  ];
+  function avatarEnabled() { var v = lget(LS_AVATAR, true); return v !== false; }
+  function setAvatarEnabled(on) { lset(LS_AVATAR, !!on); try { A().renderMapOverlays && A().renderMapOverlays(); } catch (e) {} }
+  function bucketForHeading(h) {
+    var heading = ((num(h) % 360) + 360) % 360;
+    var screenDeg = (heading + 270) % 360; // 화면 기준 시계방향 (0=오른쪽)
+    var idx = Math.round(screenDeg / 45) % 8;
+    return BUCKET[idx];
+  }
+  function spriteBaseFor(mode) {
+    var g = garageEquippedFor(mode);
+    return g.id;
+  }
+  function avatarHTML(member, opts) {
+    try {
+      if (!avatarEnabled()) return "";
+      var s = state();
+      var mode = currentMode();
+      var base = spriteBaseFor(mode);
+      var tp = myPos();
+      var heading = 0;
+      if (tp && tp.heading != null && isFinite(Number(tp.heading))) heading = Number(tp.heading);
+      var b = bucketForHeading(heading);
+      var src = "assets/map_avatars/" + base + "_" + b.view + ".webp";
+      var o = opts || {};
+      var spd = num(tp && tp.speed);
+      return '<div class="mk-ava' + (spd > 1 ? " riding" : "") + '" data-ava-dir="' + b.dir + '" data-ava-view="' + b.view + '" data-ava-base="' + esc(base) + '" data-ava-mode="' + mode + '" data-ava-flip="' + b.flip + '" data-ava-rot="' + b.rot + '" style="--ava-rot:' + b.rot + 'deg;--ava-flip:' + b.flip + '">' +
+        '<img class="mk-ava-img" src="' + esc(src) + '" alt="" draggable="false" decoding="async">' +
+        '</div>' + (o.tag === false ? "" : '<span class="mk-ava-halo" aria-hidden="true"></span>');
+    } catch (e) { return ""; }
+  }
+  window.__mxmAvatar = {
+    enabled: avatarEnabled,
+    setEnabled: setAvatarEnabled,
+    bucketForHeading: bucketForHeading,
+    base: spriteBaseFor,
+    html: avatarHTML,
+    mode: currentMode,
+    garage: garageEquippedFor,
+  };
+
+  /* ─────────────────────────── 3) 1km당 +1 RPM ─────────────────────────── */
+  var rpmLedger = null;
+  function loadRpm() {
+    if (rpmLedger) return rpmLedger;
+    var tg = TG();
+    try { rpmLedger = tg && tg.loadRpmLedger ? tg.loadRpmLedger() : lget(LS_RPM, null); } catch (e) { rpmLedger = null; }
+    if (!rpmLedger) rpmLedger = tg ? tg.createRpmLedger() : { day: null, dayKmM: 0, dayRpm: 0, totalKmM: 0, totalRpm: 0, anchor: null, dailyCapRpm: 300, entries: [] };
+    return rpmLedger;
+  }
+  function saveRpm() { try { var tg = TG(); if (tg && tg.saveRpmLedger) tg.saveRpmLedger(rpmLedger); else lset(LS_RPM, rpmLedger); } catch (e) {} }
+  function ingestRpmTick() {
+    if (!isDriving()) return;
+    var p = myPos(); if (!p || p.lat == null || p.lng == null) return;
+    var tg = TG(); if (!tg) return;
+    var now = Date.now();
+    var res = tg.ingestGpsPoint(loadRpm(), { lat: num(p.lat), lng: num(p.lng), t: now, accuracyM: p.accuracy != null ? num(p.accuracy) : 20, speedKmh: num(p.speed) }, { mode: currentMode() });
+    if (res && res.ok) { saveRpm(); }
+  }
+  function rpmSummary() {
+    var lg = loadRpm();
+    return { dayKm: num(lg.dayKmM) / 1000, dayRpm: num(lg.dayRpm), totalRpm: num(lg.totalRpm), cap: num(lg.dailyCapRpm) || 300, cash: 0 };
+  }
+
+  /* ─────────────────────────── 4) 74곳 스탬프 ─────────────────────────── */
+  var stampState = null;
+  function seedSpots() { return (window.__RIDER_CAFE_SPOTS__ || []).slice(); }
+  function stampIndexOf() { var idx = {}; seedSpots().forEach(function (s) { idx[s.id] = s; }); return idx; }
+  function loadStamp() {
+    if (stampState) return stampState;
+    var cs = CS();
+    try { stampState = lget(LS_STAMP, null); } catch (e) { stampState = null; }
+    if (!stampState || !Array.isArray(stampState.stamps)) {
+      try { stampState = cs && cs.createStampState ? cs.createStampState() : { version: 1, nextId: 1, stamps: [], dailyCounts: {} }; } catch (e) { stampState = { version: 1, nextId: 1, stamps: [], dailyCounts: {} }; }
+    }
+    if (!stampState.dailyCounts) stampState.dailyCounts = {};
+    return stampState;
+  }
+  function saveStamp() { lset(LS_STAMP, stampState); }
+  function stampedSpotIds() {
+    var st = loadStamp(); var out = {};
+    (st.stamps || []).forEach(function (x) { if (x && x.spotId) out[x.spotId] = true; });
+    return out;
+  }
+  function stampTitle() {
+    var cs = CS(); var st = loadStamp();
+    try {
+      if (cs && cs.stampSummary) {
+        var sum = cs.stampSummary(st, stampIndexOf());
+        return { count: sum.uniqueSpots || 0, totalStamps: sum.totalStamps || 0, title: sum.currentTitle || "첫 스탬프 도전", next: sum.nextTitle || null, nextProgress: sum.nextProgress || null, todayStamps: sum.todayStamps || 0, dailyMax: sum.dailyMax || 8, rewardRpm: 0 };
+      }
+    } catch (e) {}
+    var n = (st.stamps || []).length;
+    return { count: n, totalStamps: n, title: n >= 1 ? "카페 입문자" : "첫 스탬프 도전", next: null, todayStamps: 0, dailyMax: 8, rewardRpm: 0 };
+  }
+  function tryStampSpot(spot) {
+    var cs = CS(); if (!cs || !cs.confirmStamp) return { ok: false, code: "no_engine" };
+    var p = myPos();
+    if (!p || p.lat == null) return { ok: false, code: "no_gps", msg: "위치를 먼저 확인해 주세요" };
+    var now = Date.now();
+    var st = loadStamp();
+    var reading = { lat: num(p.lat), lng: num(p.lng), speedKmh: num(p.speed), accuracyM: p.accuracy != null ? num(p.accuracy) : 20, t: now, measuredAt: now };
+    var res;
+    try { res = cs.confirmStamp(spot, reading, st, { now: now, stopHeldMs: 10000, spotIndex: stampIndexOf() }); } catch (e) { return { ok: false, code: "engine_error", msg: "스탬프 확인 중 문제가 생겼어요" }; }
+    if (res && res.ok) { saveStamp(); sfx("confirm"); return { ok: true, spot: spot, summary: stampTitle(), res: res }; }
+    return res || { ok: false, code: "not_near" };
+  }
+  function stampSheet() {
+    var spots = seedSpots();
+    var p = myPos();
+    var stamped = stampedSpotIds();
+    var rows = spots.map(function (sp) {
+      var d = (p && p.lat != null) ? haversineKm(num(p.lat), num(p.lng), num(sp.lat), num(sp.lng)) : null;
+      return { sp: sp, d: d, on: !!stamped[sp.id] };
+    });
+    if (p && p.lat != null) rows.sort(function (a, b) { return (a.d == null ? 1e9 : a.d) - (b.d == null ? 1e9 : b.d); });
+    var sum = stampTitle();
+    var list = rows.map(function (r) {
+      var sp = r.sp; var distTxt = r.d == null ? "위치 확인 중" : (r.d < 1 ? Math.round(r.d * 1000) + "m" : r.d.toFixed(1) + "km");
+      var can = r.d != null && r.d <= 0.3;
+      return '<div class="tour-spot' + (r.on ? " on" : "") + '" data-spot-id="' + esc(sp.id) + '">' +
+        '<div class="ts-main"><b>' + esc(sp.name) + '</b><small>' + esc(sp.category === "rider_cafe" ? "라이더 카페" : sp.category === "tour_food" ? "맛집" : "명소") + ' · ' + esc(sp.region || "") + ' ' + esc(sp.city || "") + ' · ' + distTxt + '</small></div>' +
+        (r.on ? '<span class="tour-spot-on">✓ 인증</span>' : '<button class="tour-btn tour-stamp-btn" type="button" data-tour-stamp="' + esc(sp.id) + '"' + (can ? "" : " disabled") + ' aria-label="' + esc(sp.name) + ' 스탬프 찍기">' + (can ? "스탬프" : "멀어요") + '</button>') +
+        '</div>';
+    }).join("");
+    var _np = Array.isArray(sum.nextProgress) ? sum.nextProgress.map(function (x) { return (x.current != null ? x.current : (x.count != null ? x.count : 0)) + " / " + (x.need != null ? x.need : (x.target != null ? x.target : "")); }).join(" · ") : "";
+    var progress = sum.next ? ("다음 칭호: " + sum.next + (_np ? " (" + _np + ")" : "")) : "최고 칭호 달성!";
+    var body = '<div class="tour-stamp">' +
+      '<div class="tour-stamp-hero"><div class="tsh-badge"><b id="tour-stamp-count">' + sum.count + '</b><small>/ ' + spots.length + '곳</small></div>' +
+      '<div class="tsh-main"><small>내 칭호</small><b id="tour-stamp-title">' + esc(sum.title) + '</b>' +
+      '<div class="tsh-bar"><i style="width:' + Math.min(100, Math.round(sum.count / Math.max(1, spots.length) * 100)) + '%"></i></div>' +
+      '<span>' + esc(progress) + ' · 150m 안에서 서행(시속 15km 이하) 10초면 인증돼요 · 하루 1곳 1회 · RPM 0</span></div></div>' +
+      '<div class="tour-spot-list" id="tour-spot-list">' + list + '</div></div>';
+    openSheetSafe({
+      title: "라이더 카페 74곳 스탬프", desc: "", sheetClass: "sheet-tour-stamp", body: body,
+      onMount: function (el, close) {
+        el.querySelectorAll("[data-tour-stamp]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var id = b.dataset.tourStamp;
+            var sp = spots.filter(function (x) { return x.id === id; })[0];
+            if (!sp) return;
+            var res = tryStampSpot(sp);
+            if (res.ok) { toast(sp.name + " 스탬프 인증! (" + res.summary.count + "/74 · " + res.summary.title + ")", "ok"); close(); setTimeout(stampSheet, 40); }
+            else {
+              var msgs = { out_of_radius: "스탬프를 찍기엔 조금 멀어요 — 가까이 이동해 주세요", moving: "속도를 조금 줄여 주세요 (시속 15km 이하)", accuracy_too_poor: "위치 정확도가 낮아요 — 잠시 후 다시 시도해 주세요", accuracy_retry: "위치 정확도가 부족해요 — 3초 뒤 다시 시도해 주세요", already_stamped: "오늘은 이미 인증한 곳이에요", daily_cap_reached: "오늘 인증 한도를 채웠어요", not_stopped: "10초 정차 확인 중이에요 — 잠시 머물러 주세요", too_soon: "직전 인증과 20분 이상 떨어져야 해요" };
+              toast(msgs[res.code] || res.message || res.msg || "아직 인증할 수 없어요", "err");
+            }
+          });
+        });
+      },
+    });
+  }
+
+  /* ─────────────────────────── 5) 개인 핀·메모 (localStorage 전용) ─────────────────────────── */
+  function listPins() { var v = lget(LS_PINS, []); return Array.isArray(v) ? v : []; }
+  function savePins(arr) { lset(LS_PINS, arr); }
+  function addPin(cat, memo, lat, lng) {
+    var tg = TG();
+    var st = { pins: listPins().map(function (p) { return p; }), nextId: 1, updatedAt: Date.now() };
+    try {
+      var out = tg && tg.addPersonalPin ? tg.addPersonalPin({ pins: listPins(), nextId: Date.now() }, { category: cat, memo: memo, lat: lat, lng: lng }) : null;
+      var pin = out && (out.pin || out.item || out);
+      if (pin && pin.id) {
+        var arr = listPins(); arr.unshift(pin); savePins(arr);
+        return { ok: true, pin: pin };
+      }
+    } catch (e) {}
+    var p2 = { id: "pin_" + Date.now().toString(36), category: cat || "other", memo: String(memo || "").slice(0, 60), lat: num(lat), lng: num(lng), createdAt: Date.now() };
+    var arr2 = listPins(); arr2.unshift(p2); savePins(arr2);
+    return { ok: true, pin: p2 };
+  }
+  function sharePins() {
+    var tg = TG();
+    try { var out = tg && tg.sharePersonalPin ? tg.sharePersonalPin(listPins()[0] || {}) : null; return out; } catch (e) { return null; }
+  }
+  var PIN_CATS = [
+    { key: "toilet", label: "화장실" }, { key: "parking", label: "주차" }, { key: "entrance", label: "출입구" }, { key: "caution", label: "주의" }, { key: "other", label: "기타" },
+  ];
+  function pinSheet() {
+    var pins = listPins();
+    var catOpts = PIN_CATS.map(function (c) { return '<option value="' + c.key + '">' + c.label + '</option>'; }).join("");
+    var rows = pins.length ? pins.map(function (p) {
+      var c = PIN_CATS.filter(function (x) { return x.key === p.category; })[0];
+      return '<div class="tour-pin-row" data-pin-id="' + esc(p.id) + '"><span class="tour-pin-cat">' + esc(c ? c.label : "기타") + '</span>' +
+        '<span class="tour-pin-memo">' + esc(p.memo || "메모 없음") + '</span>' +
+        '<button class="tour-btn tour-btn-ghost" type="button" data-pin-go="' + esc(p.id) + '">지도</button>' +
+        '<button class="tour-btn tour-btn-ghost" type="button" data-pin-del="' + esc(p.id) + '">삭제</button></div>';
+    }).join("") : '<div class="tour-empty">저장한 개인 핀이 없어요</div>';
+    var body = '<div class="tour-pins">' +
+      '<div class="tour-pin-form"><label class="tour-lbl" for="tour-pin-cat">분류</label><select id="tour-pin-cat" class="tour-input">' + catOpts + '</select>' +
+      '<label class="tour-lbl" for="tour-pin-memo">메모</label><input id="tour-pin-memo" class="tour-input" type="text" maxlength="60" placeholder="예) 24시간 개방 · 2층 입구 옆">' +
+      '<button class="tour-btn tour-btn-gold" type="button" id="tour-pin-add">현위치에 개인 핀 저장</button></div>' +
+      '<p class="tour-note">개인 핀은 이 기기에만 저장돼요 · 서버 전송 0 · 공유 0 · RPM 0</p>' +
+      '<div class="tour-pin-list" id="tour-pin-list">' + rows + '</div></div>';
+    openSheetSafe({
+      title: "개인 핀 · 메모", desc: "", sheetClass: "sheet-tour-pins", body: body,
+      onMount: function (el, close) {
+        el.querySelector("#tour-pin-add").addEventListener("click", function () {
+          var p = myPos();
+          if (!p || p.lat == null) { toast("위치를 먼저 확인해 주세요", "err"); return; }
+          var memo = el.querySelector("#tour-pin-memo").value.trim();
+          var cat = el.querySelector("#tour-pin-cat").value;
+          if (!memo) { toast("메모를 한 줄 적어 주세요", "err"); return; }
+          addPin(cat, memo, num(p.lat), num(p.lng));
+          toast("개인 핀을 저장했어요 (이 기기에만)", "ok");
+          close(); setTimeout(pinSheet, 40);
+        });
+        el.querySelectorAll("[data-pin-go]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var p = pins.filter(function (x) { return x.id === b.dataset.pinGo; })[0];
+            if (!p) return; close();
+            try { A().mapSetView && A().mapSetView(p.lat, p.lng, 16); } catch (e) {}
+            try { A().switchScreen && A().switchScreen("map"); } catch (e) {}
+          });
+        });
+        el.querySelectorAll("[data-pin-del]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var arr = listPins().filter(function (x) { return x.id !== b.dataset.pinDel; }); savePins(arr);
+            toast("개인 핀을 삭제했어요"); close(); setTimeout(pinSheet, 40);
+          });
+        });
+      },
+    });
+  }
+
+  /* ─────────────────────────── 6) 외부 내비 1탭 딥링크 ─────────────────────────── */
+  function openUrlSmart(url, step) {
+    try {
+      var nat = window.AndroidRider;
+      if (nat && typeof nat.openNaviUrl === "function") {
+        var ok = nat.openNaviUrl(String(url));
+        if (ok !== false) return true;
+      }
+      if (nat && typeof nat.openExternalUrl === "function" && /^https?:\/\//i.test(url)) {
+        var ok2 = nat.openExternalUrl(String(url));
+        if (ok2 !== false) return true;
+      }
+      if (/^(https?:|market:)/i.test(url)) { window.open(String(url), "_blank", "noopener"); return true; }
+    } catch (e) {}
+    return false;
+  }
+  function naviLaunch(appId, target, motorcycle) {
+    var nd = ND(); if (!nd) { toast("길찾기 모듈을 불러오지 못했어요", "err"); return null; }
+    var res = nd.launchNavi(appId, target, { platform: "android", motorcycle: motorcycle !== false, openUrl: openUrlSmart });
+    return res;
+  }
+  function naviSelectSheet(target) {
+    var nd = ND(); var cs = CS();
+    var model = nd.getNaviSelectSheetModel(target, { motorcycle: true });
+    if (!model || model.ok === false) { toast("목적지 위치를 확인할 수 없어요", "err"); return; }
+    var t = model.target;
+    var btns = model.buttons.map(function (b) {
+      return '<button class="tour-navi-app" type="button" data-navi-app="' + esc(b.appId) + '">' +
+        '<span class="tna-main"><b>' + esc(b.label) + '</b><small>' + esc(b.badge) + (b.legCount > 1 ? ' · ' + b.legCount + '구간' : '') + '</small></span>' +
+        '<span class="tna-go" aria-hidden="true">›</span></button>';
+    }).join("");
+    var body = '<div class="tour-navi-select">' +
+      '<div class="tour-navi-dest"><small>' + esc(t.typeLabel || "길찾기") + '</small><b>' + esc(t.destinationName || t.name) + '</b>' + (t.address ? '<span>' + esc(t.address) + '</span>' : '') + '</div>' +
+      (t.waypoints && t.waypoints.length ? '<p class="tour-note">경유지 ' + t.waypoints.length + '곳 — 앱마다 한 번에 담을 수 있는 수가 달라 구간을 나눠 안내해요</p>' : '') +
+      '<div class="tour-navi-apps" id="tour-navi-apps">' + btns + '</div>' +
+      '<p class="tour-note">이륜차 경로는 각 앱의 차량 설정에 따라 달라요 · 앱이 없으면 웹 지도 · Play 스토어로 자동 연결돼요</p></div>';
+    openSheetSafe({
+      title: "길찾기", desc: "", sheetClass: "sheet-tour-navi", body: body,
+      onClose: function () { try { R().state; } catch (e) {} },
+      onMount: function (el, close) {
+        el.querySelectorAll("[data-navi-app]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var appId = b.dataset.naviApp;
+            close();
+            var res = naviLaunch(appId, t, true);
+            if (res && res.ok) toast((model.buttons.filter(function (x) { return x.appId === appId; })[0] || {}).label + "로 연결했어요", "ok");
+            else if (res && res.code === "no_fallback_succeeded") toast("내비 앱을 열지 못했어요 — 스토어로 이동할게요", "err");
+          });
+        });
+      },
+    });
+  }
+  function tourCourses() {
+    var spots = seedSpots(); var byCity = {};
+    spots.forEach(function (s) { var k = (s.region || "") + " " + (s.city || ""); (byCity[k] = byCity[k] || []).push(s); });
+    var keys = Object.keys(byCity).filter(function (k) { return byCity[k].length >= 4; });
+    var courses = [];
+    keys.slice(0, 3).forEach(function (k, i) {
+      var list = byCity[k].slice(0, 8);
+      courses.push({ id: "course_" + (i + 1), name: k.trim() + " 투어 코스", stops: list.map(function (s) { return { name: s.name, lat: s.lat, lng: s.lng, address: s.address }; }) });
+    });
+    return courses;
+  }
+  function naviHubSheet() {
+    var sections = [
+      { key: "shop", label: "상점", sub: "매장 · 상점으로 길찾기" },
+      { key: "partner", label: "제휴업체", sub: "정비소 · 타이어 · 리스/렌탈" },
+      { key: "cafe", label: "카페 74곳", sub: "전국 라이더 투어 명소" },
+      { key: "toilet", label: "화장실", sub: "가까운 개방 화장실" },
+      { key: "tour_course", label: "투어 코스", sub: "경유지 최대 8곳" },
+    ];
+    var body = '<div class="tour-navi-hub" id="tour-navi-hub-list">' + sections.map(function (s) {
+      return '<button class="tour-navi-sec" type="button" data-navi-sec="' + s.key + '"><span class="tns-main"><b>' + esc(s.label) + '</b><small>' + esc(s.sub) + '</small></span><span class="tns-go" aria-hidden="true">›</span></button>';
+    }).join("") + '<p class="tour-note">내비 앱을 고르면 1탭으로 길을 안내해요 · 카카오내비 · 티맵 · 네이버지도</p></div>';
+    openSheetSafe({
+      title: "길찾기", desc: "어디로 갈까요?", sheetClass: "sheet-tour-navi-hub", body: body,
+      onMount: function (el, close) {
+        el.querySelectorAll("[data-navi-sec]").forEach(function (b) {
+          b.addEventListener("click", function () { close(); naviTargetListSheet(b.dataset.naviSec); });
+        });
+      },
+    });
+  }
+  function naviTargetListSheet(sec) {
+    var p = myPos(); var nd = ND();
+    var items = [];
+    if (sec === "cafe") {
+      items = seedSpots().map(function (s) { return { type: "cafe", id: s.id, name: s.name, address: s.address, lat: s.lat, lng: s.lng, sub: s.category === "rider_cafe" ? "라이더 카페" : s.category === "food" ? "맛집" : "명소" }; });
+    } else if (sec === "partner") {
+      try { items = (A().centersList ? A().centersList() : []).map(function (c) { return { type: "partner", id: c.id, name: c.name, address: c.addr || c.address || "", lat: c.lat, lng: c.lng, partnerKind: c.kind || "repair", sub: c.partner ? "제휴 정비소" : "정비소" }; }); } catch (e) {}
+    } else if (sec === "shop") {
+      try { var all = A().centersList ? A().centersList() : []; items = all.filter(function (c) { return !c.partner; }).slice(0, 80).map(function (c) { return { type: "shop", id: c.id, name: c.name, address: c.addr || c.address || "", lat: c.lat, lng: c.lng, sub: "매장" }; }); } catch (e) {}
+    } else if (sec === "toilet") {
+      try { var ts = A().publicToiletsInView ? A().publicToiletsInView() : []; items = ts.slice(0, 80).map(function (t) { return { type: "toilet", id: t.id, name: t.name || "공중화장실", address: t.address || "", lat: t.lat, lng: t.lng, sub: "화장실" }; }); } catch (e) {}
+      listPins().filter(function (x) { return x.category === "toilet"; }).forEach(function (x) { items.unshift({ type: "toilet", id: x.id, name: x.memo || "내 화장실 핀", address: "", lat: x.lat, lng: x.lng, sub: "개인 핀" }); });
+    } else if (sec === "tour_course") {
+      items = tourCourses().map(function (c) { return { type: "tour_course", id: c.id, name: c.name, stops: c.stops, lat: c.stops[c.stops.length - 1].lat, lng: c.stops[c.stops.length - 1].lng, sub: "경유지 " + (c.stops.length - 1) + "곳" }; });
+    }
+    if (p && p.lat != null) items.forEach(function (it) { it.d = haversineKm(num(p.lat), num(p.lng), num(it.lat), num(it.lng)); });
+    items = items.filter(function (it) { return isFinite(num(it.lat)) && isFinite(num(it.lng)) && num(it.lat) !== 0; });
+    if (p && p.lat != null) items.sort(function (a, b) { return (a.d == null ? 1e9 : a.d) - (b.d == null ? 1e9 : b.d); });
+    var rows = items.slice(0, 80).map(function (it, i) {
+      var dtxt = it.d == null ? "" : (it.d < 1 ? Math.round(it.d * 1000) + "m" : it.d.toFixed(1) + "km");
+      return '<button class="tour-navi-target" type="button" data-navi-idx="' + i + '"><span class="tnt-main"><b>' + esc(it.name) + '</b><small>' + esc(it.sub || "") + (dtxt ? " · " + dtxt : "") + '</small></span><span class="tnt-go" aria-hidden="true">길찾기 ›</span></button>';
+    }).join("");
+    var body = '<div class="tour-navi-list" id="tour-navi-targets">' + (rows || '<div class="tour-empty">표시할 장소가 없어요</div>') + '</div>';
+    openSheetSafe({
+      title: ({ shop: "상점", partner: "제휴업체", cafe: "카페 74곳", toilet: "화장실", tour_course: "투어 코스" })[sec] || "길찾기", desc: "", sheetClass: "sheet-tour-navi-list", body: body,
+      onMount: function (el, close) {
+        el.querySelectorAll("[data-navi-idx]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var it = items[+b.dataset.naviIdx]; if (!it) return;
+            close();
+            var res;
+            if (it.type === "cafe") res = nd.buildNaviTargetFromSpot ? nd.buildNaviTargetFromSpot(spotOf(it.id) || it) : nd.buildNaviTarget(it);
+            else if (it.type === "partner") res = nd.buildNaviTargetFromPartner ? nd.buildNaviTargetFromPartner(it) : nd.buildNaviTarget(it);
+            else if (it.type === "shop") res = nd.buildNaviTargetFromShop ? nd.buildNaviTargetFromShop(it) : nd.buildNaviTarget(it);
+            else if (it.type === "toilet") res = nd.buildNaviTargetFromToilet ? nd.buildNaviTargetFromToilet(it) : nd.buildNaviTarget(it);
+            else if (it.type === "tour_course") res = nd.buildNaviTargetFromTourCourse ? nd.buildNaviTargetFromTourCourse(it) : nd.buildNaviTarget(it);
+            if (res && res.ok) naviSelectSheet(res.target); else toast("좌표를 확인할 수 없어요", "err");
+          });
+        });
+      },
+    });
+  }
+  function spotOf(id) { var a = seedSpots(); for (var i = 0; i < a.length; i += 1) if (a[i].id === id) return a[i]; return null; }
+
+  /* ─────────────────────────── 7) 프로모션 골드 반짝임 + 1회 알림음 ─────────────────────────── */
+  var promoAck = null;
+  function loadAck() { if (!promoAck) promoAck = lget(LS_PROMO, { alerted: {}, acked: {} }); if (!promoAck.alerted) promoAck.alerted = {}; if (!promoAck.acked) promoAck.acked = {}; return promoAck; }
+  function saveAck() { lset(LS_PROMO, promoAck); }
+  var promoShimmer = false;
+  function promoKey(p) { return String(p.id || p.text || "") + "|" + num(p.startAt); }
+  function chimeOnce() {
+    try {
+      var vol = 0.7;
+      try { var cfg = A().safetyAlertCfg ? A().safetyAlertCfg() : null; if (cfg && cfg.alarmVol != null) vol = Math.max(0, Math.min(100, +cfg.alarmVol)) / 100; } catch (e) {}
+      if (!(vol > 0)) return false;
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      if (!chimeOnce._ctx) chimeOnce._ctx = new AC();
+      var ctx = chimeOnce._ctx; if (ctx.state === "suspended") { try { ctx.resume(); } catch (e) {} }
+      var t0 = ctx.currentTime + 0.02;
+      [[880, 0], [1320, 0.11]].forEach(function (pair) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(pair[0], t0 + pair[1]);
+        g.gain.setValueAtTime(0.0001, t0 + pair[1]);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.22), t0 + pair[1] + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + pair[1] + 0.32);
+        o.connect(g); g.connect(ctx.destination); o.start(t0 + pair[1]); o.stop(t0 + pair[1] + 0.36);
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+  function applyShimmer() {
+    var chip = document.getElementById("map-promo-chip");
+    var card = document.getElementById("map-iocard");
+    if (chip) chip.classList.toggle("promo-shimmer", !!promoShimmer);
+    if (card) card.classList.toggle("promo-shimmer-card", !!promoShimmer);
+    var pop = document.getElementById("promo-pop-list");
+    if (pop) pop.classList.toggle("promo-shimmer-list", !!promoShimmer);
+  }
+  function onPromos(list) {
+    var now = Date.now(); var ack = loadAck(); var active = false;
+    (list || []).forEach(function (p) {
+      var k = promoKey(p);
+      var exists = !!ack.alerted[k];
+      var started = p.startAt && now >= num(p.startAt);
+      if (!exists) {
+        ack.alerted[k] = now;
+        if (!ack.acked[k]) {
+          active = true;
+          if (!chimeOnce._played) chimeOnce._played = {};
+          if (chimeOnce() && !chimeOnce._played[k]) { chimeOnce._played[k] = true; }
+        }
+      } else if (started && !ack.acked[k]) {
+        active = true;
+      } else if (!ack.acked[k] && !started) {
+        active = true; // 예정 미션 — 확인 전까지 반짝임 유지
+      }
+    });
+    saveAck();
+    promoShimmer = active;
+    applyShimmer();
+    return promoShimmer;
+  }
+  function onPromoSheetClosed() {
+    var ack = loadAck();
+    var list = [];
+    try { list = (window.__rider.getState().promos || []); } catch (e) {}
+    list.forEach(function (p) { ack.acked[promoKey(p)] = Date.now(); });
+    saveAck();
+    promoShimmer = false;
+    applyShimmer();
+  }
+  function promoShimmerState() { return { shimmer: promoShimmer, ack: loadAck() }; }
+
+  /* ─────────────────────────── 8) 프리미엄 통합 캡슐 프리뷰 ─────────────────────────── */
+  var svgTorch = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3.5-2 2V12H10V8.5L8 6.5z"/><path d="M10 12h4v6.5a2 2 0 0 1-2 2 2 2 0 0 1-2-2z"/></svg>';
+  var svgCam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 22 20H2z"/><path d="M12 9.6v4.8"/><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/></svg>';
+  function capsuleData() {
+    var s = state(); var tt = (s && s.today) || {};
+    var done = num(tt.done != null ? tt.done : (tt.deliveries != null ? tt.deliveries : 12));
+    var cancel = num(tt.cancel != null ? tt.cancel : 1);
+    var total = num(tt.total != null ? tt.total : 184500);
+    var p = myPos(); var speed = Math.round(num(p && p.speed));
+    var goal = 0; try { goal = Math.round(num(s && s.today && s.today.goalRate)); } catch (e) {}
+    if (!goal) goal = total > 0 ? Math.min(100, Math.round(total / 250000 * 100)) : 0;
+    var camM = 0; try { var ca = s && s.camAlert; camM = ca ? Math.round(num(ca.distM)) : 0; } catch (e) {}
+    return { speed: speed || 52, done: done || 12, cancel: cancel, amount: total || 184500, goal: goal || 68, camM: camM || 120, limit: 50, pending: promoShimmer ? 1 : 0, torch: false };
+  }
+  function capsuleHTML(size, d, opts) {
+    var o = opts || {};
+    var sz = size === "small" ? "small" : size === "large" ? "large" : "medium";
+    var torchOn = o.torch ? " on" : "";
+    var edge = "";
+    if (o.overspeed) edge += " edge-red"; if (o.camera) edge += " edge-amber";
+    var torch = '<button class="mxc-torch' + torchOn + '" type="button" data-mxc-torch="1" aria-label="라이트 켜기/끄기" aria-pressed="' + (o.torch ? "true" : "false") + '">' + svgTorch + '</button>';
+    if (sz === "small") {
+      return '<div class="mxc small' + edge + (o.torch ? " torch-on" : "") + '" data-cap-size="small" role="group" aria-label="플로팅 캡슐 소 44dp">' +
+        '<span class="mxc-block mxc-speed"><b>' + d.speed + '</b><span>km/h</span></span>' +
+        '<span class="mxc-vdiv" aria-hidden="true"></span>' +
+        '<span class="mxc-block mxc-amount"><b>' + fmtInt(d.amount) + '</b><span>원</span></span>' +
+        '<span class="mxc-vdiv" aria-hidden="true"></span>' + torch + '</div>';
+    }
+    if (sz === "medium") {
+      return '<div class="mxc medium' + edge + (o.torch ? " torch-on" : "") + '" data-cap-size="medium" role="group" aria-label="플로팅 캡슐 중 56dp">' +
+        '<span class="mxc-block mxc-speed"><b>' + d.speed + '</b><span>km/h</span></span>' +
+        '<span class="mxc-vdiv" aria-hidden="true"></span>' +
+        '<span class="mxc-block mxc-count"><b>' + d.done + '</b><span>건</span></span>' +
+        '<span class="mxc-vdiv" aria-hidden="true"></span>' +
+        '<span class="mxc-block mxc-amount"><b>' + fmtInt(d.amount) + '</b><span>원</span></span>' +
+        '<span class="mxc-alert' + (o.camera ? " on" : "") + '" aria-hidden="true">' + svgCam + '</span>' +
+        '<span class="mxc-vdiv" aria-hidden="true"></span>' + torch + '</div>';
+    }
+    return '<div class="mxc large' + edge + (o.torch ? " torch-on" : "") + '" data-cap-size="large" role="group" aria-label="플로팅 캡슐 대 72dp">' +
+      '<div class="mxc-l-row mxc-l-top">' +
+      '<span class="mxc-block mxc-speed"><b>' + d.speed + '</b><span>km/h</span></span>' +
+      '<span class="mxc-limit" aria-label="제한속도 ' + d.limit + '"><b>' + d.limit + '</b></span>' +
+      '<span class="mxc-vdiv" aria-hidden="true"></span>' +
+      '<span class="mxc-block mxc-count"><small>완료</small><b>' + d.done + '</b><small>취소</small><b class="cancel">' + d.cancel + '</b></span>' +
+      '<span class="mxc-vdiv" aria-hidden="true"></span>' +
+      '<span class="mxc-cam' + (o.camera ? " on" : "") + '" aria-label="단속카메라 ' + d.camM + 'm">' + svgCam + '<b>' + d.camM + '<small>m</small></b></span>' +
+      '</div>' +
+      '<div class="mxc-l-row mxc-l-bot">' +
+      '<span class="mxc-block mxc-amount"><small>오늘</small><b>' + fmtInt(d.amount) + '</b><span>원</span></span>' +
+      '<span class="mxc-goal" aria-label="목표 진행 ' + d.goal + '%"><span class="mxc-goal-track"><i style="width:' + Math.max(3, Math.min(100, d.goal)) + '%"></i></span><small>목표 ' + d.goal + '%</small></span>' +
+      '<span class="mxc-dot' + (d.pending ? " show" : "") + '" aria-label="예정 미션 있음" title="예정 미션 있음"></span>' +
+      '</div>' + torch + '</div>';
+  }
+  function capsulePreviewSheet() {
+    var d = capsuleData();
+    var body = '<div class="mxc-showcase" id="mxc-showcase">' +
+      '<div class="mxcs-row"><span class="mxcs-lbl">소 · 44dp</span>' + capsuleHTML("small", d, { torch: false }) + '</div>' +
+      '<div class="mxcs-row"><span class="mxcs-lbl">중 · 56dp</span>' + capsuleHTML("medium", d, { torch: false }) + '</div>' +
+      '<div class="mxcs-row"><span class="mxcs-lbl">대 · 72dp</span>' + capsuleHTML("large", d, { torch: false, camera: true }) + '</div>' +
+      '<div class="mxcs-row"><span class="mxcs-lbl">라이트 ON · 골드 엣지</span>' + capsuleHTML("medium", d, { torch: true }) + '</div>' +
+      '<p class="tour-note">크기마다 보이는 정보가 달라요 — 소: 속도·금액 / 중: 속도·건수·금액·카메라 / 대: 2줄 계기판(제한속도·완료·취소·카메라·목표 게이지·예정 미션 반짝)</p></div>';
+    openSheetSafe({
+      title: "플로팅 캡슐 미리보기", desc: "", sheetClass: "sheet-tour-capsule", body: body,
+      onMount: function (el) {
+        el.querySelectorAll("[data-mxc-torch]").forEach(function (b) { b.addEventListener("click", function () { var on = b.classList.toggle("on"); b.setAttribute("aria-pressed", on ? "true" : "false"); var cap = b.closest(".mxc"); if (cap) cap.classList.toggle("torch-on", on); }); });
+      },
+    });
+  }
+  function settingsSheet() {
+    var mode = currentMode();
+    var av = avatarEnabled();
+    var body = '<div class="tour-settings">' +
+      '<div class="tour-set-row"><div><b>모드</b><small>일반 라이더가 기본이에요</small></div>' +
+      '<div class="tour-seg" id="tour-set-mode"><button type="button" data-set-mode="casual" class="' + (mode === "casual" ? "on" : "") + '">일반</button><button type="button" data-set-mode="delivery" class="' + (mode === "delivery" ? "on" : "") + '">배달</button></div></div>' +
+      '<div class="tour-set-row"><div><b>지도 아바타</b><small>장착한 바이크가 8방향으로 달려요</small></div>' +
+      '<div class="tour-seg" id="tour-set-avatar"><button type="button" data-set-avatar="1" class="' + (av ? "on" : "") + '">ON</button><button type="button" data-set-avatar="0" class="' + (!av ? "on" : "") + '">OFF</button></div></div>' +
+      '<button class="tour-btn tour-btn-ghost tour-btn-block" type="button" id="tour-set-garage">내 차고 열기</button>' +
+      '<button class="tour-btn tour-btn-ghost tour-btn-block" type="button" id="tour-set-capsule">플로팅 캡슐 미리보기</button>' +
+      '<button class="tour-btn tour-btn-ghost tour-btn-block" type="button" id="tour-set-pins">개인 핀 · 메모</button>' +
+      '</div>';
+    openSheetSafe({
+      title: "일반·배달 모드 · 아바타", desc: "", sheetClass: "sheet-tour-settings", body: body,
+      onMount: function (el, close) {
+        el.querySelectorAll("[data-set-mode]").forEach(function (b) { b.addEventListener("click", function () { setMode(b.dataset.setMode); close(); }); });
+        el.querySelectorAll("[data-set-avatar]").forEach(function (b) { b.addEventListener("click", function () { setAvatarEnabled(b.dataset.setAvatar === "1"); toast(b.dataset.setAvatar === "1" ? "지도 아바타 ON" : "지도 아바타 OFF"); close(); }); });
+        el.querySelector("#tour-set-garage").addEventListener("click", function () { close(); garageSheet(); });
+        el.querySelector("#tour-set-capsule").addEventListener("click", function () { close(); capsulePreviewSheet(); });
+        el.querySelector("#tour-set-pins").addEventListener("click", function () { close(); pinSheet(); });
+      },
+    });
+  }
+
+  /* ─────────────────────────── 공통 시트 래퍼 ─────────────────────────── */
+  function openSheetSafe(opts) {
+    var a = A();
+    if (a && typeof a.openSheet === "function") { try { return a.openSheet(opts); } catch (e) {} }
+    toast("화면을 열지 못했어요", "err");
+    return null;
+  }
+
+  /* ─────────────────────────── 모드 바 DOM ─────────────────────────── */
+  function injectModeBar() {
+    if (document.getElementById("tour-modebar")) return;
+    var el = document.createElement("div");
+    el.id = "tour-modebar";
+    el.className = "tour-modebar";
+    el.setAttribute("role", "tablist");
+    el.setAttribute("aria-label", "라이더 모드 — 일반 라이더 · 배달 라이더");
+    el.innerHTML =
+      '<button class="tour-mode-btn" type="button" role="tab" data-tour-mode="casual" aria-selected="true"><span class="tmb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l3.5-7h5.5l2 7M9 9.5h5M14 9.5l4 7"/></svg></span>일반 라이더</button>' +
+      '<button class="tour-mode-btn" type="button" role="tab" data-tour-mode="delivery" aria-selected="false"><span class="tmb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="11" rx="2.5"/><path d="M8 7V4.5h8V7M9 13h6"/></svg></span>배달 라이더</button>' +
+      '<button class="tour-mode-garage" type="button" id="tour-open-garage" aria-label="내 차고 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M8 20v-6h8v6"/></svg></button>';
+    document.body.appendChild(el);
+    el.addEventListener("click", function (e) {
+      var g = e.target.closest("#tour-open-garage");
+      if (g) { garageSheet(); return; }
+      var b = e.target.closest("[data-tour-mode]");
+      if (b) { if (b.dataset.tourMode !== currentMode()) { setMode(b.dataset.tourMode); sfx("toggle"); } }
+    });
+    renderModeBar();
+    setInterval(positionModeBar, 800);
+    window.addEventListener("resize", positionModeBar);
+    positionModeBar();
+  }
+  function positionModeBar() {
+    var el = document.getElementById("tour-modebar"); if (!el) return;
+    var s = state();
+    var show = s && s.screen === "map";
+    el.classList.toggle("hidden", !show);
+    if (!show) return;
+    var top = document.getElementById("map-top");
+    var topPx = 84;
+    if (top) { var r = top.getBoundingClientRect(); if (r.height > 0) topPx = Math.max(44, r.bottom + 6); }
+    el.style.top = Math.round(topPx) + "px";
+    try { document.documentElement.style.setProperty("--tour-promo-top", Math.round(topPx + 58) + "px"); } catch (e) {}
+    var rpm = rpmSummary();
+    var rc = document.getElementById("tour-mode-rpm");
+    if (rc) rc.textContent = fmtKm(rpm.dayKm * 1000) + "km · +" + rpm.dayRpm + " RPM";
+  }
+  function renderModeBar() {
+    var el = document.getElementById("tour-modebar"); if (!el) return;
+    var m = currentMode();
+    el.querySelectorAll("[data-tour-mode]").forEach(function (b) {
+      var on = b.dataset.tourMode === m;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    var g = garageEquippedFor(m);
+    var gi = document.getElementById("tour-open-garage");
+    if (gi) { gi.setAttribute("aria-label", "내 차고 — " + g.label); gi.title = "내 차고 · " + g.label; }
+  }
+  function refreshGarageBadge() { renderModeBar(); }
+
+  /* ─────────────────────────── 주기 틱 (RPM · 모드바 위치) ─────────────────────────── */
+  function tick() {
+    try { ingestRpmTick(); } catch (e) {}
+    try { positionModeBar(); } catch (e) {}
+    try { applyShimmer(); } catch (e) {}
+  }
+
+  /* ─────────────────────────── 초기화 ─────────────────────────── */
+  var inited = false;
+  function init() {
+    if (inited) return; inited = true;
+    try { loadMode(); } catch (e) {}
+    try { injectModeBar(); } catch (e) { console.error(e); }
+    try {
+      var _nh = document.getElementById("tour-navi-hub");
+      if (_nh && !_nh.dataset.bound) { _nh.dataset.bound = "1"; _nh.addEventListener("click", function () { naviHubSheet(); }); }
+    } catch (e) {}
+    try { loadRpm(); loadStamp(); } catch (e) {}
+    setInterval(tick, 3000);
+    setTimeout(function () { try { onPromos((state().promos) || []); } catch (e) {} }, 800);
+    // 커뮤니티 탭도 같이 초기화
+    try { if (window.__mxmCommunity && window.__mxmCommunity.init) window.__mxmCommunity.init(); } catch (e) {}
+  }
+  window.__riderTour = {
+    getMode: currentMode, setMode: setMode, modeLabel: modeLabel,
+    garageEquippedFor: garageEquippedFor, equipGarageItem: equipGarageItem,
+    openGarageSheet: garageSheet, openStampSheet: stampSheet, openPinSheet: pinSheet,
+    openSettingsSheet: settingsSheet, openCapsulePreview: capsulePreviewSheet,
+    openNaviHub: naviHubSheet, naviSelectSheet: naviSelectSheet, naviTargetListSheet: naviTargetListSheet,
+    naviLaunch: naviLaunch, tourCourses: tourCourses,
+    addPin: addPin, listPins: listPins, savePins: savePins, tryStampSpot: tryStampSpot, stampTitle: stampTitle, seedSpots: seedSpots,
+    rpmSummary: rpmSummary, ingestRpmTick: ingestRpmTick, loadRpm: loadRpm, saveRpm: saveRpm,
+    avatarHTML: avatarHTML, setAvatarEnabled: setAvatarEnabled, avatarEnabled: avatarEnabled,
+    bucketForHeading: bucketForHeading, spriteBaseFor: spriteBaseFor,
+    capsuleHTML: capsuleHTML, capsuleData: capsuleData,
+    onPromos: onPromos, onPromoSheetClosed: onPromoSheetClosed, promoShimmerState: promoShimmerState, chimeOnce: chimeOnce,
+    applyShimmer: applyShimmer,
+    _refreshGarage: function () { renderModeBar(); positionModeBar(); },
+    _ls: { LS_MODE: LS_MODE, LS_RPM: LS_RPM, LS_PINS: LS_PINS, LS_STAMP: LS_STAMP, LS_PROMO: LS_PROMO, LS_AVATAR: LS_AVATAR },
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { /* wait rider */ });
+  (function wait() {
+    if (window.__rider && window.__rider.actions && typeof window.__rider.actions.openSheet === "function") { init(); return; }
+    setTimeout(wait, 120);
+  })();
+})();

@@ -1,0 +1,2078 @@
+{
+  "schema_version": "1.0.0",
+  "title": "MAXIMUM RIDER — 전국 라이더 투어 스탬프 명소 시드 DB",
+  "status": "seed · scratch/rider_cafe_prep 전용 (앱/배포 미반영)",
+  "generated_at": "2026-12-25T10:40:00+09:00",
+  "verified_at": "2026-12-25",
+  "purpose": "전국 라이더 투어 목적지(라이더 카페·투어 맛집·와인딩/전망 명소)의 현장 스탬프 인증과 카페레이서 칭호·배지, 공식 제휴(할인 쿠폰·전용 한정 스탬프·스폰서 핀)를 붙이기 위한 초기 시드. 모든 항목은 공개 검색·지도·공공데이터로 주소·좌표·영업 정보를 확인했다.",
+  "categories": {
+    "rider_cafe": "라이더 카페 — 바이크 주차·라이더 휴식 목적의 카페. 스탬프 반경 150m",
+    "tour_food": "투어 맛집 — 투어 동선 위 목적지 식당(동네 평범한 식당 제외, 주차 여유·영업 확인). 스탬프 반경 150m",
+    "scenic_spot": "투어 명소 — 와인딩·해안/호반 드라이브·전망·포토스팟. 스탬프 반경 300m(체크포인트)"
+  },
+  "regions": [
+    "서울",
+    "경기",
+    "인천",
+    "강원",
+    "충청",
+    "경상",
+    "전라",
+    "제주"
+  ],
+  "stamp_defaults": {
+    "cafe_food_radius_m": 150,
+    "scenic_radius_m": 300,
+    "max_stamps_per_spot_per_day": 1,
+    "stop_speed_under_kmh": 15
+  },
+  "partner_default": {
+    "partnered": false
+  },
+  "verification_policy": [
+    "주소·좌표: 카카오맵 장소 검색(2026-12-25 조회) 좌표(WGS84) 우선, 미검색 항목은 차쟁이맵·공개 지도 좌표 사용",
+    "영업시간: 2026년 공개 페이지(네이버 지도 정리 사이트, 차쟁이맵, 언론·블로그) 기준. 변동 가능하므로 방문 전 재확인 문구를 hours에 병기",
+    "영업 여부: 카카오맵 장소 등록 및 2025~2026년 공개 방문 기록으로 확인. 폐업·미검색 장소(예: 올라이드 구미, 투스트록, 라이더카페더블유, 바이크하우스 제주, 아르테파인 양평)는 제외",
+    "로고·사진: 수집 0건 (텍스트 메타데이터만)",
+    "행정구역 표기는 2026-12 공개 데이터 표기(전남광주통합특별시 포함)를 따름"
+  ],
+  "counts": {
+    "total": 74,
+    "by_category": {
+      "rider_cafe": 35,
+      "tour_food": 13,
+      "scenic_spot": 26
+    },
+    "by_region": {
+      "서울": 3,
+      "경기": 19,
+      "인천": 1,
+      "강원": 10,
+      "충청": 10,
+      "경상": 13,
+      "전라": 11,
+      "제주": 7
+    },
+    "by_category_region": {
+      "rider_cafe:강원": 4,
+      "rider_cafe:경기": 10,
+      "rider_cafe:경상": 10,
+      "rider_cafe:서울": 3,
+      "rider_cafe:인천": 1,
+      "rider_cafe:전라": 2,
+      "rider_cafe:제주": 2,
+      "rider_cafe:충청": 3,
+      "scenic_spot:강원": 3,
+      "scenic_spot:경기": 2,
+      "scenic_spot:경상": 3,
+      "scenic_spot:전라": 8,
+      "scenic_spot:제주": 5,
+      "scenic_spot:충청": 5,
+      "tour_food:강원": 3,
+      "tour_food:경기": 7,
+      "tour_food:전라": 1,
+      "tour_food:충청": 2
+    }
+  },
+  "partner_slot_schema": {
+    "partnered": "bool — false는 일반 시드. true가 되면 아래 슬롯이 채워진다",
+    "partner": {
+      "partner_id": "제휴처 고유 ID (예: partner_0001)",
+      "partner_no": "공식 제휴 번호 (제휴 1호점 = 1)",
+      "tier": "official_1st | official | sponsor",
+      "display_name": "지도·상세에 노출할 제휴명",
+      "joined_at": "ISO 8601 날짜",
+      "discount_coupon": {
+        "label": "할인 내용",
+        "condition": "조건",
+        "funded_by": "partner",
+        "valid_until": "YYYY-MM-DD"
+      },
+      "exclusive_limited_stamp": {
+        "stamp_id": "한정 스탬프 ID",
+        "name": "한정 스탬프명",
+        "badge_id": "전용 한정 배지 ID",
+        "valid_from": "",
+        "valid_until": "",
+        "limit": 0
+      },
+      "sponsor_pin": {
+        "style": "gold_ring | brand_color",
+        "priority": 1,
+        "label": "스폰서 핀 문구"
+      }
+    }
+  },
+  "spots": [
+    {
+      "id": "rc_rsg_seongsu",
+      "name": "RSG 성수 (알슥)",
+      "category": "rider_cafe",
+      "region": "서울",
+      "province": "서울특별시",
+      "city": "성동구",
+      "address": "서울특별시 성동구 연무장15길 11 C동 110호 (에스팩토리 C동)",
+      "lat": 37.542592,
+      "lng": 127.059966,
+      "hours": "매일 11:00~02:00 (연중무휴)",
+      "bike_parking": "매장 앞 바이크 주차 공간(에스팩토리 C동 앞). 만차 시 에스팩토리 D동 유료주차(최초 1시간 무료, 이후 시간당 6,000원)",
+      "tags": [
+        "라이더 성지",
+        "심야",
+        "성수",
+        "포토존",
+        "라이딩 굿즈"
+      ],
+      "source_url": "https://carmap.kr/spot/rsg-seongsu/",
+      "source_urls": [
+        "https://carmap.kr/spot/rsg-seongsu/",
+        "https://www.kmnews.net/SPECIAL/?bmode=view&idx=6757472",
+        "http://place.map.kakao.com/1313821804"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_cafe_moto_midnight",
+      "name": "카페 모토미드나잇",
+      "category": "rider_cafe",
+      "region": "서울",
+      "province": "서울특별시",
+      "city": "영등포구",
+      "address": "서울특별시 영등포구 양평로21나길 7 1층 E공간",
+      "lat": 37.536765,
+      "lng": 126.892331,
+      "hours": "매일 10:00~02:00 (2026-08 카카오맵 기준)",
+      "bike_parking": "골목·상가 출입을 막지 않는 허용 구역만 이용. 대규모 주차 부적합",
+      "tags": [
+        "도심형",
+        "심야",
+        "영등포",
+        "소규모 모임"
+      ],
+      "source_url": "https://carmap.kr/spot/moto-midnight/",
+      "source_urls": [
+        "https://carmap.kr/spot/moto-midnight/",
+        "http://place.map.kakao.com/447080138"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_dotdotdot2_eunpyeong",
+      "name": "닷닷닷2",
+      "category": "rider_cafe",
+      "region": "서울",
+      "province": "서울특별시",
+      "city": "은평구",
+      "address": "서울특별시 은평구 연서로27길 21 1층",
+      "lat": 37.61828,
+      "lng": 126.917099,
+      "hours": "매일 11:00~04:00",
+      "bike_parking": "주차 가능(공개 등록 정보). 골목 매장 앞 주차는 현장 안내 확인",
+      "tags": [
+        "심야",
+        "연신내",
+        "디저트",
+        "라떼"
+      ],
+      "source_url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EB%8B%B7%EB%8B%B7%EB%8B%B72",
+      "source_urls": [
+        "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EB%8B%B7%EB%8B%B7%EB%8B%B72",
+        "https://www.hotple.com/place/%EB%8B%B7%EB%8B%B7%EB%8B%B72-%EA%B0%88%ED%98%84%EB%8F%99-%EB%94%94%EC%A0%80%ED%8A%B8-1697792582",
+        "http://place.map.kakao.com/2128121656"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_dalswim_yangpyeong",
+      "name": "양평카페 달쉼",
+      "category": "rider_cafe",
+      "region": "경기",
+      "province": "경기도",
+      "city": "양평군",
+      "address": "경기도 양평군 양서면 광장옆길 2",
+      "lat": 37.508138,
+      "lng": 127.393126,
+      "hours": "월 17:00~02:00, 수~금 14:00~02:00, 토·일 07:00~02:00 (2026-11 기준 · 화요일 방문 전 확인)",
+      "bike_parking": "무료 주차 가능 (양평 만남의 광장 옆)",
+      "tags": [
+        "양만장 옆",
+        "자동차·바이크 카페",
+        "심야",
+        "2026년 개업"
+      ],
+      "source_url": "https://bizw.kr/new-open/340608",
+      "source_urls": [
+        "https://bizw.kr/new-open/340608",
+        "http://place.map.kakao.com/126871235"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_cafe_pit_yangpyeong",
+      "name": "카페피트 (CAFE PIT)",
+      "category": "rider_cafe",
+      "region": "경기",
+      "province": "경기도",
+      "city": "양평군",
+      "address": "경기도 양평군 양서면 경강로 953",
+      "lat": 37.508833,
+      "lng": 127.393041,
+      "hours": "매일 09:00~23:00 (연중무휴 · 마감시간 유동적, 최대 02:00까지)",
+      "bike_parking": "매장 주차장 있음 · 양평 만남의 광장 건너편",
+      "tags": [
+        "양만장 건너편",
+        "셀프 엔진오일 교환",
+        "펑크 수리 키트 대여",
+        "루프탑"
+      ],
+      "source_url": "https://trip.guidejung.com/food/9f82f747-ae4c-52fe-9f67-f3b02eda7f40",
+      "source_urls": [
+        "https://trip.guidejung.com/food/9f82f747-ae4c-52fe-9f67-f3b02eda7f40",
+        "https://www.tripinfo.co.kr/info.html?content_id=2853508&content_type_id=39",
+        "http://place.map.kakao.com/698419576"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_mile409_gapyeong",
+      "name": "마일409 (MILE 409)",
+      "category": "rider_cafe",
+      "region": "경기",
+      "province": "경기도",
+      "city": "가평군",
+      "address": "경기도 가평군 설악면 신천중앙로 38-7 2동",
+      "lat": 37.672955,
+      "lng": 127.491865,
+      "hours": "화~일 08:00~02:00 (2026-11 네이버 지도 기준 · 월요일 정보 없음)",
+      "bike_parking": "넓은 무료 전용주차장 · 바이크 주차장·카라반·샤워실 운영",
+      "tags": [
+        "라이더 쉼터",
+        "심야",
+        "카라반",
+        "샤워실",
+        "반려견 동반"
+      ],
+      "source_url": "https://hamgae.com/place/50145/%EB%A7%88%EC%9D%BC409/",
+      "source_urls": [
+        "https://hamgae.com/place/50145/%EB%A7%88%EC%9D%BC409/",
+        "http://place.map.kakao.com/591688264"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_escuchar_namyangju",
+      "name": "에스쿠차르카페",
+      "category": "rider_cafe",
+      "region": "경기",
+      "province": "경기도",
+      "city": "남양주시",
+      "address": "경기도 남양주시 수동면 남가로 1522-3 104, 105호",
+      "lat": 37.699751,
+      "lng": 127.327078,
+      "hours": "매일 09:00~24:00",
+      "bike_parking": "매장 주차 가능(공개 등록 정보)",
+      "tags": [
+        "오남~수동 와인딩 길",
+        "전망",
+        "수제 쿠키"
+      ],
+      "source_url": "https://kr.imboldn.com/digest/%EC%84%9C%EC%9A%B8-%EA%B7%BC%EA%B5%90-%EB%B0%94%EC%9D%B4%ED%81%AC-%EC%B9%B4%ED%8E%98-%EC%B6%94%EC%B2%9C-7/",
+      "source_urls": [
+        "https://kr.imboldn.com/digest/%EC%84%9C%EC%9A%B8-%EA%B7%BC%EA%B5%90-%EB%B0%94%EC%9D%B4%ED%81%AC-%EC%B9%B4%ED%8E%98-%EC%B6%94%EC%B2%9C-7/",
+        "http://place.map.kakao.com/239803436"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_shootingman_goyang",
+      "name": "슈팅맨",
+      "category": "rider_cafe",
+      "region": "경기",
+      "province": "경기도",
+      "city": "고양시",
+      "address": "경기도 고양시 일산동구 동국로 109-10",
+      "lat": 37.682254,
+      "lng": 126.803275,
+      "hours": "10:00~20:30",
+      "bike_parking": "매장 앞 바이크 주차(현장 안내 확인)",
+      "tags": [
+        "일산",
+        "라이더 카페"
+      ],
+      "source_url": "https://www.eyesmag.com/posts/159694/bike-cafe-5",
+      "source_urls": [
+        "https://www.eyesmag.com/posts/159694/bike-cafe-5",
+        "http://place.map.kakao.com/1565125345"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_oldtownroad_yongin",
+      "name": "올드타운로드",
+      "category": "rider_cafe",
+      "region": "경기",
+      "province": "경기도",
+      "city": "용인시",
+      "address": "경기도 용인시 기흥구 신정로 185",
+      "lat": 37.287199,
+      "lng": 127.102427,
+      "hours": "평일 11:00~02:00 / 주말 09:00~02:00",
+      "bike_parking": "카페 앞 바이크 전용 주차장 + 뒤편 자동차 주차장",
+      "tags": [
+        "라이더 카페",
+        "심야",
+        "공구함",
+        "빈티지"
+      ],
+      "source_url": "https://www.eyesmag.com/posts/159694/bike-cafe-5",
+      "source_urls": [
+        "https://www.eyesmag.com/posts/159694/bike-cafe-5",
+        "http://place.map.kakao.com/154172537"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_holschwebe_gwangju",
+      "name": "홀슈베이",
+      "category": "rider_cafe",
+      "region": "경기",
+      "province": "경기도",
+      "city": "광주시",
+      "address": "경기도 광주시 사기막길 63 1층",
+      "lat": 37.411611,
+      "lng": 127.235231,
+      "hours": "19:00~24:00 (월·화·수 휴무)",
+      "bike_parking": "주차 가능(공개 등록 정보)",
+      "tags": [
+        "야간",
+        "펍 무드",
+        "남한산성 코스"
+      ],
+      "source_url": "https://www.eyesmag.com/posts/159694/bike-cafe-5",
+      "source_urls": [
+        "https://www.eyesmag.com/posts/159694/bike-cafe-5",
+        "http://place.map.kakao.com/1834600877"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_cafe_rad_yangju",
+      "name": "카페라드 (CAFE RAD)",
+      "category": "rider_cafe",
+      "region": "경기",
+      "province": "경기도",
+      "city": "양주시",
+      "address": "경기도 양주시 청담로243번길 58 1층",
+      "lat": 37.820837,
+      "lng": 127.067815,
+      "hours": "매일 11:00~02:00 (라스트오더 01:30)",
+      "bike_parking": "대형 야외 주차장(오토바이·차량 혼용)",
+      "tags": [
+        "Rider And Driver",
+        "개러지 카페",
+        "올드카 전시",
+        "심야"
+      ],
+      "source_url": "https://carmap.kr/spot/cafe-rad-yangju/",
+      "source_urls": [
+        "https://carmap.kr/spot/cafe-rad-yangju/",
+        "http://place.map.kakao.com/1910203203"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_gongganchaehyang_paju",
+      "name": "공간채향",
+      "category": "rider_cafe",
+      "region": "경기",
+      "province": "경기도",
+      "city": "파주시",
+      "address": "경기도 파주시 광탄면 소령원길 92 1F",
+      "lat": 37.775586,
+      "lng": 126.90517,
+      "hours": "화~일 10:00~20:00 (라스트오더 19:00 · 월 휴무)",
+      "bike_parking": "주차 가능(매장 안내 확인)",
+      "tags": [
+        "한옥 카페",
+        "감성",
+        "광탄"
+      ],
+      "source_url": "https://reviewade.com/restaurant/475984",
+      "source_urls": [
+        "https://reviewade.com/restaurant/475984",
+        "https://pcmap.place.naver.com/place/1112776434",
+        "http://place.map.kakao.com/1658840658"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_100road_gimpo",
+      "name": "100로드 (100ROAD_1st)",
+      "category": "rider_cafe",
+      "region": "경기",
+      "province": "경기도",
+      "city": "김포시",
+      "address": "경기도 김포시 월곶면 월하로 100 1층",
+      "lat": 37.712897,
+      "lng": 126.568299,
+      "hours": "매일 10:00~02:00 (라스트오더 01:30 · 연중무휴)",
+      "bike_parking": "주차 가능(매장 앞)",
+      "tags": [
+        "김포 해안 코스",
+        "심야",
+        "라이더 카페",
+        "반려견 동반"
+      ],
+      "source_url": "https://hamgae.com/place/48850/100road-1st/",
+      "source_urls": [
+        "https://hamgae.com/place/48850/100road-1st/",
+        "https://breadly.kr/bakeries/cmmx1j6sg0db5pej1cru05r4h",
+        "http://place.map.kakao.com/1875295834"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_55rpm_ganghwa",
+      "name": "55알피엠",
+      "category": "rider_cafe",
+      "region": "인천",
+      "province": "인천광역시",
+      "city": "강화군",
+      "address": "인천광역시 강화군 화도면 마니산로 443",
+      "lat": 37.629907,
+      "lng": 126.447169,
+      "hours": "매일 11:00~22:00",
+      "bike_parking": "넓은 매장 주차장(자동차·바이크 주차 가능)",
+      "tags": [
+        "강화도",
+        "마니산",
+        "섬 일주 코스"
+      ],
+      "source_url": "https://carmap.kr/spot/55rpm/",
+      "source_urls": [
+        "https://carmap.kr/spot/55rpm/",
+        "http://place.map.kakao.com/1982013164"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_rc79_hongcheon",
+      "name": "RC79",
+      "category": "rider_cafe",
+      "region": "강원",
+      "province": "강원특별자치도",
+      "city": "홍천군",
+      "address": "강원특별자치도 홍천군 남면 설악로 119-1",
+      "lat": 37.599052,
+      "lng": 127.761048,
+      "hours": "월 11:00~20:00, 화 휴무, 수~금 11:00~20:00, 토·일 10:00~21:00",
+      "bike_parking": "주차 가능 · 바이크 주차라인 운영",
+      "tags": [
+        "서울~양양 길목",
+        "2층 루프탑",
+        "라이더 카페"
+      ],
+      "source_url": "https://carmap.kr/spot/rc79-hongcheon/",
+      "source_urls": [
+        "https://carmap.kr/spot/rc79-hongcheon/",
+        "https://m.blog.naver.com/qop8909/223946780385",
+        "http://place.map.kakao.com/1217560293"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_neumanjang_chuncheon",
+      "name": "느만장",
+      "category": "rider_cafe",
+      "region": "강원",
+      "province": "강원특별자치도",
+      "city": "춘천시",
+      "address": "강원특별자치도 춘천시 동면 가락재로 177 1층",
+      "lat": 37.902791,
+      "lng": 127.791432,
+      "hours": "월·수~금 11:00~19:00, 토·일 10:00~19:00, 화요일 휴무",
+      "bike_parking": "매장 마당 주차 가능(출입구·보행 동선 비우고 순차 주차)",
+      "tags": [
+        "가락재",
+        "홍천 방면 산간 코스",
+        "라이더 카페"
+      ],
+      "source_url": "https://carmap.kr/spot/neumanjang/",
+      "source_urls": [
+        "https://carmap.kr/spot/neumanjang/",
+        "http://place.map.kakao.com/2007040566"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_theroad1423_yeongwol",
+      "name": "더로드1423",
+      "category": "rider_cafe",
+      "region": "강원",
+      "province": "강원특별자치도",
+      "city": "영월군",
+      "address": "강원특별자치도 영월군 주천면 송학주천로 1419",
+      "lat": 37.26979,
+      "lng": 128.269897,
+      "hours": "매일 09:30~21:00",
+      "bike_parking": "카페 앞 넉넉한 주차 공간",
+      "tags": [
+        "7080 록카페",
+        "LP 감상",
+        "주천강",
+        "라이더 할인"
+      ],
+      "source_url": "https://www.mbzine.com/archives/24204",
+      "source_urls": [
+        "https://www.mbzine.com/archives/24204",
+        "http://place.map.kakao.com/1975858785"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_neulhaebit_donghae",
+      "name": "늘,해빛",
+      "category": "rider_cafe",
+      "region": "강원",
+      "province": "강원특별자치도",
+      "city": "동해시",
+      "address": "강원특별자치도 동해시 하평로 45",
+      "lat": 37.531384,
+      "lng": 129.110074,
+      "hours": "월~금 10:00~20:00, 토 10:00~19:00, 일요일 휴무 (2026-12 네이버 지도 기준)",
+      "bike_parking": "주차 가능(공개 등록 정보)",
+      "tags": [
+        "동해 묵호",
+        "샌드위치",
+        "동해안 코스"
+      ],
+      "source_url": "https://daejeon.ferrorium.com/p/cafe/1140476763",
+      "source_urls": [
+        "https://daejeon.ferrorium.com/p/cafe/1140476763",
+        "https://cafe.ambitstock.com/mukho/cafe/%EB%8A%98%ED%95%B4%EB%B9%9B/",
+        "http://place.map.kakao.com/2027993000"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_7000rpm_cheongju",
+      "name": "7000RPM카페",
+      "category": "rider_cafe",
+      "region": "충청",
+      "province": "충청북도",
+      "city": "청주시",
+      "address": "충청북도 청주시 서원구 남이면 서부로 958 1층",
+      "lat": 36.603331,
+      "lng": 127.411429,
+      "hours": "월~목 16:00~02:00, 금·토 13:00~03:00, 일 13:00~02:00",
+      "bike_parking": "넓은 전용 주차 공간(자동차 주차면·회차 동선 비우고 정렬 주차)",
+      "tags": [
+        "청주 남이",
+        "심야",
+        "라이더 카페"
+      ],
+      "source_url": "https://carmap.kr/spot/7000rpm-cafe/",
+      "source_urls": [
+        "https://carmap.kr/spot/7000rpm-cafe/",
+        "http://place.map.kakao.com/207605132"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_road1950_dangjin",
+      "name": "로드1950카페",
+      "category": "rider_cafe",
+      "region": "충청",
+      "province": "충청남도",
+      "city": "당진시",
+      "address": "충청남도 당진시 신평면 매산로 170",
+      "lat": 36.917433,
+      "lng": 126.812609,
+      "hours": "평일 10:30~21:00(주문 20:30), 토 10:00~21:30(주문 21:00), 일 10:00~21:00(주문 20:30) · 연중무휴",
+      "bike_parking": "무료 주차(등록 기준 · 단체 차량 구역 별도 확인)",
+      "tags": [
+        "서해안",
+        "아산만",
+        "라이더 카페"
+      ],
+      "source_url": "https://carmap.kr/spot/road-1950-cafe/",
+      "source_urls": [
+        "https://carmap.kr/spot/road-1950-cafe/",
+        "http://place.map.kakao.com/1893230927"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_coffee_danwol_chungju",
+      "name": "커피단월",
+      "category": "rider_cafe",
+      "region": "충청",
+      "province": "충청북도",
+      "city": "충주시",
+      "address": "충청북도 충주시 충원대로 55",
+      "lat": 36.942474,
+      "lng": 127.912163,
+      "hours": "08:00~21:50 (주문마감 21:20 · 연중무휴, 관광공사 등록)",
+      "bike_parking": "주차 가능(관광공사 등록 · 무료 여부·면수 현장 확인)",
+      "tags": [
+        "충주",
+        "대형 카페",
+        "커피"
+      ],
+      "source_url": "https://carmap.kr/spot/coffee-danwol-chungju/",
+      "source_urls": [
+        "https://carmap.kr/spot/coffee-danwol-chungju/",
+        "http://place.map.kakao.com/1168865248"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_420road_samrangjin",
+      "name": "420로드&삼랑진커피",
+      "category": "rider_cafe",
+      "region": "경상",
+      "province": "경상남도",
+      "city": "밀양시",
+      "address": "경상남도 밀양시 삼랑진읍 천태로 420",
+      "lat": 35.40949,
+      "lng": 128.874971,
+      "hours": "평일 10:00~21:00, 주말 09:00~21:00",
+      "bike_parking": "매장 앞 넓은 주차 공간(휠체어 진입로·출입구 비우고 가장자리부터 주차)",
+      "tags": [
+        "낙동강",
+        "원동",
+        "삼랑진",
+        "라이더 카페"
+      ],
+      "source_url": "https://carmap.kr/spot/420-road-samrangjin-coffee/",
+      "source_urls": [
+        "https://carmap.kr/spot/420-road-samrangjin-coffee/",
+        "https://dev-story.kr/125",
+        "http://place.map.kakao.com/1735470545"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_813ride_goseong",
+      "name": "813라이드카페",
+      "category": "rider_cafe",
+      "region": "경상",
+      "province": "경상남도",
+      "city": "고성군",
+      "address": "경상남도 고성군 하이면 자란만로 669 1·2층",
+      "lat": 34.91123,
+      "lng": 128.152308,
+      "hours": "매일 10:00~22:00 (휴무·운영 변동 확인)",
+      "bike_parking": "매장 앞 넓은 공용 주차 공간(출입구·차량 통로 비우고 분산 주차)",
+      "tags": [
+        "자란만",
+        "남해안",
+        "라이더 카페"
+      ],
+      "source_url": "https://carmap.kr/spot/813-ride-cafe/",
+      "source_urls": [
+        "https://carmap.kr/spot/813-ride-cafe/",
+        "http://place.map.kakao.com/1343648042"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_mypit_ulju",
+      "name": "마이피트",
+      "category": "rider_cafe",
+      "region": "경상",
+      "province": "울산광역시",
+      "city": "울주군",
+      "address": "울산광역시 울주군 서생면 해맞이로 1170 1층",
+      "lat": 35.356814,
+      "lng": 129.350234,
+      "hours": "화~금 12:00~02:00, 토·일 10:00~02:00, 월요일 휴무 (2026-08 기준)",
+      "bike_parking": "오토바이 전용 주차선 운영(매장 주차 공간 협소 · 출입구·회차 동선 비우기)",
+      "tags": [
+        "간절곶",
+        "심야",
+        "라이더 카페",
+        "오토바이 전용 주차선"
+      ],
+      "source_url": "https://carmap.kr/spot/my-pit-ulsan/",
+      "source_urls": [
+        "https://carmap.kr/spot/my-pit-ulsan/",
+        "https://www.gato.kr/%ec%97%ac%ed%96%89/%eb%b6%80%ec%82%b0-%eb%b0%94%ec%9d%b4%ed%81%ac-%ec%b9%b4%ed%8e%98-%eb%9d%bc%ec%9d%b4%eb%8d%94-%ec%b9%b4%ed%8e%98-%ec%86%8c%ea%b0%9c-2026%eb%85%84-update/",
+        "https://m.blog.naver.com/busanmusic_ulsan/224200837277",
+        "http://place.map.kakao.com/276063518"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_motomania_ulju",
+      "name": "모토매니아까페",
+      "category": "rider_cafe",
+      "region": "경상",
+      "province": "울산광역시",
+      "city": "울주군",
+      "address": "울산광역시 울주군 서생면 나사해안길 155 1동 1층 101호",
+      "lat": 35.35335,
+      "lng": 129.346909,
+      "hours": "평일 15:00~24:00, 주말 12:00~24:00 (무인존 09:00 오픈)",
+      "bike_parking": "넓은 주차장 · 바이크 전시·레이싱 시뮬레이터",
+      "tags": [
+        "간절곶",
+        "대형 라이더 카페",
+        "바다 전망"
+      ],
+      "source_url": "https://www.gato.kr/%ec%97%ac%ed%96%89/%eb%b6%80%ec%82%b0-%eb%b0%94%ec%9d%b4%ed%81%ac-%ec%b9%b4%ed%8e%98-%eb%9d%bc%ec%9d%b4%eb%8d%94-%ec%b9%b4%ed%8e%98-%ec%86%8c%ea%b0%9c-2026%eb%85%84-update/",
+      "source_urls": [
+        "https://www.gato.kr/%ec%97%ac%ed%96%89/%eb%b6%80%ec%82%b0-%eb%b0%94%ec%9d%b4%ed%81%ac-%ec%b9%b4%ed%8e%98-%eb%9d%bc%ec%9d%b4%eb%8d%94-%ec%b9%b4%ed%8e%98-%ec%86%8c%ea%b0%9c-2026%eb%85%84-update/",
+        "https://m.blog.naver.com/gywns753/224035386581",
+        "http://place.map.kakao.com/111984033"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_ssupp_yangsan",
+      "name": "써니사이드업 SSUPP 쌉",
+      "category": "rider_cafe",
+      "region": "경상",
+      "province": "경상남도",
+      "city": "양산시",
+      "address": "경상남도 양산시 하북면 양산대로 1962",
+      "lat": 35.438591,
+      "lng": 129.072038,
+      "hours": "쌉마켓·엑스존 24시간 무인 운영 (카페 운영시간 방문 전 확인)",
+      "bike_parking": "국도변 매장 주차 공간(현장 안내 확인)",
+      "tags": [
+        "양산 국도변",
+        "24시간 무인샵",
+        "부산~경주 경유"
+      ],
+      "source_url": "https://www.gato.kr/%ec%97%ac%ed%96%89/%eb%b6%80%ec%82%b0-%eb%b0%94%ec%9d%b4%ed%81%ac-%ec%b9%b4%ed%8e%98-%eb%9d%bc%ec%9d%b4%eb%8d%94-%ec%b9%b4%ed%8e%98-%ec%86%8c%ea%b0%9c-2026%eb%85%84-update/",
+      "source_urls": [
+        "https://www.gato.kr/%ec%97%ac%ed%96%89/%eb%b6%80%ec%82%b0-%eb%b0%94%ec%9d%b4%ed%81%ac-%ec%b9%b4%ed%8e%98-%eb%9d%bc%ec%9d%b4%eb%8d%94-%ec%b9%b4%ed%8e%98-%ec%86%8c%ea%b0%9c-2026%eb%85%84-update/",
+        "https://dev-story.kr/125",
+        "http://place.map.kakao.com/1563529136"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_nokmanjang_busan",
+      "name": "치아바타 베이커리 카페 녹만장",
+      "category": "rider_cafe",
+      "region": "경상",
+      "province": "부산광역시",
+      "city": "강서구",
+      "address": "부산광역시 강서구 낙동남로644번길 66",
+      "lat": 35.113893,
+      "lng": 128.890795,
+      "hours": "12:00~01:00 (심야 영업)",
+      "bike_parking": "주차 가능(현장 안내 확인)",
+      "tags": [
+        "부산 강서",
+        "치아바타",
+        "심야"
+      ],
+      "source_url": "https://www.gato.kr/%ec%97%ac%ed%96%89/%eb%b6%80%ec%82%b0-%eb%b0%94%ec%9d%b4%ed%81%ac-%ec%b9%b4%ed%8e%98-%eb%9d%bc%ec%9d%b4%eb%8d%94-%ec%b9%b4%ed%8e%98-%ec%86%8c%ea%b0%9c-2026%eb%85%84-update/",
+      "source_urls": [
+        "https://www.gato.kr/%ec%97%ac%ed%96%89/%eb%b6%80%ec%82%b0-%eb%b0%94%ec%9d%b4%ed%81%ac-%ec%b9%b4%ed%8e%98-%eb%9d%bc%ec%9d%b4%eb%8d%94-%ec%b9%b4%ed%8e%98-%ec%86%8c%ea%b0%9c-2026%eb%85%84-update/",
+        "http://place.map.kakao.com/234651627"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_bnb_rider_busan",
+      "name": "BNB 라이더카페",
+      "category": "rider_cafe",
+      "region": "경상",
+      "province": "부산광역시",
+      "city": "강서구",
+      "address": "부산광역시 강서구 낙동남로 620",
+      "lat": 35.11445,
+      "lng": 128.886976,
+      "hours": "24시간 무인 영업",
+      "bike_parking": "주차 가능 · 정비 공간·라면 조리 가능",
+      "tags": [
+        "24시간",
+        "무인",
+        "정비 공간",
+        "장거리 투어 휴식"
+      ],
+      "source_url": "https://www.gato.kr/%ec%97%ac%ed%96%89/%eb%b6%80%ec%82%b0-%eb%b0%94%ec%9d%b4%ed%81%ac-%ec%b9%b4%ed%8e%98-%eb%9d%bc%ec%9d%b4%eb%8d%94-%ec%b9%b4%ed%8e%98-%ec%86%8c%ea%b0%9c-2026%eb%85%84-update/",
+      "source_urls": [
+        "https://www.gato.kr/%ec%97%ac%ed%96%89/%eb%b6%80%ec%82%b0-%eb%b0%94%ec%9d%b4%ed%81%ac-%ec%b9%b4%ed%8e%98-%eb%9d%bc%ec%9d%b4%eb%8d%94-%ec%b9%b4%ed%8e%98-%ec%86%8c%ea%b0%9c-2026%eb%85%84-update/",
+        "http://place.map.kakao.com/1238850073"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_curve_coffee_yeongcheon",
+      "name": "곡선커피",
+      "category": "rider_cafe",
+      "region": "경상",
+      "province": "경상북도",
+      "city": "영천시",
+      "address": "경상북도 영천시 청통면 은해사로 72",
+      "lat": 35.995047,
+      "lng": 128.811934,
+      "hours": "매일 10:30~22:00 (2026-12 네이버 지도 기준)",
+      "bike_parking": "주차 가능",
+      "tags": [
+        "한옥 카페",
+        "은해사",
+        "디저트"
+      ],
+      "source_url": "https://daejeon.ferrorium.com/p/cafe/2036237964",
+      "source_urls": [
+        "https://daejeon.ferrorium.com/p/cafe/2036237964",
+        "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EA%B3%A1%EC%84%A0%EC%BB%A4%ED%94%BC",
+        "http://place.map.kakao.com/1904365555"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_by_gijang",
+      "name": "BY (구 BRL)",
+      "category": "rider_cafe",
+      "region": "경상",
+      "province": "부산광역시",
+      "city": "기장군",
+      "address": "부산광역시 기장군 장안읍 월내길 8 1층",
+      "lat": 35.326104,
+      "lng": 129.275677,
+      "hours": "화~목 17:00~01:00, 금 17:00~02:00, 토 15:00~02:00, 일 15:00~21:00, 월요일 휴무",
+      "bike_parking": "주차 가능(현장 안내 확인)",
+      "tags": [
+        "오션뷰",
+        "기장",
+        "심야"
+      ],
+      "source_url": "https://www.gato.kr/%ec%97%ac%ed%96%89/%eb%b6%80%ec%82%b0-%eb%b0%94%ec%9d%b4%ed%81%ac-%ec%b9%b4%ed%8e%98-%eb%9d%bc%ec%9d%b4%eb%8d%94-%ec%b9%b4%ed%8e%98-%ec%86%8c%ea%b0%9c-2026%eb%85%84-update/",
+      "source_urls": [
+        "https://www.gato.kr/%ec%97%ac%ed%96%89/%eb%b6%80%ec%82%b0-%eb%b0%94%ec%9d%b4%ed%81%ac-%ec%b9%b4%ed%8e%98-%eb%9d%bc%ec%9d%b4%eb%8d%94-%ec%b9%b4%ed%8e%98-%ec%86%8c%ea%b0%9c-2026%eb%85%84-update/",
+        "http://place.map.kakao.com/501069123"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_299cafe_gyeongju",
+      "name": "299카페",
+      "category": "rider_cafe",
+      "region": "경상",
+      "province": "경상북도",
+      "city": "경주시",
+      "address": "경상북도 경주시 감포읍 나정길 3",
+      "lat": 35.7746,
+      "lng": 129.493789,
+      "hours": "월 10:00~17:00, 화 휴무, 수~일 10:00~17:00 (2026-12 네이버 지도 기준)",
+      "bike_parking": "주차 공간 협소할 수 있음 · 현장 안내 확인",
+      "tags": [
+        "감포",
+        "해안도로",
+        "라이더 카페",
+        "2층 바다 전망"
+      ],
+      "source_url": "https://daejeon.ferrorium.com/4713025000/cafe",
+      "source_urls": [
+        "https://daejeon.ferrorium.com/4713025000/cafe",
+        "https://carmap.kr/spot/bike-299/",
+        "http://place.map.kakao.com/1820376675"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_dammanjang_damyang",
+      "name": "담만장",
+      "category": "rider_cafe",
+      "region": "전라",
+      "province": "전남광주통합특별시",
+      "city": "담양군",
+      "address": "전남광주통합특별시 담양군 용면 추월산로 1276",
+      "lat": 35.424121,
+      "lng": 126.996393,
+      "hours": "매일 09:30~22:00",
+      "bike_parking": "자동차·바이크 전용 주차 공간 분리 · 옆 개러지(간단 정비)",
+      "tags": [
+        "담양 만남의 광장",
+        "개러지",
+        "플리마켓",
+        "루프탑"
+      ],
+      "source_url": "https://www.mbzine.com/archives/24204",
+      "source_urls": [
+        "https://www.mbzine.com/archives/24204",
+        "https://dongnecoffeenote.com/c/68331",
+        "http://place.map.kakao.com/2002091136"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_namaste_wanju",
+      "name": "나마스테",
+      "category": "rider_cafe",
+      "region": "전라",
+      "province": "전북특별자치도",
+      "city": "완주군",
+      "address": "전북특별자치도 완주군 운주면 대둔산로 2056",
+      "lat": 36.102387,
+      "lng": 127.335002,
+      "hours": "평일 10:00~18:00, 주말 09:00~18:00 (라스트오더 17:30) · 수요일 휴무",
+      "bike_parking": "주차 가능(전용 주차장 별도 운영)",
+      "tags": [
+        "대둔산",
+        "운주",
+        "카페"
+      ],
+      "source_url": "https://travel.makka.co.kr/place/2849586/",
+      "source_urls": [
+        "https://travel.makka.co.kr/place/2849586/",
+        "https://www.haniseoul.com/ko/korea/places/items/korea-poi-2849586",
+        "http://place.map.kakao.com/1203493766"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_chinbongsanjang_jeju",
+      "name": "친봉산장",
+      "category": "rider_cafe",
+      "region": "제주",
+      "province": "제주특별자치도",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 하신상로 417",
+      "lat": 33.291135,
+      "lng": 126.596075,
+      "hours": "매일 11:00~21:00 (라스트오더 20:00)",
+      "bike_parking": "바이크 전용 주차장(잔디 사이 돌 라인)",
+      "tags": [
+        "5.16도로 입구",
+        "벽난로",
+        "한라산 전망",
+        "반려견 동반"
+      ],
+      "source_url": "https://www.mbzine.com/archives/24204",
+      "source_urls": [
+        "https://www.mbzine.com/archives/24204",
+        "https://www.eyesmag.com/posts/159694/bike-cafe-5",
+        "http://place.map.kakao.com/573629514"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "rc_cafe_glencoe_jeju",
+      "name": "카페글렌코",
+      "category": "rider_cafe",
+      "region": "제주",
+      "province": "제주특별자치도",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 구좌읍 비자림로 1202",
+      "lat": 33.433671,
+      "lng": 126.733242,
+      "hours": "09:30~18:30 (라스트오더 18:00 · 2026-06 기준)",
+      "bike_parking": "주차 가능(초원·정원 부지)",
+      "tags": [
+        "송당",
+        "초원 정원",
+        "비자림로",
+        "바이크 라이딩 추천"
+      ],
+      "source_url": "https://www.picjeju.com/pages/board-view?id=1427",
+      "source_urls": [
+        "https://www.picjeju.com/pages/board-view?id=1427",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000012562",
+        "http://place.map.kakao.com/213125558"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "tf_yangjaene_yangpyeong",
+      "name": "양재네",
+      "category": "tour_food",
+      "region": "경기",
+      "province": "경기도",
+      "city": "양평군",
+      "address": "경기도 양평군 옥천면 신복길 79",
+      "lat": 37.5287,
+      "lng": 127.464851,
+      "hours": "월~토 06:00~20:00 · 일요일 휴무",
+      "bike_parking": "식당 마당 넓은 주차장(바이크 동호회 방문 적합)",
+      "tags": [
+        "아침 백반",
+        "양만장 가는 길",
+        "누룽지"
+      ],
+      "source_url": "https://hut.purpleo.kr/article/21650",
+      "source_urls": [
+        "https://hut.purpleo.kr/article/21650",
+        "https://1pick.4blog.net/%EA%B0%80%EA%B2%8C/%EA%B2%BD%EA%B8%B0-%EC%96%91%ED%8F%89%EA%B5%B0-%EC%98%A5%EC%B2%9C%EB%A9%B4/246820/%EC%96%91%EC%9E%AC%EB%84%A4",
+        "https://bluefindduk.tistory.com/4"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "tf_sincheonil_hwacheon",
+      "name": "신천일막국수",
+      "category": "tour_food",
+      "region": "강원",
+      "province": "강원특별자치도",
+      "city": "화천군",
+      "address": "강원특별자치도 화천군 화천읍 중앙로 34-9",
+      "lat": 38.103127,
+      "lng": 127.707378,
+      "hours": "평일 11:00~15:00, 주말 11:00~17:00 (재료 소진 시 조기 마감 · 연중무휴)",
+      "bike_parking": "주차 가능(관광공사 등록)",
+      "tags": [
+        "38년 막국수",
+        "빈대떡·편육",
+        "화천"
+      ],
+      "source_url": "https://koreamate.co.kr/place/2925222",
+      "source_urls": [
+        "https://koreamate.co.kr/place/2925222",
+        "https://www.ktourmap.com/spotDetails.jsp?contentId=2925222",
+        "http://place.map.kakao.com/916660506"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "tf_sangol_dakgalbi_chuncheon",
+      "name": "산골닭갈비",
+      "category": "tour_food",
+      "region": "강원",
+      "province": "강원특별자치도",
+      "city": "춘천시",
+      "address": "강원특별자치도 춘천시 남산면 강촌로 57",
+      "lat": 37.813869,
+      "lng": 127.633887,
+      "hours": "매일 10:00~20:00 (2026-10 네이버 지도 기준)",
+      "bike_parking": "매장 옆 나란히 주차 가능(동호회 단체 방문 사례)",
+      "tags": [
+        "춘천 닭갈비",
+        "동호회 투어",
+        "볶음밥"
+      ],
+      "source_url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EC%82%B0%EA%B3%A8%EB%8B%AD%EA%B0%88%EB%B9%84",
+      "source_urls": [
+        "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EC%82%B0%EA%B3%A8%EB%8B%AD%EA%B0%88%EB%B9%84",
+        "https://m.blog.naver.com/bigsbigman/223807127442",
+        "http://place.map.kakao.com/15443201"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "tf_paldang_chogyeso_namyangju",
+      "name": "팔당초계국수 본점",
+      "category": "tour_food",
+      "region": "경기",
+      "province": "경기도",
+      "city": "남양주시",
+      "address": "경기도 남양주시 와부읍 다산로 43",
+      "lat": 37.541105,
+      "lng": 127.254718,
+      "hours": "월~금 10:00~21:00, 토·일 09:30~21:00 (라스트오더 20:30 · 연중무휴)",
+      "bike_parking": "건물 앞·뒤 무료 주차 약 50대 · 자전거 거치대",
+      "tags": [
+        "팔당 라이딩",
+        "초계국수",
+        "옹심이 들깨칼국수"
+      ],
+      "source_url": "https://ezzy-lzzy.tistory.com/56",
+      "source_urls": [
+        "https://ezzy-lzzy.tistory.com/56",
+        "http://place.map.kakao.com/14080211"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "tf_yeogangol_yeoju",
+      "name": "여강골촌집",
+      "category": "tour_food",
+      "region": "경기",
+      "province": "경기도",
+      "city": "여주시",
+      "address": "경기도 여주시 북내면 당전로 6",
+      "lat": 37.327326,
+      "lng": 127.681405,
+      "hours": "매일 05:00~20:00",
+      "bike_parking": "식당 마당 넓은 주차장",
+      "tags": [
+        "아침 5시",
+        "솥밥",
+        "투어 아침 식사·집결지"
+      ],
+      "source_url": "https://m.blog.naver.com/driftking85/224143997402",
+      "source_urls": [
+        "https://m.blog.naver.com/driftking85/224143997402",
+        "http://place.map.kakao.com/10059400"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "tf_guksuri_sundubu_yangpyeong",
+      "name": "국수리순두부",
+      "category": "tour_food",
+      "region": "경기",
+      "province": "경기도",
+      "city": "양평군",
+      "address": "경기도 양평군 양서면 국수역길 46",
+      "lat": 37.51554,
+      "lng": 127.399754,
+      "hours": "09:00~19:00",
+      "bike_parking": "국수역 공영주차장(유료) 이용 · 매장 옆 자전거 거치대",
+      "tags": [
+        "순두부",
+        "국수역 앞",
+        "라이더 단골"
+      ],
+      "source_url": "https://m.blog.naver.com/foodology/222347248387",
+      "source_urls": [
+        "https://m.blog.naver.com/foodology/222347248387",
+        "http://place.map.kakao.com/15480450"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "tf_hoeryeong_manduguk_yangpyeong",
+      "name": "회령손만두국",
+      "category": "tour_food",
+      "region": "경기",
+      "province": "경기도",
+      "city": "양평군",
+      "address": "경기도 양평군 용문면 용문로 829",
+      "lat": 37.508635,
+      "lng": 127.63264,
+      "hours": "10:00~19:50",
+      "bike_parking": "가게 앞 주차 공간(바이크 주차 가능)",
+      "tags": [
+        "함경도식 만두국",
+        "용문",
+        "라이딩 후 든든한 한 끼"
+      ],
+      "source_url": "https://always-plus.com/33",
+      "source_urls": [
+        "https://always-plus.com/33",
+        "http://place.map.kakao.com/11921155"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "tf_gonggane_ongsimi_gangneung",
+      "name": "공가네감자옹심이 강릉임당점",
+      "category": "tour_food",
+      "region": "강원",
+      "province": "강원특별자치도",
+      "city": "강릉시",
+      "address": "강원특별자치도 강릉시 경강로2103번길 16 1층",
+      "lat": 37.756415,
+      "lng": 128.895957,
+      "hours": "매일 10:00~19:00 (브레이크 타임 15:00~17:00 · 라스트오더 18:30)",
+      "bike_parking": "매장 앞 넓은 전용 주차장",
+      "tags": [
+        "감자옹심이",
+        "누룽지오징어순대",
+        "강릉"
+      ],
+      "source_url": "https://www.diningcode.com/profile.php?rid=2iSaD4gJTzJv",
+      "source_urls": [
+        "https://www.diningcode.com/profile.php?rid=2iSaD4gJTzJv",
+        "https://naejari.com/restaurant/place/r3f46f119048c",
+        "http://place.map.kakao.com/1876595698"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "tf_yuchi_hoegwan_suwon",
+      "name": "유치회관 본점",
+      "category": "tour_food",
+      "region": "경기",
+      "province": "경기도",
+      "city": "수원시",
+      "address": "경기도 수원시 팔달구 효원로292번길 67",
+      "lat": 37.258769,
+      "lng": 127.032186,
+      "hours": "24시간",
+      "bike_parking": "본점 전용 주차장 운영",
+      "tags": [
+        "1976년 해장국",
+        "24시간",
+        "심야 해장"
+      ],
+      "source_url": "https://carmap.kr/spot/yuchi-hoegwan-suwon/",
+      "source_urls": [
+        "https://carmap.kr/spot/yuchi-hoegwan-suwon/",
+        "http://place.map.kakao.com/10684837"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "tf_urinara_gukbap_uiijeongbu",
+      "name": "우리나라국밥 본점",
+      "category": "tour_food",
+      "region": "경기",
+      "province": "경기도",
+      "city": "의정부시",
+      "address": "경기도 의정부시 동일로128번길 11 (장암동)",
+      "lat": 37.700615,
+      "lng": 127.055876,
+      "hours": "화~토 24시간, 일 21:00 마감, 월 10:00 개점 (관광공사 등록 · 최신 시간표 현장 확인)",
+      "bike_parking": "매장 앞 무료 주차장 약 90대",
+      "tags": [
+        "소머리국밥",
+        "대형 주차장",
+        "장암역"
+      ],
+      "source_url": "https://carmap.kr/spot/uri-nara-gukbap-jangam/",
+      "source_urls": [
+        "https://carmap.kr/spot/uri-nara-gukbap-jangam/",
+        "http://place.map.kakao.com/10706114"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "tf_24h_byeongcheon_sundae_cheonan",
+      "name": "24시 얼큰이병천순대",
+      "category": "tour_food",
+      "region": "충청",
+      "province": "충청남도",
+      "city": "천안시",
+      "address": "충청남도 천안시 서북구 서부대로 402",
+      "lat": 36.803116,
+      "lng": 127.127691,
+      "hours": "24시간 (화요일 정기휴무)",
+      "bike_parking": "식당 앞 단독 무료 주차 8대+",
+      "tags": [
+        "병천순대",
+        "24시간",
+        "심야 해장"
+      ],
+      "source_url": "https://carmap.kr/spot/byeongcheon-sundae-24h/",
+      "source_urls": [
+        "https://carmap.kr/spot/byeongcheon-sundae-24h/",
+        "http://place.map.kakao.com/19501922"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "tf_namdo_yedam_damyang",
+      "name": "남도예담",
+      "category": "tour_food",
+      "region": "전라",
+      "province": "전남광주통합특별시",
+      "city": "담양군",
+      "address": "전남광주통합특별시 담양군 월산면 담장로 143",
+      "lat": 35.335364,
+      "lng": 126.962063,
+      "hours": "11:00~21:00 (마지막 주문 20:00 · 연중무휴)",
+      "bike_parking": "주차 가능 약 40대",
+      "tags": [
+        "담양 떡갈비",
+        "참숯 직화",
+        "남도 투어 식사"
+      ],
+      "source_url": "https://www.ktourmap.com/spotDetails.jsp?contentId=2738652",
+      "source_urls": [
+        "https://www.ktourmap.com/spotDetails.jsp?contentId=2738652",
+        "https://www.tripinfo.co.kr/info.html?content_id=2738652&content_type_id=39",
+        "http://place.map.kakao.com/26602406"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "tf_jibeuro_samilpo_seosan",
+      "name": "집으로식당",
+      "category": "tour_food",
+      "region": "충청",
+      "province": "충청남도",
+      "city": "서산시",
+      "address": "충청남도 서산시 대산읍 삼길포1로 165-1 1층",
+      "lat": 37.006945,
+      "lng": 126.442807,
+      "hours": "매일 10:00~20:30 (라스트오더 19:30 · 평일 브레이크 15:00~17:00)",
+      "bike_parking": "가게 바로 앞 바다뷰 주차장",
+      "tags": [
+        "파장찌개",
+        "장어요리",
+        "삼길포항",
+        "서해안 코스"
+      ],
+      "source_url": "https://m.blog.naver.com/hbhtyg/224389216543",
+      "source_urls": [
+        "https://m.blog.naver.com/hbhtyg/224389216543",
+        "https://moaguide.kr/place/06e5b654-8927-5443-9808-58c24bfebe2c",
+        "http://place.map.kakao.com/12799621"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 150
+    },
+    {
+      "id": "ss_mudeungsan_jeungsimsa",
+      "name": "무등산 증심사길 와인딩 (A/B코스)",
+      "category": "scenic_spot",
+      "region": "전라",
+      "province": "전남광주통합특별시",
+      "city": "동구",
+      "address": "전남광주통합특별시 동구 의재로 216 (증심사지구 유료주차장)",
+      "lat": 35.13306,
+      "lng": 126.949331,
+      "hours": "일반 도로 상시 통행 · 증심사 관람 09:00~17:00 (기상·행사 통제 당일 확인)",
+      "bike_parking": "증심사지구 유료주차장(운림동 423) · 요금·면수 현장 확인",
+      "tags": [
+        "와인딩",
+        "무등산",
+        "광주"
+      ],
+      "source_url": "https://carmap.kr/spot/mudeungsan-jeungsimsa/",
+      "source_urls": [
+        "https://carmap.kr/spot/mudeungsan-jeungsimsa/",
+        "http://place.map.kakao.com/664280539"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_sikjangsan",
+      "name": "식장산 문화공원 (식장루 전망대)",
+      "category": "scenic_spot",
+      "region": "충청",
+      "province": "대전광역시",
+      "city": "동구",
+      "address": "대전광역시 동구 세천동 산 43-3",
+      "lat": 36.303795,
+      "lng": 127.483552,
+      "hours": "상시(차량 통제·개방 여부 당일 확인 · 2026-02-28 동절기 통제 해제)",
+      "bike_parking": "지정 주차구역만 이용 · 면수·요금 현장 확인",
+      "tags": [
+        "전망대",
+        "드라이브",
+        "대전"
+      ],
+      "source_url": "https://carmap.kr/spot/sikjangsan-drive/",
+      "source_urls": [
+        "https://carmap.kr/spot/sikjangsan-drive/",
+        "http://place.map.kakao.com/1967272275"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_hwasun_jeokbyeok",
+      "name": "화순 적벽로 (동복호 수변길)",
+      "category": "scenic_spot",
+      "region": "전라",
+      "province": "전남광주통합특별시",
+      "city": "화순군",
+      "address": "전남광주통합특별시 화순군 동복면 안성리 산 215-1 (화순적벽 하늘전망대)",
+      "lat": 35.111368,
+      "lng": 127.130172,
+      "hours": "공개 도로 상시 통행 · 보산·장항적벽은 버스투어만 가능",
+      "bike_parking": "화순적벽 입구 주차장 이용(요금·면수 현장 확인)",
+      "tags": [
+        "와인딩",
+        "동복호",
+        "수변길"
+      ],
+      "source_url": "https://carmap.kr/spot/hwasun-jeokbyeokro/",
+      "source_urls": [
+        "https://carmap.kr/spot/hwasun-jeokbyeokro/",
+        "http://place.map.kakao.com/1444847488"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_jeongnyeongchi",
+      "name": "정령치",
+      "category": "scenic_spot",
+      "region": "전라",
+      "province": "전북특별자치도",
+      "city": "남원시",
+      "address": "전북특별자치도 남원시 산내면 정령치로 1523 (정령치휴게소)",
+      "lat": 35.363818,
+      "lng": 127.522277,
+      "hours": "일반 도로 상시 통행 · 겨울철 통행 통제·결빙 사전 확인",
+      "bike_parking": "지리산국립공원 정령치주차장",
+      "tags": [
+        "와인딩",
+        "지리산",
+        "해발 1,172m",
+        "겨울 통제 확인"
+      ],
+      "source_url": "https://carmap.kr/spot/jeongnyeongchi/",
+      "source_urls": [
+        "https://carmap.kr/spot/jeongnyeongchi/",
+        "http://place.map.kakao.com/8061335"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_1100_road",
+      "name": "1100도로 (천백고지)",
+      "category": "scenic_spot",
+      "region": "제주",
+      "province": "제주특별자치도",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 1100로 1555 (1100고지휴게소)",
+      "lat": 33.357849,
+      "lng": 126.462424,
+      "hours": "일반 도로 상시 통행 · 눈·안개·결빙 통제 빈번",
+      "bike_parking": "1100고지휴게소 주차장",
+      "tags": [
+        "와인딩",
+        "한라산",
+        "해발 1,100m",
+        "결빙 주의"
+      ],
+      "source_url": "https://carmap.kr/spot/jeju-1100/",
+      "source_urls": [
+        "https://carmap.kr/spot/jeju-1100/",
+        "http://place.map.kakao.com/478930875"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_516_road",
+      "name": "5.16도로 (숲터널)",
+      "category": "scenic_spot",
+      "region": "제주",
+      "province": "제주특별자치도",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 남원읍 신례리 (5.16도로숲터널)",
+      "lat": 33.366665,
+      "lng": 126.624959,
+      "hours": "일반 도로 상시 통행 · 안개·노루 출현 주의",
+      "bike_parking": "구간 내 지정 주차 공간 없음 · 안전한 곳 정차 금지",
+      "tags": [
+        "와인딩",
+        "삼나무 숲터널",
+        "제주"
+      ],
+      "source_url": "https://carmap.kr/spot/jeju-516/",
+      "source_urls": [
+        "https://carmap.kr/spot/jeju-516/",
+        "http://place.map.kakao.com/7969402"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_sinchang_windmill",
+      "name": "신창풍차해안도로",
+      "category": "scenic_spot",
+      "region": "제주",
+      "province": "제주특별자치도",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 한경면 신창리 1322-1",
+      "lat": 33.343081,
+      "lng": 126.174206,
+      "hours": "상시(공개 해안도로)",
+      "bike_parking": "해안도로 지정 주차구역·수월봉 주차장 이용",
+      "tags": [
+        "드라이브",
+        "풍차",
+        "일몰",
+        "강풍 주의"
+      ],
+      "source_url": "https://carmap.kr/spot/jeju-sinchang-windmill/",
+      "source_urls": [
+        "https://carmap.kr/spot/jeju-sinchang-windmill/",
+        "http://place.map.kakao.com/26239274"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_noksanro",
+      "name": "녹산로 유채꽃길",
+      "category": "scenic_spot",
+      "region": "제주",
+      "province": "제주특별자치도",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 표선면 녹산로 464-65 (유채꽃프라자)",
+      "lat": 33.393705,
+      "lng": 126.731674,
+      "hours": "상시 도로 · 봄 한정 개화(3월 말~4월 초) · 전 구간 도로변 주차 금지",
+      "bike_parking": "유채꽃프라자 주차장 이용",
+      "tags": [
+        "드라이브",
+        "유채꽃·왕벚",
+        "봄 시즌"
+      ],
+      "source_url": "https://carmap.kr/spot/jeju-noksanro/",
+      "source_urls": [
+        "https://carmap.kr/spot/jeju-noksanro/",
+        "http://place.map.kakao.com/26844539"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_bijarimro",
+      "name": "비자림로 (삼나무길)",
+      "category": "scenic_spot",
+      "region": "제주",
+      "province": "제주특별자치도",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 구좌읍 송당리 2231-1 (비자림로삼나무숲)",
+      "lat": 33.445946,
+      "lng": 126.759605,
+      "hours": "일반 도로 상시 통행 · 안개·노루 출현 주의",
+      "bike_parking": "구간 내 지정 주차 공간 없음 · 안전한 곳 정차 금지",
+      "tags": [
+        "드라이브",
+        "삼나무길",
+        "약 27km"
+      ],
+      "source_url": "https://carmap.kr/spot/jeju-bijarim/",
+      "source_urls": [
+        "https://carmap.kr/spot/jeju-bijarim/",
+        "http://place.map.kakao.com/904237401"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_damyangho_chuwolsan",
+      "name": "추월산 담양호 호반길",
+      "category": "scenic_spot",
+      "region": "전라",
+      "province": "전남광주통합특별시",
+      "city": "담양군",
+      "address": "전남광주통합특별시 담양군 용면 월계리 411-6 (담양호)",
+      "lat": 35.398752,
+      "lng": 127.006002,
+      "hours": "상시 도로 · 관광지 트래픽·좁은 교행 구간 주의",
+      "bike_parking": "담양호국민관광단지·추월산 주차장",
+      "tags": [
+        "드라이브",
+        "호반길",
+        "추월산"
+      ],
+      "source_url": "https://carmap.kr/spot/damyang-chuwolsan/",
+      "source_urls": [
+        "https://carmap.kr/spot/damyang-chuwolsan/",
+        "http://place.map.kakao.com/7814388"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_sejong_arboretum",
+      "name": "국립세종수목원 유리돔",
+      "category": "scenic_spot",
+      "region": "충청",
+      "province": "세종특별자치시",
+      "city": "세종시",
+      "address": "세종특별자치시 수목원로 136",
+      "lat": 36.498059,
+      "lng": 127.285724,
+      "hours": "3~10월 09:00~18:00(입장 17:00 마감) / 11~2월 09:00~17:00(입장 16:00 마감) · 월요일 휴관",
+      "bike_parking": "수목원 지정 주차장 이용(요금·개방시간 현장 확인)",
+      "tags": [
+        "유리돔",
+        "수목원",
+        "가족·투어 기착지"
+      ],
+      "source_url": "https://carmap.kr/spot/sejong-arboretum-dome/",
+      "source_urls": [
+        "https://carmap.kr/spot/sejong-arboretum-dome/",
+        "http://place.map.kakao.com/27538123"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_bangdong_reservoir",
+      "name": "방동저수지 윤슬거리",
+      "category": "scenic_spot",
+      "region": "충청",
+      "province": "대전광역시",
+      "city": "유성구",
+      "address": "대전광역시 유성구 방동 (방동저수지)",
+      "lat": 36.283483,
+      "lng": 127.307888,
+      "hours": "상시 · 음악분수 4/1~10/31 화~목 16·20시, 금~일·공휴일 14·16·18·20시(월 미운영)",
+      "bike_parking": "관람광장 옆 68면 · 마을공동주차장 59면 · 지정 구획만 이용",
+      "tags": [
+        "야경",
+        "음악분수",
+        "수변 데크"
+      ],
+      "source_url": "https://carmap.kr/spot/bangdong-reservoir-drive/",
+      "source_urls": [
+        "https://carmap.kr/spot/bangdong-reservoir-drive/",
+        "http://place.map.kakao.com/7897176"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_sinji_myeongsasipri",
+      "name": "완도 신지명사십리",
+      "category": "scenic_spot",
+      "region": "전라",
+      "province": "전남광주통합특별시",
+      "city": "완도군",
+      "address": "전남광주통합특별시 완도군 신지면 명사십리길 85-105",
+      "lat": 34.326889,
+      "lng": 126.812664,
+      "hours": "상시(해수욕장·성수기 혼잡)",
+      "bike_parking": "신지명사십리해수욕장 1주차장 등 지정 주차장",
+      "tags": [
+        "해안도로",
+        "울모래 해변",
+        "다도해"
+      ],
+      "source_url": "https://carmap.kr/spot/wando-sinji/",
+      "source_urls": [
+        "https://carmap.kr/spot/wando-sinji/",
+        "http://place.map.kakao.com/7875845"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_yeonggwang_baeksu",
+      "name": "영광 백수해안도로",
+      "category": "scenic_spot",
+      "region": "전라",
+      "province": "전남광주통합특별시",
+      "city": "영광군",
+      "address": "전남광주통합특별시 영광군 백수읍 대신리 산 234-11",
+      "lat": 35.363557,
+      "lng": 126.395949,
+      "hours": "상시 도로 · 급커브·해풍 시 노면 미끄럼 주의",
+      "bike_parking": "해안도로 지정 주차구역 이용",
+      "tags": [
+        "드라이브",
+        "서해 노을",
+        "해안도로"
+      ],
+      "source_url": "https://carmap.kr/spot/yeonggwang-baeksu/",
+      "source_urls": [
+        "https://carmap.kr/spot/yeonggwang-baeksu/",
+        "http://place.map.kakao.com/8435660"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_seongsamjae",
+      "name": "성삼재",
+      "category": "scenic_spot",
+      "region": "전라",
+      "province": "전남광주통합특별시",
+      "city": "구례군",
+      "address": "전남광주통합특별시 구례군 산동면 노고단로 1068 (성삼재휴게소)",
+      "lat": 35.306054,
+      "lng": 127.510394,
+      "hours": "일반 도로 상시 통행 · 겨울 결빙 통제 가능 · 낙석·안개 주의",
+      "bike_parking": "성삼재휴게소 주차장",
+      "tags": [
+        "와인딩",
+        "지리산",
+        "해발 1,102m"
+      ],
+      "source_url": "https://carmap.kr/spot/seongsamjae/",
+      "source_urls": [
+        "https://carmap.kr/spot/seongsamjae/",
+        "http://place.map.kakao.com/10477899"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_gangjeong_goryeongbo",
+      "name": "강정고령보",
+      "category": "scenic_spot",
+      "region": "경상",
+      "province": "대구광역시",
+      "city": "달성군",
+      "address": "대구광역시 달성군 다사읍 강정본길 57",
+      "lat": 35.840627,
+      "lng": 128.461148,
+      "hours": "상시 · 전망대 운영시간 현장 확인",
+      "bike_parking": "강정고령보 인증센터·지정 주차장 이용",
+      "tags": [
+        "전망대",
+        "낙동강",
+        "자전거·바이크 인증센터"
+      ],
+      "source_url": "https://carmap.kr/spot/bike-731875d2cd/",
+      "source_urls": [
+        "https://carmap.kr/spot/bike-731875d2cd/",
+        "http://place.map.kakao.com/25041631"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_nodongdangsa",
+      "name": "노동당사",
+      "category": "scenic_spot",
+      "region": "강원",
+      "province": "강원특별자치도",
+      "city": "철원군",
+      "address": "강원특별자치도 철원군 철원읍 금강산로 265",
+      "lat": 38.255198,
+      "lng": 127.201994,
+      "hours": "관광지 개방 시간 현장 확인 · 일반 도로 상시 통행",
+      "bike_parking": "전망대·시설의 지정 주차장만 이용(커브·갓길 정차 금지)",
+      "tags": [
+        "포토스팟",
+        "철원",
+        "근현대사"
+      ],
+      "source_url": "https://carmap.kr/spot/bike-cdf7864bb8/",
+      "source_urls": [
+        "https://carmap.kr/spot/bike-cdf7864bb8/",
+        "http://place.map.kakao.com/8230318"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_geonbongnyeong",
+      "name": "건봉령승호대",
+      "category": "scenic_spot",
+      "region": "강원",
+      "province": "강원특별자치도",
+      "city": "춘천시",
+      "address": "강원특별자치도 춘천시 북산면 부귀리 산 59-9",
+      "lat": 37.955322,
+      "lng": 127.862189,
+      "hours": "매일 00:00~24:00 (카카오맵 2026-08 기준 · 기상·도로 사정 당일 확인)",
+      "bike_parking": "전망대·시설의 지정 주차장만 이용(커브·정상부 갓길 정차 금지)",
+      "tags": [
+        "산간 전망",
+        "포토스팟",
+        "춘천"
+      ],
+      "source_url": "https://carmap.kr/spot/bike-d67837ad48/",
+      "source_urls": [
+        "https://carmap.kr/spot/bike-d67837ad48/",
+        "http://place.map.kakao.com/26975868"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_unduryeong",
+      "name": "운두령",
+      "category": "scenic_spot",
+      "region": "강원",
+      "province": "강원특별자치도",
+      "city": "홍천군",
+      "address": "강원특별자치도 홍천군 내면 자운리 산 254-46 (운두령쉼터)",
+      "lat": 37.707244,
+      "lng": 128.444394,
+      "hours": "일반 도로 상시 통행 · 겨울 결빙·통제 확인",
+      "bike_parking": "운두령쉼터 주차장",
+      "tags": [
+        "고갯길",
+        "와인딩",
+        "구룡령 연계"
+      ],
+      "source_url": "http://place.map.kakao.com/8472159",
+      "source_urls": [
+        "http://place.map.kakao.com/8472159",
+        "https://carmap.kr/discover/rider-spots/"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_sujupalbong",
+      "name": "수주팔봉 출렁다리",
+      "category": "scenic_spot",
+      "region": "충청",
+      "province": "충청북도",
+      "city": "충주시",
+      "address": "충청북도 충주시 살미면 토계리 (수주팔봉)",
+      "lat": 36.89826,
+      "lng": 127.924291,
+      "hours": "출렁다리 하절기 09:00~18:00 · 동절기 09:00~17:00 (기상·현장 통제 확인)",
+      "bike_parking": "팔봉로 669 접근 후 현장 지정 주차면 이용",
+      "tags": [
+        "포토스팟",
+        "출렁다리",
+        "달천"
+      ],
+      "source_url": "https://carmap.kr/spot/sujupalbong-chungju/",
+      "source_urls": [
+        "https://carmap.kr/spot/sujupalbong-chungju/",
+        "http://place.map.kakao.com/11359384"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_taean_anmyeon",
+      "name": "태안 안면도 해안도로 (꽃지해변)",
+      "category": "scenic_spot",
+      "region": "충청",
+      "province": "충청남도",
+      "city": "태안군",
+      "address": "충청남도 태안군 안면읍 승언리 339-285 (꽃지해수욕장)",
+      "lat": 36.497182,
+      "lng": 126.336021,
+      "hours": "상시 도로 · 해수욕장·주차장 지점별 운영 확인",
+      "bike_parking": "꽃지해변 공영주차장 등 지정 주차장",
+      "tags": [
+        "드라이브",
+        "해안도로",
+        "노을"
+      ],
+      "source_url": "https://carmap.kr/spot/taean-anmyeon/",
+      "source_urls": [
+        "https://carmap.kr/spot/taean-anmyeon/",
+        "http://place.map.kakao.com/8242580"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_moraejae",
+      "name": "모래재 메타세쿼이아길",
+      "category": "scenic_spot",
+      "region": "전라",
+      "province": "전북특별자치도",
+      "city": "진안군",
+      "address": "전북특별자치도 진안군 부귀면 모래재로 (모래재~세동 구간)",
+      "lat": 35.807148,
+      "lng": 127.32305,
+      "hours": "상시(공도) · 갓길형 무료 주차공간",
+      "bike_parking": "갓길형 무료 주차공간(지정 구획만 이용)",
+      "tags": [
+        "포토스팟",
+        "메타세쿼이아 터널",
+        "1.6km"
+      ],
+      "source_url": "https://carmap.kr/spot/moraejae-metasequoia/",
+      "source_urls": [
+        "https://carmap.kr/spot/moraejae-metasequoia/",
+        "http://place.map.kakao.com/7869070"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_baenaegol",
+      "name": "국지도 69호선 배내골 구간",
+      "category": "scenic_spot",
+      "region": "경상",
+      "province": "울산광역시",
+      "city": "울주군",
+      "address": "울산광역시 울주군 상북면 이천리 (배내골)",
+      "lat": 35.589094,
+      "lng": 129.04694,
+      "hours": "일반 도로 상시 통행 · 공사·기상 통제 당일 확인",
+      "bike_parking": "공식 공용주차장 없음 · 갓길·계곡 진입로 주차 금지",
+      "tags": [
+        "와인딩",
+        "배내골 계곡",
+        "울산~양산"
+      ],
+      "source_url": "https://carmap.kr/spot/baenaegol-69/",
+      "source_urls": [
+        "https://carmap.kr/spot/baenaegol-69/",
+        "https://carmap.kr/discover/rider-spots/"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_route31_coast",
+      "name": "31번 국도 해안 드라이브 (간절곶~십리대숲)",
+      "category": "scenic_spot",
+      "region": "경상",
+      "province": "울산광역시",
+      "city": "울주군",
+      "address": "울산광역시 울주군 서생면 대송리 (간절곶)",
+      "lat": 35.359107,
+      "lng": 129.361544,
+      "hours": "상시 구간별 상이 · 간절곶·십리대숲 공영주차장 이용",
+      "bike_parking": "간절곶공영주차장·십리대숲 공영주차장",
+      "tags": [
+        "해안 드라이브",
+        "간절곶",
+        "경주 연계"
+      ],
+      "source_url": "https://carmap.kr/spot/route31-coastal-drive/",
+      "source_urls": [
+        "https://carmap.kr/spot/route31-coastal-drive/",
+        "http://place.map.kakao.com/8134255"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_namhangang_paldang",
+      "name": "남한강변 국도 드라이브 (팔당~양평)",
+      "category": "scenic_spot",
+      "region": "경기",
+      "province": "경기도",
+      "city": "광주시",
+      "address": "경기도 광주시 남종면 귀여리 (팔당물안개공원)",
+      "lat": 37.510576,
+      "lng": 127.316003,
+      "hours": "일반 통행 도로 · 공사·기상 통제와 교통 출발 전 확인",
+      "bike_parking": "팔당물안개공원 주차장(공원 조성공사 중 이용 범위 확인)",
+      "tags": [
+        "드라이브",
+        "남한강",
+        "팔당댐"
+      ],
+      "source_url": "https://carmap.kr/spot/namhangang-paldang-yangpyeong/",
+      "source_urls": [
+        "https://carmap.kr/spot/namhangang-paldang-yangpyeong/",
+        "http://place.map.kakao.com/21960754"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    },
+    {
+      "id": "ss_yangmanjang",
+      "name": "양평 만남의광장 (양만장)",
+      "category": "scenic_spot",
+      "region": "경기",
+      "province": "경기도",
+      "city": "양평군",
+      "address": "경기도 양평군 양서면 경강로 962 (양서면 국수리 391-5)",
+      "lat": 37.508849,
+      "lng": 127.394187,
+      "hours": "주유소·집결 공간 운영시간 미확인 · 공중화장실 24시간 개방",
+      "bike_parking": "주유소 부지 집결·주차 허용 구역 현장 안내 확인",
+      "tags": [
+        "라이더 집결지",
+        "성지",
+        "중미산·강원 방면 출발지"
+      ],
+      "source_url": "https://carmap.kr/spot/yangpyeong-meeting-square/",
+      "source_urls": [
+        "https://carmap.kr/spot/yangpyeong-meeting-square/",
+        "http://place.map.kakao.com/7992379"
+      ],
+      "verified_at": "2026-12-25",
+      "partnered": false,
+      "stamp_radius_m": 300
+    }
+  ]
+}
