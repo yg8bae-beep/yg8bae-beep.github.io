@@ -1,4 +1,4 @@
-import{$,$$,esc,uid,fmtInt,fmtAgo,maskPublicId,toast,openSheet,closeSheet,colorFor,initialOf}from"./util.js";export const ECON_LS="rider_econ_v1";export const ECON_CURRENCY_NOTE="RPM = 운행·활동·출석으로 모으는 무료 포인트 · MAX = 프리미엄 재화 (정식 출시 시 인앱결제 오픈 예정, 1 MAX = 1 RPM = 1원 (1:1))";export const ECON_RARITY={common:{key:"common",label:"일반",min:150,max:250,cls:"rar-common"},advanced:{key:"advanced",label:"고급",min:400,max:550,cls:"rar-advanced"},rare:{key:"rare",label:"레어",min:600,max:900,cls:"rar-rare"},epic:{key:"epic",label:"에픽",min:1200,max:1700,cls:"rar-epic"},unique:{key:"unique",label:"유니크",min:1800,max:2500,cls:"rar-unique"},legend:{key:"legend",label:"레전드",min:5000,max:8000,cls:"rar-legend"},mythic:{key:"mythic",label:"신화",min:15000,max:20000,cls:"rar-mythic"},master:{key:"master",label:"마스터",min:30000,max:35000,cls:"rar-master"},grand:{key:"grand",label:"그랜드",min:50000,max:60000,cls:"rar-grand"},imperial:{key:"imperial",label:"임페리얼",min:85000,max:100000,cls:"rar-imperial"},eternal:{key:"eternal",label:"이터널",min:150000,max:180000,cls:"rar-eternal"},maximum_black:{key:"maximum_black",label:"맥시멈 블랙",min:300000,max:500000,cls:"rar-maximum-black"},};/* v4.3.49: 효과·꾸미기 샵 등급 축 = 10단계 FX 등급(ECON_TIER_ORDER) · 피규어 샵 등급 축 = FIG_RARITY_ORDER(고급·에픽 포함 12단계) */export const ECON_RARITY_ORDER=["common","rare","unique","legend","mythic","master","grand","imperial","eternal","maximum_black"];export const FIG_RARITY_ORDER=["common","advanced","rare","epic","unique","master","legend","grand","mythic","imperial","eternal","maximum_black"];
+import{$,$$,esc,uid,fmtInt,fmtAgo,maskPublicId,toast,openSheet,closeSheet,colorFor,initialOf}from"./util.js";import{PARTS_159}from"./parts_159_catalog.js";export const ECON_LS="rider_econ_v1";export const ECON_CURRENCY_NOTE="RPM = 운행·활동·출석으로 모으는 무료 포인트 · MAX = 프리미엄 재화 (정식 출시 시 인앱결제 오픈 예정, 1 MAX = 1 RPM = 1원 (1:1))";export const ECON_RARITY={common:{key:"common",label:"일반",min:150,max:250,cls:"rar-common"},advanced:{key:"advanced",label:"고급",min:400,max:550,cls:"rar-advanced"},rare:{key:"rare",label:"레어",min:600,max:900,cls:"rar-rare"},epic:{key:"epic",label:"에픽",min:1200,max:1700,cls:"rar-epic"},unique:{key:"unique",label:"유니크",min:1800,max:2500,cls:"rar-unique"},legend:{key:"legend",label:"레전드",min:5000,max:8000,cls:"rar-legend"},mythic:{key:"mythic",label:"신화",min:15000,max:20000,cls:"rar-mythic"},master:{key:"master",label:"마스터",min:30000,max:35000,cls:"rar-master"},grand:{key:"grand",label:"그랜드",min:50000,max:60000,cls:"rar-grand"},imperial:{key:"imperial",label:"임페리얼",min:85000,max:100000,cls:"rar-imperial"},eternal:{key:"eternal",label:"이터널",min:150000,max:180000,cls:"rar-eternal"},maximum_black:{key:"maximum_black",label:"맥시멈 블랙",min:300000,max:500000,cls:"rar-maximum-black"},};/* v4.3.49: 효과·꾸미기 샵 등급 축 = 10단계 FX 등급(ECON_TIER_ORDER) · 피규어 샵 등급 축 = FIG_RARITY_ORDER(고급·에픽 포함 12단계) */export const ECON_RARITY_ORDER=["common","rare","unique","legend","mythic","master","grand","imperial","eternal","maximum_black"];export const FIG_RARITY_ORDER=["common","advanced","rare","epic","unique","master","legend","grand","mythic","imperial","eternal","maximum_black"];
 
 /* ════════════ v4.3.48: 10단계 프리미엄 등급 컬러 맵 (scratch/tier10_roadmap.md · downloads/rider_fx_sets_v2_aaa 카탈로그 기준) ════════════
  *  1 일반(common) · 2 레어(rare) · 3 유니크(unique) · 4 레전드(legend) · 5 신화(mythic)
@@ -236,6 +236,146 @@ export const ECON_TYPE_LABEL={all:"\uc804\uccb4",border:"\ud14c\ub450\ub9ac",bub
 {id:"part_face_smile",type:"part",name:"표정 · 활짝 웃음",rarity:"common",rarityLabel:"일반",price:180,part:"face_smile"},
 {id:"part_acc_goggles",type:"part",name:"악세사리 · 미러 고글",rarity:"rare",rarityLabel:"레어",price:620,part:"acc_goggles"},
 {id:"part_acc_winter_mitts",type:"part",name:"악세사리 · 방한 토시",rarity:"common",rarityLabel:"일반",price:240,part:"acc_winter_mitts"},
+{id:"part_hair_twin_tails",type:"part",name:"헤어 · 하이 사이드 테일",rarity:"rare",rarityLabel:"레어",price:800,part:"hair_twin_tails",slot:"hair",category:"헤어",tierNumber:2,asset:"assets/parts_128/wave2/hair_twin_tails.webp"},
+{id:"part_hair_buzz_silver",type:"part",name:"헤어 · 실버 반삭",rarity:"rare",rarityLabel:"레어",price:780,part:"hair_buzz_silver",slot:"hair",category:"헤어",tierNumber:2,asset:"assets/parts_128/wave2/hair_buzz_silver.webp"},
+{id:"part_hair_long_straight",type:"part",name:"헤어 · 롱 스트레이트",rarity:"rare",rarityLabel:"레어",price:750,part:"hair_long_straight",slot:"hair",category:"헤어",tierNumber:2,asset:"assets/parts_128/wave2/hair_long_straight.webp"},
+{id:"part_hair_buzz_wine",type:"part",name:"헤어 · 와인 레드 반삭",rarity:"rare",rarityLabel:"레어",price:720,part:"hair_buzz_wine",slot:"hair",category:"헤어",tierNumber:2,asset:"assets/parts_128/wave2/hair_buzz_wine.webp"},
+{id:"part_hair_buzz_blonde",type:"part",name:"헤어 · 탈색 금발 반삭",rarity:"rare",rarityLabel:"레어",price:700,part:"hair_buzz_blonde",slot:"hair",category:"헤어",tierNumber:2,asset:"assets/parts_128/wave2/hair_buzz_blonde.webp"},
+{id:"part_hair_perm_volume",type:"part",name:"헤어 · 볼륨 애즈펌",rarity:"rare",rarityLabel:"레어",price:700,part:"hair_perm_volume",slot:"hair",category:"헤어",tierNumber:2,asset:"assets/parts_128/wave2/hair_perm_volume.webp"},
+{id:"part_hair_buzz_blueblack",type:"part",name:"헤어 · 블루 블랙 반삭",rarity:"rare",rarityLabel:"레어",price:680,part:"hair_buzz_blueblack",slot:"hair",category:"헤어",tierNumber:2,asset:"assets/parts_128/wave2/hair_buzz_blueblack.webp"},
+{id:"part_hair_buzz_milktea",type:"part",name:"헤어 · 밀크티 베이지 반삭",rarity:"rare",rarityLabel:"레어",price:660,part:"hair_buzz_milktea",slot:"hair",category:"헤어",tierNumber:2,asset:"assets/parts_128/wave2/hair_buzz_milktea.webp"},
+{id:"part_hair_buzz_ash",type:"part",name:"헤어 · 애쉬 그레이 반삭",rarity:"rare",rarityLabel:"레어",price:650,part:"hair_buzz_ash",slot:"hair",category:"헤어",tierNumber:2,asset:"assets/parts_128/wave2/hair_buzz_ash.webp"},
+{id:"part_hair_slick_back",type:"part",name:"헤어 · 올백 리젠트",rarity:"rare",rarityLabel:"레어",price:650,part:"hair_slick_back",slot:"hair",category:"헤어",tierNumber:2,asset:"assets/parts_128/wave2/hair_slick_back.webp"},
+{id:"part_hair_beanie_knit",type:"part",name:"헤어 · 비니 착용 숏헤어",rarity:"rare",rarityLabel:"레어",price:620,part:"hair_beanie_knit",slot:"hair",category:"헤어",tierNumber:2,asset:"assets/parts_128/wave2/hair_beanie_knit.webp"},
+{id:"part_hair_buzz_choco",type:"part",name:"헤어 · 초코 브라운 반삭",rarity:"rare",rarityLabel:"레어",price:620,part:"hair_buzz_choco",slot:"hair",category:"헤어",tierNumber:2,asset:"assets/parts_128/wave2/hair_buzz_choco.webp"},
+{id:"part_hair_side_part",type:"part",name:"헤어 · 5:5 가르마",rarity:"rare",rarityLabel:"레어",price:600,part:"hair_side_part",slot:"hair",category:"헤어",tierNumber:2,asset:"assets/parts_128/wave2/hair_side_part.webp"},
+{id:"part_hair_crop_fringe",type:"part",name:"헤어 · 크롭 덮머리",rarity:"common",rarityLabel:"일반",price:220,part:"hair_crop_fringe",slot:"hair",category:"헤어",tierNumber:1,asset:"assets/parts_128/wave2/hair_crop_fringe.webp"},
+{id:"part_hair_buzz_cut",type:"part",name:"헤어 · 버즈컷 반삭",rarity:"common",rarityLabel:"일반",price:180,part:"hair_buzz_cut",slot:"hair",category:"헤어",tierNumber:1,asset:"assets/parts_128/wave2/hair_buzz_cut.webp"},
+{id:"part_face_sunglasses_mirror",type:"part",name:"표정 · 미러 렌즈 선글라스",rarity:"unique",rarityLabel:"유니크",price:2000,part:"face_sunglasses_mirror",slot:"face",category:"얼굴",tierNumber:3,asset:"assets/parts_128/wave2/face_sunglasses_mirror.webp"},
+{id:"part_face_full_beard",type:"part",name:"표정 · 덥수룩한 수염",rarity:"rare",rarityLabel:"레어",price:600,part:"face_full_beard",slot:"face",category:"얼굴",tierNumber:2,asset:"assets/parts_128/wave2/face_full_beard.webp"},
+{id:"part_face_sunglasses",type:"part",name:"표정 · 선글라스",rarity:"rare",rarityLabel:"레어",price:600,part:"face_sunglasses",slot:"face",category:"얼굴",tierNumber:2,asset:"assets/parts_128/wave2/face_sunglasses.webp"},
+{id:"part_face_stubble_beard",type:"part",name:"표정 · 깔끔한 수염",rarity:"common",rarityLabel:"일반",price:230,part:"face_stubble_beard",slot:"face",category:"얼굴",tierNumber:1,asset:"assets/parts_128/wave2/face_stubble_beard.webp"},
+{id:"part_face_angry",type:"part",name:"표정 · 열받음",rarity:"common",rarityLabel:"일반",price:200,part:"face_angry",slot:"face",category:"얼굴",tierNumber:1,asset:"assets/parts_128/wave2/face_angry.webp"},
+{id:"part_face_tired_smile",type:"part",name:"표정 · 피곤한 웃음",rarity:"common",rarityLabel:"일반",price:200,part:"face_tired_smile",slot:"face",category:"얼굴",tierNumber:1,asset:"assets/parts_128/wave2/face_tired_smile.webp"},
+{id:"part_face_sleepy",type:"part",name:"표정 · 졸림",rarity:"common",rarityLabel:"일반",price:190,part:"face_sleepy",slot:"face",category:"얼굴",tierNumber:1,asset:"assets/parts_128/wave2/face_sleepy.webp"},
+{id:"part_face_sweat",type:"part",name:"표정 · 땀방울 폭염",rarity:"common",rarityLabel:"일반",price:190,part:"face_sweat",slot:"face",category:"얼굴",tierNumber:1,asset:"assets/parts_128/wave2/face_sweat.webp"},
+{id:"part_face_mustache",type:"part",name:"표정 · 콧수염",rarity:"common",rarityLabel:"일반",price:180,part:"face_mustache",slot:"face",category:"얼굴",tierNumber:1,asset:"assets/parts_128/wave2/face_mustache.webp"},
+{id:"part_face_bandaid",type:"part",name:"표정 · 얼굴 반창고",rarity:"common",rarityLabel:"일반",price:170,part:"face_bandaid",slot:"face",category:"얼굴",tierNumber:1,asset:"assets/parts_128/wave2/face_bandaid.webp"},
+{id:"part_face_blush",type:"part",name:"표정 · 볼터치",rarity:"common",rarityLabel:"일반",price:160,part:"face_blush",slot:"face",category:"얼굴",tierNumber:1,asset:"assets/parts_128/wave2/face_blush.webp"},
+{id:"part_outfit_techwear_shell",type:"part",name:"복장 · 테크웨어 쉘",rarity:"legend",rarityLabel:"레전드",price:6000,part:"outfit_techwear_shell",slot:"outfit",category:"상의",tierNumber:4,asset:"assets/parts_128/wave2/outfit_techwear_shell.webp"},
+{id:"part_outfit_leather_jacket",type:"part",name:"복장 · 가죽 라이더 자켓",rarity:"legend",rarityLabel:"레전드",price:5500,part:"outfit_leather_jacket",slot:"outfit",category:"상의",tierNumber:4,asset:"assets/parts_128/wave2/outfit_leather_jacket.webp"},
+{id:"part_outfit_rain_suit_black",type:"part",name:"복장 · 매트 블랙 2피스 테크 레인슈트",rarity:"unique",rarityLabel:"유니크",price:2400,part:"outfit_rain_suit_black",slot:"outfit",category:"상의",tierNumber:3,asset:"assets/parts_128/wave2/outfit_rain_suit_black.webp"},
+{id:"part_outfit_rain_suit_neon",type:"part",name:"복장 · 네온 옐로우 2피스 테크 레인슈트",rarity:"unique",rarityLabel:"유니크",price:2400,part:"outfit_rain_suit_neon",slot:"outfit",category:"상의",tierNumber:3,asset:"assets/parts_128/wave2/outfit_rain_suit_neon.webp"},
+{id:"part_outfit_rain_suit_olive",type:"part",name:"복장 · 올리브 2피스 테크 레인슈트",rarity:"unique",rarityLabel:"유니크",price:2400,part:"outfit_rain_suit_olive",slot:"outfit",category:"상의",tierNumber:3,asset:"assets/parts_128/wave2/outfit_rain_suit_olive.webp"},
+{id:"part_outfit_winter_padding",type:"part",name:"복장 · 방한 롱패딩",rarity:"unique",rarityLabel:"유니크",price:2300,part:"outfit_winter_padding",slot:"outfit",category:"상의",tierNumber:3,asset:"assets/parts_128/wave2/outfit_winter_padding.webp"},
+{id:"part_outfit_rain_poncho_black",type:"part",name:"복장 · 매트 블랙 롱 판초 우비",rarity:"rare",rarityLabel:"레어",price:820,part:"outfit_rain_poncho_black",slot:"outfit",category:"상의",tierNumber:2,asset:"assets/parts_128/wave2/outfit_rain_poncho_black.webp"},
+{id:"part_outfit_rain_poncho_neon",type:"part",name:"복장 · 네온 옐로우 롱 판초 우비",rarity:"rare",rarityLabel:"레어",price:820,part:"outfit_rain_poncho_neon",slot:"outfit",category:"상의",tierNumber:2,asset:"assets/parts_128/wave2/outfit_rain_poncho_neon.webp"},
+{id:"part_outfit_rain_poncho_olive",type:"part",name:"복장 · 올리브 롱 판초 우비",rarity:"rare",rarityLabel:"레어",price:820,part:"outfit_rain_poncho_olive",slot:"outfit",category:"상의",tierNumber:2,asset:"assets/parts_128/wave2/outfit_rain_poncho_olive.webp"},
+{id:"part_outfit_hivis_vest",type:"part",name:"복장 · 형광 안전 조끼",rarity:"rare",rarityLabel:"레어",price:700,part:"outfit_hivis_vest",slot:"outfit",category:"상의",tierNumber:2,asset:"assets/parts_128/wave2/outfit_hivis_vest.webp"},
+{id:"part_outfit_cooling_sleeves",type:"part",name:"복장 · 여름 냉감 토시 세트",rarity:"rare",rarityLabel:"레어",price:640,part:"outfit_cooling_sleeves",slot:"outfit",category:"상의",tierNumber:2,asset:"assets/parts_128/wave2/outfit_cooling_sleeves.webp"},
+{id:"part_outfit_raincoat_classic_black",type:"part",name:"복장 · 국민 클래식 현장 우의 · 매트 블랙",rarity:"common",rarityLabel:"일반",price:250,part:"outfit_raincoat_classic_black",slot:"outfit",category:"상의",tierNumber:1,asset:"assets/parts_128/wave2/outfit_raincoat_classic_black.webp"},
+{id:"part_outfit_raincoat_classic_frost",type:"part",name:"복장 · 국민 클래식 현장 우의 · 프로스트 화이트",rarity:"common",rarityLabel:"일반",price:250,part:"outfit_raincoat_classic_frost",slot:"outfit",category:"상의",tierNumber:1,asset:"assets/parts_128/wave2/outfit_raincoat_classic_frost.webp"},
+{id:"part_outfit_raincoat_classic_navy",type:"part",name:"복장 · 국민 클래식 현장 우의 · 네이비",rarity:"common",rarityLabel:"일반",price:250,part:"outfit_raincoat_classic_navy",slot:"outfit",category:"상의",tierNumber:1,asset:"assets/parts_128/wave2/outfit_raincoat_classic_navy.webp"},
+{id:"part_outfit_raincoat_classic_yellow",type:"part",name:"복장 · 국민 클래식 현장 우의 · 클래식 옐로우",rarity:"common",rarityLabel:"일반",price:250,part:"outfit_raincoat_classic_yellow",slot:"outfit",category:"상의",tierNumber:1,asset:"assets/parts_128/wave2/outfit_raincoat_classic_yellow.webp"},
+{id:"part_outfit_hoodie_zip",type:"part",name:"복장 · 차콜 후드집업",rarity:"common",rarityLabel:"일반",price:240,part:"outfit_hoodie_zip",slot:"outfit",category:"상의",tierNumber:1,asset:"assets/parts_128/wave2/outfit_hoodie_zip.webp"},
+{id:"part_shoes_gold_boots",type:"part",name:"신발 · 맥시멈 골드 부츠",rarity:"maximum_black",rarityLabel:"맥시멈 블랙",price:320000,part:"shoes_gold_boots",slot:"shoes",category:"신발",tierNumber:10,asset:"assets/parts_128/wave2/shoes_gold_boots.webp"},
+{id:"part_shoes_carbon_boots",type:"part",name:"신발 · 카본 라이딩 부츠",rarity:"legend",rarityLabel:"레전드",price:6200,part:"shoes_carbon_boots",slot:"shoes",category:"신발",tierNumber:4,asset:"assets/parts_128/wave2/shoes_carbon_boots.webp"},
+{id:"part_shoes_buckle_slipper",type:"part",name:"신발 · 메탈 버클 프리미엄 슬리퍼",rarity:"legend",rarityLabel:"레전드",price:5200,part:"shoes_buckle_slipper",slot:"shoes",category:"신발",tierNumber:4,asset:"assets/parts_128/wave2/shoes_buckle_slipper.webp"},
+{id:"part_shoes_clog_neon_lime",type:"part",name:"신발 · 네온 라임 커스텀 클로그",rarity:"unique",rarityLabel:"유니크",price:2200,part:"shoes_clog_neon_lime",slot:"shoes",category:"신발",tierNumber:3,asset:"assets/parts_128/wave2/shoes_clog_neon_lime.webp"},
+{id:"part_shoes_work_boots",type:"part",name:"신발 · 브라운 작업화",rarity:"unique",rarityLabel:"유니크",price:2100,part:"shoes_work_boots",slot:"shoes",category:"신발",tierNumber:3,asset:"assets/parts_128/wave2/shoes_work_boots.webp"},
+{id:"part_shoes_hightop_sneakers",type:"part",name:"신발 · 화이트 하이탑 스니커즈",rarity:"unique",rarityLabel:"유니크",price:2000,part:"shoes_hightop_sneakers",slot:"shoes",category:"신발",tierNumber:3,asset:"assets/parts_128/wave2/shoes_hightop_sneakers.webp"},
+{id:"part_shoes_rain_boots",type:"part",name:"신발 · 매트 블랙 방수 장화",rarity:"rare",rarityLabel:"레어",price:800,part:"shoes_rain_boots",slot:"shoes",category:"신발",tierNumber:2,asset:"assets/parts_128/wave2/shoes_rain_boots.webp"},
+{id:"part_shoes_side_line_sneaker",type:"part",name:"신발 · 트리플 라인 스니커즈",rarity:"rare",rarityLabel:"레어",price:650,part:"shoes_side_line_sneaker",slot:"shoes",category:"신발",tierNumber:2,asset:"assets/parts_128/wave2/shoes_side_line_sneaker.webp"},
+{id:"part_shoes_slide_gray",type:"part",name:"신발 · 그레이 무지 슬라이드",rarity:"common",rarityLabel:"일반",price:150,part:"shoes_slide_gray",slot:"shoes",category:"신발",tierNumber:1,asset:"assets/parts_128/wave2/shoes_slide_gray.webp"},
+{id:"part_acc_smartwatch",type:"part",name:"악세사리 · 스마트워치",rarity:"unique",rarityLabel:"유니크",price:2000,part:"acc_smartwatch",slot:"accessory",category:"악세사리",tierNumber:3,asset:"assets/parts_128/wave2/acc_smartwatch.webp"},
+{id:"part_acc_balaclava_neckwarmer",type:"part",name:"악세사리 · 넥워머+바라클라바",rarity:"rare",rarityLabel:"레어",price:780,part:"acc_balaclava_neckwarmer",slot:"accessory",category:"악세사리",tierNumber:2,asset:"assets/parts_128/wave2/acc_balaclava_neckwarmer.webp"},
+{id:"part_acc_radio",type:"part",name:"악세사리 · 무전기",rarity:"rare",rarityLabel:"레어",price:760,part:"acc_radio",slot:"accessory",category:"악세사리",tierNumber:2,asset:"assets/parts_128/wave2/acc_radio.webp"},
+{id:"part_acc_thermal_pouch",type:"part",name:"악세사리 · 보온 배달 파우치",rarity:"rare",rarityLabel:"레어",price:680,part:"acc_thermal_pouch",slot:"accessory",category:"악세사리",tierNumber:2,asset:"assets/parts_128/wave2/acc_thermal_pouch.webp"},
+{id:"part_acc_drink_carrier",type:"part",name:"악세사리 · 음료 2구 캐리어",rarity:"common",rarityLabel:"일반",price:240,part:"acc_drink_carrier",slot:"accessory",category:"악세사리",tierNumber:1,asset:"assets/parts_128/wave2/acc_drink_carrier.webp"},
+{id:"part_acc_neck_towel",type:"part",name:"악세사리 · 목수건",rarity:"common",rarityLabel:"일반",price:160,part:"acc_neck_towel",slot:"accessory",category:"악세사리",tierNumber:1,asset:"assets/parts_128/wave2/acc_neck_towel.webp"},
+{id:"part_outfit_armor_riding_jacket",type:"part",name:"복장 · 어깨·팔꿈치 보호대 내장 라이딩 자켓",rarity:"legend",rarityLabel:"레전드",price:5800,part:"outfit_armor_riding_jacket",slot:"outfit",category:"상의",tierNumber:4,asset:"assets/parts_128/wave3/outfit_armor_riding_jacket.webp"},
+{id:"part_outfit_winter_jumpsuit_black",type:"part",name:"복장 · 기모 방한 우주복 · 매트 블랙",rarity:"unique",rarityLabel:"유니크",price:2400,part:"outfit_winter_jumpsuit_black",slot:"outfit",category:"상의",tierNumber:3,asset:"assets/parts_128/wave3/outfit_winter_jumpsuit_black.webp"},
+{id:"part_outfit_winter_jumpsuit_khaki",type:"part",name:"복장 · 기모 방한 우주복 · 카키",rarity:"unique",rarityLabel:"유니크",price:2400,part:"outfit_winter_jumpsuit_khaki",slot:"outfit",category:"상의",tierNumber:3,asset:"assets/parts_128/wave3/outfit_winter_jumpsuit_khaki.webp"},
+{id:"part_outfit_winter_jumpsuit_navy",type:"part",name:"복장 · 기모 방한 우주복 · 딥 네이비",rarity:"unique",rarityLabel:"유니크",price:2400,part:"outfit_winter_jumpsuit_navy",slot:"outfit",category:"상의",tierNumber:3,asset:"assets/parts_128/wave3/outfit_winter_jumpsuit_navy.webp"},
+{id:"part_outfit_padded_pants_set",type:"part",name:"복장 · 방한 패딩 바지 세트 (매트 블랙 + 이중 무릎)",rarity:"unique",rarityLabel:"유니크",price:2100,part:"outfit_padded_pants_set",slot:"outfit",category:"상의",tierNumber:3,asset:"assets/parts_128/wave3/outfit_padded_pants_set.webp"},
+{id:"part_outfit_twotone_hivis_raincoat",type:"part",name:"복장 · 투톤 형광 우의 (형광그린×차콜그레이)",rarity:"rare",rarityLabel:"레어",price:850,part:"outfit_twotone_hivis_raincoat",slot:"outfit",category:"상의",tierNumber:2,asset:"assets/parts_128/wave3/outfit_twotone_hivis_raincoat.webp"},
+{id:"part_outfit_long_coat_hivis_raincoat",type:"part",name:"복장 · 롱 코트형 원피스 형광 우의",rarity:"rare",rarityLabel:"레어",price:800,part:"outfit_long_coat_hivis_raincoat",slot:"outfit",category:"상의",tierNumber:2,asset:"assets/parts_128/wave3/outfit_long_coat_hivis_raincoat.webp"},
+{id:"part_outfit_cooling_mesh_vest_charcoal",type:"part",name:"복장 · 여름 쿨링 메쉬 조끼 세트 · 차콜",rarity:"rare",rarityLabel:"레어",price:700,part:"outfit_cooling_mesh_vest_charcoal",slot:"outfit",category:"상의",tierNumber:2,asset:"assets/parts_128/wave3/outfit_cooling_mesh_vest_charcoal.webp"},
+{id:"part_outfit_cooling_mesh_vest_neon",type:"part",name:"복장 · 여름 쿨링 메쉬 조끼 세트 · 네온",rarity:"rare",rarityLabel:"레어",price:700,part:"outfit_cooling_mesh_vest_neon",slot:"outfit",category:"상의",tierNumber:2,asset:"assets/parts_128/wave3/outfit_cooling_mesh_vest_neon.webp"},
+{id:"part_shoes_winter_fur_boots",type:"part",name:"신발 · 미끄럼방지 방한 털부츠",rarity:"rare",rarityLabel:"레어",price:680,part:"shoes_winter_fur_boots",slot:"shoes",category:"신발",tierNumber:2,asset:"assets/parts_128/wave3/shoes_winter_fur_boots.webp"},
+{id:"part_shoes_rain_cover_black",type:"part",name:"신발 · 매트 블랙 방수 신발 커버 (덧신)",rarity:"common",rarityLabel:"일반",price:250,part:"shoes_rain_cover_black",slot:"shoes",category:"신발",tierNumber:1,asset:"assets/parts_128/wave3/shoes_rain_cover_black.webp"},
+{id:"part_shoes_rain_cover_clear",type:"part",name:"신발 · 투명 방수 신발 커버 (덧신)",rarity:"common",rarityLabel:"일반",price:250,part:"shoes_rain_cover_clear",slot:"shoes",category:"신발",tierNumber:1,asset:"assets/parts_128/wave3/shoes_rain_cover_clear.webp"},
+{id:"part_hat_usppa_earflap_black",type:"part",name:"모자 · 귀달이 군밤모자 · 매트 블랙",rarity:"common",rarityLabel:"일반",price:240,part:"hat_usppa_earflap_black",slot:"hat",category:"모자",tierNumber:1,asset:"assets/parts_128/wave3/hat_usppa_earflap_black.webp"},
+{id:"part_hat_usppa_earflap_khaki",type:"part",name:"모자 · 귀달이 군밤모자 · 카키",rarity:"common",rarityLabel:"일반",price:240,part:"hat_usppa_earflap_khaki",slot:"hat",category:"모자",tierNumber:1,asset:"assets/parts_128/wave3/hat_usppa_earflap_khaki.webp"},
+{id:"part_helm_open_white_short_visor",type:"part",name:"헬멧 · 화이트 오픈페이스 헬멧 + 숏 챙 + 인터콤",rarity:"rare",rarityLabel:"레어",price:850,part:"helm_open_white_short_visor",slot:"helmet",category:"헬멧",tierNumber:2,asset:"assets/parts_128/wave3/helm_open_white_short_visor.webp"},
+{id:"part_acc_carbon_knuckle_gloves",type:"part",name:"악세사리 · 카본 너클 방한장갑",rarity:"unique",rarityLabel:"유니크",price:2100,part:"acc_carbon_knuckle_gloves",slot:"accessory",category:"장갑",tierNumber:3,asset:"assets/parts_128/wave3/acc_carbon_knuckle_gloves.webp"},
+{id:"part_acc_handle_mitts_pvc_cover",type:"part",name:"악세사리 · 대형 핸들 방한토시 + 투명 PVC 방수커버",rarity:"rare",rarityLabel:"레어",price:850,part:"acc_handle_mitts_pvc_cover",slot:"accessory",category:"핸들",tierNumber:2,asset:"assets/parts_128/wave3/acc_handle_mitts_pvc_cover.webp"},
+{id:"part_acc_handle_mitts_large_reflective",type:"part",name:"악세사리 · 대형 핸들 방한토시 (네오프렌 + 고휘도 반사띠)",rarity:"rare",rarityLabel:"레어",price:820,part:"acc_handle_mitts_large_reflective",slot:"accessory",category:"핸들",tierNumber:2,asset:"assets/parts_128/wave3/acc_handle_mitts_large_reflective.webp"},
+{id:"part_acc_phone_mount_cupholder",type:"part",name:"악세사리 · 스마트폰 방수 거치대 + 컵홀더",rarity:"rare",rarityLabel:"레어",price:780,part:"acc_phone_mount_cupholder",slot:"accessory",category:"핸들",tierNumber:2,asset:"assets/parts_128/wave3/acc_phone_mount_cupholder.webp"},
+{id:"part_acc_knee_warmer_shell_reflective",type:"part",name:"악세사리 · 방한 무릎토시 (반사띠 방수 쉘)",rarity:"rare",rarityLabel:"레어",price:680,part:"acc_knee_warmer_shell_reflective",slot:"accessory",category:"악세사리",tierNumber:2,asset:"assets/parts_128/wave3/acc_knee_warmer_shell_reflective.webp"},
+{id:"part_acc_convertible_winter_gloves",type:"part",name:"악세사리 · 벙어리↔손가락 전환 방한장갑",rarity:"rare",rarityLabel:"레어",price:640,part:"acc_convertible_winter_gloves",slot:"accessory",category:"장갑",tierNumber:2,asset:"assets/parts_128/wave3/acc_convertible_winter_gloves.webp"},
+{id:"part_acc_mesh_nose_balaclava",type:"part",name:"악세사리 · 입체 메쉬 코뚫림 바라클라바",rarity:"rare",rarityLabel:"레어",price:640,part:"acc_mesh_nose_balaclava",slot:"accessory",category:"악세사리",tierNumber:2,asset:"assets/parts_128/wave3/acc_mesh_nose_balaclava.webp"},
+{id:"part_acc_knee_warmer_sherpa",type:"part",name:"악세사리 · 방한 무릎토시 (벨보아 기모 블랙)",rarity:"rare",rarityLabel:"레어",price:620,part:"acc_knee_warmer_sherpa",slot:"accessory",category:"악세사리",tierNumber:2,asset:"assets/parts_128/wave3/acc_knee_warmer_sherpa.webp"},
+{id:"part_acc_handle_mini_umbrella",type:"part",name:"악세사리 · 핸들 미니 우산 (블랙)",rarity:"common",rarityLabel:"일반",price:250,part:"acc_handle_mini_umbrella",slot:"accessory",category:"핸들",tierNumber:1,asset:"assets/parts_128/wave3/acc_handle_mini_umbrella.webp"},
+{id:"part_outfit_winter_shearling_mustang",type:"part",name:"복장 · 블랙 시어링 무스탕 라이더 자켓",rarity:"mythic",rarityLabel:"신화",price:17500,part:"outfit_winter_shearling_mustang",slot:"outfit",category:"상의",tierNumber:5,asset:"assets/parts_128/winter_peak/outfit_winter_shearling_mustang.webp",season:{code:"hanpa",label:"2027 1월 한파 시즌 한정",endsAt:"2027-02-28T14:59:59Z"}},
+{id:"part_outfit_winter_led_heated_vest",type:"part",name:"복장 · LED 발열조끼 + 기모 후드 레이어드",rarity:"legend",rarityLabel:"레전드",price:6400,part:"outfit_winter_led_heated_vest",slot:"outfit",category:"상의",tierNumber:4,asset:"assets/parts_128/winter_peak/outfit_winter_led_heated_vest.webp",season:{code:"hanpa",label:"2027 1월 한파 시즌 한정",endsAt:"2027-02-28T14:59:59Z"}},
+{id:"part_outfit_winter_n3b_parka_black",type:"part",name:"복장 · 혹한기 퍼 트림 N3B 파카 (매트 블랙)",rarity:"legend",rarityLabel:"레전드",price:6200,part:"outfit_winter_n3b_parka_black",slot:"outfit",category:"상의",tierNumber:4,asset:"assets/parts_128/winter_peak/outfit_winter_n3b_parka_black.webp",season:{code:"hanpa",label:"2027 1월 한파 시즌 한정",endsAt:"2027-02-28T14:59:59Z"}},
+{id:"part_outfit_winter_n3b_parka_olive",type:"part",name:"복장 · 혹한기 퍼 트림 N3B 파카 (다크 올리브)",rarity:"legend",rarityLabel:"레전드",price:6200,part:"outfit_winter_n3b_parka_olive",slot:"outfit",category:"상의",tierNumber:4,asset:"assets/parts_128/winter_peak/outfit_winter_n3b_parka_olive.webp",season:{code:"hanpa",label:"2027 1월 한파 시즌 한정",endsAt:"2027-02-28T14:59:59Z"}},
+{id:"part_outfit_winter_ivory_short_puffer",type:"part",name:"복장 · 아이보리 숏 푸퍼 패딩",rarity:"unique",rarityLabel:"유니크",price:2300,part:"outfit_winter_ivory_short_puffer",slot:"outfit",category:"상의",tierNumber:3,asset:"assets/parts_128/winter_peak/outfit_winter_ivory_short_puffer.webp",season:{code:"hanpa",label:"2027 1월 한파 시즌 한정",endsAt:"2027-02-28T14:59:59Z"}},
+{id:"part_hat_winter_fleece_short_beanie",type:"part",name:"모자 · 플리스 숏 비니 + 보온 귀마개",rarity:"rare",rarityLabel:"레어",price:820,part:"hat_winter_fleece_short_beanie",slot:"hat",category:"모자",tierNumber:2,asset:"assets/parts_128/winter_peak/hat_winter_fleece_short_beanie.webp",season:{code:"hanpa",label:"2027 1월 한파 시즌 한정",endsAt:"2027-02-28T14:59:59Z"}},
+{id:"part_acc_winter_navy_check_muffler",type:"part",name:"악세사리 · 매트 네이비 체크 울 머플러",rarity:"rare",rarityLabel:"레어",price:780,part:"acc_winter_navy_check_muffler",slot:"accessory",category:"악세사리",tierNumber:2,asset:"assets/parts_128/winter_peak/acc_winter_navy_check_muffler.webp",season:{code:"hanpa",label:"2027 1월 한파 시즌 한정",endsAt:"2027-02-28T14:59:59Z"}},
+{id:"part_acc_winter_red_check_muffler",type:"part",name:"악세사리 · 레드 체크 울 머플러 (레트로 겨울)",rarity:"rare",rarityLabel:"레어",price:780,part:"acc_winter_red_check_muffler",slot:"accessory",category:"악세사리",tierNumber:2,asset:"assets/parts_128/winter_peak/acc_winter_red_check_muffler.webp",season:{code:"hanpa",label:"2027 1월 한파 시즌 한정",endsAt:"2027-02-28T14:59:59Z"}},
+{id:"part_box_addon_winter_snow_cover",type:"part",name:"배달통 부속 · 눈 쌓인 배달통 커버",rarity:"legend",rarityLabel:"레전드",price:6000,part:"box_addon_winter_snow_cover",slot:"box_addon",category:"배달통",tierNumber:4,asset:"assets/parts_128/winter_peak/box_addon_winter_snow_cover.webp",season:{code:"hanpa",label:"2027 1월 한파 시즌 한정",endsAt:"2027-02-28T14:59:59Z"}},
+{id:"part_handle_gear_winter_heated_grip",type:"part",name:"핸들 악세사리 · 오렌지 열선 그립 발광 핸들",rarity:"legend",rarityLabel:"레전드",price:5800,part:"handle_gear_winter_heated_grip",slot:"handle_gear",category:"핸들",tierNumber:4,asset:"assets/parts_128/winter_peak/handle_gear_winter_heated_grip.webp",season:{code:"hanpa",label:"2027 1월 한파 시즌 한정",endsAt:"2027-02-28T14:59:59Z"}},
+{id:"part_fx_winter_frost_aura",type:"part",name:"이펙트 · 얼음 결정 빙결 아우라 (윈터 프로스트)",rarity:"mythic",rarityLabel:"신화",price:18000,part:"fx_winter_frost_aura",slot:"fx",category:"오라",tierNumber:5,asset:"assets/parts_128/winter_peak/fx_winter_frost_aura.webp",season:{code:"hanpa",label:"2027 1월 한파 시즌 한정",endsAt:"2027-02-28T14:59:59Z"}},
+{id:"part_fx_winter_breath_vapor",type:"part",name:"이펙트 · 하얀 입김 이펙트",rarity:"rare",rarityLabel:"레어",price:820,part:"fx_winter_breath_vapor",slot:"fx",category:"오라",tierNumber:2,asset:"assets/parts_128/winter_peak/fx_winter_breath_vapor.webp",season:{code:"hanpa",label:"2027 1월 한파 시즌 한정",endsAt:"2027-02-28T14:59:59Z"}},
+{id:"part_outfit_xmas_santa",type:"part",name:"복장 · 산타 벨벳 풀세트",rarity:"legend",rarityLabel:"레전드",price:6500,part:"outfit_xmas_santa",slot:"outfit",category:"상의",tierNumber:4,asset:"assets/parts_128/xmas/outfit_xmas_santa.webp",season:{code:"xmas_2026",label:"2026 크리스마스 한정",endsAt:"2026-12-31T14:59:59Z"}},
+{id:"part_hat_xmas_santa",type:"part",name:"모자 · 산타 모자",rarity:"unique",rarityLabel:"유니크",price:2200,part:"hat_xmas_santa",slot:"hat",category:"모자",tierNumber:3,asset:"assets/parts_128/xmas/hat_xmas_santa.webp",season:{code:"xmas_2026",label:"2026 크리스마스 한정",endsAt:"2026-12-31T14:59:59Z"}},
+{id:"part_box_xmas_tree",type:"part",name:"배달통 · 크리스마스 트리 배달통",rarity:"mythic",rarityLabel:"신화",price:17500,part:"box_xmas_tree",slot:"box",category:"배달통",tierNumber:5,asset:"assets/parts_128/xmas/box_xmas_tree.webp",season:{code:"xmas_2026",label:"2026 크리스마스 한정",endsAt:"2026-12-31T14:59:59Z"}},
+{id:"part_box_xmas_gift_ribbon",type:"part",name:"배달통 · 선물상자 리본 배달통",rarity:"legend",rarityLabel:"레전드",price:6000,part:"box_xmas_gift_ribbon",slot:"box",category:"배달통",tierNumber:4,asset:"assets/parts_128/xmas/box_xmas_gift_ribbon.webp",season:{code:"xmas_2026",label:"2026 크리스마스 한정",endsAt:"2026-12-31T14:59:59Z"}},
+{id:"part_acc_xmas_reindeer",type:"part",name:"악세사리 · 루돌프 뿔 머리띠 + 빨간 코",rarity:"unique",rarityLabel:"유니크",price:2000,part:"acc_xmas_reindeer",slot:"accessory",category:"악세사리",tierNumber:3,asset:"assets/parts_128/xmas/acc_xmas_reindeer.webp",season:{code:"xmas_2026",label:"2026 크리스마스 한정",endsAt:"2026-12-31T14:59:59Z"}},
+{id:"part_acc_xmas_beard",type:"part",name:"악세사리 · 산타 턱수염",rarity:"rare",rarityLabel:"레어",price:700,part:"acc_xmas_beard",slot:"accessory",category:"얼굴",tierNumber:2,asset:"assets/parts_128/xmas/acc_xmas_beard.webp",season:{code:"xmas_2026",label:"2026 크리스마스 한정",endsAt:"2026-12-31T14:59:59Z"}},
+{id:"part_acc_xmas_scarf_earmuffs",type:"part",name:"악세사리 · 눈꽃 털목도리 + 방한 귀마개",rarity:"rare",rarityLabel:"레어",price:680,part:"acc_xmas_scarf_earmuffs",slot:"accessory",category:"악세사리",tierNumber:2,asset:"assets/parts_128/xmas/acc_xmas_scarf_earmuffs.webp",season:{code:"xmas_2026",label:"2026 크리스마스 한정",endsAt:"2026-12-31T14:59:59Z"}},
+{id:"part_fx_xmas_snow_aura",type:"part",name:"이펙트 · 윈터 스노우 아우라 이펙트",rarity:"grand",rarityLabel:"그랜드",price:55000,part:"fx_xmas_snow_aura",slot:"fx",category:"오라",tierNumber:7,asset:"assets/parts_128/xmas/fx_xmas_snow_aura.webp",season:{code:"xmas_2026",label:"2026 크리스마스 한정",endsAt:"2026-12-31T14:59:59Z"}},
+{id:"part_outfit_rain_twotone_lime",type:"part",name:"복장 · 투톤 클래식 현장 우의 (블랙×라임)",rarity:"rare",rarityLabel:"레어",price:780,part:"outfit_rain_twotone_lime",slot:"outfit",category:"상의",tierNumber:2,asset:"assets/parts_128/twotone_rain/outfit_rain_twotone_lime.webp"},
+{id:"part_outfit_rain_twotone_orange",type:"part",name:"복장 · 투톤 클래식 현장 우의 (블랙×오렌지)",rarity:"rare",rarityLabel:"레어",price:780,part:"outfit_rain_twotone_orange",slot:"outfit",category:"상의",tierNumber:2,asset:"assets/parts_128/twotone_rain/outfit_rain_twotone_orange.webp"},
+{id:"part_outfit_rain_twotone_yellow",type:"part",name:"복장 · 투톤 클래식 현장 우의 (블랙×옐로우)",rarity:"rare",rarityLabel:"레어",price:780,part:"outfit_rain_twotone_yellow",slot:"outfit",category:"상의",tierNumber:2,asset:"assets/parts_128/twotone_rain/outfit_rain_twotone_yellow.webp"},
+{id:"part_outfit_summer_mesh_jacket",type:"part",name:"복장 · 썸머 풀매쉬 통풍 라이딩 자켓 (그레이×네이비)",rarity:"legend",rarityLabel:"레전드",price:6090,part:"outfit_summer_mesh_jacket",slot:"outfit",category:"상의",tierNumber:4,asset:"assets/parts_128/spring_summer_diver/outfit_summer_mesh_jacket.webp",season:{code:"spring_summer_2027",label:"2027 봄·여름 시즌 한정",endsAt:"2027-08-31T14:59:59Z"}},
+{id:"part_shoes_diver_flippers",type:"part",name:"신발 · 옐로우×블랙 스쿠버 오리발",rarity:"rare",rarityLabel:"레어",price:850,part:"shoes_diver_flippers",slot:"shoes",category:"신발",tierNumber:2,asset:"assets/parts_128/spring_summer_diver/shoes_diver_flippers.webp",season:{code:"spring_summer_2027",label:"2027 봄·여름 시즌 한정",endsAt:"2027-08-31T14:59:59Z"}},
+{id:"part_hat_diver_snorkel_mask",type:"part",name:"모자 · 오션블루 스노클 + 물안경 헤드기어",rarity:"rare",rarityLabel:"레어",price:750,part:"hat_diver_snorkel_mask",slot:"hat",category:"모자",tierNumber:2,asset:"assets/parts_128/spring_summer_diver/hat_diver_snorkel_mask.webp",season:{code:"spring_summer_2027",label:"2027 봄·여름 시즌 한정",endsAt:"2027-08-31T14:59:59Z"}},
+{id:"part_box_addon_summer_pineapple_cover",type:"part",name:"배달통 부속 · 파인애플 썸머 바이브 배달통 커버",rarity:"rare",rarityLabel:"레어",price:760,part:"box_addon_summer_pineapple_cover",slot:"box_addon",category:"배달통",tierNumber:2,asset:"assets/parts_128/spring_summer_diver/box_addon_summer_pineapple_cover.webp",season:{code:"spring_summer_2027",label:"2027 봄·여름 시즌 한정",endsAt:"2027-08-31T14:59:59Z"}},
+{id:"part_acc_summer_sport_shield_sunglasses",type:"part",name:"악세사리 · 스포츠 미러 쉴드 선글라스 (고글형)",rarity:"unique",rarityLabel:"유니크",price:1850,part:"acc_summer_sport_shield_sunglasses",slot:"accessory",category:"얼굴",tierNumber:3,asset:"assets/parts_128/spring_summer_diver/acc_summer_sport_shield_sunglasses.webp",season:{code:"spring_summer_2027",label:"2027 봄·여름 시즌 한정",endsAt:"2027-08-31T14:59:59Z"}},
+{id:"part_acc_summer_ice_sleeve_halfglove",type:"part",name:"악세사리 · 아이스 쿨토시 + 하프핑거 라이딩 글러브",rarity:"rare",rarityLabel:"레어",price:730,part:"acc_summer_ice_sleeve_halfglove",slot:"accessory",category:"장갑",tierNumber:2,asset:"assets/parts_128/spring_summer_diver/acc_summer_ice_sleeve_halfglove.webp",season:{code:"spring_summer_2027",label:"2027 봄·여름 시즌 한정",endsAt:"2027-08-31T14:59:59Z"}},
+{id:"part_acc_diver_yellow_tube",type:"part",name:"악세사리 · 옐로우 도넛 구명 튜브 (오리 헤드)",rarity:"rare",rarityLabel:"레어",price:680,part:"acc_diver_yellow_tube",slot:"accessory",category:"악세사리",tierNumber:2,asset:"assets/parts_128/spring_summer_diver/acc_diver_yellow_tube.webp",season:{code:"spring_summer_2027",label:"2027 봄·여름 시즌 한정",endsAt:"2027-08-31T14:59:59Z"}},
+{id:"part_acc_summer_check_bandana",type:"part",name:"악세사리 · 시그니처 체크 썸머 반다나",rarity:"common",rarityLabel:"일반",price:180,part:"acc_summer_check_bandana",slot:"accessory",category:"악세사리",tierNumber:1,asset:"assets/parts_128/spring_summer_diver/acc_summer_check_bandana.webp",season:{code:"spring_summer_2027",label:"2027 봄·여름 시즌 한정",endsAt:"2027-08-31T14:59:59Z"}},
+{id:"part_handle_gear_summer_mini_fan",type:"part",name:"핸들 악세사리 · 핸들바 미니 선풍기",rarity:"rare",rarityLabel:"레어",price:780,part:"handle_gear_summer_mini_fan",slot:"handle_gear",category:"핸들",tierNumber:2,asset:"assets/parts_128/spring_summer_diver/handle_gear_summer_mini_fan.webp",season:{code:"spring_summer_2027",label:"2027 봄·여름 시즌 한정",endsAt:"2027-08-31T14:59:59Z"}},
+{id:"part_handle_gear_summer_ice_cupholder",type:"part",name:"핸들 악세사리 · 아이스 아메리카노 핸들 컵홀더",rarity:"rare",rarityLabel:"레어",price:660,part:"handle_gear_summer_ice_cupholder",slot:"handle_gear",category:"핸들",tierNumber:2,asset:"assets/parts_128/spring_summer_diver/handle_gear_summer_ice_cupholder.webp",season:{code:"spring_summer_2027",label:"2027 봄·여름 시즌 한정",endsAt:"2027-08-31T14:59:59Z"}},
+{id:"part_fx_diver_rain_splash_aura",type:"part",name:"이펙트 · 폭우 물보라 + 레인보우 우산 아우라",rarity:"grand",rarityLabel:"그랜드",price:55000,part:"fx_diver_rain_splash_aura",slot:"fx",category:"오라",tierNumber:7,asset:"assets/parts_128/spring_summer_diver/fx_diver_rain_splash_aura.webp",season:{code:"spring_summer_2027",label:"2027 봄·여름 시즌 한정",endsAt:"2027-08-31T14:59:59Z"}},
+{id:"part_fx_spring_cherry_blossom_aura",type:"part",name:"이펙트 · 벚꽃 휘날림 봄 시즌 아우라",rarity:"legend",rarityLabel:"레전드",price:6000,part:"fx_spring_cherry_blossom_aura",slot:"fx",category:"오라",tierNumber:4,asset:"assets/parts_128/spring_summer_diver/fx_spring_cherry_blossom_aura.webp",season:{code:"spring_summer_2027",label:"2027 봄·여름 시즌 한정",endsAt:"2027-08-31T14:59:59Z"}},
+{id:"part_decal_night_neon_rim_ring",type:"part",name:"차체 데칼 · 야간 네온 휠·림 포인트 링",rarity:"common",rarityLabel:"일반",price:240,part:"decal_night_neon_rim_ring",slot:"bike_decal",category:"바이크",tierNumber:1,asset:"assets/parts_128/autumn_night/decal_night_neon_rim_ring.webp",season:{code:"autumn_night_2027",label:"2027 가을·야간 시즌 한정",endsAt:"2027-11-30T14:59:59Z"}},
+{id:"part_outfit_autumn_check_shirt_jacket",type:"part",name:"복장 · 버건디×카멜 체크 셔츠 레이어드 자켓",rarity:"legend",rarityLabel:"레전드",price:6180,part:"outfit_autumn_check_shirt_jacket",slot:"outfit",category:"상의",tierNumber:4,asset:"assets/parts_128/autumn_night/outfit_autumn_check_shirt_jacket.webp",season:{code:"autumn_night_2027",label:"2027 가을·야간 시즌 한정",endsAt:"2027-11-30T14:59:59Z"}},
+{id:"part_outfit_autumn_corduroy_work_jacket",type:"part",name:"복장 · 카키 코듀로이 워크 자켓",rarity:"unique",rarityLabel:"유니크",price:2030,part:"outfit_autumn_corduroy_work_jacket",slot:"outfit",category:"상의",tierNumber:3,asset:"assets/parts_128/autumn_night/outfit_autumn_corduroy_work_jacket.webp",season:{code:"autumn_night_2027",label:"2027 가을·야간 시즌 한정",endsAt:"2027-11-30T14:59:59Z"}},
+{id:"part_outfit_night_reflective_windbreaker",type:"part",name:"복장 · 블랙×네온 오렌지 리플렉티브 윈드브레이커",rarity:"rare",rarityLabel:"레어",price:770,part:"outfit_night_reflective_windbreaker",slot:"outfit",category:"상의",tierNumber:2,asset:"assets/parts_128/autumn_night/outfit_night_reflective_windbreaker.webp",season:{code:"autumn_night_2027",label:"2027 가을·야간 시즌 한정",endsAt:"2027-11-30T14:59:59Z"}},
+{id:"part_outfit_night_360_reflective_vest",type:"part",name:"복장 · 네온 라임×실버 360도 반사 밴드 조끼",rarity:"rare",rarityLabel:"레어",price:760,part:"outfit_night_360_reflective_vest",slot:"outfit",category:"상의",tierNumber:2,asset:"assets/parts_128/autumn_night/outfit_night_360_reflective_vest.webp",season:{code:"autumn_night_2027",label:"2027 가을·야간 시즌 한정",endsAt:"2027-11-30T14:59:59Z"}},
+{id:"part_hat_autumn_mocha_knit_beanie",type:"part",name:"모자 · 모카 골지 니트 비니",rarity:"rare",rarityLabel:"레어",price:750,part:"hat_autumn_mocha_knit_beanie",slot:"hat",category:"모자",tierNumber:2,asset:"assets/parts_128/autumn_night/hat_autumn_mocha_knit_beanie.webp",season:{code:"autumn_night_2027",label:"2027 가을·야간 시즌 한정",endsAt:"2027-11-30T14:59:59Z"}},
+{id:"part_helmet_night_led_visor",type:"part",name:"헬멧 · 시그니처 시안 LED 후미등 일체형 헬멧 바이저",rarity:"unique",rarityLabel:"유니크",price:1870,part:"helmet_night_led_visor",slot:"helmet",category:"헬멧",tierNumber:3,asset:"assets/parts_128/autumn_night/helmet_night_led_visor.webp",season:{code:"autumn_night_2027",label:"2027 가을·야간 시즌 한정",endsAt:"2027-11-30T14:59:59Z"}},
+{id:"part_box_addon_autumn_fallen_leaf_cover",type:"part",name:"배달통 부속 · 낙엽 데칼 배달통 커버",rarity:"rare",rarityLabel:"레어",price:880,part:"box_addon_autumn_fallen_leaf_cover",slot:"box_addon",category:"배달통",tierNumber:2,asset:"assets/parts_128/autumn_night/box_addon_autumn_fallen_leaf_cover.webp",season:{code:"autumn_night_2027",label:"2027 가을·야간 시즌 한정",endsAt:"2027-11-30T14:59:59Z"}},
+{id:"part_box_addon_night_reflective_wing",type:"part",name:"배달통 부속 · 반사 윙 파츠 (배달통 부착)",rarity:"rare",rarityLabel:"레어",price:710,part:"box_addon_night_reflective_wing",slot:"box_addon",category:"배달통",tierNumber:2,asset:"assets/parts_128/autumn_night/box_addon_night_reflective_wing.webp",season:{code:"autumn_night_2027",label:"2027 가을·야간 시즌 한정",endsAt:"2027-11-30T14:59:59Z"}},
+{id:"part_acc_autumn_warm_brown_half_glove",type:"part",name:"악세사리 · 웜브라운 하프 글러브",rarity:"rare",rarityLabel:"레어",price:700,part:"acc_autumn_warm_brown_half_glove",slot:"accessory",category:"장갑",tierNumber:2,asset:"assets/parts_128/autumn_night/acc_autumn_warm_brown_half_glove.webp",season:{code:"autumn_night_2027",label:"2027 가을·야간 시즌 한정",endsAt:"2027-11-30T14:59:59Z"}},
+{id:"part_fx_night_firefly_trail_aura",type:"part",name:"이펙트 · 반딧불 잔상 스피드 오라",rarity:"mythic",rarityLabel:"신화",price:18000,part:"fx_night_firefly_trail_aura",slot:"fx",category:"오라",tierNumber:5,asset:"assets/parts_128/autumn_night/fx_night_firefly_trail_aura.webp",season:{code:"autumn_night_2027",label:"2027 가을·야간 시즌 한정",endsAt:"2027-11-30T14:59:59Z"}},
+{id:"part_fx_autumn_falling_maple_aura",type:"part",name:"이펙트 · 단풍 날림 오라",rarity:"legend",rarityLabel:"레전드",price:6000,part:"fx_autumn_falling_maple_aura",slot:"fx",category:"오라",tierNumber:4,asset:"assets/parts_128/autumn_night/fx_autumn_falling_maple_aura.webp",season:{code:"autumn_night_2027",label:"2027 가을·야간 시즌 한정",endsAt:"2027-11-30T14:59:59Z"}},
+{id:"bundle_freeze_full",type:"set",name:"혹한기 완전 방어 풀세트",rarity:"unique",rarityLabel:"유니크",price:5130,origPrice:6040,setId:"bundle_freeze_full",setItems:["part_outfit_winter_jumpsuit_black","part_acc_handle_mitts_large_reflective","part_acc_knee_warmer_sherpa","part_hat_usppa_earflap_black","part_acc_convertible_winter_gloves","part_shoes_winter_fur_boots","part_acc_mesh_nose_balaclava"],partBundle:true,discountPct:15,savedRpm:910},
+{id:"bundle_heavy_rain_full",type:"set",name:"폭우 완전 방어 풀세트",rarity:"rare",rarityLabel:"레어",price:3110,origPrice:3660,setId:"bundle_heavy_rain_full",setItems:["part_outfit_twotone_hivis_raincoat","part_acc_handle_mitts_pvc_cover","part_acc_phone_mount_cupholder","part_acc_handle_mini_umbrella","part_shoes_rain_cover_clear","part_acc_knee_warmer_shell_reflective"],partBundle:true,discountPct:15,savedRpm:550},
+{id:"bundle_winter_starter",type:"set",name:"입문 한파팩 (4종)",rarity:"legend",rarityLabel:"레전드",price:6990,origPrice:8220,setId:"bundle_winter_starter",setItems:["part_hat_winter_fleece_short_beanie","part_acc_winter_red_check_muffler","part_fx_winter_breath_vapor","part_handle_gear_winter_heated_grip"],partBundle:true,discountPct:15,savedRpm:1230},
+{id:"bundle_winter_full",type:"set",name:"혹한기 풀셋 (12종)",rarity:"mythic",rarityLabel:"신화",price:60860,origPrice:71600,setId:"bundle_winter_full",setItems:["part_outfit_winter_led_heated_vest","part_outfit_winter_shearling_mustang","part_outfit_winter_n3b_parka_olive","part_outfit_winter_n3b_parka_black","part_outfit_winter_ivory_short_puffer","part_hat_winter_fleece_short_beanie","part_acc_winter_red_check_muffler","part_acc_winter_navy_check_muffler","part_box_addon_winter_snow_cover","part_handle_gear_winter_heated_grip","part_fx_winter_frost_aura","part_fx_winter_breath_vapor"],partBundle:true,discountPct:15,savedRpm:10740},
+{id:"bundle_winter_signature",type:"set",name:"시그니처 한정 번들 (7종)",rarity:"mythic",rarityLabel:"신화",price:56190,origPrice:66100,setId:"bundle_winter_signature",setItems:["part_outfit_winter_shearling_mustang","part_fx_winter_frost_aura","part_outfit_winter_led_heated_vest","part_outfit_winter_n3b_parka_olive","part_outfit_winter_n3b_parka_black","part_box_addon_winter_snow_cover","part_handle_gear_winter_heated_grip"],partBundle:true,discountPct:15,savedRpm:9910},
+{id:"bundle_xmas_full",type:"set",name:"크리스마스 한정 풀세트 (8종)",rarity:"grand",rarityLabel:"그랜드",price:76990,origPrice:90580,setId:"bundle_xmas_full",setItems:["part_outfit_xmas_santa","part_hat_xmas_santa","part_box_xmas_gift_ribbon","part_box_xmas_tree","part_acc_xmas_beard","part_acc_xmas_reindeer","part_acc_xmas_scarf_earmuffs","part_fx_xmas_snow_aura"],partBundle:true,discountPct:15,savedRpm:13590},
+{id:"bundle_diver_monsoon_set",type:"set",name:"폭우 잠수부 한정 세트 (4종)",rarity:"grand",rarityLabel:"그랜드",price:48690,origPrice:57280,setId:"bundle_diver_monsoon_set",setItems:["part_hat_diver_snorkel_mask","part_acc_diver_yellow_tube","part_shoes_diver_flippers","part_fx_diver_rain_splash_aura"],partBundle:true,discountPct:15,savedRpm:8590},
+{id:"bundle_summer_cooling_8",type:"set",name:"썸머 쿨링 시그니처 (8종)",rarity:"legend",rarityLabel:"레전드",price:14490,origPrice:17050,setId:"bundle_summer_cooling_8",setItems:["part_outfit_summer_mesh_jacket","part_acc_summer_ice_sleeve_halfglove","part_acc_summer_sport_shield_sunglasses","part_handle_gear_summer_ice_cupholder","part_handle_gear_summer_mini_fan","part_fx_spring_cherry_blossom_aura","part_box_addon_summer_pineapple_cover","part_acc_summer_check_bandana"],partBundle:true,discountPct:15,savedRpm:2560},
+{id:"bundle_spring_summer_full",type:"set",name:"봄·여름·잠수부 풀세트 (12종)",rarity:"grand",rarityLabel:"그랜드",price:63180,origPrice:74330,setId:"bundle_spring_summer_full",setItems:["part_hat_diver_snorkel_mask","part_acc_diver_yellow_tube","part_shoes_diver_flippers","part_fx_diver_rain_splash_aura","part_outfit_summer_mesh_jacket","part_acc_summer_ice_sleeve_halfglove","part_acc_summer_sport_shield_sunglasses","part_handle_gear_summer_ice_cupholder","part_handle_gear_summer_mini_fan","part_fx_spring_cherry_blossom_aura","part_box_addon_summer_pineapple_cover","part_acc_summer_check_bandana"],partBundle:true,discountPct:15,savedRpm:11150},
+{id:"bundle_autumn_riding_6",type:"set",name:"가을 라이딩 시그니처 (6종)",rarity:"legend",rarityLabel:"레전드",price:14060,origPrice:16540,setId:"bundle_autumn_riding_6",setItems:["part_outfit_autumn_check_shirt_jacket","part_outfit_autumn_corduroy_work_jacket","part_hat_autumn_mocha_knit_beanie","part_fx_autumn_falling_maple_aura","part_acc_autumn_warm_brown_half_glove","part_box_addon_autumn_fallen_leaf_cover"],partBundle:true,discountPct:15,savedRpm:2480},
+{id:"bundle_night_safety_6",type:"set",name:"야간 반사·안전 시그니처 (6종)",rarity:"mythic",rarityLabel:"신화",price:19000,origPrice:22350,setId:"bundle_night_safety_6",setItems:["part_outfit_night_360_reflective_vest","part_helmet_night_led_visor","part_box_addon_night_reflective_wing","part_decal_night_neon_rim_ring","part_outfit_night_reflective_windbreaker","part_fx_night_firefly_trail_aura"],partBundle:true,discountPct:15,savedRpm:3350},
+{id:"bundle_autumn_night_full",type:"set",name:"가을 라이딩·야간 안전 풀세트 (12종)",rarity:"mythic",rarityLabel:"신화",price:33060,origPrice:38890,setId:"bundle_autumn_night_full",setItems:["part_outfit_autumn_check_shirt_jacket","part_outfit_autumn_corduroy_work_jacket","part_hat_autumn_mocha_knit_beanie","part_fx_autumn_falling_maple_aura","part_acc_autumn_warm_brown_half_glove","part_box_addon_autumn_fallen_leaf_cover","part_outfit_night_360_reflective_vest","part_helmet_night_led_visor","part_box_addon_night_reflective_wing","part_decal_night_neon_rim_ring","part_outfit_night_reflective_windbreaker","part_fx_night_firefly_trail_aura"],partBundle:true,discountPct:15,savedRpm:5830},
 
 /* v4.3.49: 10단계 AAA FX 패키지 10세트(각 4파츠 = 40종 · 2×2 올인원 시트 · 세트 15% 할인 번들) — RPM 전용 */
 {id:"set_01_common_matte_border",type:"border",name:"매트 슬레이트 · 프로필 테두리",rarity:"common",rarityLabel:"일반",price:44,fxset:1,set:"set_01_common_matte",desc:"매트 슬레이트 라운드 링 — 장식 없는 두툼한 베벨 밴드"},
@@ -307,6 +447,7 @@ export const ECON_TYPE_LABEL={all:"\uc804\uccb4",border:"\ud14c\ub450\ub9ac",bub
 {id:"tt_h_km10k",type:"title",name:"만 킬로 클럽",rarity:"unique",price:0,achOnly:true,honor:{kind:"totalKm",need:10000,unit:"km",label:"누적 주행 10,000km"}},
 {id:"tt_h_reviews50",type:"title",name:"후기 장인",rarity:"rare",price:0,achOnly:true,honor:{kind:"reviews",need:50,unit:"건",label:"영수증 후기 50건"}},
 ];export const ECON_ITEM_MAP=Object.fromEntries(ECON_ITEMS.map((it)=>[it.id,it]));
+export const ECON_PART_BUNDLES={"bundle_freeze_full":{"label":"혹한기 완전 방어 풀세트","parts":["outfit_winter_jumpsuit_black","acc_handle_mitts_large_reflective","acc_knee_warmer_sherpa","hat_usppa_earflap_black","acc_convertible_winter_gloves","shoes_winter_fur_boots","acc_mesh_nose_balaclava"],"listRpm":6040,"rpm":5130,"savedRpm":910,"discountPct":15,"rarity":"unique","sameSlotAlternates":{}},"bundle_heavy_rain_full":{"label":"폭우 완전 방어 풀세트","parts":["outfit_twotone_hivis_raincoat","acc_handle_mitts_pvc_cover","acc_phone_mount_cupholder","acc_handle_mini_umbrella","shoes_rain_cover_clear","acc_knee_warmer_shell_reflective"],"listRpm":3660,"rpm":3110,"savedRpm":550,"discountPct":15,"rarity":"rare","sameSlotAlternates":{}},"bundle_winter_starter":{"label":"입문 한파팩 (4종)","parts":["hat_winter_fleece_short_beanie","acc_winter_red_check_muffler","fx_winter_breath_vapor","handle_gear_winter_heated_grip"],"listRpm":8220,"rpm":6990,"savedRpm":1230,"discountPct":15,"rarity":"legend","sameSlotAlternates":{}},"bundle_winter_full":{"label":"혹한기 풀셋 (12종)","parts":["outfit_winter_led_heated_vest","outfit_winter_shearling_mustang","outfit_winter_n3b_parka_olive","outfit_winter_n3b_parka_black","outfit_winter_ivory_short_puffer","hat_winter_fleece_short_beanie","acc_winter_red_check_muffler","acc_winter_navy_check_muffler","box_addon_winter_snow_cover","handle_gear_winter_heated_grip","fx_winter_frost_aura","fx_winter_breath_vapor"],"listRpm":71600,"rpm":60860,"savedRpm":10740,"discountPct":15,"rarity":"mythic","sameSlotAlternates":{"outfit":["outfit_winter_led_heated_vest","outfit_winter_shearling_mustang","outfit_winter_n3b_parka_olive","outfit_winter_n3b_parka_black","outfit_winter_ivory_short_puffer"]}},"bundle_winter_signature":{"label":"시그니처 한정 번들 (7종)","parts":["outfit_winter_shearling_mustang","fx_winter_frost_aura","outfit_winter_led_heated_vest","outfit_winter_n3b_parka_olive","outfit_winter_n3b_parka_black","box_addon_winter_snow_cover","handle_gear_winter_heated_grip"],"listRpm":66100,"rpm":56190,"savedRpm":9910,"discountPct":15,"rarity":"mythic","sameSlotAlternates":{"outfit":["outfit_winter_shearling_mustang","outfit_winter_led_heated_vest","outfit_winter_n3b_parka_olive","outfit_winter_n3b_parka_black"]}},"bundle_xmas_full":{"label":"크리스마스 한정 풀세트 (8종)","parts":["outfit_xmas_santa","hat_xmas_santa","box_xmas_gift_ribbon","box_xmas_tree","acc_xmas_beard","acc_xmas_reindeer","acc_xmas_scarf_earmuffs","fx_xmas_snow_aura"],"listRpm":90580,"rpm":76990,"savedRpm":13590,"discountPct":15,"rarity":"grand","sameSlotAlternates":{"box":["box_xmas_gift_ribbon","box_xmas_tree"]}},"bundle_diver_monsoon_set":{"label":"폭우 잠수부 한정 세트 (4종)","parts":["hat_diver_snorkel_mask","acc_diver_yellow_tube","shoes_diver_flippers","fx_diver_rain_splash_aura"],"listRpm":57280,"rpm":48690,"savedRpm":8590,"discountPct":15,"rarity":"grand","sameSlotAlternates":{}},"bundle_summer_cooling_8":{"label":"썸머 쿨링 시그니처 (8종)","parts":["outfit_summer_mesh_jacket","acc_summer_ice_sleeve_halfglove","acc_summer_sport_shield_sunglasses","handle_gear_summer_ice_cupholder","handle_gear_summer_mini_fan","fx_spring_cherry_blossom_aura","box_addon_summer_pineapple_cover","acc_summer_check_bandana"],"listRpm":17050,"rpm":14490,"savedRpm":2560,"discountPct":15,"rarity":"legend","sameSlotAlternates":{}},"bundle_spring_summer_full":{"label":"봄·여름·잠수부 풀세트 (12종)","parts":["hat_diver_snorkel_mask","acc_diver_yellow_tube","shoes_diver_flippers","fx_diver_rain_splash_aura","outfit_summer_mesh_jacket","acc_summer_ice_sleeve_halfglove","acc_summer_sport_shield_sunglasses","handle_gear_summer_ice_cupholder","handle_gear_summer_mini_fan","fx_spring_cherry_blossom_aura","box_addon_summer_pineapple_cover","acc_summer_check_bandana"],"listRpm":74330,"rpm":63180,"savedRpm":11150,"discountPct":15,"rarity":"grand","sameSlotAlternates":{}},"bundle_autumn_riding_6":{"label":"가을 라이딩 시그니처 (6종)","parts":["outfit_autumn_check_shirt_jacket","outfit_autumn_corduroy_work_jacket","hat_autumn_mocha_knit_beanie","fx_autumn_falling_maple_aura","acc_autumn_warm_brown_half_glove","box_addon_autumn_fallen_leaf_cover"],"listRpm":16540,"rpm":14060,"savedRpm":2480,"discountPct":15,"rarity":"legend","sameSlotAlternates":{"outfit":["outfit_autumn_check_shirt_jacket","outfit_autumn_corduroy_work_jacket"]}},"bundle_night_safety_6":{"label":"야간 반사·안전 시그니처 (6종)","parts":["outfit_night_360_reflective_vest","helmet_night_led_visor","box_addon_night_reflective_wing","decal_night_neon_rim_ring","outfit_night_reflective_windbreaker","fx_night_firefly_trail_aura"],"listRpm":22350,"rpm":19000,"savedRpm":3350,"discountPct":15,"rarity":"mythic","sameSlotAlternates":{"outfit":["outfit_night_360_reflective_vest","outfit_night_reflective_windbreaker"]}},"bundle_autumn_night_full":{"label":"가을 라이딩·야간 안전 풀세트 (12종)","parts":["outfit_autumn_check_shirt_jacket","outfit_autumn_corduroy_work_jacket","hat_autumn_mocha_knit_beanie","fx_autumn_falling_maple_aura","acc_autumn_warm_brown_half_glove","box_addon_autumn_fallen_leaf_cover","outfit_night_360_reflective_vest","helmet_night_led_visor","box_addon_night_reflective_wing","decal_night_neon_rim_ring","outfit_night_reflective_windbreaker","fx_night_firefly_trail_aura"],"listRpm":38890,"rpm":33060,"savedRpm":5830,"discountPct":15,"rarity":"mythic","sameSlotAlternates":{"outfit":["outfit_autumn_check_shirt_jacket","outfit_autumn_corduroy_work_jacket","outfit_night_360_reflective_vest","outfit_night_reflective_windbreaker"]}}};
 export const ECON_SETS=[{id:"set_goldenhour",tier:"common",name:"골든아워 풀세트",tag:"단색 미니멀",desc:"따스한 골드 한 줄 — 군더더기 없는 미니멀",items:{border:"bd_set_goldenhour",effect:"ef_set_goldenhour",skin:"sk_set_goldenhour",bubble:"bb_set_goldenhour"},price:690,origPrice:820},
 {id:"set_bluelightning",tier:"rare",name:"블루 라이트닝 풀세트",tag:"단일 글로우",desc:"시원한 블루 한 줄기 글로우",items:{border:"bd_set_bluelightning",effect:"ef_set_bluelightning",skin:"sk_set_bluelightning",bubble:"bb_set_bluelightning"},price:2690,origPrice:3200},
 {id:"set_cyberrain",tier:"unique",name:"사이버 빗길 풀세트",tag:"투톤 펄스",desc:"시안×바이올렛 투톤이 천천히 맥동",items:{border:"bd_set_cyberrain",effect:"ef_set_cyberrain",skin:"sk_set_cyberrain",bubble:"bb_set_cyberrain"},price:7490,origPrice:8860},
@@ -346,7 +487,7 @@ function isSetEquipped(set){try{if(!set)return false;const it=set.items;return E
 function setOwnedCount(set){try{return Object.values(set.items).filter((id)=>isOwned(ECON_ITEM_MAP[id])).length;}catch(e){return 0;}}
 async function equipSet(setId){const set=ECON_SET_MAP[setId];if(!set)return{ok:false,code:"set_not_found",msg:"없는 세트예요"};if(!isSetOwned(set))return{ok:false,code:"not_owned",msg:"세트를 먼저 구매해 주세요"};const entries=[["border",set.items.border],["effect",set.items.effect],["skin",set.items.skin],["bubble",set.items.bubble]];for(const [slot,id] of entries){const r=await equip(slot,id);if(!r||!r.ok)return{ok:false,code:(r&&r.code)||"equip_failed",msg:(r&&r.msg)||("장착에 실패했어요 ("+slot+")")};}return{ok:true,setId,equipped:true,slots:Object.fromEntries(entries)};}
 function ownedItemIds(){const out=new Set();for(const it of ECON_ITEMS)if(it.default)out.add(it.id);const tc=timeCodesNow();tc&&tc.forEach((c)=>out.add(c));Object.keys(E.inventory||{}).forEach((id)=>{if(ECON_ITEM_MAP[id])out.add(id);});return out;}function honorProgress(item){try{if(!item||!item.honor)return null;const h=item.honor;let cur=0;if(h.kind==="deliveries")cur=totalDeliveriesNow();else if(h.kind==="attendance")cur=attendanceDaysNow();else if(h.kind==="safekm")cur=safeKmNow();else if(h.kind==="totalKm")cur=totalKmNow();else if(h.kind==="reviews")cur=reviewsCountNow();else if(h.kind==="streak")cur=streakDaysNow();cur=Math.max(0,Math.floor(Number(cur)||0));const need=Math.max(1,Math.floor(Number(h.need)||1));const shown=Math.min(need,cur);return{cur:shown,raw:cur,need,unit:h.unit||"건",label:h.label||"업적 달성",pct:Math.min(100,Math.round(shown/need*100)),unlocked:cur>=need};}catch(e){return null;}}
-function isOwned(item){if(!item)return false;if(item.default)return true;if(item.timeTitle)return timeCodesNow().has(item.id);if(item.honor){const hp=honorProgress(item);return!!(hp&&hp.unlocked);}if(item.ach&&!achUnlocked(item.ach))return false;return!!E.inventory[item.id];}function itemLocked(item){if(!item)return false;if(item.timeTitle)return !timeCodesNow().has(item.id);if(item.honor){const hp=honorProgress(item);return!(hp&&hp.unlocked);}return!!(item.ach&&!achUnlocked(item.ach));}function isEquipped(item){return!!(item&&E.equipped[item.type]===item.id);}function equippedItem(slot){return ECON_ITEM_MAP[E.equipped[slot]]||null;}function equippedSummary(){const b=equippedItem("border"),bb=equippedItem("bubble"),t=equippedItem("title"),sk=equippedItem("skin"),bg=equippedItem("badge");return{border:b?b.name:"\ud074\ub798\uc2dd \ube14\ub799",borderId:b?b.id:"bd_classic",bubble:bb?bb.name:"\uc2a4\ud0e0\ub2e4\ub4dc \ub2e4\ud06c",bubbleId:bb?bb.id:"bb_standard",title:t?t.name:"\uc2e0\uc785 \ub77c\uc774\ub354",titleId:t?t.id:"tt_rookie",skin:sk?sk.name:"\ub525 \ube14\ub799",skinId:sk?sk.id:"sk_deepblack",badge:bg?bg.name:"",badgeId:bg?bg.id:"",effect:(()=>{const ef=equippedItem("effect");return ef?ef.id:"ef_none";})(),effectName:(()=>{const ef=equippedItem("effect");return ef?ef.name:"없음";})(),figurineId:normalizeFigId((E.equipped&&E.equipped.figurine)||"fig_01_m_pulse_white"),figurine:(()=>{const fg=figOf((E.equipped&&E.equipped.figurine)||"fig_01_m_pulse_white");return fg?fg.name:"";})()};}function applyEquipped(){const eq=E.equipped||DEFAULT_EQUIPPED;const root=document.documentElement;if(root){root.dataset.econBorder=eq.border||"bd_classic";root.dataset.econBubble=eq.bubble||"bb_standard";root.dataset.econTitle=eq.title||"tt_rookie";root.dataset.econSkin=eq.skin||"sk_deepblack";root.dataset.econBadge=eq.badge||"";root.dataset.econEffect=eq.effect||"ef_none";const _fgNorm=normalizeFigId(eq.figurine);root.dataset.econFigurine=_fgNorm;}try{ctx.onEquipChange&&ctx.onEquipChange({...eq});}catch(e){}}function applyServerState(state){if(!state||typeof state!=="object")return null;E.server={achievements:Array.isArray(state.achievements)?state.achievements.map((a)=>({code:a.code,progress:Number(a.progress)||0,unlocked:!!a.unlocked,unlockedAt:Number(a.unlockedAt)||0})):[],attendanceDays:Number(state.attendanceDays)||0,streakDays:Number(state.streakDays)||0,reviews:Number(state.reviews)||0,safekm:Number(state.safekm)||0,xp:Number(state.xp)||0,level:Number(state.level)||1,levelTitle:state.levelTitle||"",totalKm:Number(state.totalKm)||0,syncedAt:Date.now(),};if(Array.isArray(state.ledger))E.ledger=state.ledger.slice(0,20).map((r)=>({at:Number(r.at||r.createdAt)||0,currency:r.currency==="RPM"?"RPM":"MAX",delta:Number(r.delta)||0,kind:r.kind||"",memo:r.memo||""}));const _prevRpm=E.rpm;E.max=Math.max(0,Number(state.max)||0);E.rpm=Math.max(0,Number(state.rpm)||0)+Math.max(0,Math.floor(+E.stepRpmLocal||0))+Math.max(0,Math.floor(+E.badgeRpmLocal||0));if(E.rpm>_prevRpm)pulseRpmAward(E.rpm-_prevRpm,"RPM \uc801\ub9bd");E.inventory={};(Array.isArray(state.inventory)?state.inventory:[]).forEach((r)=>{if(r&&r.itemId)E.inventory[r.itemId]={source:r.source||"purchase",acquiredAt:Number(r.acquiredAt)||Date.now()};});const _figLocal=(E.equipped&&E.equipped.figurine)||FIG_DEFAULT_ID;const _locTitle=(E.equipped&&E.equipped.title)||"";E.equipped={...DEFAULT_EQUIPPED,...(state.equipped||{})};E.equipped.figurine=(E.equipped.figurine||_figLocal)?normalizeFigId(E.equipped.figurine||_figLocal):FIG_DEFAULT_ID;try{const _lt=ECON_ITEM_MAP[_locTitle];if(_lt&&_lt.honor&&isOwned(_lt))E.equipped.title=_locTitle;}catch(e){}if(typeof state.statusText==="string")E.statusText=sanitizeStatus(state.statusText);if(typeof state.timeTitle==="string"){E.timeTitle=ECON_TIME_TITLES.includes(state.timeTitle)?state.timeTitle:"";E.timeTitleLocked=!!E.timeTitle;}if(state.referral&&typeof state.referral==="object")E.referral={status:state.referral.status||"none",referrerCode:String(state.referral.referrerCode||""),rewardedAt:Number(state.referral.rewardedAt)||0};persist();applyEquipped();try{ctx.onChange&&ctx.onChange();}catch(e){}return E.server;}async function refreshFromServer(){if(!isSignedIn())return null;try{const r=await ctx.apiAuthed("/econ/state");if(r&&r.state){applyServerState(r.state);return r.state;}}catch(e){}return null;}async function checkin(){if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/checkin",{method:"POST"});if(r&&r.state)applyServerState(r.state);return{ok:true,checkedIn:!!r.checkedIn,already:!!r.already,streak:r.streak||0,granted:r.granted||{rpm:0,max:0},day:r.day||kstDayKey(),server:true};}catch(e){return{ok:false,code:(e&&e.code)||"server_error",msg:(e&&e.message)||"\ucd9c\uc11d \uccb4\ud06c\uc5d0 \uc2e4\ud328\ud588\uc5b4\uc694"};}}const day=kstDayKey(ctx.now?ctx.now():Date.now());if(E.attendance.days.includes(day)){return{ok:true,checkedIn:false,already:true,day,streak:streakDaysNow(),attendanceDays:attendanceDaysNow(),granted:{rpm:0,max:0},server:false};}if(E.attendance.lastDay&&day<E.attendance.lastDay){return{ok:false,code:"clock_invalid",msg:"\uae30\uae30 \ub0a0\uc9dc\uac00 \uc774\uc804 \ucd9c\uc11d\uc77c\ubcf4\ub2e4 \uc55e\uc11c \uc788\uc5b4 \ucd9c\uc11d\ud560 \uc218 \uc5c6\uc5b4\uc694"};}E.attendance.days.push(day);E.attendance.days=Array.from(new Set(E.attendance.days)).sort().slice(-400);E.attendance.lastDay=day;const streak=streakFromDays(E.attendance.days,day);let rpm=20,max=50;pushLedger("RPM",20,"checkin_rpm","\uc5f0\uc18d \ucd9c\uc11d \uccb4\ud06c");pushLedger("MAX",50,"safe_attendance","\uc624\ub298 \uc548\uc804 \ucd9c\uadfc");if(streak===3){rpm+=50;pushLedger("RPM",50,"checkin_bonus","\uc5f0\uc18d 3\uc77c \ucd9c\uc11d \ubcf4\ub108\uc2a4");}if(streak===7){rpm+=150;pushLedger("RPM",150,"checkin_bonus","\uc5f0\uc18d 7\uc77c \ucd9c\uc11d \ubcf4\ub108\uc2a4");}if(streak===30&&E.attendance.days.length%30===0){rpm+=500;pushLedger("RPM",500,"checkin_bonus","\uc5f0\uc18d 30\uc77c \ucd9c\uc11d \ubcf4\ub108\uc2a4");}const _mult=streakMultiplier(streak);if(_mult>1){const _bonus=Math.round(rpm*(_mult-1));if(_bonus>0){rpm+=_bonus;pushLedger("RPM",_bonus,"streak_mult",`\uc5f0\uc18d ${streak}\uc77c \uc2a4\ud2b8\ub9ad \ubc30\uc218 ×${_mult}`);}}E.rpm+=rpm;E.max+=max;persist();pulseRpmAward(rpm,"\ucd9c\uc11d \uccb4\ud06c");try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,checkedIn:true,already:false,day,streak,attendanceDays:E.attendance.days.length,granted:{rpm:rpm,max},referralAwarded:0,server:false};}async function exchangeMaxToRpm(amount,idempotencyKey){const amt=Math.floor(Number(amount));if(!Number.isFinite(amt)||amt<1)return{ok:false,code:"invalid_amount",msg:"\uad50\ud658\ud560 MAX \uc218\ub7c9\uc744 1 \uc774\uc0c1 \uc785\ub825\ud574 \uc8fc\uc138\uc694"};if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/exchange",{method:"POST",body:{from:"MAX",to:"RPM",amount:amt,idempotencyKey:idempotencyKey||uid("ex")}});if(r&&r.state)applyServerState(r.state);return{ok:true,exchanged:amt,rate:"1:1",direction:"MAX\u2192RPM",server:true};}catch(e){return{ok:false,code:(e&&e.code)||"server_error",msg:(e&&e.message)||"\uad50\ud658\uc5d0 \uc2e4\ud328\ud588\uc5b4\uc694"};}}const ik=idempotencyKey?`ex:${idempotencyKey}`:"";if(ik&&E.keys[ik])return{ok:true,exchanged:amt,rate:"1:1",direction:"MAX\u2192RPM",replayed:true,server:false};if(E.max<amt)return{ok:false,code:"insufficient_max",msg:`MAX 잔액이 부족해요 (보유 ${fmtInt(E.max)} MAX · 요청 ${fmtInt(amt)} MAX)`};E.max-=amt;E.rpm+=amt;pushLedger("MAX",-amt,"exchange_out","MAX \u2192 RPM 1:1 \uad50\ud658");pushLedger("RPM",amt,"exchange_in","MAX \u2192 RPM 1:1 \uad50\ud658");if(ik)E.keys[ik]=Date.now();persist();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,exchanged:amt,rate:"1:1",direction:"MAX\u2192RPM",server:false};}async function exchangeRpmToMax(amount){return{ok:false,code:"reverse_exchange_forbidden",msg:"RPM \u2192 MAX \uc5ed\ubc29\ud5a5 \uad50\ud658\uc740 \ubd88\uac00\ub2a5\ud574\uc694 \u2014 MAX \u2192 RPM 1:1 \ub2e8\ubc29\ud5a5\ub9cc \uc9c0\uc6d0\ud574\uc694",amount:Number(amount)||0};}async function purchase(itemId){const item=ECON_ITEM_MAP[itemId];if(!item)return{ok:false,code:"item_not_found",msg:"\uc5c6\ub294 \uc544\uc774\ud15c\uc774\uc5d0\uc694"};if(item.default)return{ok:true,alreadyOwned:true,equipped:true,itemId};if(item.ach&&!achUnlocked(item.ach)){const def=ECON_ACH_MAP[item.ach];const a=achByCode(item.ach);return{ok:false,code:"achievement_locked",msg:`업적 달성 시에만 해금 — ${def ? `${def.name} (${a ? a.label : ""})` : item.ach}`};}if(item.achOnly)return{ok:false,code:"achievement_only",msg:"\uc5c5\uc801 \ubc30\uc9c0\ub294 \uc5c5\uc801 \ub2ec\uc131 \uc2dc \uc790\ub3d9 \uc9c0\uae09\ub418\uba70 \uad6c\ub9e4\u00b7\ucda9\uc804\uc73c\ub85c \uc5bb\uc744 \uc218 \uc5c6\uc5b4\uc694"};if(item.season&&seasonRemainingMs(item)<=0)return{ok:false,code:"season_ended",msg:"\uae30\uac04 \ud55c\uc815 \uc544\uc774\ud15c\uc758 \ud310\ub9e4\uac00 \ub9c8\uac10\ub418\uc5c8\uc5b4\uc694"};if(item.type==="set"){const _set=ECON_SET_MAP[item.id];if(_set&&isSetOwned(_set)){const er=await equipSet(item.id);return er&&er.ok?{ok:true,alreadyOwned:true,equipped:true,itemId,setId:item.id}:er;}}if(isOwned(item))return{ok:true,alreadyOwned:true,itemId};if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/purchase",{method:"POST",body:{itemId}});if(r&&r.state)applyServerState(r.state);if(r&&r.purchased){if(item.type==="set"){const _set=ECON_SET_MAP[item.id];if(_set){const nowT=Date.now();for(const sid of Object.values(_set.items)){if(!E.inventory[sid])E.inventory[sid]={source:"purchase",acquiredAt:nowT};}persist();applyEquipped();}const er=await equipSet(item.id);return er&&er.ok?{ok:true,purchased:true,equipped:true,itemId,setId:item.id,price:item.price,server:true}:er;}await equip(item.type,itemId);return{ok:true,purchased:true,equipped:true,itemId,server:true};}return{ok:true,alreadyOwned:!!(r&&r.alreadyOwned),itemId,server:true};}catch(e){return{ok:false,code:(e&&e.code)||"server_error",msg:(e&&e.message)||"\uad6c\ub9e4\uc5d0 \uc2e4\ud328\ud588\uc5b4\uc694"};}}if(E.rpm<item.price)return{ok:false,code:"insufficient_rpm",msg:`RPM이 부족해요 (보유 ${fmtInt(E.rpm)} RPM · 필요 ${fmtInt(item.price)} RPM)`};E.rpm-=item.price;{const fromSteps=Math.min(Math.max(0,+E.stepRpmLocal||0),item.price);if(fromSteps>0)E.stepRpmLocal=Math.max(0,(+E.stepRpmLocal||0)-fromSteps);}E.inventory[itemId]={source:"purchase",acquiredAt:Date.now()};pushLedger("RPM",-item.price,"purchase",`${item.name} 구매`);if(item.type==="set"&&Array.isArray(item.setItems)){const nowT=Date.now();for(const sid of item.setItems){if(!E.inventory[sid])E.inventory[sid]={source:"purchase",acquiredAt:nowT};}const _set=ECON_SET_MAP[item.id];if(_set){E.equipped.border=_set.items.border;E.equipped.effect=_set.items.effect;E.equipped.skin=_set.items.skin;E.equipped.bubble=_set.items.bubble;}}else{E.equipped[item.type]=itemId;}persist();applyEquipped();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,purchased:true,equipped:true,itemId,price:item.price,server:false};}async function equip(slot,itemId){if(!SLOT_TYPE[slot])return{ok:false,code:"invalid_slot",msg:"\uc7a5\ucc29 \uce78\uc774 \uc62c\ubc14\ub974\uc9c0 \uc54a\uc544\uc694"};if(slot==="badge"&&!itemId){if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/equip",{method:"POST",body:{slot,itemId:""}});if(r&&r.state)applyServerState(r.state);return{ok:true,slot,itemId:"",server:true};}catch(e){return{ok:false,code:(e&&e.code)||"server_error",msg:(e&&e.message)||"\uc7a5\ucc29 \ud574\uc81c\uc5d0 \uc2e4\ud328\ud588\uc5b4\uc694"};}}E.equipped.badge="";persist();applyEquipped();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,slot,itemId:"",server:false};}const item=ECON_ITEM_MAP[itemId];if(!item)return{ok:false,code:"item_not_found",msg:"\uc5c6\ub294 \uc544\uc774\ud15c\uc774\uc5d0\uc694"};if(item.type!==slot)return{ok:false,code:"invalid_slot",msg:"\uc774 \uc544\uc774\ud15c\uc740 \ud574\ub2f9 \uce78\uc5d0 \uc7a5\ucc29\ud560 \uc218 \uc5c6\uc5b4\uc694"};if(item.honor){const hp=honorProgress(item);if(!hp||!hp.unlocked)return{ok:false,code:"achievement_locked",msg:`업적 달성 시 해금되는 칭호예요 — ${item.honor.label}`};E.equipped[slot]=itemId;persist();applyEquipped();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,slot,itemId,server:false};}if(item.ach&&!achUnlocked(item.ach))return{ok:false,code:"achievement_locked",msg:"\uc5c5\uc801 \ub2ec\uc131 \uc2dc\uc5d0\ub9cc \ud574\uae08\ub418\ub294 \uc544\uc774\ud15c\uc774\uc5d0\uc694 \u2014 \uba3c\uc800 \uc5c5\uc801\uc744 \ub2ec\uc131\ud574 \uc8fc\uc138\uc694"};if(!isOwned(item))return{ok:false,code:"not_owned",msg:"\ubcf4\uc720\ud558\uc9c0 \uc54a\uc740 \uc544\uc774\ud15c\uc740 \uc7a5\ucc29\ud560 \uc218 \uc5c6\uc5b4\uc694"};if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/equip",{method:"POST",body:{slot,itemId}});if(r&&r.state)applyServerState(r.state);return{ok:true,slot,itemId,server:true};}catch(e){return{ok:false,code:(e&&e.code)||"server_error",msg:(e&&e.message)||"\uc7a5\ucc29\uc5d0 \uc2e4\ud328\ud588\uc5b4\uc694"};}}E.equipped[slot]=itemId;persist();applyEquipped();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,slot,itemId,server:false};}async function setStatusText(text){const clean=sanitizeStatus(text);if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/profile",{method:"PATCH",body:{statusText:clean}});if(r&&r.state)applyServerState(r.state);return{ok:true,statusText:clean,server:true};}catch(e){return{ok:false,code:(e&&e.code)||"server_error",msg:(e&&e.message)||"\uc0c1\ud0dc \uc800\uc7a5\uc5d0 \uc2e4\ud328\ud588\uc5b4\uc694"};}}E.statusText=clean;persist();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,statusText:clean,server:false};}async function setTimeTitle(title){const t=ECON_TIME_TITLES.includes(title)?title:"";E.timeTitle=t;E.timeTitleLocked=!!t;if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/profile",{method:"PATCH",body:{timeTitle:t}});if(r&&r.state)applyServerState(r.state);}catch(e){}}persist();return{ok:true,timeTitle:t};}function recordDriveHour(hour){const h=((Math.floor(Number(hour)||0)%24)+24)%24;E.timeHist[h]=Math.max(0,Number(E.timeHist[h])||0)+1;const auto=timeTitleFromHist(E.timeHist);if(!E.timeTitleLocked)E.timeTitle=auto;persist();return auto;}async function recordSafeKm(km){const addKm=Math.max(0,Math.min(100,Math.round(Number(km)||0)));if(!addKm)return{ok:true,added:0};if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/progress",{method:"POST",body:{code:"safekm",delta:addKm}});if(r&&r.state)applyServerState(r.state);return{ok:true,added:addKm,server:true};}catch(e){return{ok:false,code:(e&&e.code)||"server_error"};}}const today=kstDayKey(ctx.now?ctx.now():Date.now());if(E.progress.day!==today){E.progress.day=today;E.progress.dayValue=0;}const room=Math.max(0,300-(Number(E.progress.dayValue)||0));const add=Math.min(addKm,room);if(add<=0)return{ok:true,added:0,capped:true};const before=Math.floor((Number(E.progress.safekm)||0)/10);E.progress.safekm=(Number(E.progress.safekm)||0)+add;E.progress.dayValue=(Number(E.progress.dayValue)||0)+add;const after=Math.floor(E.progress.safekm/10);if(after>before){const reward=(after-before)*10;E.max+=reward;pushLedger("MAX",reward,"safe_km","\ubb34\uacfc\uc18d \uc8fc\ud589 10km\ub2f9 +10 MAX");}persist();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,added:add,safekm:E.progress.safekm,server:false};}async function recordTotalKm(km){const addKm=Math.max(0,Math.min(100,Math.round(Number(km)||0)));if(!addKm)return{ok:true,added:0};if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/progress",{method:"POST",body:{code:"total_km",delta:addKm}});if(r&&r.state)applyServerState(r.state);return{ok:true,added:addKm,server:true};}catch(e){return{ok:false};}}const today=kstDayKey(ctx.now?ctx.now():Date.now());if(E.progress.tday!==today){E.progress.tday=today;E.progress.tdayValue=0;}const room=Math.max(0,300-(Number(E.progress.tdayValue)||0));const add=Math.min(addKm,room);if(add>0){E.progress.totalKm=(Number(E.progress.totalKm)||0)+add;E.progress.tdayValue=(Number(E.progress.tdayValue)||0)+add;persist();try{ctx.onChange&&ctx.onChange();}catch(e){}}return{ok:true,added:add,totalKm:E.progress.totalKm||0,server:false};}function referralNow(){return E.referral&&E.referral.status?E.referral:{status:"none",referrerCode:"",rewardedAt:0};}async function applyReferral(codeRaw){const code=String(codeRaw||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,80);if(!code)return{ok:false,code:"invalid_code",msg:"\ucd94\ucc9c\uc778 \ucf54\ub4dc\ub97c \uc785\ub825\ud574 \uc8fc\uc138\uc694."};if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/referral",{method:"POST",body:{code}});if(r&&r.state)applyServerState(r.state);return{ok:true,referral:(r&&r.referral)||referralNow(),rewardRpm:ECON_REWARDS.referralRpm,server:true};}catch(e){const c=(e&&e.code)||"server_error";const msg=c==="self_referral"?"\ub0b4 \ucd94\ucc9c\uc778 \ucf54\ub4dc\ub294 \ub0b4\uac00 \ub4f1\ub85d\ud560 \uc218 \uc5c6\uc5b4\uc694":c==="already_referred"?"\uc774\ubbf8 \uce5c\uad6c \ucd08\ub300\ub97c \ub4f1\ub85d\ud588\uc5b4\uc694 (1\uc778 1\ud68c)":c==="referrer_not_found"?"\ucd94\ucc9c\uc778\uc744 \ucc3e\uc744 \uc218 \uc5c6\uc5b4\uc694 \u2014 \ucf54\ub4dc\ub97c \ud655\uc778\ud574 \uc8fc\uc138\uc694":(e&&e.message)||"\ucd08\ub300 \ucf54\ub4dc\ub97c \ub4f1\ub85d\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694";return{ok:false,code:c,msg,server:true};}}if(code===myId())return{ok:false,code:"self_referral",msg:"\ub0b4 \ucd94\ucc9c\uc778 \ucf54\ub4dc\ub294 \ub0b4\uac00 \ub4f1\ub85d\ud560 \uc218 \uc5c6\uc5b4\uc694"};if(referralNow().status!=="none")return{ok:false,code:"already_referred",msg:"\uc774\ubbf8 \uce5c\uad6c \ucd08\ub300\ub97c \ub4f1\ub85d\ud588\uc5b4\uc694 (1\uc778 1\ud68c)"};E.referral={status:"pending",referrerCode:code,rewardedAt:0};persist();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,referral:{...E.referral},rewardRpm:ECON_REWARDS.referralRpm,server:false};}function completeReferralLocal(){if(isSignedIn())return 0;const r=referralNow();if(r.status!=="pending")return 0;r.status="rewarded";r.rewardedAt=Date.now();E.rpm+=ECON_REWARDS.referralRpm;pushLedger("RPM",ECON_REWARDS.referralRpm,"referral_bonus","\uce5c\uad6c \ucd08\ub300 \ubcf4\uc0c1 (\ud53c\ucd94\ucc9c\uc778 \u00b7 \uccab \ud65c\ub3d9 \uc644\ub8cc)");persist();pulseRpmAward(ECON_REWARDS.referralRpm,"\uce5c\uad6c \ucd08\ub300 \ubcf4\uc0c1");return ECON_REWARDS.referralRpm;}/* v4.3.45: [운행 종료] 서버 검증 — 피추천인이 실제 배달 완료 1건 이상(completedCount >= 1)을 채우고 운행을 종료했을 때만 양쪽 +600 RPM (전국 무제한) */
+function isOwned(item){if(!item)return false;if(item.default)return true;if(item.timeTitle)return timeCodesNow().has(item.id);if(item.honor){const hp=honorProgress(item);return!!(hp&&hp.unlocked);}if(item.ach&&!achUnlocked(item.ach))return false;return!!E.inventory[item.id];}function itemLocked(item){if(!item)return false;if(item.timeTitle)return !timeCodesNow().has(item.id);if(item.honor){const hp=honorProgress(item);return!(hp&&hp.unlocked);}return!!(item.ach&&!achUnlocked(item.ach));}function isEquipped(item){return!!(item&&E.equipped[item.type]===item.id);}function equippedItem(slot){return ECON_ITEM_MAP[E.equipped[slot]]||null;}function equippedSummary(){const b=equippedItem("border"),bb=equippedItem("bubble"),t=equippedItem("title"),sk=equippedItem("skin"),bg=equippedItem("badge");return{border:b?b.name:"\ud074\ub798\uc2dd \ube14\ub799",borderId:b?b.id:"bd_classic",bubble:bb?bb.name:"\uc2a4\ud0e0\ub2e4\ub4dc \ub2e4\ud06c",bubbleId:bb?bb.id:"bb_standard",title:t?t.name:"\uc2e0\uc785 \ub77c\uc774\ub354",titleId:t?t.id:"tt_rookie",skin:sk?sk.name:"\ub525 \ube14\ub799",skinId:sk?sk.id:"sk_deepblack",badge:bg?bg.name:"",badgeId:bg?bg.id:"",effect:(()=>{const ef=equippedItem("effect");return ef?ef.id:"ef_none";})(),effectName:(()=>{const ef=equippedItem("effect");return ef?ef.name:"없음";})(),figurineId:normalizeFigId((E.equipped&&E.equipped.figurine)||"fig_01_m_pulse_white"),figurine:(()=>{const fg=figOf((E.equipped&&E.equipped.figurine)||"fig_01_m_pulse_white");return fg?fg.name:"";})()};}function applyEquipped(){const eq=E.equipped||DEFAULT_EQUIPPED;const root=document.documentElement;if(root){root.dataset.econBorder=eq.border||"bd_classic";root.dataset.econBubble=eq.bubble||"bb_standard";root.dataset.econTitle=eq.title||"tt_rookie";root.dataset.econSkin=eq.skin||"sk_deepblack";root.dataset.econBadge=eq.badge||"";root.dataset.econEffect=eq.effect||"ef_none";const _fgNorm=normalizeFigId(eq.figurine);root.dataset.econFigurine=_fgNorm;}try{ctx.onEquipChange&&ctx.onEquipChange({...eq});}catch(e){}}function applyServerState(state){if(!state||typeof state!=="object")return null;E.server={achievements:Array.isArray(state.achievements)?state.achievements.map((a)=>({code:a.code,progress:Number(a.progress)||0,unlocked:!!a.unlocked,unlockedAt:Number(a.unlockedAt)||0})):[],attendanceDays:Number(state.attendanceDays)||0,streakDays:Number(state.streakDays)||0,reviews:Number(state.reviews)||0,safekm:Number(state.safekm)||0,xp:Number(state.xp)||0,level:Number(state.level)||1,levelTitle:state.levelTitle||"",totalKm:Number(state.totalKm)||0,syncedAt:Date.now(),};if(Array.isArray(state.ledger))E.ledger=state.ledger.slice(0,20).map((r)=>({at:Number(r.at||r.createdAt)||0,currency:r.currency==="RPM"?"RPM":"MAX",delta:Number(r.delta)||0,kind:r.kind||"",memo:r.memo||""}));const _prevRpm=E.rpm;E.max=Math.max(0,Number(state.max)||0);E.rpm=Math.max(0,Number(state.rpm)||0)+Math.max(0,Math.floor(+E.stepRpmLocal||0))+Math.max(0,Math.floor(+E.badgeRpmLocal||0));if(E.rpm>_prevRpm)pulseRpmAward(E.rpm-_prevRpm,"RPM \uc801\ub9bd");E.inventory={};(Array.isArray(state.inventory)?state.inventory:[]).forEach((r)=>{if(r&&r.itemId)E.inventory[r.itemId]={source:r.source||"purchase",acquiredAt:Number(r.acquiredAt)||Date.now()};});const _figLocal=(E.equipped&&E.equipped.figurine)||FIG_DEFAULT_ID;const _locTitle=(E.equipped&&E.equipped.title)||"";E.equipped={...DEFAULT_EQUIPPED,...(state.equipped||{})};E.equipped.figurine=(E.equipped.figurine||_figLocal)?normalizeFigId(E.equipped.figurine||_figLocal):FIG_DEFAULT_ID;try{const _lt=ECON_ITEM_MAP[_locTitle];if(_lt&&_lt.honor&&isOwned(_lt))E.equipped.title=_locTitle;}catch(e){}if(typeof state.statusText==="string")E.statusText=sanitizeStatus(state.statusText);if(typeof state.timeTitle==="string"){E.timeTitle=ECON_TIME_TITLES.includes(state.timeTitle)?state.timeTitle:"";E.timeTitleLocked=!!E.timeTitle;}if(state.referral&&typeof state.referral==="object")E.referral={status:state.referral.status||"none",referrerCode:String(state.referral.referrerCode||""),rewardedAt:Number(state.referral.rewardedAt)||0};persist();applyEquipped();try{ctx.onChange&&ctx.onChange();}catch(e){}return E.server;}async function refreshFromServer(){if(!isSignedIn())return null;try{const r=await ctx.apiAuthed("/econ/state");if(r&&r.state){applyServerState(r.state);return r.state;}}catch(e){}return null;}async function checkin(){if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/checkin",{method:"POST"});if(r&&r.state)applyServerState(r.state);return{ok:true,checkedIn:!!r.checkedIn,already:!!r.already,streak:r.streak||0,granted:r.granted||{rpm:0,max:0},day:r.day||kstDayKey(),server:true};}catch(e){return{ok:false,code:(e&&e.code)||"server_error",msg:(e&&e.message)||"\ucd9c\uc11d \uccb4\ud06c\uc5d0 \uc2e4\ud328\ud588\uc5b4\uc694"};}}const day=kstDayKey(ctx.now?ctx.now():Date.now());if(E.attendance.days.includes(day)){return{ok:true,checkedIn:false,already:true,day,streak:streakDaysNow(),attendanceDays:attendanceDaysNow(),granted:{rpm:0,max:0},server:false};}if(E.attendance.lastDay&&day<E.attendance.lastDay){return{ok:false,code:"clock_invalid",msg:"\uae30\uae30 \ub0a0\uc9dc\uac00 \uc774\uc804 \ucd9c\uc11d\uc77c\ubcf4\ub2e4 \uc55e\uc11c \uc788\uc5b4 \ucd9c\uc11d\ud560 \uc218 \uc5c6\uc5b4\uc694"};}E.attendance.days.push(day);E.attendance.days=Array.from(new Set(E.attendance.days)).sort().slice(-400);E.attendance.lastDay=day;const streak=streakFromDays(E.attendance.days,day);let rpm=20,max=50;pushLedger("RPM",20,"checkin_rpm","\uc5f0\uc18d \ucd9c\uc11d \uccb4\ud06c");pushLedger("MAX",50,"safe_attendance","\uc624\ub298 \uc548\uc804 \ucd9c\uadfc");if(streak===3){rpm+=50;pushLedger("RPM",50,"checkin_bonus","\uc5f0\uc18d 3\uc77c \ucd9c\uc11d \ubcf4\ub108\uc2a4");}if(streak===7){rpm+=150;pushLedger("RPM",150,"checkin_bonus","\uc5f0\uc18d 7\uc77c \ucd9c\uc11d \ubcf4\ub108\uc2a4");}if(streak===30&&E.attendance.days.length%30===0){rpm+=500;pushLedger("RPM",500,"checkin_bonus","\uc5f0\uc18d 30\uc77c \ucd9c\uc11d \ubcf4\ub108\uc2a4");}const _mult=streakMultiplier(streak);if(_mult>1){const _bonus=Math.round(rpm*(_mult-1));if(_bonus>0){rpm+=_bonus;pushLedger("RPM",_bonus,"streak_mult",`\uc5f0\uc18d ${streak}\uc77c \uc2a4\ud2b8\ub9ad \ubc30\uc218 ×${_mult}`);}}E.rpm+=rpm;E.max+=max;persist();pulseRpmAward(rpm,"\ucd9c\uc11d \uccb4\ud06c");try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,checkedIn:true,already:false,day,streak,attendanceDays:E.attendance.days.length,granted:{rpm:rpm,max},referralAwarded:0,server:false};}async function exchangeMaxToRpm(amount,idempotencyKey){const amt=Math.floor(Number(amount));if(!Number.isFinite(amt)||amt<1)return{ok:false,code:"invalid_amount",msg:"\uad50\ud658\ud560 MAX \uc218\ub7c9\uc744 1 \uc774\uc0c1 \uc785\ub825\ud574 \uc8fc\uc138\uc694"};if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/exchange",{method:"POST",body:{from:"MAX",to:"RPM",amount:amt,idempotencyKey:idempotencyKey||uid("ex")}});if(r&&r.state)applyServerState(r.state);return{ok:true,exchanged:amt,rate:"1:1",direction:"MAX\u2192RPM",server:true};}catch(e){return{ok:false,code:(e&&e.code)||"server_error",msg:(e&&e.message)||"\uad50\ud658\uc5d0 \uc2e4\ud328\ud588\uc5b4\uc694"};}}const ik=idempotencyKey?`ex:${idempotencyKey}`:"";if(ik&&E.keys[ik])return{ok:true,exchanged:amt,rate:"1:1",direction:"MAX\u2192RPM",replayed:true,server:false};if(E.max<amt)return{ok:false,code:"insufficient_max",msg:`MAX 잔액이 부족해요 (보유 ${fmtInt(E.max)} MAX · 요청 ${fmtInt(amt)} MAX)`};E.max-=amt;E.rpm+=amt;pushLedger("MAX",-amt,"exchange_out","MAX \u2192 RPM 1:1 \uad50\ud658");pushLedger("RPM",amt,"exchange_in","MAX \u2192 RPM 1:1 \uad50\ud658");if(ik)E.keys[ik]=Date.now();persist();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,exchanged:amt,rate:"1:1",direction:"MAX\u2192RPM",server:false};}async function exchangeRpmToMax(amount){return{ok:false,code:"reverse_exchange_forbidden",msg:"RPM \u2192 MAX \uc5ed\ubc29\ud5a5 \uad50\ud658\uc740 \ubd88\uac00\ub2a5\ud574\uc694 \u2014 MAX \u2192 RPM 1:1 \ub2e8\ubc29\ud5a5\ub9cc \uc9c0\uc6d0\ud574\uc694",amount:Number(amount)||0};}async function purchase(itemId){const item=ECON_ITEM_MAP[itemId];if(!item)return{ok:false,code:"item_not_found",msg:"\uc5c6\ub294 \uc544\uc774\ud15c\uc774\uc5d0\uc694"};if(item.default)return{ok:true,alreadyOwned:true,equipped:true,itemId};if(item.ach&&!achUnlocked(item.ach)){const def=ECON_ACH_MAP[item.ach];const a=achByCode(item.ach);return{ok:false,code:"achievement_locked",msg:`업적 달성 시에만 해금 — ${def ? `${def.name} (${a ? a.label : ""})` : item.ach}`};}if(item.achOnly)return{ok:false,code:"achievement_only",msg:"\uc5c5\uc801 \ubc30\uc9c0\ub294 \uc5c5\uc801 \ub2ec\uc131 \uc2dc \uc790\ub3d9 \uc9c0\uae09\ub418\uba70 \uad6c\ub9e4\u00b7\ucda9\uc804\uc73c\ub85c \uc5bb\uc744 \uc218 \uc5c6\uc5b4\uc694"};if(item.season&&seasonRemainingMs(item)<=0)return{ok:false,code:"season_ended",msg:"\uae30\uac04 \ud55c\uc815 \uc544\uc774\ud15c\uc758 \ud310\ub9e4\uac00 \ub9c8\uac10\ub418\uc5c8\uc5b4\uc694"};if(item.type==="set"){const _set=ECON_SET_MAP[item.id];if(_set&&isSetOwned(_set)){const er=await equipSet(item.id);return er&&er.ok?{ok:true,alreadyOwned:true,equipped:true,itemId,setId:item.id}:er;}}if(isOwned(item))return{ok:true,alreadyOwned:true,itemId};if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/purchase",{method:"POST",body:{itemId}});if(r&&r.state)applyServerState(r.state);if(r&&r.purchased){if(item.type==="set"&&ECON_PART_BUNDLES[item.id])return{ok:true,purchased:true,equipped:false,partBundle:true,itemId,price:item.price,server:true};if(item.type==="set"){const _set=ECON_SET_MAP[item.id];if(_set){const nowT=Date.now();for(const sid of Object.values(_set.items)){if(!E.inventory[sid])E.inventory[sid]={source:"purchase",acquiredAt:nowT};}persist();applyEquipped();}const er=await equipSet(item.id);return er&&er.ok?{ok:true,purchased:true,equipped:true,itemId,setId:item.id,price:item.price,server:true}:er;}await equip(item.type,itemId);return{ok:true,purchased:true,equipped:true,itemId,server:true};}return{ok:true,alreadyOwned:!!(r&&r.alreadyOwned),itemId,server:true};}catch(e){return{ok:false,code:(e&&e.code)||"server_error",msg:(e&&e.message)||"\uad6c\ub9e4\uc5d0 \uc2e4\ud328\ud588\uc5b4\uc694"};}}if(E.rpm<item.price)return{ok:false,code:"insufficient_rpm",msg:`RPM이 부족해요 (보유 ${fmtInt(E.rpm)} RPM · 필요 ${fmtInt(item.price)} RPM)`};E.rpm-=item.price;{const fromSteps=Math.min(Math.max(0,+E.stepRpmLocal||0),item.price);if(fromSteps>0)E.stepRpmLocal=Math.max(0,(+E.stepRpmLocal||0)-fromSteps);}E.inventory[itemId]={source:"purchase",acquiredAt:Date.now()};pushLedger("RPM",-item.price,"purchase",`${item.name} 구매`);if(item.type==="set"&&Array.isArray(item.setItems)){const nowT=Date.now();for(const sid of item.setItems){if(!E.inventory[sid])E.inventory[sid]={source:"purchase",acquiredAt:nowT};}const _set=ECON_SET_MAP[item.id];if(_set){E.equipped.border=_set.items.border;E.equipped.effect=_set.items.effect;E.equipped.skin=_set.items.skin;E.equipped.bubble=_set.items.bubble;}}else{E.equipped[item.type]=itemId;}persist();applyEquipped();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,purchased:true,equipped:!ECON_PART_BUNDLES[item.id],partBundle:!!ECON_PART_BUNDLES[item.id],itemId,price:item.price,server:false};}async function equip(slot,itemId){if(!SLOT_TYPE[slot])return{ok:false,code:"invalid_slot",msg:"\uc7a5\ucc29 \uce78\uc774 \uc62c\ubc14\ub974\uc9c0 \uc54a\uc544\uc694"};if(slot==="badge"&&!itemId){if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/equip",{method:"POST",body:{slot,itemId:""}});if(r&&r.state)applyServerState(r.state);return{ok:true,slot,itemId:"",server:true};}catch(e){return{ok:false,code:(e&&e.code)||"server_error",msg:(e&&e.message)||"\uc7a5\ucc29 \ud574\uc81c\uc5d0 \uc2e4\ud328\ud588\uc5b4\uc694"};}}E.equipped.badge="";persist();applyEquipped();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,slot,itemId:"",server:false};}const item=ECON_ITEM_MAP[itemId];if(!item)return{ok:false,code:"item_not_found",msg:"\uc5c6\ub294 \uc544\uc774\ud15c\uc774\uc5d0\uc694"};if(item.type!==slot)return{ok:false,code:"invalid_slot",msg:"\uc774 \uc544\uc774\ud15c\uc740 \ud574\ub2f9 \uce78\uc5d0 \uc7a5\ucc29\ud560 \uc218 \uc5c6\uc5b4\uc694"};if(item.honor){const hp=honorProgress(item);if(!hp||!hp.unlocked)return{ok:false,code:"achievement_locked",msg:`업적 달성 시 해금되는 칭호예요 — ${item.honor.label}`};E.equipped[slot]=itemId;persist();applyEquipped();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,slot,itemId,server:false};}if(item.ach&&!achUnlocked(item.ach))return{ok:false,code:"achievement_locked",msg:"\uc5c5\uc801 \ub2ec\uc131 \uc2dc\uc5d0\ub9cc \ud574\uae08\ub418\ub294 \uc544\uc774\ud15c\uc774\uc5d0\uc694 \u2014 \uba3c\uc800 \uc5c5\uc801\uc744 \ub2ec\uc131\ud574 \uc8fc\uc138\uc694"};if(!isOwned(item))return{ok:false,code:"not_owned",msg:"\ubcf4\uc720\ud558\uc9c0 \uc54a\uc740 \uc544\uc774\ud15c\uc740 \uc7a5\ucc29\ud560 \uc218 \uc5c6\uc5b4\uc694"};if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/equip",{method:"POST",body:{slot,itemId}});if(r&&r.state)applyServerState(r.state);return{ok:true,slot,itemId,server:true};}catch(e){return{ok:false,code:(e&&e.code)||"server_error",msg:(e&&e.message)||"\uc7a5\ucc29\uc5d0 \uc2e4\ud328\ud588\uc5b4\uc694"};}}E.equipped[slot]=itemId;persist();applyEquipped();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,slot,itemId,server:false};}async function setStatusText(text){const clean=sanitizeStatus(text);if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/profile",{method:"PATCH",body:{statusText:clean}});if(r&&r.state)applyServerState(r.state);return{ok:true,statusText:clean,server:true};}catch(e){return{ok:false,code:(e&&e.code)||"server_error",msg:(e&&e.message)||"\uc0c1\ud0dc \uc800\uc7a5\uc5d0 \uc2e4\ud328\ud588\uc5b4\uc694"};}}E.statusText=clean;persist();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,statusText:clean,server:false};}async function setTimeTitle(title){const t=ECON_TIME_TITLES.includes(title)?title:"";E.timeTitle=t;E.timeTitleLocked=!!t;if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/profile",{method:"PATCH",body:{timeTitle:t}});if(r&&r.state)applyServerState(r.state);}catch(e){}}persist();return{ok:true,timeTitle:t};}function recordDriveHour(hour){const h=((Math.floor(Number(hour)||0)%24)+24)%24;E.timeHist[h]=Math.max(0,Number(E.timeHist[h])||0)+1;const auto=timeTitleFromHist(E.timeHist);if(!E.timeTitleLocked)E.timeTitle=auto;persist();return auto;}async function recordSafeKm(km){const addKm=Math.max(0,Math.min(100,Math.round(Number(km)||0)));if(!addKm)return{ok:true,added:0};if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/progress",{method:"POST",body:{code:"safekm",delta:addKm}});if(r&&r.state)applyServerState(r.state);return{ok:true,added:addKm,server:true};}catch(e){return{ok:false,code:(e&&e.code)||"server_error"};}}const today=kstDayKey(ctx.now?ctx.now():Date.now());if(E.progress.day!==today){E.progress.day=today;E.progress.dayValue=0;}const room=Math.max(0,300-(Number(E.progress.dayValue)||0));const add=Math.min(addKm,room);if(add<=0)return{ok:true,added:0,capped:true};const before=Math.floor((Number(E.progress.safekm)||0)/10);E.progress.safekm=(Number(E.progress.safekm)||0)+add;E.progress.dayValue=(Number(E.progress.dayValue)||0)+add;const after=Math.floor(E.progress.safekm/10);if(after>before){const reward=(after-before)*10;E.max+=reward;pushLedger("MAX",reward,"safe_km","\ubb34\uacfc\uc18d \uc8fc\ud589 10km\ub2f9 +10 MAX");}persist();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,added:add,safekm:E.progress.safekm,server:false};}async function recordTotalKm(km){const addKm=Math.max(0,Math.min(100,Math.round(Number(km)||0)));if(!addKm)return{ok:true,added:0};if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/progress",{method:"POST",body:{code:"total_km",delta:addKm}});if(r&&r.state)applyServerState(r.state);return{ok:true,added:addKm,server:true};}catch(e){return{ok:false};}}const today=kstDayKey(ctx.now?ctx.now():Date.now());if(E.progress.tday!==today){E.progress.tday=today;E.progress.tdayValue=0;}const room=Math.max(0,300-(Number(E.progress.tdayValue)||0));const add=Math.min(addKm,room);if(add>0){E.progress.totalKm=(Number(E.progress.totalKm)||0)+add;E.progress.tdayValue=(Number(E.progress.tdayValue)||0)+add;persist();try{ctx.onChange&&ctx.onChange();}catch(e){}}return{ok:true,added:add,totalKm:E.progress.totalKm||0,server:false};}function referralNow(){return E.referral&&E.referral.status?E.referral:{status:"none",referrerCode:"",rewardedAt:0};}async function applyReferral(codeRaw){const code=String(codeRaw||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,80);if(!code)return{ok:false,code:"invalid_code",msg:"\ucd94\ucc9c\uc778 \ucf54\ub4dc\ub97c \uc785\ub825\ud574 \uc8fc\uc138\uc694."};if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/referral",{method:"POST",body:{code}});if(r&&r.state)applyServerState(r.state);return{ok:true,referral:(r&&r.referral)||referralNow(),rewardRpm:ECON_REWARDS.referralRpm,server:true};}catch(e){const c=(e&&e.code)||"server_error";const msg=c==="self_referral"?"\ub0b4 \ucd94\ucc9c\uc778 \ucf54\ub4dc\ub294 \ub0b4\uac00 \ub4f1\ub85d\ud560 \uc218 \uc5c6\uc5b4\uc694":c==="already_referred"?"\uc774\ubbf8 \uce5c\uad6c \ucd08\ub300\ub97c \ub4f1\ub85d\ud588\uc5b4\uc694 (1\uc778 1\ud68c)":c==="referrer_not_found"?"\ucd94\ucc9c\uc778\uc744 \ucc3e\uc744 \uc218 \uc5c6\uc5b4\uc694 \u2014 \ucf54\ub4dc\ub97c \ud655\uc778\ud574 \uc8fc\uc138\uc694":(e&&e.message)||"\ucd08\ub300 \ucf54\ub4dc\ub97c \ub4f1\ub85d\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694";return{ok:false,code:c,msg,server:true};}}if(code===myId())return{ok:false,code:"self_referral",msg:"\ub0b4 \ucd94\ucc9c\uc778 \ucf54\ub4dc\ub294 \ub0b4\uac00 \ub4f1\ub85d\ud560 \uc218 \uc5c6\uc5b4\uc694"};if(referralNow().status!=="none")return{ok:false,code:"already_referred",msg:"\uc774\ubbf8 \uce5c\uad6c \ucd08\ub300\ub97c \ub4f1\ub85d\ud588\uc5b4\uc694 (1\uc778 1\ud68c)"};E.referral={status:"pending",referrerCode:code,rewardedAt:0};persist();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,referral:{...E.referral},rewardRpm:ECON_REWARDS.referralRpm,server:false};}function completeReferralLocal(){if(isSignedIn())return 0;const r=referralNow();if(r.status!=="pending")return 0;r.status="rewarded";r.rewardedAt=Date.now();E.rpm+=ECON_REWARDS.referralRpm;pushLedger("RPM",ECON_REWARDS.referralRpm,"referral_bonus","\uce5c\uad6c \ucd08\ub300 \ubcf4\uc0c1 (\ud53c\ucd94\ucc9c\uc778 \u00b7 \uccab \ud65c\ub3d9 \uc644\ub8cc)");persist();pulseRpmAward(ECON_REWARDS.referralRpm,"\uce5c\uad6c \ucd08\ub300 \ubcf4\uc0c1");return ECON_REWARDS.referralRpm;}/* v4.3.45: [운행 종료] 서버 검증 — 피추천인이 실제 배달 완료 1건 이상(completedCount >= 1)을 채우고 운행을 종료했을 때만 양쪽 +600 RPM (전국 무제한) */
 async function shiftEnd(completedCount){const count=Math.max(0,Math.floor(Number(completedCount)||0));if(isSignedIn()){try{const r=await ctx.apiAuthed("/econ/shift-end",{method:"POST",body:{completedCount:count,day:fortuneDay()}});if(r&&r.state)applyServerState(r.state);return{ok:true,server:true,count,referral:(r&&r.referral)||{completed:false,awarded:0},shiftEnded:!!(r&&r.shiftEnded)};}catch(e){return{ok:false,code:(e&&e.code)||"server_error",count};}}let awarded=0;if(count>=1)awarded=completeReferralLocal();try{ctx.onChange&&ctx.onChange();}catch(e){}return{ok:true,server:false,count,referral:{completed:awarded>0,awarded},shiftEnded:true};}function awardMax(amount,reason,refId){if(isSignedIn())return 0;const amt=Math.round(Number(amount)||0);if(amt<=0)return 0;const key=refId?`max:${refId}`:"";if(key&&E.keys[key])return 0;E.max+=amt;if(key)E.keys[key]=Date.now();pushLedger("MAX",amt,"award",reason||"\ud604\uc7a5 \ud65c\ub3d9");persist();try{ctx.onChange&&ctx.onChange();}catch(e){}return amt;}function awardRpm(amount,reason,refId){if(isSignedIn())return 0;const amt=Math.round(Number(amount)||0);if(amt<=0)return 0;const key=refId?`rpm:${refId}`:"";if(key&&E.keys[key])return 0;E.rpm+=amt;if(key)E.keys[key]=Date.now();pushLedger("RPM",amt,"award",reason||"\ucee4\ubba4\ub2c8\ud2f0 \ud65c\ub3d9");persist();pulseRpmAward(amt,reason);try{ctx.onChange&&ctx.onChange();}catch(e){}return amt;}function buyAndEquip(itemId){return purchase(itemId);}function shopItems(){return ECON_ITEMS.map((it)=>{const owned=isOwned(it),locked=itemLocked(it),equipped=isEquipped(it);const ach=it.ach?achByCode(it.ach):(it.honor?honorProgress(it):null);const set=setOf(it);if(it.type==="set"&&set)return{...it,owned:isSetOwned(set),equipped:isSetEquipped(set),locked:false,achInfo:null,set,ownedCount:setOwnedCount(set)};return{...it,owned,locked,equipped,achInfo:ach,set};});}function shopRarityRank(r){const k=ECON_RARITY_ORDER.indexOf(r);return k<0?0:k;}
 /* v4.3.49: 아이템샵 게임급 1탭 정렬 필터 — [피규어 샵] · [효과 · 꾸미기 샵] 공통 6종 즉시 정렬 */
 const SHOP_SORTS=[{key:"rarity_desc",label:"희귀도 높은 순 ↓"},{key:"rarity_asc",label:"희귀도 낮은 순 ↑"},{key:"price_desc",label:"가격 높은 순 ↓"},{key:"price_asc",label:"가격 낮은 순 ↑"},{key:"set_first",label:"세트 우선"},{key:"name",label:"이름순"}];
@@ -413,6 +554,7 @@ function startSeasonRoll(){stopSeasonRoll();try{if(typeof document!=="undefined"
 /* ════════════ v4.3.48: 3D 디자이너 피규어 샵 (16종 · RPM 전용 · fig_01 기본 무료) ════════════ */
 const FIG_BASE="assets/figurines/";
 let shopMain="fig";
+let shopSeg="work";try{shopSeg=localStorage.getItem("rider_shop_segment_v1")==="hobby"?"hobby":"work";}catch(e){shopSeg="work";}
 let figFilter="all";
 let figPack="all";
 function figItem(id){const it=ECON_ITEM_MAP[id];return it&&it.type==="figurine"?it:null;}
@@ -437,8 +579,10 @@ function figShopHTML(){const list=figFiltered();const eq=figOf(figEquippedId());
       <div class="fg-grid" id="fg-grid">${list.length?list.map(figCardHTML).join(""):'<div class="es-empty">조건에 맞는 피규어가 없어요.</div>'}</div>`;}
 function renderShop(){const host=$("#econ-shop-host");if(!host)return;
       const seg=`<div class="es-maintabs" id="es-maintabs" role="tablist" aria-label="아이템샵 구분"><button class="es-maintab${shopMain==="fig"?" on":""}" type="button" role="tab" aria-selected="${shopMain==="fig"}" data-shop-main="fig" id="es-maintab-fig">피규어 샵</button><button class="es-maintab${shopMain==="deco"?" on":""}" type="button" role="tab" aria-selected="${shopMain==="deco"}" data-shop-main="deco" id="es-maintab-deco">효과 · 꾸미기 샵</button><button class="es-maintab${shopMain==="dress"?" on":""}" type="button" role="tab" aria-selected="${shopMain==="dress"}" data-shop-main="dress" id="es-maintab-dress">2.5D 드레스룸</button></div>`;
-      if(shopMain==="fig"){host.innerHTML=`${seg}<div class="fg-panel" id="fg-panel">${figShopHTML()}</div>`;stopSeasonRoll();return;}
-      if(shopMain==="dress"){host.innerHTML=`${seg}<div class="fg-panel" id="fg-panel">${dressRoomHTML()}</div>`;stopSeasonRoll();try{bindDressRoom(host);}catch(e){}return;}
+      const seg2=`<div class="du3-segtabs" role="tablist" aria-label="아이템샵 구분"><button class="du3-segtab${shopSeg==="hobby"?" on":""}" type="button" role="tab" aria-selected="${shopSeg==="hobby"}" data-shop-seg="hobby">일반 · 취미</button><button class="du3-segtab${shopSeg!=="hobby"?" on":""}" type="button" role="tab" aria-selected="${shopSeg!=="hobby"}" data-shop-seg="work">배달 · 업무</button></div>`;
+      if(shopSeg==="hobby"){host.innerHTML=`${seg}${seg2}<div class="fg-panel" id="fg-panel"><div class="du3-empty"><b>일반 · 취미</b><span>일반 라이더용 취미 바이크 파츠를 준비 중이에요</span></div></div>`;stopSeasonRoll();return;}
+      if(shopMain==="fig"){host.innerHTML=`${seg}${seg2}<div class="fg-panel" id="fg-panel">${figShopHTML()}</div>`;stopSeasonRoll();return;}
+      if(shopMain==="dress"){host.innerHTML=`${seg}${seg2}<div class="fg-panel" id="fg-panel">${dressRoomHTML()}</div>`;stopSeasonRoll();try{bindDressRoom(host);}catch(e){}return;}
       const items=filteredShopItems();const rarityChips=[{key:"all",label:"전체"}].concat(ECON_RARITY_ORDER.map((k)=>({key:k,label:ECON_RARITY[k].label})));const chips=[{key:"all",label:"전체",view:"all",type:"all"},{key:"set",label:"패키지",view:"all",type:"set"},{key:"title",label:"칭호",view:"all",type:"title"},{key:"owned",label:"보유함",view:"owned",type:"all"}];const activeKey=shopView==="owned"?"owned":(shopType==="all"?"all":shopType);
       const titleSplit=shopView!=="owned"&&shopType==="title";const buyTitles=titleSplit?items.filter((it)=>isShopBuyableTitle(it)):[];const achTitles=titleSplit?items.filter((it)=>isShopHonorTitle(it)):[];
       const _noItem=`<div class="es-empty">${shopView==="owned"?"아직 보유한 아이템이 없어요 — 전체 탭에서 첫 아이템을 만나 보세요.":"조건에 맞는 패키지가 없어요 — 등급 필터를 전체로 바꿔 보세요."}</div>`;
@@ -446,7 +590,7 @@ function renderShop(){const host=$("#econ-shop-host");if(!host)return;
       const _gridMain=`<div class="es-grid es-grid-aaa" id="es-grid">${items.length ? items.map(shopCardHTML).join("") : _noItem}</div>`;
       const _gridTitle=`<div class="es-subhead" id="es-sub-buy"><b>구매 가능 칭호</b><small>RPM으로 바로 구매 · ${buyTitles.length}종</small></div><div class="es-grid es-grid-aaa" id="es-grid">${buyTitles.length?buyTitles.map(shopCardHTML).join(""):`<div class="es-empty">조건에 맞는 구매 칭호가 없어요.</div>`}</div><div class="es-subhead" id="es-sub-ach"><b>업적 해금 칭호</b><small>돈으로 살 수 없는 명예 칭호 · 달성 시 자동 해금 · ${achTitles.length}종</small></div><div class="es-grid es-grid-aaa" id="es-grid-ach">${achTitles.length?achTitles.map(shopCardHTML).join(""):`<div class="es-empty">조건에 맞는 업적 칭호가 없어요.</div>`}</div>`;
       host.innerHTML=`
-      ${seg}${seasonRollHTML()}
+      ${seg}${seg2}${seasonRollHTML()}
       <div class="es-top2">
         <div class="es-wallet"><span>보유 <b id="es-rpm">${fmtInt(E.rpm)}</b> <em>RPM</em></span><i>·</i><span><b id="es-max">${fmtInt(E.max)}</b> <em>MAX</em></span></div>
         <div class="es-topchips"><button class="es-mini" type="button" id="es-exchange-btn">교환</button></div>
@@ -458,6 +602,62 @@ function renderShop(){const host=$("#econ-shop-host");if(!host)return;
       ${titleSplit?_gridTitle:_gridMain}`;startSeasonRoll();}
 /* v4.3.49: 커스텀 파츠 슬롯 연계 준비 — data/rider_catalog_real.json(appName 전용 · 실차 모델명·로고 0건)과 향후 3D 드레스룸 장착 슬롯을 잇는 표시 구조 */
 const PARTS_V1={"base":"assets/parts_v1/base_clean.webp","dir":"assets/parts_v1/","canvas":[864,1152],"slots":[{"key":"bike_color","label":"바이크 색상","def":"화이트 세라믹","multi":false,"z":10,"o":["bike_gold_trim","bike_crimson_red","bike_deep_green","bike_orange","bike_pearl_white","bike_matte_gray","bike_mint","bike_skyblue"]},{"key":"outfit","label":"복장","def":"테크웨어 블랙","multi":false,"z":20,"o":["outfit_crimson_white","outfit_olive_cargo","outfit_summer_tank"]},{"key":"shoes","label":"신발","def":"블랙 스니커즈","multi":false,"z":25,"o":["shoes_clog_black_gold","shoes_clogs"]},{"key":"hair","label":"헤어","def":"숏컷 블랙","multi":false,"z":30,"o":["hair_twoblock_ash","hair_bob","hair_ponytail","hair_wavy_brown"]},{"key":"helmet","label":"헬멧","def":"없음","multi":false,"z":35,"o":["helm_carbon_matte","helm_full_black_gold","helm_retro_cream","helm_open_black"]},{"key":"box","label":"배달통","def":"없음","multi":false,"z":40,"o":["box_gold","box_black_soft","box_matte_black_100l","box_silver_alu"]},{"key":"face","label":"표정","def":"기본 미소","multi":false,"z":50,"o":["face_tired","face_cool","face_wink","face_smile"]},{"key":"accessory","label":"악세사리","def":"없음","multi":true,"z":55,"o":["acc_goggles","acc_winter_mitts"]}],"parts":{"bike_gold_trim":{"s":"bike_color","l":"옵시디언×골드 트림","g":"legend","gl":"레전드","r":6500,"c":[170,514,520,369],"z":10,"f":{}},"bike_crimson_red":{"s":"bike_color","l":"크림슨 레드","g":"rare","gl":"레어","r":780,"c":[170,514,520,369],"z":10,"f":{}},"bike_deep_green":{"s":"bike_color","l":"딥 그린","g":"rare","gl":"레어","r":650,"c":[170,514,520,369],"z":10,"f":{"recolor":true}},"bike_orange":{"s":"bike_color","l":"오렌지","g":"rare","gl":"레어","r":620,"c":[170,514,520,369],"z":10,"f":{"recolor":true}},"bike_pearl_white":{"s":"bike_color","l":"펄 화이트","g":"rare","gl":"레어","r":620,"c":[170,514,520,369],"z":10,"f":{"recolor":true}},"bike_matte_gray":{"s":"bike_color","l":"매트 그레이","g":"common","gl":"일반","r":200,"c":[170,514,520,369],"z":10,"f":{"recolor":true}},"bike_mint":{"s":"bike_color","l":"민트","g":"common","gl":"일반","r":180,"c":[170,514,520,369],"z":10,"f":{"recolor":true}},"bike_skyblue":{"s":"bike_color","l":"스카이 블루","g":"common","gl":"일반","r":180,"c":[170,514,520,369],"z":10,"f":{"recolor":true}},"outfit_crimson_white":{"s":"outfit","l":"임페리얼 크림슨·화이트","g":"unique","gl":"유니크","r":2200,"c":[308,414,272,392],"z":20,"f":{}},"outfit_olive_cargo":{"s":"outfit","l":"올리브 카고 유틸리티","g":"rare","gl":"레어","r":760,"c":[309,437,271,368],"z":20,"f":{}},"outfit_summer_tank":{"s":"outfit","l":"화이트 민소매·반바지","g":"common","gl":"일반","r":250,"c":[246,407,334,406],"z":20,"f":{"bareSkin":true,"fixed":"v2 — 어깨 뒤 자켓 잔상 0"}},"shoes_clog_black_gold":{"s":"shoes","l":"블랙×골드 프리미엄 클로그","g":"legend","gl":"레전드","r":6000,"c":[405,777,120,84],"z":25,"f":{"bareLegs":true}},"shoes_clogs":{"s":"shoes","l":"화이트 무지 구멍 클로그","g":"rare","gl":"레어","r":620,"c":[384,762,140,112],"z":25,"f":{"bareLegs":true}},"hair_twoblock_ash":{"s":"hair","l":"투블럭 애쉬","g":"rare","gl":"레어","r":700,"c":[294,113,350,324],"z":30,"f":{"helmetLocksHair":true,"visibleOutsideHelmet":false}},"hair_bob":{"s":"hair","l":"단발 보브","g":"rare","gl":"레어","r":650,"c":[294,114,359,386],"z":30,"f":{"helmetLocksHair":true,"visibleOutsideHelmet":true}},"hair_ponytail":{"s":"hair","l":"포니테일","g":"rare","gl":"레어","r":650,"c":[294,114,410,427],"z":30,"f":{"helmetLocksHair":true,"visibleOutsideHelmet":true}},"hair_wavy_brown":{"s":"hair","l":"사이드 웨이브 브라운","g":"rare","gl":"레어","r":650,"c":[294,114,350,326],"z":30,"f":{"helmetLocksHair":true,"visibleOutsideHelmet":false}},"helm_carbon_matte":{"s":"helmet","l":"카본 매트 풀페이스","g":"legend","gl":"레전드","r":5500,"c":[288,114,356,436],"z":35,"f":{"helmetLocksHair":true,"faceVisible":true}},"helm_full_black_gold":{"s":"helmet","l":"풀페이스 블랙×골드","g":"unique","gl":"유니크","r":2200,"c":[270,114,374,433],"z":35,"f":{"helmetLocksHair":true,"faceVisible":true}},"helm_retro_cream":{"s":"helmet","l":"레트로 크림 버블","g":"rare","gl":"레어","r":800,"c":[264,114,381,388],"z":35,"f":{"helmetLocksHair":true,"faceVisible":true}},"helm_open_black":{"s":"helmet","l":"오픈페이스 블랙","g":"rare","gl":"레어","r":650,"c":[277,114,369,388],"z":35,"f":{"helmetLocksHair":true,"faceVisible":true}},"box_gold":{"s":"box","l":"24K 골드 탑박스","g":"mythic","gl":"신화","r":15000,"c":[539,490,217,238],"z":40,"f":{}},"box_black_soft":{"s":"box","l":"블랙 110L 소프트 쿨러백","g":"legend","gl":"레전드","r":6000,"c":[384,406,333,310],"z":40,"f":{"outfitCompat":["outfit_summer_tank"],"fringeOnDarkOutfit":"여름 민소매(맨살) 복장 전용 최적화 — 어두운 복장 위에서는 팔·어깨 경계에 피부톤 1~2px 테두리(확대 시 보임, 1x에서는 거의 안 보임)"}},"box_matte_black_100l":{"s":"box","l":"매트 블랙 100L 탑박스","g":"legend","gl":"레전드","r":5000,"c":[536,472,233,267],"z":40,"f":{}},"box_silver_alu":{"s":"box","l":"실버 알루 85L","g":"unique","gl":"유니크","r":2000,"c":[542,492,223,243],"z":40,"f":{}},"face_tired":{"s":"face","l":"야간 다크서클","g":"common","gl":"일반","r":230,"c":[330,288,194,155],"z":50,"f":{"overHelmet":true}},"face_cool":{"s":"face","l":"쿨한 시크","g":"common","gl":"일반","r":220,"c":[328,288,197,155],"z":50,"f":{"overHelmet":true}},"face_wink":{"s":"face","l":"윙크","g":"common","gl":"일반","r":200,"c":[329,284,194,156],"z":50,"f":{"overHelmet":true}},"face_smile":{"s":"face","l":"활짝 웃음","g":"common","gl":"일반","r":180,"c":[333,283,188,189],"z":50,"f":{"overHelmet":true,"fullFaceCaveat":"풀페이스 헬멧에서 입꼬리 아래가 턱 가드 위로 살짝 겹침"}},"acc_goggles":{"s":"accessory","l":"미러 고글","g":"rare","gl":"레어","r":620,"c":[304,277,327,150],"z":55,"f":{"multi":true,"worksWithHair":true,"worksWithHelmet":true}},"acc_winter_mitts":{"s":"accessory","l":"방한 토시","g":"common","gl":"일반","r":240,"c":[216,499,336,153],"z":60,"f":{"multi":true,"universal":true}}}};
+
+
+/* 기존 31종 중 표시 카테고리 보정 2건 (equip_30bag_spec 2-2) */
+const LEGACY_CATEGORY = { acc_goggles: "얼굴", acc_winter_mitts: "핸들" };
+
+/* 159종 최종 스키마 → 기존 PARTS_V1 소비 형식(s·l·g·gl·r·c·z·f)으로 정규화 */
+const PARTS_V2 = (() => {
+  const slot13 = PARTS_159.slots;
+  const catOfSlot = {};
+  for (const s of slot13) catOfSlot[s.key] = s.category;
+  const parts = {};
+  for (const pid of Object.keys(PARTS_V1.parts)) {
+    const p = PARTS_V1.parts[pid];
+    const order = (ECON_TIER_THEME[p.g] && ECON_TIER_THEME[p.g].order) || 1;
+    parts[pid] = {
+      s: p.s, l: p.l, g: p.g, gl: p.gl, r: p.r, c: p.c, z: p.z, f: p.f || {},
+      asset: PARTS_V1.dir + pid + ".webp",
+      pack: "existing_v1",
+      cat: LEGACY_CATEGORY[pid] || catOfSlot[p.s] || "",
+      tier: order,
+      itemId: "part_" + pid,
+      limited: false, limitedTag: null, seasonKey: null, source: "existing31",
+    };
+  }
+  for (const pid of Object.keys(PARTS_159.parts)) {
+    const p = PARTS_159.parts[pid];
+    parts[pid] = Object.assign({}, p, { source: p.source || "new128" });
+  }
+  const slots = slot13.map((s) => ({
+    key: s.key, label: s.label, def: s.def, multi: !!s.multi, z: s.z, o: s.o.slice(),
+  }));
+  return { base: PARTS_159.base, dir: PARTS_159.dir, canvas: PARTS_159.canvas, slots: slots, parts: parts };
+})();
+
+const PARTS_MAP = PARTS_V2.parts;
+/* z 오름차순 1회 정렬(기존 dressRoomHTML order 로직 그대로) — 렌더·캔버스 합성 공용 */
+const PARTS_ORDER = Object.keys(PARTS_MAP).sort((a, b) => (PARTS_MAP[a].z - PARTS_MAP[b].z) || a.localeCompare(b));
+/* 카탈로그 순서(최신 추가 팩이 뒤) — 보관함 최신순 정렬 기준 */
+const PARTS_INDEX = Object.fromEntries(Object.keys(PARTS_MAP).map((pid, i) => [pid, i]));
+const PART_BUNDLES = PARTS_159.bundles;
+const PART_BUNDLE_MAP = Object.fromEntries(PART_BUNDLES.map((b) => [b.id, b]));
+
+/* 레이어 HTML — src 는 최초 표시 시 지연 주입(data-src) · decoding async 고정
+ * 159종 전부 DOM 에 두되, 실제 화면에 보이는 레이어만 src 를 채운다(디코딩 메모리 절약). */
+function partsLayerHTML(pid, p) {
+  const c = p.c;
+  const src = p.asset || (PARTS_V1.dir + pid + ".webp");
+  return `<img class="dr-layer" data-dr-layer="${esc(pid)}" data-src="${esc(src)}" alt="" width="${c[2]}" height="${c[3]}" style="left:${(c[0] / 864 * 100).toFixed(3)}%;top:${(c[1] / 1152 * 100).toFixed(3)}%;width:${(c[2] / 864 * 100).toFixed(3)}%;height:${(c[3] / 1152 * 100).toFixed(3)}%" loading="lazy" decoding="async" draggable="false">`;
+}
+
+/* 표시용 카테고리 헬퍼 */
+function partsCategoryOf(pid) {
+  const p = PARTS_MAP[pid];
+  return p ? p.cat : "";
+}
+
 
 const PARTS_SLOTS_LS="rider_parts_slots_v1";
 const PARTS_SLOT_META=[{key:"bike",label:"바이크",count:"19종 · 61컬러",def:"스탠다드 스쿠터"},{key:"helmet",label:"헬멧",count:"8종 · 46컬러 · 바이저 8",def:"클래식 하프"},{key:"box",label:"배달통",count:"10종 · 52컬러",def:"데일리 백 32"},{key:"outfitDecal",label:"의상 · 데칼",count:"10등급 스타일",def:"맥시멈 블랙 스타일"}];
@@ -478,36 +678,999 @@ function openFigurineDetail(itemId){const it=figItem(itemId);if(!it)return null;
       <div class="fgd-actions"><button class="btn btn-primary btn-lg btn-block" type="button" id="fgd-action" data-fgd-action="${btnAct}" data-fgd-item="${esc(it.id)}" ${eqd?"disabled":""}>${esc(btnTxt)}</button></div>
     </div>`,onMount(el,close){const b=el.querySelector("#fgd-action");if(!b)return;b.addEventListener("click",async()=>{const act=b.dataset.fgdAction;if(act==="equipped"||b.disabled)return;b.disabled=true;let r;if(act==="buy"){r=await purchase(it.id);if(r&&r.ok)say(`${it.name} 구매 완료 · 바로 장착됐어요`,"ok");else say((r&&r.msg)||"구매할 수 없어요","err");}else{r=await equip("figurine",it.id);if(r&&r.ok)say(`${it.name} 장착 완료 — 프로필 · 공개방 대표 아바타에 반영됐어요`,"ok");else say((r&&r.msg)||"장착할 수 없어요","err");}sfxTick();try{renderShop();}catch(e){}try{ctx.onChange&&ctx.onChange();}catch(e){}try{close();}catch(e){}});}});return it;}
 /* ════════════ v4.3.54: 2.5D 갈아끼우기 파츠 31종 드레스룸 (8슬롯 · 클릭 즉시 레이어 상주 토글 · 0ms 체감) ════════════ */
-const PARTS_EQUIP_LS="rider_parts_v1";
-let drSlot="bike_color";
-function partsItemId(pid){return "part_"+pid;}
-function partsOwned(pid){const it=ECON_ITEM_MAP[partsItemId(pid)];return !!(it&&isOwned(it));}
-function partsEquipState(){let o={};try{o=JSON.parse(localStorage.getItem(PARTS_EQUIP_LS)||"{}")||{};}catch(e){o={};}const base={bike_color:"",outfit:"",shoes:"",hair:"",helmet:"",box:"",face:"",accessory:[]};o=Object.assign(base,o);if(!Array.isArray(o.accessory))o.accessory=[];for(const sl of ["bike_color","outfit","shoes","hair","helmet","box","face"]){if(o[sl]&&!partsOwned(o[sl]))o[sl]="";}o.accessory=o.accessory.filter((id)=>partsOwned(id));return o;}
-function partsSaveState(o){try{localStorage.setItem(PARTS_EQUIP_LS,JSON.stringify(o));}catch(e){}}
-function partsVisibleSet(o){const s=new Set();for(const sl of ["bike_color","outfit","shoes","hair","helmet","box","face"])if(o[sl])s.add(o[sl]);(o.accessory||[]).forEach((a)=>s.add(a));const P=PARTS_V1.parts;s.forEach((pid)=>{const p=P[pid];if(!p)return;/* 헬멧 착용 시 앞머리를 덮는 헤어는 레이어 숨김(선택은 유지) */if(p.s==="hair"&&o.helmet){const hm=P[o.helmet];if(hm&&hm.f&&hm.f.helmetLocksHair&&!(p.f&&p.f.visibleOutsideHelmet))s.delete(pid);}});return s;}
-function partsLayerHTML(pid,p){const c=p.c;return `<img class="dr-layer" data-dr-layer="${esc(pid)}" src="${esc(PARTS_V1.dir+pid+".webp")}" alt="" width="${c[2]}" height="${c[3]}" style="left:${(c[0]/864*100).toFixed(3)}%;top:${(c[1]/1152*100).toFixed(3)}%;width:${(c[2]/864*100).toFixed(3)}%;height:${(c[3]/1152*100).toFixed(3)}%" loading="eager" decoding="sync" draggable="false">`;}
-function partsSlotOf(key){return PARTS_V1.slots.find((s)=>s.key===key)||PARTS_V1.slots[0];}
-function partsIsOn(o,pid){const p=PARTS_V1.parts[pid];if(!p)return false;if(p.s==="accessory")return (o.accessory||[]).includes(pid);return o[p.s]===pid;}
-function partsOptsHTML(){const st=partsEquipState();const slot=partsSlotOf(drSlot);const defOn=(()=>{if(slot.multi)return !(st.accessory||[]).some((id)=>PARTS_V1.parts[id]&&PARTS_V1.parts[id].s===slot.key);return !st[slot.key];})();const opts=[`<button class="dr-opt${defOn?" on":""}${slot.key==="helmet"||slot.key==="box"||slot.key==="accessory"?" own":""}" type="button" data-dr-opt="" aria-pressed="${defOn}"><span class="dr-opt-name">기본 · ${esc(slot.def)}</span><span class="dr-opt-meta">${slot.key==="helmet"||slot.key==="box"||slot.key==="accessory"?"없음 · 기본":"기본 보유"}</span></button>`];for(const pid of slot.o){const p=PARTS_V1.parts[pid];if(!p)continue;const on=partsIsOn(st,pid);const own=partsOwned(pid);const it=ECON_ITEM_MAP[partsItemId(pid)];opts.push(`<button class="dr-opt rar-${esc(p.g)}${on?" on":""}${own?" own":""}" type="button" data-dr-opt="${esc(pid)}" data-dr-own="${own?1:0}" data-dr-pend="0" aria-pressed="${on}"><span class="dr-opt-name">${esc(p.l)}</span><span class="dr-opt-meta">${on?"장착 중":own?"보유 · 탭 장착":`${fmtInt(p.r)} RPM`}</span><span class="dr-opt-grade">${esc(p.gl)}</span></button>`);}return opts.join("");}
-function partsSlotsHTML(){const st=partsEquipState();return PARTS_V1.slots.map((s)=>{const cur=s.multi?((st.accessory||[]).length?(st.accessory||[]).length+"개 착용":"없음"):(st[s.key]?(PARTS_V1.parts[st[s.key]]||{}).l||"":s.def);return `<button class="dr-slot${drSlot===s.key?" on":""}" type="button" data-dr-slot="${esc(s.key)}" aria-pressed="${drSlot===s.key}"><b>${esc(s.label)}</b><small>${esc(cur)}</small></button>`;}).join("");}
-function partsNowLineHTML(){const st=partsEquipState();const bits=PARTS_V1.slots.map((s)=>{const v=s.multi?((st.accessory||[]).map((id)=>(PARTS_V1.parts[id]||{}).l).filter(Boolean).join("+" )||"없음"):(st[s.key]?(PARTS_V1.parts[st[s.key]]||{}).l||s.def:s.def);return `<span><i>${esc(s.label)}</i><b>${esc(v)}</b></span>`;}).join("");return bits;}
-function dressRoomHTML(){const order=Object.keys(PARTS_V1.parts).sort((a,b)=>(PARTS_V1.parts[a].z-PARTS_V1.parts[b].z)||a.localeCompare(b));const layers=order.map((pid)=>partsLayerHTML(pid,PARTS_V1.parts[pid])).join("");const ownCount=Object.keys(PARTS_V1.parts).filter(partsOwned).length;return `<div class="dr-host" id="dr-host" data-dr-bound="0">
-      <div class="dr-top">
-        <div class="dr-stage"><div class="dr-canvas" id="dr-canvas" aria-label="2.5D 라이더 미리보기"><img class="dr-base" src="${esc(PARTS_V1.base)}" alt="라이더 기본 바디" width="864" height="1152" loading="eager" decoding="sync" draggable="false">${layers}</div></div>
-        <div class="dr-side"><div class="dr-title"><b>2.5D 드레스룸</b><span class="badge" id="dr-own-badge">${ownCount} / 31 보유</span></div>
-        <div class="dr-sub">슬롯을 고르고 파츠를 누르면 <b>즉시</b> 갈아입어요 · 레이어드 WebP 31종</div>
-        <div class="dr-now" id="dr-now">${partsNowLineHTML()}</div>
-        <button class="btn btn-ghost btn-sm" type="button" id="dr-reset">기본 룩으로</button></div>
-      </div>
-      <div class="dr-slots" id="dr-slots" role="tablist" aria-label="파츠 슬롯">${partsSlotsHTML()}</div>
-      <div class="dr-opts" id="dr-opts" role="group" aria-label="파츠 선택">${partsOptsHTML()}</div>
-      <div class="dr-hint">보유 파츠는 탭 즉시 장착 · 미보유 파츠는 한 번 더 탭하면 RPM으로 구매 후 장착돼요 (현금 결제 0원)</div>
-    </div>`;}
-function refreshDressRoom(host){if(!host)return;const st=partsEquipState();const vis=partsVisibleSet(st);host.querySelectorAll(".dr-layer").forEach((img)=>{const pid=img.dataset.drLayer;const on=vis.has(pid);img.classList.toggle("on",on);img.style.visibility=on?"visible":"hidden";});const slotsEl=host.querySelector("#dr-slots");if(slotsEl)slotsEl.innerHTML=partsSlotsHTML();const optsEl=host.querySelector("#dr-opts");if(optsEl)optsEl.innerHTML=partsOptsHTML();const nowEl=host.querySelector("#dr-now");if(nowEl)nowEl.innerHTML=partsNowLineHTML();const ob=host.querySelector("#dr-own-badge");if(ob){const n=Object.keys(PARTS_V1.parts).filter(partsOwned).length;ob.textContent=`${n} / 31 보유`;}}
-function bindDressRoom(host){if(!host)return;const root=host.classList&&host.classList.contains("dr-host")?host:host.querySelector("#dr-host");if(!root)return;if(root.dataset.drBound==="1"){refreshDressRoom(root);return;}root.dataset.drBound="1";root.addEventListener("click",async(e)=>{const t=e.target;if(!t||!t.closest)return;const sc=t.closest("[data-dr-slot]");if(sc){drSlot=sc.dataset.drSlot||"bike_color";refreshDressRoom(root);sfxTick();return;}if(t.closest("#dr-reset")){partsSaveState({bike_color:"",outfit:"",shoes:"",hair:"",helmet:"",box:"",face:"",accessory:[]});refreshDressRoom(root);sfxTick();return;}const ob=t.closest("[data-dr-opt]");if(ob){const pid=ob.dataset.drOpt||"";const slot=partsSlotOf(drSlot);const st=partsEquipState();if(!pid){if(slot.multi)st.accessory=[];else st[slot.key]="";partsSaveState(st);refreshDressRoom(root);sfxTick();return;}const p=PARTS_V1.parts[pid];if(!p)return;const owned=partsOwned(pid);if(!owned){if(ob.dataset.drPend!=="1"){ob.dataset.drPend="1";const meta=ob.querySelector(".dr-opt-meta");if(meta)meta.textContent=`한 번 더 탭 → ${fmtInt(p.r)} RPM 구매`;say(`${p.l} · ${fmtInt(p.r)} RPM — 한 번 더 탭하면 구매 후 장착돼요`,"ok");return;}const r=await purchase(partsItemId(pid));if(!r||!r.ok){say((r&&r.msg)||"구매하지 못했어요","err");refreshDressRoom(root);return;}say(`${p.l} 구매 완료 · ${fmtInt(p.r)} RPM · 즉시 장착`,"ok");}
-      if(p.s==="accessory"){const arr=Array.isArray(st.accessory)?st.accessory.slice():[];const i=arr.indexOf(pid);if(i>=0)arr.splice(i,1);else arr.push(pid);st.accessory=arr;}else{st[p.s]=st[p.s]===pid?"":pid;}partsSaveState(st);refreshDressRoom(root);sfxTick();try{ctx.onChange&&ctx.onChange();}catch(_e){}return;}sfxTick();});refreshDressRoom(root);}
+/* ════════════ v4.3.69: 통합 159종 파츠 · 13슬롯 · 게임 캐릭터 설정창(Paper-Doll) · 30칸 보관함 · 캡처/공유 ════════════ */
+const PARTS_EQUIP_LS = "rider_parts_v1";
+const PARTS_PRESETS_LS = "rider_parts_presets_v1";
+const PART_SINGLE = ["bike_color", "outfit", "shoes", "hair", "hat", "helmet", "box", "face"];
+const PART_MULTI = ["accessory", "box_addon", "handle_gear", "fx", "bike_decal"];
+const PART_SLOT_KEYS = PART_SINGLE.concat(PART_MULTI);
+const PARTS_BASE_SLOTS = 30;   // 5열 × 6행 기본 무료
+const PARTS_MAX_SLOTS = 150;   // 5차 확장 상한
 
-function bindShop(){const host=$("#econ-shop-host");if(!host||host.dataset.bound==="1")return;host.dataset.bound="1";host.addEventListener("click",async(e)=>{const t=e.target;if(!t||!t.closest)return;const _sst=t.closest("[data-shop-sort-toggle]");if(_sst){const _sc=_sst.dataset.shopSortToggle==="fig"?"fig":"deco";sortMenu=sortMenu===_sc?null:_sc;sfxTick();renderShop();return;}const _fso=t.closest("[data-fig-sort]");if(_fso){figSort=_fso.dataset.figSort||"rarity_desc";sortMenu=null;sfxTick();renderShop();return;}const _dso=t.closest("[data-shop-sort]");if(_dso){shopSort=_dso.dataset.shopSort||"set_first";sortMenu=null;sfxTick();renderShop();return;}const _sm=t.closest("[data-shop-main]");if(_sm){const _smv=_sm.dataset.shopMain;shopMain=_smv==="deco"?"deco":(_smv==="dress"?"dress":"fig");sfxTick();renderShop();return;}const _fgf=t.closest("[data-fg-filter]");if(_fgf){figFilter=_fgf.dataset.fgFilter||"all";sfxTick();renderShop();return;}const _fgp=t.closest("[data-fg-pack]");if(_fgp){figPack=_fgp.dataset.fgPack||"all";sfxTick();renderShop();return;}const _fgc=t.closest("[data-fig-id]");if(_fgc&&!_fgc.closest(".fgd")){e.preventDefault();sfxTick();try{openFigurineDetail(_fgc.dataset.figId);}catch(err){try{window.__fgDetailErr=String((err&&err.stack)||err);}catch(_e){}say("피규어 상세를 열지 못했어요","err");}return;}const _pv=t.closest("[data-es-preview]");if(_pv){e.preventDefault();e.stopPropagation();try{const fn=window.__riderUtilityPreview;if(typeof fn==="function")fn(_pv.dataset.esPreview);else sfxTick();}catch(_e){}return;}if(t.closest("#fortune-draw")){const r=await drawFortuneOnce();if(r&&r.ok&&!r.already){say(`오늘의 운세 — +${r.awarded||0} RPM`,"ok");sfxTick();}else if(r&&r.already){say("오늘의 운세는 이미 뽑았어요","ok");}renderShop();return;}if(t.closest("[data-season-item]")){const sid=t.closest("[data-season-item]").dataset.seasonItem;shopType="all";shopRarity="all";sfxTick();const it=ECON_ITEM_MAP[sid];if(it){shopType=it.type;renderShop();const card=host.querySelector(`.es-card[data-es-item="${sid}"]`);if(card){try{card.scrollIntoView({behavior:"smooth",block:"center"});}catch(_){}}}return;}const rar=t.closest("[data-es-rarity]");if(rar&&(rar.classList.contains("chip")||rar.classList.contains("es-rar-t"))){shopRarity=rar.dataset.esRarity;renderShop();return;}const vb=t.closest("[data-es-view]");if(vb&&vb.classList.contains("es-viewbtn")){shopView=vb.dataset.esView==="owned"?"owned":"all";shopType="all";shopRarity="all";renderShop();return;}const typ=t.closest("#es-type-chips [data-es-type]");if(typ){if(typ.dataset.esType==="owned"){shopView="owned";shopType="all";}else{shopView="all";shopType=typ.dataset.esType==="all"?"all":typ.dataset.esType;}renderShop();return;}if(t.closest("#es-exchange-btn")){switchEconTab("max");return;}const ck=t.closest("#es-checkin-btn");if(ck){const r=await checkin();if(r.ok)say(r.already?"\uc624\ub298 \ucd9c\uc11d\uc740 \uc774\ubbf8 \uc644\ub8cc\ud588\uc5b4\uc694":`출석 체크 완료 · +${r.granted.rpm} RPM · 안전 출근 +${r.granted.max} MAX${r.streak > 1 ? ` (연속 ${r.streak}일)` : ""}`,"ok");else say(r.msg||"\ucd9c\uc11d \uccb4\ud06c\uc5d0 \uc2e4\ud328\ud588\uc5b4\uc694","err");renderShop();return;}const _actEarly=t.closest("[data-es-action]");if(!_actEarly){const _demoT=t.closest("[data-es-demo]");if(_demoT){e.preventDefault();e.stopPropagation();sfxTick();openItemDetail(_demoT.dataset.esDemo);return;}}const b=t.closest("[data-es-action]");if(!b||b.disabled)return;const id=b.dataset.esItem;const act=b.dataset.esAction;if(act==="buy"){const r=await purchase(id);if(r.ok)say(r.alreadyOwned?"\uc774\ubbf8 \ubcf4\uc720\ud55c \uc544\uc774\ud15c\uc774\uc5d0\uc694 \u2014 \ubc14\ub85c \uc7a5\ucc29\ud588\uc5b4\uc694":`${ECON_ITEM_MAP[id].name} 구매 완료 · 즉시 장착!`,"ok");else say(r.msg||"\uad6c\ub9e4\ud560 \uc218 \uc5c6\uc5b4\uc694","err");sfxTick();renderShop();}else if(act==="equip"){const it=ECON_ITEM_MAP[id];const r=it.type==="set"?await equipSet(id):await equip(it.type,id);if(r.ok)say(`${it.name} 장착 완료`,"ok");else say(r.msg||"\uc7a5\ucc29\ud560 \uc218 \uc5c6\uc5b4\uc694","err");sfxTick();renderShop();}});}let econTab="rpm";function switchEconTab(tab){econTab=tab==="max"?"max":"rpm";const tabs=$("#econ-tabs");if(tabs)tabs.querySelectorAll("[data-econ-tab]").forEach((b)=>{const on=b.dataset.econTab===econTab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false");});const pr=$("#econ-panel-rpm"),pm=$("#econ-panel-max");if(pr)pr.classList.toggle("hidden",econTab!=="rpm");if(pm)pm.classList.toggle("hidden",econTab!=="max");if(econTab==="rpm")renderShop();else renderEconMax();return econTab;}function ledgerView(){return(E.ledger||[]).slice(0,14).map((r)=>({currency:r.currency==="RPM"?"RPM":"MAX",delta:Number(r.delta)||0,kind:r.kind||"",memo:r.memo||"",at:Number(r.at)||0}));}function econLedgerHTML(){const rows=ledgerView();if(!rows.length)return `<div class="econ-lg-empty">아직 내역이 없어요.</div>`;return rows.map((r)=>`<div class="econ-lg-row ${r.currency === "RPM" ? "rpm" : "max"}"><span class="econ-lg-amt">${r.delta >= 0 ? "+" : ""}${fmtInt(r.delta)} <em>${esc(r.currency)}</em></span><span class="econ-lg-memo">${esc(r.memo || r.kind || "내역")}</span><small class="econ-lg-at">${esc(fmtAgo(r.at))}</small></div>`).join("");}function renderEconMax(){const host=$("#econ-exchange-host");if(host){const inp0=host.querySelector("#ex-amount");const keep=inp0?inp0.value:"";renderExchange(keep);}const lg=$("#econ-max-ledger");if(lg)lg.innerHTML=econLedgerHTML();}function openEcon(tab){try{shopMain="fig";figFilter="all";figSort="rarity_desc";shopSort="set_first";sortMenu=null;}catch(e){}openSheet({title:"RPM 아이템샵",desc:"",sheetClass:"sheet-econ",body:`<div class="econ-tabs" id="econ-tabs" role="tablist" aria-label="RPM 아이템샵 · MAX">
+function partsEmptyState() {
+  const o = {};
+  for (const k of PART_SINGLE) o[k] = "";
+  for (const k of PART_MULTI) o[k] = [];
+  return o;
+}
+function partsCloneState(st) {
+  const o = partsEmptyState();
+  const s = st && typeof st === "object" ? st : {};
+  for (const k of PART_SINGLE) o[k] = typeof s[k] === "string" ? s[k] : "";
+  for (const k of PART_MULTI) o[k] = Array.isArray(s[k]) ? s[k].slice() : [];
+  return o;
+}
+function partsItemId(pid) { return "part_" + pid; }
+function partsOwned(pid) { const it = ECON_ITEM_MAP[partsItemId(pid)]; return !!(it && isOwned(it)); }
+function partsSlotOf(key) { return PARTS_V2.slots.find((s) => s.key === key) || PARTS_V2.slots[0]; }
+function partsIsOn(o, pid) {
+  const p = PARTS_MAP[pid];
+  if (!p) return false;
+  if (PART_MULTI.includes(p.s)) return (o[p.s] || []).includes(pid);
+  return o[p.s] === pid;
+}
+function partsOwnedCount() { return Object.keys(PARTS_MAP).filter((pid) => partsOwned(pid)).length; }
+
+/* 장착 상태 정규화 — 누락 키 채움 · 소유 판정 · 교차 슬롯 exclusiveGroup / replacesWave1 / 헬멧 규칙 보정 */
+function partsNormalizeState(raw) {
+  const out = partsEmptyState();
+  const src = raw && typeof raw === "object" ? raw : {};
+  for (const k of PART_SINGLE) {
+    const v = src[k];
+    if (typeof v === "string" && PARTS_MAP[v] && PARTS_MAP[v].s === k && partsOwned(v)) out[k] = v;
+  }
+  for (const k of PART_MULTI) {
+    const arr = Array.isArray(src[k]) ? src[k] : [];
+    const seen = new Set();
+    const list = [];
+    for (const pid of arr) {
+      const p = PARTS_MAP[pid];
+      if (!p || p.s !== k || seen.has(pid) || !partsOwned(pid)) continue;
+      seen.add(pid);
+      list.push(pid);
+    }
+    out[k] = list;
+  }
+  /* exclusiveGroup: 같은 그룹은 다중 슬롯 전체(교차 슬롯 포함)에서 1개만 유지 */
+  const groupSeen = {};
+  for (const k of PART_MULTI) {
+    const kept = [];
+    for (const pid of out[k]) {
+      const g = (PARTS_MAP[pid].f || {}).exclusiveGroup;
+      if (g) { if (groupSeen[g]) continue; groupSeen[g] = pid; }
+      kept.push(pid);
+    }
+    out[k] = kept;
+  }
+  /* replacesWave1: 신형이 있으면 기존 파츠(예: acc_winter_mitts) 제거 */
+  const replaced = new Set();
+  for (const k of PART_MULTI) for (const pid of out[k]) {
+    const t = (PARTS_MAP[pid].f || {}).replacesWave1;
+    if (t) replaced.add(t);
+  }
+  if (replaced.size) for (const k of PART_MULTI) out[k] = out[k].filter((pid) => !replaced.has(pid));
+  /* 헬멧 ↔ helmetLocks 모자 · 헬멧 ↔ worksWithHelmet:false 표정 */
+  if (out.helmet) {
+    if (out.hat && ((PARTS_MAP[out.hat] || {}).f || {}).helmetLocks) out.hat = "";
+    if (out.face && ((PARTS_MAP[out.face] || {}).f || {}).worksWithHelmet === false) out.face = "";
+  }
+  return out;
+}
+
+function partsEquipState() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(PARTS_EQUIP_LS) || "null"); } catch (e) { raw = null; }
+  return partsNormalizeState(raw);
+}
+function partsSaveState(o) {
+  try { localStorage.setItem(PARTS_EQUIP_LS, JSON.stringify(partsCloneState(o))); } catch (e) {}
+}
+
+/* 단일 진실 원천 — 장착 가능 여부 검증 + 자동 해제 목록 반환 (원본 state 불변) */
+function partsValidateEquip(state, pid) {
+  const p = PARTS_MAP[pid];
+  if (!p) return { ok: false, code: "unknown", msg: "없는 파츠예요" };
+  if (!partsOwned(pid)) return { ok: false, code: "not_owned", msg: "보유하지 않은 파츠예요" };
+  const next = partsCloneState(state);
+  const f = p.f || {};
+  const unequipped = [];
+  if (PART_SINGLE.includes(p.s)) {
+    if (p.s === "helmet") {
+      if (next.hat && ((PARTS_MAP[next.hat] || {}).f || {}).helmetLocks) { unequipped.push(next.hat); next.hat = ""; }
+      if (next.face && ((PARTS_MAP[next.face] || {}).f || {}).worksWithHelmet === false) { unequipped.push(next.face); next.face = ""; }
+    }
+    if (p.s === "face" && f.worksWithHelmet === false && next.helmet) {
+      return { ok: false, code: "needs_no_helmet", msg: "헬멧과 함께 쓸 수 없는 표정·선글라스예요 — 헬멧을 벗기거나 다른 표정을 골라요" };
+    }
+    if (p.s === "hat" && f.helmetLocks && next.helmet) { unequipped.push(next.helmet); next.helmet = ""; }
+    next[p.s] = pid;
+    return { ok: true, state: next, unequipped: unequipped, warn: "" };
+  }
+  /* 다중 슬롯 */
+  let arr = next[p.s].slice();
+  if (f.exclusiveGroup) {
+    for (const k of PART_MULTI) {
+      const drop = next[k].filter((x) => ((PARTS_MAP[x] || {}).f || {}).exclusiveGroup === f.exclusiveGroup);
+      if (drop.length) {
+        unequipped.push.apply(unequipped, drop);
+        next[k] = next[k].filter((x) => drop.indexOf(x) < 0);
+      }
+    }
+    arr = next[p.s].slice();
+  }
+  if (f.replacesWave1 && arr.includes(f.replacesWave1)) {
+    unequipped.push(f.replacesWave1);
+    arr = arr.filter((x) => x !== f.replacesWave1);
+  }
+  const sym = arr.filter((x) => ((PARTS_MAP[x] || {}).f || {}).replacesWave1 === pid);
+  if (sym.length) {
+    unequipped.push.apply(unequipped, sym);
+    arr = arr.filter((x) => sym.indexOf(x) < 0);
+  }
+  arr.push(pid);
+  next[p.s] = arr;
+  let warn = "";
+  if (f.boxSlotCompatible === false && next.box) warn = "배달통과 함께 쓰면 커버·윙 옆면이 겹쳐요 — 단독 거치를 권장해요";
+  else if (f.hatCompat === false && next.hat) warn = "모자와 함께 쓰면 머리카락 잔상이 보일 수 있어요";
+  return { ok: true, state: next, unequipped: unequipped, warn: warn };
+}
+
+/* 탭 토글 — 이미 착용 중이면 해제, 아니면 검증 후 장착 */
+function partsApplyEquip(state, pid) {
+  const p = PARTS_MAP[pid];
+  if (!p) return { ok: false, code: "unknown", msg: "없는 파츠예요" };
+  if (partsIsOn(state, pid)) {
+    const next = partsCloneState(state);
+    if (PART_MULTI.includes(p.s)) next[p.s] = next[p.s].filter((x) => x !== pid);
+    else next[p.s] = "";
+    return { ok: true, state: next, unequipped: [pid], toggledOff: true, warn: "" };
+  }
+  return partsValidateEquip(state, pid);
+}
+
+/* 실제 화면에 그릴 레이어 집합 — 헬멧 잠금 · 교차 그룹 안전망 포함 */
+function partsVisibleSet(o) {
+  const s = new Set();
+  for (const k of PART_SINGLE) if (o[k] && PARTS_MAP[o[k]]) s.add(o[k]);
+  for (const k of PART_MULTI) (Array.isArray(o[k]) ? o[k] : []).forEach((pid) => { if (PARTS_MAP[pid]) s.add(pid); });
+  const hm = o.helmet ? PARTS_MAP[o.helmet] : null;
+  if (hm && (hm.f || {}).helmetLocksHair) {
+    Array.from(s).forEach((pid) => {
+      const p = PARTS_MAP[pid];
+      if (!p) return;
+      if (p.s === "hair" && !((p.f || {}).visibleOutsideHelmet)) s.delete(pid);
+      if (p.s === "hat" && (p.f || {}).helmetLocks) s.delete(pid);
+    });
+  }
+  /* 같은 exclusiveGroup 안전망: z 큰 1개만 남김 */
+  const win = {};
+  s.forEach((pid) => {
+    const g = (PARTS_MAP[pid].f || {}).exclusiveGroup;
+    if (!g) return;
+    if (!win[g] || PARTS_MAP[pid].z >= PARTS_MAP[win[g]].z) win[g] = pid;
+  });
+  Array.from(s).forEach((pid) => {
+    const g = (PARTS_MAP[pid].f || {}).exclusiveGroup;
+    if (g && win[g] && win[g] !== pid) s.delete(pid);
+  });
+  return s;
+}
+
+/* 코디 프리셋 3칸 — localStorage["rider_parts_presets_v1"] */
+function partsPresetList() {
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem(PARTS_PRESETS_LS) || "{}") || {}; } catch (e) { o = {}; }
+  const out = {};
+  const defNames = ["평소", "우천", "혹한"];
+  for (const n of [1, 2, 3]) {
+    const p = o[n] || o[String(n)];
+    out[n] = {
+      name: (p && typeof p.name === "string" && p.name.trim()) ? p.name.trim().slice(0, 12) : defNames[n - 1],
+      state: p && p.state ? partsNormalizeState(p.state) : null,
+    };
+  }
+  return out;
+}
+function partsPresetSave(n, name, state) {
+  const cur = partsPresetList();
+  cur[n] = { name: String(name || cur[n].name || "").trim().slice(0, 12), state: partsCloneState(state) };
+  try { localStorage.setItem(PARTS_PRESETS_LS, JSON.stringify(cur)); } catch (e) {}
+}
+
+const PARTS_BASE_SLOTS_UI = 30;   // 5열 × 6행 · 1페이지
+const DR2_EXPAND_TIERS = [
+  { step: 1, add: 10, total: 40, rpm: 990 },
+  { step: 2, add: 20, total: 60, rpm: 2900 },
+  { step: 3, add: 30, total: 90, rpm: 4900 },
+  { step: 4, add: 30, total: 120, rpm: 7900 },
+  { step: 5, add: 30, total: 150, rpm: 9900 },
+];
+const DR2_DISCARD_ENABLED = false;
+
+function dr2StashSlots() {
+  const n = Math.floor(Number(E && E.stash_slots) || PARTS_BASE_SLOTS);
+  return Math.max(PARTS_BASE_SLOTS, Math.min(PARTS_MAX_SLOTS, n));
+}
+
+function dr2StashHeadHTML() {
+  const owned = partsOwnedCount();
+  const slots = dr2StashSlots();
+  const canExpand = slots < PARTS_MAX_SLOTS;
+  return `<span class="dr2-stash-count">보관함 <b>${owned}</b> / ${slots}칸</span>${canExpand ? '<button class="dr2-btn dr2-expand" type="button" id="dr2-expand">+ 확장</button>' : ""}`;
+}
+
+/* 보관함 본문 — 칭호 칩일 때는 기존 title 상점 목록 */
+function dr2StashEmptyHTML(msg) {
+  return `<div class="dr2-empty"><b>보유 아이템 없음</b><span>${esc(msg || "아이템샵에서 마음에 드는 아이템을 골라 보세요")}</span><button class="dr2-btn dr2-btn-main" type="button" data-dr2-goshop>아이템샵 가기</button></div>`;
+}
+
+/* 보관함 본문 — 보유한 아이템만 (아이템샵 구매 동선은 샵에서만) */
+function dr2StashWrapHTML() {
+  if (dr2.filter === "칭호") return dr2TitleStashHTML();
+  const list = dr2StashList().filter((pid) => partsOwned(pid));
+  if (!list.length) return dr2StashEmptyHTML(dr2.filter === "worn" ? "아직 착용 중인 아이템이 없어요" : "");
+  const pages = Math.max(1, Math.ceil(list.length / PARTS_BASE_SLOTS_UI));
+  if (dr2.page > pages) dr2.page = pages;
+  if (dr2.page < 1) dr2.page = 1;
+  const start = (dr2.page - 1) * PARTS_BASE_SLOTS_UI;
+  const paged = list.slice(start, start + PARTS_BASE_SLOTS_UI);
+  const st = dr2State();
+  const cells = [];
+  for (let i = 0; i < PARTS_BASE_SLOTS_UI; i++) {
+    const pid = paged[i];
+    if (!pid) { cells.push('<span class="dr2-cell dr2-cell-empty" aria-hidden="true"></span>'); continue; }
+    const p = PARTS_MAP[pid];
+    const on = partsIsOn(st, pid);
+    const src = p.asset || (PARTS_V1.dir + pid + ".webp");
+    cells.push(`<button class="dr2-cell${on ? " on" : ""}" type="button" data-dr2-item="${esc(pid)}" aria-pressed="${on}" aria-label="${esc(p.l)}" style="${dr2TierStyle(p.g)}">
+      <img src="${esc(src)}" alt="" loading="lazy" decoding="async" draggable="false">
+      <span class="dr2-cell-tier">${esc(p.gl)}</span>
+      ${on ? '<span class="dr2-cell-on">장착</span>' : ""}
+      ${p.limited ? '<span class="dr2-cell-lim" aria-hidden="true"></span>' : ""}
+    </button>`);
+  }
+  const pager = pages > 1
+    ? `<div class="dr2-pager"><button class="dr2-btn" type="button" id="dr2-prev" ${dr2.page <= 1 ? "disabled" : ""}>이전</button><span>${dr2.page} / ${pages}</span><button class="dr2-btn" type="button" id="dr2-next" ${dr2.page >= pages ? "disabled" : ""}>다음</button></div>`
+    : "";
+  return `<div class="dr2-stash" role="grid" aria-label="보관함 ${PARTS_BASE_SLOTS_UI}칸">${cells.join("")}</div>${pager}`;
+}
+
+/* 칭호 칩 전용 — 기존 title 상점(E.equipped.title) 그대로 */
+function dr2TitleStashHTML() {
+  const eqTitle = (E.equipped && E.equipped.title) || "";
+  const list = ECON_ITEMS.filter((it) => it.type === "title" && !it.achOnly && isOwned(it));
+  if (!list.length) return dr2StashEmptyHTML("아이템샵에서 칭호를 골라 보세요");
+  const cells = [];
+  for (let i = 0; i < PARTS_BASE_SLOTS_UI; i++) {
+    const it = list[i];
+    if (!it) { cells.push('<span class="dr2-cell dr2-cell-empty" aria-hidden="true"></span>'); continue; }
+    const on = eqTitle === it.id;
+    cells.push(`<button class="dr2-cell dr2-cell-title${on ? " on" : ""}" type="button" data-dr2-title="${esc(it.id)}" aria-pressed="${on}">
+      <span class="dr2-title-name">${esc(it.name)}</span>
+      ${on ? '<span class="dr2-cell-on">장착</span>' : ""}
+    </button>`);
+  }
+  return `<div class="dr2-stash" role="grid" aria-label="칭호 보관함">${cells.join("")}</div>`;
+}
+
+/* 선택한 칸 상세 패널 */
+function dr2DetailHTML() {
+  const pid = dr2.detail;
+  if (!pid) return "";
+  const p = PARTS_MAP[pid];
+  if (!p) return "";
+  const on = partsIsOn(dr2State(), pid);
+  const f = p.f || {};
+  const long = f.note || p.wearingNote || p.description || "";
+  const desc = String(long).slice(0, 140);
+  return `<div class="dr2-detail" style="${dr2TierStyle(p.g)}">
+    <div class="dr2-detail-top"><b class="dr2-detail-name">${esc(p.l)}</b><span class="dr2-detail-meta">${esc(p.gl)} · ${fmtInt(p.r)} RPM${p.limited ? " · 한정" : ""}</span></div>
+    ${desc ? `<p class="dr2-detail-desc">${esc(desc)}</p>` : ""}
+    <div class="dr2-detail-btns">
+      <button class="dr2-btn dr2-btn-main" type="button" id="dr2-detail-equip">${on ? "장착 해제" : "장착"}</button>
+      <button class="dr2-btn" type="button" id="dr2-detail-close">닫기</button>
+    </div>
+  </div>`;
+}
+
+/* 버리기 — 2단계 확인 UI만 준비 (서버 econ_audit part_discard 계약은 별도 승인) */
+function dr2DiscardTap(root, pid) {
+  if (!pid || !PARTS_MAP[pid]) return;
+  if (!DR2_DISCARD_ENABLED) { say("버리기는 서버 반영 준비 중이에요", "ok"); return; }
+  if (dr2.pendDiscard !== pid) { dr2.pendDiscard = pid; sfxTick(); refreshDressRoom(root); return; }
+  dr2.pendDiscard = "";
+  say("버리기 처리는 다음 업데이트에서 열려요", "ok");
+  refreshDressRoom(root);
+}
+
+const DR2_TABS = [{ key: "char", label: "캐릭터" }, { key: "bike", label: "오토바이" }];
+/* 탭별 좌우 슬롯 박스 — 캐릭터 10칸 / 오토바이 8칸 (이펙트·칭호는 두 탭 공용) */
+const DR2_BOXES = {
+  char: {
+    left: [
+      { box: "helmet", label: "헬멧", match: { slot: "helmet" } },
+      { box: "hat", label: "모자", match: { slot: "hat" } },
+      { box: "hair", label: "헤어", match: { slot: "hair" } },
+      { box: "face", label: "표정", match: { cat: "얼굴" } },
+      { box: "outfit", label: "복장", match: { slot: "outfit" } },
+    ],
+    right: [
+      { box: "shoes", label: "신발", match: { slot: "shoes" } },
+      { box: "gloves", label: "장갑", match: { cat: "장갑" } },
+      { box: "acc", label: "악세", match: { cat: "악세사리" } },
+      { box: "fx", label: "이펙트", match: { slot: "fx" } },
+      { box: "title", label: "칭호", match: { title: true } },
+    ],
+  },
+  bike: {
+    left: [
+      { box: "bike_color", label: "색상", match: { slot: "bike_color" } },
+      { box: "bike_decal", label: "데칼", match: { slot: "bike_decal" } },
+      { box: "box", label: "적재·박스", match: { slot: "box" } },
+      { box: "box_addon", label: "박스 부속", match: { slot: "box_addon" } },
+    ],
+    right: [
+      { box: "handle", label: "핸들", match: { cat: "핸들" } },
+      { box: "fx", label: "이펙트", match: { slot: "fx" } },
+      { box: "title", label: "칭호", match: { title: true } },
+      { box: "skin", label: "배경", match: { skin: true } },
+    ],
+  },
+};
+/* 보관함 필터 칩 14종 — key 는 category(또는 특수값) */
+const DR2_FILTERS = [
+  { key: "all", label: "전체" },
+  { key: "worn", label: "착용중" },
+  { key: "헤어", label: "헤어" },
+  { key: "얼굴", label: "얼굴" },
+  { key: "상의", label: "복장" },
+  { key: "헬멧", label: "헬멧" },
+  { key: "모자", label: "모자" },
+  { key: "신발", label: "신발" },
+  { key: "장갑", label: "장갑" },
+  { key: "핸들", label: "핸들" },
+  { key: "악세사리", label: "악세사리" },
+  { key: "배달통", label: "배달통" },
+  { key: "오라", label: "오라" },
+  { key: "칭호", label: "칭호" },
+];
+const DR2_SORTS = [{ key: "new", label: "최신순" }, { key: "tier", label: "등급순" }, { key: "worn", label: "착용중 먼저" }];
+/* 하단 슬롯 아이콘 타일 13개 (스테이지 중심 레이아웃 · 탭 전환 포함) */
+const DR2_SLOTJUMPS = [
+  { slot: "bike_color", tab: "bike", box: "bike_color", label: "색상", ic: "◉" },
+  { slot: "bike_decal", tab: "bike", box: "bike_decal", label: "데칼", ic: "✧" },
+  { slot: "outfit", tab: "char", box: "outfit", label: "복장", ic: "▣" },
+  { slot: "shoes", tab: "char", box: "shoes", label: "신발", ic: "▲" },
+  { slot: "hair", tab: "char", box: "hair", label: "헤어", ic: "≋" },
+  { slot: "hat", tab: "char", box: "hat", label: "모자", ic: "⌂" },
+  { slot: "helmet", tab: "char", box: "helmet", label: "헬멧", ic: "⬢" },
+  { slot: "box", tab: "bike", box: "box", label: "박스", ic: "▤" },
+  { slot: "box_addon", tab: "bike", box: "box_addon", label: "부속", ic: "▥" },
+  { slot: "face", tab: "char", box: "face", label: "표정", ic: "☺" },
+  { slot: "accessory", tab: "char", box: "acc", label: "악세", ic: "✚" },
+  { slot: "handle_gear", tab: "bike", box: "handle", label: "핸들", ic: "⚙" },
+  { slot: "fx", tab: "char", box: "fx", label: "이펙", ic: "✺" },
+];
+
+/* 드레스룸 UI 상태 (모듈 스코프) — dr2.preview 가 작업 중 장착 상태 */
+let dr2 = {
+  tab: "char",
+  slot: "helmet",
+  filter: "all",
+  sort: "new",
+  page: 1,
+  mode: "owned",
+  preview: null,
+  saved: true,
+  pendBuy: "",
+  pendDiscard: "",
+  detail: "",
+  watermarkOn: true,
+  bound: false,
+};
+
+function dr2State() {
+  if (!dr2.preview) dr2.preview = partsEquipState();
+  return dr2.preview;
+}
+function dr2Reset() {
+  dr2.preview = partsEquipState();
+  dr2.saved = true;
+  dr2.pendBuy = "";
+  dr2.pendDiscard = "";
+  dr2.detail = "";
+  dr2.page = 1;
+}
+function dr2TierStyle(g) {
+  const th = ECON_TIER_THEME[tierKeyOf(g)] || ECON_TIER_THEME.common;
+  return `--tier-color:${esc(th.color)};--tier-glow:${esc(th.glow)};`;
+}
+function dr2BoxItems(cond) {
+  return Object.keys(PARTS_MAP).filter((pid) => {
+    const p = PARTS_MAP[pid];
+    if (cond.slot) return p.s === cond.slot;
+    if (cond.cat) return p.cat === cond.cat;
+    return false;
+  });
+}
+/* 박스에 표시할 대표 파츠: 단일 슬롯 착용분 우선 → 없으면 보이는 다중(얼굴 악세사리 등) */
+function dr2BoxShown(cond, st) {
+  const ids = dr2BoxItems(cond);
+  for (const pid of ids) {
+    const p = PARTS_MAP[pid];
+    if (PART_SINGLE.includes(p.s) && st[p.s] === pid) return pid;
+  }
+  const vis = partsVisibleSet(st);
+  for (const pid of ids) if (vis.has(pid)) return pid;
+  return "";
+}
+function dr2BoxGlyph(box) {
+  const g = { helmet: "⬢", hat: "⌂", hair: "≋", face: "☺", outfit: "▣", shoes: "▲", gloves: "✋", acc: "✚", fx: "✺", title: "♛", bike_color: "◉", bike_decal: "✧", box: "▤", box_addon: "▥", handle: "⚙", skin: "▦" };
+  return g[box] || "+";
+}
+function dr2BoxHTML(box, st) {
+  const cur = box.box;
+  let pid = "";
+  let glyph = dr2BoxGlyph(cur);
+  if (box.match.title) {
+    const it = ECON_ITEM_MAP[(E.equipped && E.equipped.title) || ""];
+    if (it) glyph = "♛";
+  } else if (box.match.skin) {
+    const it = ECON_ITEM_MAP[(E.equipped && E.equipped.skin) || ""];
+    if (it) glyph = "▦";
+  } else {
+    pid = dr2BoxShown(box.match, st);
+  }
+  const p = pid ? PARTS_MAP[pid] : null;
+  const src = p ? (p.asset || (PARTS_V1.dir + pid + ".webp")) : "";
+  const lock = cur === "hat" && st.helmet ? '<span class="dr2-box-lock" aria-hidden="true">🔒</span>' : "";
+  const style = p ? dr2TierStyle(p.g) : "";
+  return `<button class="dr2-box${dr2.slot === cur ? " on" : ""}${p ? " has" : " empty"}" type="button" data-dr2-box="${esc(cur)}" aria-pressed="${dr2.slot === cur}" aria-label="${esc(box.label)}" style="${style}">
+    <span class="dr2-box-ic" aria-hidden="true">${p ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" draggable="false">` : `<i>${esc(glyph)}</i>`}</span>
+    <span class="dr2-box-lbl">${esc(box.label)}</span>${lock}
+  </button>`;
+}
+function dr2BoxesHTML(side, st) {
+  const conf = (DR2_BOXES[dr2.tab] || DR2_BOXES.char)[side] || [];
+  return conf.map((b) => dr2BoxHTML(b, st)).join("");
+}
+function dr2ActionsHTML() {
+  const presets = partsPresetList();
+  const pbtns = [1, 2, 3].map((n) => `<button class="dr2-btn dr2-preset" type="button" data-dr2-preset="${n}" title="${esc(presets[n].name)}">${esc(presets[n].name)}</button>`).join("");
+  return `<div class="dr2-presets">${pbtns}</div>
+    <button class="dr2-btn dr2-save${dr2.saved ? "" : " dirty"}" type="button" id="dr2-save">저장</button>
+    <button class="dr2-btn dr2-avatar" type="button" data-dr2-cam="profile">프로필 아바타 반영</button>
+    <button class="dr2-btn" type="button" data-dr2-cam="bg">배경 9:16</button>
+    <button class="dr2-btn dr2-shopbtn" type="button" data-dr2-goshop>아이템샵 가기</button>`;
+}
+function dr2FilterForBox(boxKey) {
+  if (boxKey === "title") return "칭호";
+  if (boxKey === "skin") return "all";
+  const tabConf = DR2_BOXES[dr2.tab] || DR2_BOXES.char;
+  const def = tabConf.left.concat(tabConf.right).find((b) => b.box === boxKey);
+  if (!def) return "all";
+  if (def.match.cat) return def.match.cat;
+  const first = dr2BoxItems(def.match)[0];
+  return first ? (PARTS_MAP[first].cat || "all") : "all";
+}
+function dr2SlotStripHTML() {
+  return DR2_SLOTJUMPS.map((j) => `<button class="dr2-slotjump${dr2.slot === j.box && dr2.tab === j.tab ? " on" : ""}" type="button" data-dr2-jump="${esc(j.slot)}" aria-pressed="${dr2.slot === j.box && dr2.tab === j.tab}"><i aria-hidden="true">${esc(j.ic)}</i>${esc(j.label)}</button>`).join("");
+}
+function dr2FiltersHTML() {
+  const chips = DR2_FILTERS.map((f) => `<button class="dr2-chip${dr2.filter === f.key ? " on" : ""}" type="button" data-dr2-filter="${esc(f.key)}" aria-pressed="${dr2.filter === f.key}">${esc(f.label)}</button>`).join("");
+  const sorts = DR2_SORTS.map((s) => `<button class="dr2-chip dr2-sort${dr2.sort === s.key ? " on" : ""}" type="button" data-dr2-sort="${esc(s.key)}" aria-pressed="${dr2.sort === s.key}">${esc(s.label)}</button>`).join("");
+  return `${chips}${sorts}`;
+}
+
+/* 장착창 골격 — stage(base + 159 레이어 img, data-src 지연) 는 재렌더하지 않는다 */
+function dressRoomHTML() {
+  const st = dr2State();
+  const layers = PARTS_ORDER.map((pid) => partsLayerHTML(pid, PARTS_MAP[pid])).join("");
+  return `<div class="dr2-wrap" id="dr2-host" data-dr2-bound="0">
+    <div class="dr2-head" id="dr2-head">
+      <div class="dr2-hdr-t"><b class="dr2-title">2.5D 장착창</b><span class="dr2-badge" id="dr2-own">보유 ${partsOwnedCount()} / ${Object.keys(PARTS_MAP).length}</span></div>
+      <button class="dr2-icon" type="button" data-dr2-cam="profile" aria-label="프로필 캡처">📷</button>
+      <button class="dr2-x" type="button" data-dr2-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="dr2-tabs" role="tablist" aria-label="장착창 탭">${DR2_TABS.map((t) => `<button class="dr2-tab${dr2.tab === t.key ? " on" : ""}" type="button" role="tab" aria-selected="${dr2.tab === t.key}" data-dr2-tab="${esc(t.key)}">${esc(t.label)}</button>`).join("")}</div>
+    <div class="dr2-stage-grid">
+      <div class="dr2-slotcol" id="dr2-left">${dr2BoxesHTML("left", st)}</div>
+      <div class="dr2-stage" id="dr2-stage">
+        <div class="dr2-canvas" id="dr2-canvas" aria-label="2.5D 라이더 장착 미리보기">
+          <img class="dr-base" src="${esc(PARTS_V2.base)}" alt="라이더 기본 바디" width="864" height="1152" loading="eager" decoding="async" draggable="false">
+          ${layers}
+        </div>
+        <div class="dr2-pedestal" aria-hidden="true"></div>
+      </div>
+      <div class="dr2-slotcol" id="dr2-right">${dr2BoxesHTML("right", st)}</div>
+    </div>
+    <div class="dr2-slotstrip" id="dr2-slotstrip" role="tablist" aria-label="슬롯 아이콘 타일 13개">${dr2SlotStripHTML()}</div>
+    <div class="dr2-actions" id="dr2-actions">${dr2ActionsHTML()}</div>
+    <div class="dr2-filters" id="dr2-filters">${dr2FiltersHTML()}</div>
+    <div class="dr2-stash-head" id="dr2-stash-head">${dr2StashHeadHTML()}</div>
+    <div id="dr2-stash-wrap">${dr2StashWrapHTML()}</div>
+    <div id="dr2-detail">${dr2DetailHTML()}</div>
+    <div class="dr2-hint">보유 아이템은 탭 즉시 미리보기 · [저장]을 눌러야 지도·채팅·프로필에 반영돼요 · 구매는 [아이템샵 가기]에서 (현금 결제 0원)</div>
+  </div>`;
+}
+
+function dr2RootOf(host) {
+  if (!host) return null;
+  if (host.id === "dr2-host") return host;
+  return host.querySelector ? host.querySelector("#dr2-host") : null;
+}
+
+/* 부분 갱신 — 레이어 표시/숨김 + src 지연 주입 + 박스·보관함·상세만 다시 그림 */
+function refreshDressRoom(host) {
+  const root = dr2RootOf(host);
+  if (!root) return;
+  const st = dr2State();
+  const vis = partsVisibleSet(st);
+  root.querySelectorAll(".dr-layer").forEach((img) => {
+    const pid = img.dataset.drLayer;
+    const on = vis.has(pid);
+    const src = img.dataset.drSrc || "";
+    if (on && !img.getAttribute("src") && src) img.src = src;
+    img.classList.toggle("on", on);
+    img.style.visibility = on ? "visible" : "hidden";
+  });
+  const put = (sel, html) => { const el = root.querySelector(sel); if (el) el.innerHTML = html; };
+  put("#dr2-left", dr2BoxesHTML("left", st));
+  put("#dr2-right", dr2BoxesHTML("right", st));
+  put("#dr2-actions", dr2ActionsHTML());
+  put("#dr2-slotstrip", dr2SlotStripHTML());
+  put("#dr2-filters", dr2FiltersHTML());
+  put("#dr2-stash-head", dr2StashHeadHTML());
+  put("#dr2-stash-wrap", dr2StashWrapHTML());
+  put("#dr2-detail", dr2DetailHTML());
+  const own = root.querySelector("#dr2-own");
+  if (own) own.textContent = `보유 ${partsOwnedCount()} / ${Object.keys(PARTS_MAP).length}`;
+  root.querySelectorAll("[data-dr2-tab]").forEach((b) => {
+    const on = b.dataset.dr2Tab === dr2.tab;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  const save = root.querySelector("#dr2-save");
+  if (save) save.classList.toggle("dirty", !dr2.saved);
+}
+
+/* 보관함 필터 매칭 — key: all/worn/칭호/category */
+function dr2FilterMatch(pid, key) {
+  const p = PARTS_MAP[pid];
+  if (!p) return false;
+  if (key === "all") return true;
+  if (key === "worn") return partsIsOn(dr2State(), pid);
+  return p.cat === key;
+}
+
+/* 보관함 목록 (정렬 포함) */
+function dr2StashList() {
+  const st = dr2State();
+  const worn = partsVisibleSet(st);
+  let ids = Object.keys(PARTS_MAP).filter((pid) => dr2FilterMatch(pid, dr2.filter));
+  if (dr2.mode === "owned") ids = ids.filter((pid) => partsOwned(pid));
+  const byNew = (a, b) => PARTS_INDEX[b] - PARTS_INDEX[a];
+  const byTier = (a, b) => (PARTS_MAP[b].tier - PARTS_MAP[a].tier) || (PARTS_MAP[b].r - PARTS_MAP[a].r) || a.localeCompare(b);
+  const byWorn = (a, b) => (Number(worn.has(b)) - Number(worn.has(a))) || byTier(a, b);
+  const cmp = dr2.sort === "tier" ? byTier : (dr2.sort === "worn" ? byWorn : byNew);
+  return ids.sort(cmp);
+}
+
+/* 구매 2탭 패턴 — 미보유 파츠 */
+async function dr2TapItem(root, pid) {
+  const p = PARTS_MAP[pid];
+  if (!p) return;
+  if (!partsOwned(pid)) { say("아이템샵에서 구매한 뒤 장착할 수 있어요", "ok"); return; }
+  const res = partsApplyEquip(dr2State(), pid);
+  if (!res.ok) { say(res.msg || "장착할 수 없어요", "err"); return; }
+  dr2.preview = res.state;
+  dr2.saved = false;
+  dr2.detail = pid;
+  dr2.pendDiscard = "";
+  if (res.warn) say(res.warn, "ok");
+  refreshDressRoom(root);
+}
+
+/* 칭호(기존 title 상점) — 보관함 '칭호' 칩에서만 노출 */
+async function dr2TapTitle(root, itemId) {
+  const it = ECON_ITEM_MAP[itemId];
+  if (!it || it.type !== "title") return;
+  if (!isOwned(it)) { say("아이템샵에서 구매한 뒤 장착할 수 있어요", "ok"); return; }
+  const r = await equip("title", itemId);
+  if (!r || !r.ok) { say((r && r.msg) || "장착할 수 없어요", "err"); return; }
+  say(`${it.name} 칭호를 장착했어요`, "ok");
+  try { ctx.onEquipChange && ctx.onEquipChange(); } catch (e) {}
+  refreshDressRoom(root);
+}
+
+/* 모듈러 장착창 바인딩 — 클릭 위임 1개 (재바인딩 없음) */
+function bindDressRoom(host) {
+  const root = dr2RootOf(host);
+  if (!root) return;
+  if (root.dataset.dr2Bound === "1") { refreshDressRoom(root); return; }
+  dr2Reset();
+  root.dataset.dr2Bound = "1";
+  dr2.bound = true;
+  root.addEventListener("click", async (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const tab = t.closest("[data-dr2-tab]");
+    if (tab) { dr2.tab = tab.dataset.dr2Tab === "bike" ? "bike" : "char"; dr2.slot = DR2_BOXES[dr2.tab].left[0].box; dr2.filter = dr2FilterForBox(dr2.slot); sfxTick(); refreshDressRoom(root); return; }
+    const jump = t.closest("[data-dr2-jump]");
+    if (jump) {
+      const j = DR2_SLOTJUMPS.find((x) => x.slot === jump.dataset.dr2Jump);
+      if (j) { dr2.tab = j.tab; dr2.slot = j.box; dr2.filter = dr2FilterForBox(j.box); dr2.page = 1; sfxTick(); refreshDressRoom(root); }
+      return;
+    }
+    const box = t.closest("[data-dr2-box]");
+    if (box) {
+      dr2.slot = box.dataset.dr2Box || "";
+      dr2.filter = dr2FilterForBox(dr2.slot);
+      dr2.page = 1;
+      sfxTick();
+      refreshDressRoom(root);
+      return;
+    }
+    const flt = t.closest("[data-dr2-filter]");
+    if (flt) { dr2.filter = flt.dataset.dr2Filter || "all"; dr2.page = 1; sfxTick(); refreshDressRoom(root); return; }
+    const srt = t.closest("[data-dr2-sort]");
+    if (srt) { dr2.sort = srt.dataset.dr2Sort || "new"; dr2.page = 1; sfxTick(); refreshDressRoom(root); return; }
+    if (t.closest("[data-dr2-goshop]")) { sfxTick(); try { openShop(); } catch (e) {} return; }
+    if (t.closest("[data-dr2-close]")) { sfxTick(); try { closeSheet(); } catch (e) {} return; }
+    if (t.closest("#dr2-prev")) { dr2.page = Math.max(1, dr2.page - 1); sfxTick(); refreshDressRoom(root); return; }
+    if (t.closest("#dr2-next")) { dr2.page = dr2.page + 1; sfxTick(); refreshDressRoom(root); return; }
+    const cell = t.closest("[data-dr2-item]");
+    if (cell) { await dr2TapItem(root, cell.dataset.dr2Item || ""); sfxTick(); return; }
+    const titleCell = t.closest("[data-dr2-title]");
+    if (titleCell) { await dr2TapTitle(root, titleCell.dataset.dr2Title || ""); sfxTick(); return; }
+    if (t.closest("#dr2-detail-equip")) {
+      const pid = dr2.detail;
+      if (pid && PARTS_MAP[pid]) await dr2TapItem(root, pid);
+      return;
+    }
+    if (t.closest("#dr2-detail-close")) { dr2.detail = ""; dr2.pendDiscard = ""; refreshDressRoom(root); return; }
+    if (t.closest("#dr2-detail-discard")) { dr2DiscardTap(root, dr2.detail); return; }
+    if (t.closest("#dr2-expand")) { say("보관함 확장은 준비 중이에요 — 다음 업데이트에서 열려요", "ok"); return; }
+    if (t.closest("#dr2-save")) {
+      partsSaveState(dr2State());
+      dr2.saved = true;
+      say("장착했어요 — 지도·채팅·프로필에 반영됐어요", "ok");
+      refreshDressRoom(root);
+      try { ctx.onEquipChange && ctx.onEquipChange(); } catch (e2) {}
+      return;
+    }
+    const pre = t.closest("[data-dr2-preset]");
+    if (pre) {
+      const n = Number(pre.dataset.dr2Preset) || 1;
+      const list = partsPresetList();
+      const item = list[n];
+      if (item && item.state) {
+        dr2.preview = item.state;
+        dr2.saved = false;
+        dr2.detail = "";
+        say(`${item.name} 프리셋을 불러왔어요 — [저장]을 누르면 확정돼요`, "ok");
+      } else {
+        partsPresetSave(n, item ? item.name : "", dr2State());
+        say(`${item ? item.name : "코디"} 프리셋 ${n}에 현재 미리보기를 저장했어요`, "ok");
+      }
+      sfxTick();
+      refreshDressRoom(root);
+      return;
+    }
+    const cam = t.closest("[data-dr2-cam]");
+    if (cam) { sfxTick(); openCaptureSheet(cam.dataset.dr2Cam === "bg" ? "bg" : "profile", dr2State()); return; }
+    sfxTick();
+  });
+  refreshDressRoom(root);
+}
+
+/* 기본 룩 리셋(미리보기만) */
+function dr2ResetPreview(root) {
+  dr2.preview = partsEmptyState();
+  dr2.saved = false;
+  dr2.detail = "";
+  refreshDressRoom(root);
+}
+
+/* 장착창 단독 풀시트 — 프로필 카드 [장착창 열기] 용 */
+function openEquipSheet() {
+  dr2Reset();
+  openSheet({
+    title: "2.5D 장착창",
+    desc: "",
+    bare: true,
+    hideTopClose: true,
+    sheetClass: "sheet-equip",
+    body: `<div class="dr2-sheet" id="dr2-sheet">${dressRoomHTML()}</div>`,
+    onMount(el, close) {
+      try { bindDressRoom(el); } catch (e) {}
+    },
+  });
+}
+
+const CAPTURE_BASE_URL = PARTS_V2.base;            /* assets/parts_v1/base_clean.webp (기존 31종과 공용) */
+const AVATAR_CAPTURE_SIZE = 256;
+const AVATAR_CAPTURE_QUALITY = 0.82;
+const CAPTURE_WATERMARK = "MAXIMUM RIDER.";
+const CAPTURE_TEXT_LIMIT = 24;
+const CAPTURE_MAX_BYTES = 9000000;                 /* Java 브리지와 동일 한도(디코드 후 9MB) */
+
+/* 프로필 배경 스킨 → 캔버스 그라디언트 [위, 아래] · 미등재는 다크 스튜디오 */
+const SKIN_CANVAS_PALETTE = {
+  sk_deepblack: ["#232833", "#0B0D11"],
+  sk_midnight: ["#1B2340", "#0A0D18"],
+  sk_sunset: ["#5A2A3A", "#160F1E"],
+  sk_ocean: ["#123A5A", "#07121F"],
+  sk_neon_city: ["#2A1450", "#0A0A16"],
+  sk_gold_luxe: ["#4A3A14", "#12100A"],
+  sk_aurora: ["#123A3A", "#0B1220"],
+  sk_cyber_night: ["#2B1240", "#0B0B18"],
+  sk_galaxy: ["#231A55", "#07070F"],
+  sk_dark_garage: ["#26292E", "#0C0D10"],
+  sk_blue_steel: ["#1D2C3F", "#0A0F16"],
+  sk_seoul_night: ["#1A2440", "#080C16"],
+  sk_rain_neon: ["#1F2A3A", "#0A0D14"],
+  sk_titanium_grid: ["#2C3038", "#0E1014"],
+  sk_gold_sunset: ["#4A2A1A", "#150C0A"],
+  sk_aurora_gold: ["#1A3A2E", "#0C120E"],
+};
+
+function partsAssetURL(pid) {
+  const p = PARTS_MAP[pid];
+  if (!p) return "";
+  return p.asset || (PARTS_V1.dir + pid + ".webp");
+}
+
+function loadCaptureImage(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("image_load_failed"));
+    img.src = url;
+  });
+}
+
+function cleanCaptureText(v, max) {
+  const s = String(v == null ? "" : v).replace(/[\u0000-\u001F\u007F<>]/g, "").trim();
+  return s.slice(0, max || CAPTURE_TEXT_LIMIT);
+}
+
+function drawStudioBackdrop(g, w, h, palette) {
+  const top = palette ? palette[0] : "#232833";
+  const bottom = palette ? palette[1] : "#0B0D11";
+  const grad = g.createRadialGradient(w * 0.5, h * 0.35, 10, w * 0.5, h * 0.55, Math.max(w, h) * 0.8);
+  grad.addColorStop(0, top);
+  grad.addColorStop(1, bottom);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = "rgba(0,0,0,0.28)";
+  g.fillRect(0, Math.round(h * 0.82), w, Math.round(h * 0.18));
+}
+
+function drawCaptureWatermark(g, text, x, y, px, align) {
+  g.save();
+  g.font = `900 ${px}px system-ui, -apple-system, "Pretendard Variable", sans-serif`;
+  g.textAlign = align || "right";
+  g.textBaseline = "bottom";
+  g.fillStyle = "rgba(255,255,255,0.38)";
+  g.fillText(String(text || CAPTURE_WATERMARK), x, y);
+  g.restore();
+}
+
+/* 장착 순서(z 오름차순)대로 합성 — 보이는 레이어만 로드(보통 5~9장), 1장 실패해도 계속 */
+async function drawRiderComposite(g, state, opts) {
+  const vis = partsVisibleSet(state);
+  const order = PARTS_ORDER.filter((pid) => vis.has(pid) && PARTS_MAP[pid]);
+  const scale = opts.scale, ox = opts.ox, oy = opts.oy;
+  try {
+    const base = await loadCaptureImage(CAPTURE_BASE_URL);
+    g.drawImage(base, ox, oy, 864 * scale, 1152 * scale);
+  } catch (e) { /* base 로드 실패 시에도 레이어 합성은 계속 */ }
+  const results = await Promise.allSettled(order.map((pid) => loadCaptureImage(partsAssetURL(pid))));
+  results.forEach((r, i) => {
+    if (r.status !== "fulfilled") return;
+    const pid = order[i];
+    const p = PARTS_MAP[pid];
+    const c = p.c;
+    g.drawImage(r.value, ox + c[0] * scale, oy + c[1] * scale, c[2] * scale, c[3] * scale);
+  });
+  return order.length;
+}
+
+/* 1:1 프로필 1080×1080 — 안전 원 중심(540,500) 반지름 430 · 캐릭터 scale .84 */
+async function captureProfile1to1(state) {
+  const cv = document.createElement("canvas");
+  cv.width = 1080; cv.height = 1080;
+  const g = cv.getContext("2d");
+  drawStudioBackdrop(g, 1080, 1080, null);
+  await drawRiderComposite(g, state, { scale: 0.84, ox: 177, oy: 84 });
+  if (dr2.watermarkOn !== false) drawCaptureWatermark(g, CAPTURE_WATERMARK, 1040, 1054, 20, "right");
+  return cv;
+}
+
+/* 9:16 배경 1080×1920 — 배경 스킨 팔레트 · 칭호/별명(개인정보 없음) · 워터마크 */
+async function captureBackground9to16(state) {
+  const cv = document.createElement("canvas");
+  cv.width = 1080; cv.height = 1920;
+  const g = cv.getContext("2d");
+  const skinId = (E.equipped && E.equipped.skin) || "";
+  const pal = SKIN_CANVAS_PALETTE[skinId] || null;
+  drawStudioBackdrop(g, 1080, 1920, pal);
+  await drawRiderComposite(g, state, { scale: 0.74, ox: 220, oy: 250 });
+  const titleIt = ECON_ITEM_MAP[(E.equipped && E.equipped.title) || ""];
+  const titleTxt = cleanCaptureText(titleIt ? titleIt.name : "", 18);
+  const nickTxt = cleanCaptureText((ctx.S && ctx.S.profile && ctx.S.profile.name) || "", 16);
+  if (titleTxt) {
+    g.save();
+    g.font = '800 30px system-ui, -apple-system, "Pretendard Variable", sans-serif';
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = "rgba(255,255,255,0.72)";
+    g.fillText(titleTxt, 540, 104);
+    g.restore();
+  }
+  if (nickTxt) {
+    g.save();
+    g.font = '900 54px system-ui, -apple-system, "Pretendard Variable", sans-serif';
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = "rgba(255,255,255,0.92)";
+    g.fillText(nickTxt, 540, 1768);
+    g.restore();
+  }
+  drawCaptureWatermark(g, CAPTURE_WATERMARK, 540, 1856, 42, "center");
+  return cv;
+}
+
+/* 1080² 캔버스 → 256×256 JPEG dataURL (프로필 아바타) */
+function avatarDataUrlFromCanvas(cv) {
+  try {
+    const out = document.createElement("canvas");
+    out.width = AVATAR_CAPTURE_SIZE; out.height = AVATAR_CAPTURE_SIZE;
+    const g = out.getContext("2d");
+    g.drawImage(cv, 0, 0, AVATAR_CAPTURE_SIZE, AVATAR_CAPTURE_SIZE);
+    const url = out.toDataURL("image/jpeg", AVATAR_CAPTURE_QUALITY);
+    out.width = 0; out.height = 0;
+    return url;
+  } catch (e) { return ""; }
+}
+
+function dataUrlToBlob(dataUrl) {
+  try {
+    const parts = String(dataUrl || "").split(",");
+    if (parts.length < 2) return null;
+    const m = parts[0].match(/data:(image\/[a-z]+);base64/i);
+    const mime = m ? m[1] : "image/png";
+    const bin = atob(parts[1]);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  } catch (e) { return null; }
+}
+
+function canvasToBlob(cv) {
+  return new Promise((resolve) => {
+    try {
+      if (typeof cv.toBlob === "function") { cv.toBlob((b) => resolve(b || null), "image/png"); return; }
+    } catch (e) {}
+    try {
+      const blob = dataUrlToBlob(cv.toDataURL("image/png"));
+      resolve(blob);
+    } catch (e2) { resolve(null); }
+  });
+}
+
+/* 문자열용 downloadFile 과 달리 Blob 바이너리 전용 (기존 함수는 건드리지 않음) */
+function downloadBlob(name, blob) {
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 2000);
+    return true;
+  } catch (e) { return false; }
+}
+
+function captureStamp() {
+  try { return new Date().toISOString().slice(0, 10).replace(/-/g, ""); } catch (e) { return "00000000"; }
+}
+
+/* 공유 4단계: ① Android shareBase64File → ② Web Share API → ③ PNG 저장 → ④ 안내 토스트 */
+async function shareCapture(dataUrl, kind) {
+  const isBg = kind === "bg";
+  const name = `maximum_rider_${isBg ? "bg_9x16" : "profile_1x1"}_${captureStamp()}.png`;
+  const title = "맥시멈 라이더 — 내 2.5D 라이더 캐릭터";
+  const text = "맥시멈 라이더";
+  try {
+    const nat = ctx.S && ctx.S.native;
+    if (nat && typeof nat.shareBase64File === "function") {
+      const ok = nat.shareBase64File(name, "image/png", title, text, dataUrl);
+      if (ok !== false) { say("원하는 앱을 골라 1탭으로 보내세요", "ok"); return { ok: true, via: "native" }; }
+    }
+  } catch (e) {}
+  try {
+    const blob = dataUrlToBlob(dataUrl);
+    if (blob && blob.size <= CAPTURE_MAX_BYTES && typeof navigator !== "undefined" && typeof navigator.share === "function" && typeof File !== "undefined") {
+      const file = new File([blob], name, { type: "image/png" });
+      const can = !navigator.canShare || navigator.canShare({ files: [file] });
+      if (can) {
+        await navigator.share({ files: [file], title: title, text: text });
+        say("원하는 앱으로 보냈어요", "ok");
+        return { ok: true, via: "web" };
+      }
+    }
+  } catch (e) { if (e && e.name === "AbortError") return { ok: false, cancelled: true }; }
+  try {
+    const blob = dataUrlToBlob(dataUrl);
+    if (blob && downloadBlob(name, blob)) {
+      say("이미지를 저장했어요 — 공유로 다시 시도해 주세요", "ok");
+      return { ok: true, via: "fallback" };
+    }
+  } catch (e) {}
+  say("저장하지 못했어요 — 공유로 다시 시도해 주세요", "err");
+  return { ok: false };
+}
+
+/* 캡처 미리보기 시트 — [프로필 아바타 반영](1:1만) · [이미지 저장] · [공유] */
+async function openCaptureSheet(kind, state) {
+  const isBg = kind === "bg";
+  const st = state || dr2State();
+  let cv;
+  try {
+    cv = isBg ? await captureBackground9to16(st) : await captureProfile1to1(st);
+  } catch (e) {
+    say("화면을 만들지 못했어요 — 다시 시도해 주세요", "err");
+    return null;
+  }
+  let dataUrl = "";
+  try { dataUrl = cv.toDataURL("image/png"); } catch (e) { dataUrl = ""; }
+  if (!dataUrl) { say("화면을 만들지 못했어요 — 다시 시도해 주세요", "err"); return null; }
+  openSheet({
+    title: isBg ? "배경용 캡처 9:16" : "프로필 아바타용 캡처 1:1",
+    desc: isBg ? "홈·잠금화면 배경에 맞춘 9:16 이미지예요" : "메신저 원형 프로필에 맞춘 1:1 이미지예요",
+    sheetClass: "sheet-capture",
+    body: `<div class="cap-wrap" id="cap-wrap" data-cap-kind="${isBg ? "9to16" : "1to1"}">
+      <div class="cap-preview${isBg ? "" : " cap-round"}"><img id="cap-img" src="${esc(dataUrl)}" alt="" decoding="async"><span class="cap-guide" aria-hidden="true"></span></div>
+      <div class="cap-hint">${isBg ? "칭호와 별명, 워터마크가 함께 들어가요" : "원형 가이드는 미리보기 전용 — 저장 이미지에는 들어가지 않아요"}</div>
+      <div class="cap-actions">
+        ${isBg ? "" : '<button class="btn btn-primary btn-block" type="button" id="cap-set-avatar">프로필 아바타 반영</button>'}
+        <button class="btn btn-ghost btn-block" type="button" id="cap-save">이미지 저장</button>
+        <button class="btn btn-ghost btn-block" type="button" id="cap-share">공유</button>
+      </div>
+    </div>`,
+    onMount(el, close) {
+      const root = el.querySelector("#cap-wrap");
+      if (!root) return;
+      const setBtn = root.querySelector("#cap-set-avatar");
+      if (setBtn) setBtn.addEventListener("click", () => {
+        const small = avatarDataUrlFromCanvas(cv);
+        if (!small) { say("프로필 사진을 만들지 못했어요", "err"); return; }
+        if (typeof ctx.onSetAvatarDataUrl === "function") {
+          ctx.onSetAvatarDataUrl(small);
+          say("프로필 아바타에 반영했어요 — 지도·채팅·프로필에 바로 보여요", "ok");
+          try { cv.width = 0; cv.height = 0; } catch (e) {}
+          close();
+        } else {
+          say("프로필 사진 반영을 준비하지 못했어요", "err");
+        }
+      });
+      const saveBtn = root.querySelector("#cap-save");
+      if (saveBtn) saveBtn.addEventListener("click", async () => {
+        const blob = await canvasToBlob(cv);
+        if (!blob) { say("저장하지 못했어요 — 공유로 다시 시도해 주세요", "err"); return; }
+        const name = `maximum_rider_${isBg ? "bg_9x16" : "profile_1x1"}_${captureStamp()}.png`;
+        if (downloadBlob(name, blob)) say("이미지를 저장했어요", "ok");
+        else say("저장하지 못했어요 — 공유로 다시 시도해 주세요", "err");
+      });
+      const shareBtn = root.querySelector("#cap-share");
+      if (shareBtn) shareBtn.addEventListener("click", () => { shareCapture(dataUrl, isBg ? "bg" : "profile"); });
+    },
+  });
+  return cv;
+}
+
+
+function bindShop(){const host=$("#econ-shop-host");if(!host||host.dataset.bound==="1")return;host.dataset.bound="1";host.addEventListener("click",async(e)=>{const t=e.target;if(!t||!t.closest)return;const _sst=t.closest("[data-shop-sort-toggle]");if(_sst){const _sc=_sst.dataset.shopSortToggle==="fig"?"fig":"deco";sortMenu=sortMenu===_sc?null:_sc;sfxTick();renderShop();return;}const _fso=t.closest("[data-fig-sort]");if(_fso){figSort=_fso.dataset.figSort||"rarity_desc";sortMenu=null;sfxTick();renderShop();return;}const _dso=t.closest("[data-shop-sort]");if(_dso){shopSort=_dso.dataset.shopSort||"set_first";sortMenu=null;sfxTick();renderShop();return;}const _seg=t.closest("[data-shop-seg]");if(_seg){shopSeg=_seg.dataset.shopSeg==="hobby"?"hobby":"work";try{localStorage.setItem("rider_shop_segment_v1",shopSeg);}catch(_e){}sfxTick();renderShop();return;}const _sm=t.closest("[data-shop-main]");if(_sm){const _smv=_sm.dataset.shopMain;shopMain=_smv==="deco"?"deco":(_smv==="dress"?"dress":"fig");sfxTick();renderShop();return;}const _fgf=t.closest("[data-fg-filter]");if(_fgf){figFilter=_fgf.dataset.fgFilter||"all";sfxTick();renderShop();return;}const _fgp=t.closest("[data-fg-pack]");if(_fgp){figPack=_fgp.dataset.fgPack||"all";sfxTick();renderShop();return;}const _fgc=t.closest("[data-fig-id]");if(_fgc&&!_fgc.closest(".fgd")){e.preventDefault();sfxTick();try{openFigurineDetail(_fgc.dataset.figId);}catch(err){try{window.__fgDetailErr=String((err&&err.stack)||err);}catch(_e){}say("피규어 상세를 열지 못했어요","err");}return;}const _pv=t.closest("[data-es-preview]");if(_pv){e.preventDefault();e.stopPropagation();try{const fn=window.__riderUtilityPreview;if(typeof fn==="function")fn(_pv.dataset.esPreview);else sfxTick();}catch(_e){}return;}if(t.closest("#fortune-draw")){const r=await drawFortuneOnce();if(r&&r.ok&&!r.already){say(`오늘의 운세 — +${r.awarded||0} RPM`,"ok");sfxTick();}else if(r&&r.already){say("오늘의 운세는 이미 뽑았어요","ok");}renderShop();return;}if(t.closest("[data-season-item]")){const sid=t.closest("[data-season-item]").dataset.seasonItem;shopType="all";shopRarity="all";sfxTick();const it=ECON_ITEM_MAP[sid];if(it){shopType=it.type;renderShop();const card=host.querySelector(`.es-card[data-es-item="${sid}"]`);if(card){try{card.scrollIntoView({behavior:"smooth",block:"center"});}catch(_){}}}return;}const rar=t.closest("[data-es-rarity]");if(rar&&(rar.classList.contains("chip")||rar.classList.contains("es-rar-t"))){shopRarity=rar.dataset.esRarity;renderShop();return;}const vb=t.closest("[data-es-view]");if(vb&&vb.classList.contains("es-viewbtn")){shopView=vb.dataset.esView==="owned"?"owned":"all";shopType="all";shopRarity="all";renderShop();return;}const typ=t.closest("#es-type-chips [data-es-type]");if(typ){if(typ.dataset.esType==="owned"){shopView="owned";shopType="all";}else{shopView="all";shopType=typ.dataset.esType==="all"?"all":typ.dataset.esType;}renderShop();return;}if(t.closest("#es-exchange-btn")){switchEconTab("max");return;}const ck=t.closest("#es-checkin-btn");if(ck){const r=await checkin();if(r.ok)say(r.already?"\uc624\ub298 \ucd9c\uc11d\uc740 \uc774\ubbf8 \uc644\ub8cc\ud588\uc5b4\uc694":`출석 체크 완료 · +${r.granted.rpm} RPM · 안전 출근 +${r.granted.max} MAX${r.streak > 1 ? ` (연속 ${r.streak}일)` : ""}`,"ok");else say(r.msg||"\ucd9c\uc11d \uccb4\ud06c\uc5d0 \uc2e4\ud328\ud588\uc5b4\uc694","err");renderShop();return;}const _actEarly=t.closest("[data-es-action]");if(!_actEarly){const _demoT=t.closest("[data-es-demo]");if(_demoT){e.preventDefault();e.stopPropagation();sfxTick();openItemDetail(_demoT.dataset.esDemo);return;}}const b=t.closest("[data-es-action]");if(!b||b.disabled)return;const id=b.dataset.esItem;const act=b.dataset.esAction;if(act==="buy"){const r=await purchase(id);if(r.ok)say(r.alreadyOwned?"\uc774\ubbf8 \ubcf4\uc720\ud55c \uc544\uc774\ud15c\uc774\uc5d0\uc694 \u2014 \ubc14\ub85c \uc7a5\ucc29\ud588\uc5b4\uc694":`${ECON_ITEM_MAP[id].name} 구매 완료 · 즉시 장착!`,"ok");else say(r.msg||"\uad6c\ub9e4\ud560 \uc218 \uc5c6\uc5b4\uc694","err");sfxTick();renderShop();}else if(act==="equip"){const it=ECON_ITEM_MAP[id];const r=it.type==="set"?await equipSet(id):await equip(it.type,id);if(r.ok)say(`${it.name} 장착 완료`,"ok");else say(r.msg||"\uc7a5\ucc29\ud560 \uc218 \uc5c6\uc5b4\uc694","err");sfxTick();renderShop();}});}let econTab="rpm";function switchEconTab(tab){econTab=tab==="max"?"max":"rpm";const tabs=$("#econ-tabs");if(tabs)tabs.querySelectorAll("[data-econ-tab]").forEach((b)=>{const on=b.dataset.econTab===econTab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false");});const pr=$("#econ-panel-rpm"),pm=$("#econ-panel-max");if(pr)pr.classList.toggle("hidden",econTab!=="rpm");if(pm)pm.classList.toggle("hidden",econTab!=="max");if(econTab==="rpm")renderShop();else renderEconMax();return econTab;}function ledgerView(){return(E.ledger||[]).slice(0,14).map((r)=>({currency:r.currency==="RPM"?"RPM":"MAX",delta:Number(r.delta)||0,kind:r.kind||"",memo:r.memo||"",at:Number(r.at)||0}));}function econLedgerHTML(){const rows=ledgerView();if(!rows.length)return `<div class="econ-lg-empty">아직 내역이 없어요.</div>`;return rows.map((r)=>`<div class="econ-lg-row ${r.currency === "RPM" ? "rpm" : "max"}"><span class="econ-lg-amt">${r.delta >= 0 ? "+" : ""}${fmtInt(r.delta)} <em>${esc(r.currency)}</em></span><span class="econ-lg-memo">${esc(r.memo || r.kind || "내역")}</span><small class="econ-lg-at">${esc(fmtAgo(r.at))}</small></div>`).join("");}function renderEconMax(){const host=$("#econ-exchange-host");if(host){const inp0=host.querySelector("#ex-amount");const keep=inp0?inp0.value:"";renderExchange(keep);}const lg=$("#econ-max-ledger");if(lg)lg.innerHTML=econLedgerHTML();}function openEcon(tab){try{shopMain="fig";figFilter="all";figSort="rarity_desc";shopSort="set_first";sortMenu=null;}catch(e){}openSheet({title:"RPM 아이템샵",desc:"",sheetClass:"sheet-econ",body:`<div class="econ-tabs" id="econ-tabs" role="tablist" aria-label="RPM 아이템샵 · MAX">
           <button class="econ-tab" type="button" role="tab" data-econ-tab="rpm" id="econ-tab-rpm" aria-selected="true">RPM 아이템샵</button>
           <button class="econ-tab" type="button" role="tab" data-econ-tab="max" id="econ-tab-max" aria-selected="false">MAX</button>
         </div>
@@ -724,4 +1887,4 @@ const _hkey=p.uid||String(typeof uidOrMember==="string"?uidOrMember:(uidOrMember
   function hasUtility(id){return isOwned(ECON_ITEM_MAP[id]||null);}
   function fortuneCardHTML(){const f=fortuneToday();const tone=f?(f.tone||"calm"):"";if(f)return `<div class="fortune-card" id="fortune-card" data-done="1"><div class="fc-sub">오늘의 라이더 운세 · +${fmtInt(f.rpm||0)} RPM 적립 완료</div><div class="fc-text">${esc(f.text||"")}</div><div class="fc-sub">내일 다시 뽑을 수 있어요</div></div>`;return `<div class="fortune-card" id="fortune-card" data-done="0"><div class="fc-sub">오늘의 라이더 운세 — 하루 1회, +5~50 RPM</div><button class="btn btn-primary btn-sm" type="button" id="fortune-draw" style="margin-top:6px">오늘의 운세 뽑기</button></div>`;}
   function seasonStripHTML(){const list=seasonItems().filter((x)=>!x.ended);if(!list.length)return"";return `<div class="season-strip" id="season-strip" aria-label="기간 한정 시즌 드랍">${list.map((x)=>`<button class="season-chip" type="button" data-season-item="${esc(x.id)}">${esc(x.label||(x.season&&x.season.label)||"시즌")} · ${esc(x.name)}<small>마감 ${Math.max(0,Math.ceil((x.remainingMs||0)/86400000))}일 남음</small></button>`).join("")}</div>`;}
-return{getState,applyEquipped,refreshFromServer,applyServerState,openShop,openExchange:openMaxTab,openMaxTab,openMiniProfile,renderShop,switchEconTab,dressRoomHTML,bindDressRoom,partsEquipState,ECON_REWARDS,fortune:{today:fortuneToday,draw:drawFortuneOnce,confirm:fortuneConfirm,list:fortuneList,tiers:FORTUNE_TIERS,pick:fortunePickRpm,tierOf:fortuneTierOf},cheer:{send:sendCheer,for:cheersFor,interactionRemaining},fortuneCardHTML,seasonStripHTML,time:{unlocked:timeUnlocked,progress:timeProgress},seasonItems,noteWeekendDrive,hasUtility,streakMultiplier,timeCodes:timeCodesNow,actions:{econOpenShop:openShop,econOpenFigurineDetail:openFigurineDetail,econFigEquippedId:figEquippedId,econFigThumbURL:figThumbURL,econFigAssetURL:figAssetURL,econFigAll:figAll,econOpenLookDemo:openLookDemo,econOpenItemDetail:openItemDetail,econEquipSet:equipSet,econIsSetOwned:isSetOwned,econOpenExchange:openMaxTab,econOpenMax:openMaxTab,econOpenMiniProfile:openMiniProfile,econSwitchTab:switchEconTab,econCheckin:checkin,econExchangeMaxToRpm:exchangeMaxToRpm,econExchangeRpmToMax:exchangeRpmToMax,econPurchase:purchase,econEquip:equip,econSetStatus:setStatusText,econSetTimeTitle:setTimeTitle,econRecordDriveHour:recordDriveHour,econRecordSafeKm:recordSafeKm,econRecordTotalKm:recordTotalKm,econShiftEnd:shiftEnd,econAwardMax:awardMax,econAwardRpm:awardRpm,econRefreshFromServer:refreshFromServer,econApplyServerState:applyServerState,econRenderShop:renderShop,econState:getState,econApplyReferral:applyReferral,econReferralState:()=>({...referralNow(),rewardRpm:ECON_REWARDS.referralRpm}),econEvaluateBadges:evaluateBadges,econBadgeProgress:badgeProgress,econBadgeRaw:badgeRaw},badges:{list:evaluateBadges,progress:badgeProgress,raw:badgeRaw},};}
+return{getState,applyEquipped,refreshFromServer,applyServerState,openShop,openExchange:openMaxTab,openMaxTab,openMiniProfile,renderShop,switchEconTab,dressRoomHTML,bindDressRoom,partsEquipState,openEquipSheet,partsValidateEquip,partsApplyEquip,partsVisibleSet,PARTS_MAP,ECON_PART_BUNDLES,ECON_REWARDS,fortune:{today:fortuneToday,draw:drawFortuneOnce,confirm:fortuneConfirm,list:fortuneList,tiers:FORTUNE_TIERS,pick:fortunePickRpm,tierOf:fortuneTierOf},cheer:{send:sendCheer,for:cheersFor,interactionRemaining},fortuneCardHTML,seasonStripHTML,time:{unlocked:timeUnlocked,progress:timeProgress},seasonItems,noteWeekendDrive,hasUtility,streakMultiplier,timeCodes:timeCodesNow,actions:{econOpenShop:openShop,econOpenFigurineDetail:openFigurineDetail,econFigEquippedId:figEquippedId,econFigThumbURL:figThumbURL,econFigAssetURL:figAssetURL,econFigAll:figAll,econOpenLookDemo:openLookDemo,econOpenItemDetail:openItemDetail,econEquipSet:equipSet,econIsSetOwned:isSetOwned,econOpenExchange:openMaxTab,econOpenMax:openMaxTab,econOpenMiniProfile:openMiniProfile,econSwitchTab:switchEconTab,econCheckin:checkin,econExchangeMaxToRpm:exchangeMaxToRpm,econExchangeRpmToMax:exchangeRpmToMax,econPurchase:purchase,econEquip:equip,econSetStatus:setStatusText,econSetTimeTitle:setTimeTitle,econRecordDriveHour:recordDriveHour,econRecordSafeKm:recordSafeKm,econRecordTotalKm:recordTotalKm,econShiftEnd:shiftEnd,econAwardMax:awardMax,econAwardRpm:awardRpm,econRefreshFromServer:refreshFromServer,econApplyServerState:applyServerState,econRenderShop:renderShop,econState:getState,econApplyReferral:applyReferral,econReferralState:()=>({...referralNow(),rewardRpm:ECON_REWARDS.referralRpm}),econEvaluateBadges:evaluateBadges,econBadgeProgress:badgeProgress,econBadgeRaw:badgeRaw},badges:{list:evaluateBadges,progress:badgeProgress,raw:badgeRaw},};}

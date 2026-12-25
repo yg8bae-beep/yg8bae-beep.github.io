@@ -1,15 +1,15 @@
 {
  "meta": {
-  "generatedAt": "2026-12-24T06:30:00+09:00",
-  "total": 2353,
+  "generatedAt": "2026-12-25T09:33:11+09:00",
+  "total": 2352,
   "byBrand": {
-   "kooroo": 912,
+   "kooroo": 911,
    "dstation": 272,
    "other": 927,
    "aims": 242
   },
   "byOperator": {
-   "LG에너지솔루션(KooRoo)": 912,
+   "LG에너지솔루션(KooRoo)": 911,
    "디앤에이모터스(DNA Motors)": 272,
    "젠트로피(ZENTROPY)": 390,
    "E3모빌리티": 171,
@@ -13022,21 +13022,6 @@
    "addr": "대전광역시 유성구 온천북로33번길 22-4",
    "lat": 36.357596,
    "lng": 127.347201,
-   "hours": null,
-   "models": [
-    "이누리 EM06 KS",
-    "이누리 OK1 KS",
-    "대동모빌리티 GS100 KS",
-    "대동모빌리티 GS100 Lite KS"
-   ]
-  },
-  {
-   "id": "kooroo-HX0800001A1",
-   "brand": "kooroo",
-   "name": "GS25울산구영푸르지오점",
-   "addr": "울산 울주군 범서읍 구영로 101-9",
-   "lat": 35.574062,
-   "lng": 129.242881,
    "hours": null,
    "models": [
     "이누리 EM06 KS",
