@@ -5078,3 +5078,65 @@ html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>#fab-menu-toggle
 .st-float-card .stf-foot{display:flex;gap:6px;margin-top:10px;}
 .st-float-card .stf-foot .btn{flex:1;height:38px;font-size:calc(13.5px * var(--font-scale,1));border-radius:12px;}
 .st-float-card .stf-cap{margin:6px 0 0 !important;font-size:calc(11.5px * var(--font-scale,1)) !important;color:var(--dim) !important;text-align:center;line-height:1.35 !important;}
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   MAXIMUM RIDER v4.3.83 — ① 장부 탭 [수익기록 | 차계부] 분리 · ② 좌측 메뉴 WC 남/녀 화장실 픽토그램
+   ═══════════════════════════════════════════════════════════════════════════════════════ */
+/* ① v4.3.74 의 #care-panel{display:flex!important} 가 전역 .hidden{display:none!important} 보다
+   우선(ID 선택자)이라, 수익기록 탭에서도 차계부가 아래에 항상 붙어 보였다.
+   → 숨김 클래스가 붙으면 무조건 꺼지게 (각 탭은 자기 패널 1개만 렌더). */
+html #app #screen-drive #care-panel.hidden,
+html #app #screen-drive #ledger-panel.hidden,
+html #app #screen-drive #drive-panel-hold.hidden{display:none !important;}
+/* ② 좌측 펼침 메뉴 WC 픽토그램 — 다른 메뉴 아이콘과 같은 17px · 선 두께 1.75 · currentColor(골드)
+   (v4.3.47.1 의 min-width:18px!important 가 17px 를 18px 로 밀던 것 — 17×17 정사각으로 통일) */
+html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl .mc-svg{min-width:17px !important;max-width:17px !important;}
+html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>#fab-rest.map-ctl .mc-svg-wc{width:17px !important;height:17px !important;min-width:17px !important;max-width:17px !important;flex:0 0 17px !important;}
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   MAXIMUM RIDER v4.3.83 — 현황판 글씨 크기 옵션 (기본 | 크게 | 특대 · html[data-board-size])
+   · 대상: 상단 현황판 가운데 줄(수락 · 픽업 · 금액 · 완료 · 거절) 글씨만. 나머지 줄은 그대로.
+   ═══════════════════════════════════════════════════════════════════════════════════════ */
+/* ① 크게 */
+html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar,
+html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar.has-reject{grid-template-columns:auto auto auto !important;justify-content:space-between !important;height:32px !important;max-height:32px !important;}
+html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2{font-size:calc(13px * var(--font-scale,1)) !important;}
+html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2 b{font-size:calc(16.5px * var(--font-scale,1)) !important;}
+html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt{height:25px !important;min-width:104px !important;}
+html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt b{font-size:calc(15.5px * var(--font-scale,1)) !important;}
+html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar.has-reject .msb2grp .msb2{font-size:calc(11px * var(--font-scale,1)) !important;letter-spacing:-.05em !important;}
+html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar.has-reject .msb2grp .msb2 b{font-size:calc(13.5px * var(--font-scale,1)) !important;}
+html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar.has-reject .msb2-amt{min-width:92px !important;padding:0 7px !important;}
+html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar.has-reject .msb2-amt b{font-size:calc(14px * var(--font-scale,1)) !important;}
+/* ② 특대 */
+html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar,
+html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar.has-reject{grid-template-columns:auto auto auto !important;justify-content:space-between !important;height:36px !important;max-height:36px !important;}
+html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2{font-size:calc(14.5px * var(--font-scale,1)) !important;}
+html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2 b{font-size:calc(18.5px * var(--font-scale,1)) !important;}
+html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt{height:28px !important;min-width:114px !important;}
+html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt b{font-size:calc(17px * var(--font-scale,1)) !important;}
+html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar.has-reject .msb2grp .msb2{font-size:calc(12.5px * var(--font-scale,1)) !important;letter-spacing:-.05em !important;}
+html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar.has-reject .msb2grp .msb2 b{font-size:calc(15px * var(--font-scale,1)) !important;}
+html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar.has-reject .msb2-amt{min-width:100px !important;padding:0 7px !important;}
+html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar.has-reject .msb2-amt b{font-size:calc(15.5px * var(--font-scale,1)) !important;}
+/* ③ 좁은 폭(≤380 · 360px 기종) — 한 단계씩 덜 키워 겹침 0 */
+@media (max-width:380px){
+  html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2{font-size:calc(12px * var(--font-scale,1)) !important;}
+  html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2 b{font-size:calc(15px * var(--font-scale,1)) !important;}
+  html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt{min-width:94px !important;}
+  html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt b{font-size:calc(14.5px * var(--font-scale,1)) !important;}
+  html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2{font-size:calc(13.5px * var(--font-scale,1)) !important;}
+  html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2 b{font-size:calc(17px * var(--font-scale,1)) !important;}
+  html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt{min-width:100px !important;}
+  html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt b{font-size:calc(16px * var(--font-scale,1)) !important;}
+}
+@media (max-width:340px){
+  html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2{font-size:calc(11px * var(--font-scale,1)) !important;}
+  html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2 b{font-size:calc(14px * var(--font-scale,1)) !important;}
+  html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt{min-width:84px !important;}
+  html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt b{font-size:calc(13.5px * var(--font-scale,1)) !important;}
+  html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2{font-size:calc(12px * var(--font-scale,1)) !important;}
+  html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2 b{font-size:calc(15.5px * var(--font-scale,1)) !important;}
+  html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt{min-width:90px !important;}
+  html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt b{font-size:calc(14.5px * var(--font-scale,1)) !important;}
+}
