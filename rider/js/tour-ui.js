@@ -65,7 +65,8 @@
   function setMode(m) {
     var tg = TG();
     var next = m === "delivery" ? "delivery" : "casual";
-    if (tg && tg.switchMode) { try { modeState = tg.switchMode(loadMode(), next).state || tg.switchMode(loadMode(), next); } catch (e) {} }
+    /* v4.3.75: switchMode 는 상태를 제자리에서 바꾸고 요약({ok,from,to,...})을 돌려준다 — 요약을 modeState 로 덮어쓰면 mode 가 사라져 '라이더'로 되돌아가던 버그 수정 */
+    if (tg && tg.switchMode) { try { var cur = loadMode(); var res = tg.switchMode(cur, next); if (res && res.state) modeState = res.state; } catch (e) {} }
     if (!modeState || modeState.mode !== next) { loadMode(); modeState.mode = next; }
     saveMode();
     try { lset("rider_tour_mode_v1", next); } catch (e) {}
@@ -103,7 +104,11 @@
   function garageEquippedFor(mode) {
     var st = loadMode();
     var presets = st.presets || {};
-    var pid = (st.activePresetId && presets[st.activePresetId]) ? st.activePresetId : (mode === "delivery" ? "work" : "hobby");
+    var defaultPid = mode === "delivery" ? "work" : "hobby";
+    /* v4.3.75 (#56240): 다른 모드의 프리셋(예: 라이더의 hobby)이 active 여도 현재 모드 차종을 찾는다 — 모드 전환 후 기본 스쿠터 덮어쓰기 방지 */
+    var active = (st.activePresetId && presets[st.activePresetId]) ? st.activePresetId : "";
+    var activeMode = active ? (presets[active].mode || (active === "work" ? "delivery" : (active === "hobby" ? "casual" : ""))) : "";
+    var pid = (active && (!activeMode || activeMode === mode)) ? active : defaultPid;
     var p = presets[pid] || null;
     var items = (p && p.items) || {};
     var bikeId = items.bike || (mode === "delivery" ? DEFAULT_DELIVERY : DEFAULT_CASUAL);
@@ -196,9 +201,33 @@
     var idx = Math.round(screenDeg / 45) % 8;
     return BUCKET[idx];
   }
+  /* v4.3.75 (#56240/#56247): 지도 아바타 베이스 — 꾸미기·아이템샵에서 장착한 피규어(fig_* 80/80)가 최우선.
+     피규어가 없으면 내 차고 차종(현재 모드 프리셋) → 그래도 없으면 2.5D 기본 세트.
+     어떤 상태(기본·미장착·라이더·전업 라이더)에서도 2.5D 스프라이트(assets/map_avatars/*_{side,front,rear}.webp)만 반환한다. */
+  function equippedFigurineId() {
+    try {
+      var cands = [];
+      var ds = (typeof document !== "undefined" && document.documentElement && document.documentElement.dataset) || {};
+      if (ds.econFigurine) cands.push(ds.econFigurine);
+      try {
+        var st = (window.ECON && typeof window.ECON.getState === "function") ? window.ECON.getState() : null;
+        var eq = (st && st.equipped) || {};
+        if (eq.figurine) cands.push(eq.figurine);
+      } catch (e2) {}
+      for (var i = 0; i < cands.length; i += 1) {
+        var id = String(cands[i] || "").trim();
+        if (/^fig_\d\d_[a-z0-9_]+$/.test(id) && AVA_HEAD[id]) return id;
+      }
+    } catch (e) {}
+    return "";
+  }
   function spriteBaseFor(mode) {
+    var fig = equippedFigurineId();
+    if (fig) return fig;
     var g = garageEquippedFor(mode);
-    return avatarSetOf(g.id);
+    var set = avatarSetOf(g && g.id ? g.id : "");
+    if (!AVA_HEAD[set]) set = (mode === "delivery" ? "scooter_white" : "kit_touring_gt");
+    return set;
   }
   function avatarHTML(member, opts) {
     try {
@@ -256,6 +285,7 @@
     html: avatarHTML,
     mode: currentMode,
     garage: garageEquippedFor,
+    equippedFigurineId: equippedFigurineId,
   };
 
   /* ─────────────────────────── 3) 1km당 +1 RPM ─────────────────────────── */
@@ -764,33 +794,15 @@
   }
   function positionModeBar() {
     var el = document.getElementById("tour-modebar"); if (!el) return;
-    var s = state();
-    /* v4.3.73 (#55526): 대기 지도 화면에서는 모드 바 숨김 → 지도 ~65px 더 시원하게. 모드 선택은 [운행 시작] 시트에서만 */
-    var show = s && s.screen === "map" && !!s.driving;
-    el.classList.toggle("hidden", !show);
-    if (!show) {
-      try {
-        var _t0 = document.getElementById("map-top"); var _tp0 = 84;
-        if (_t0) { var _tr0 = _t0.getBoundingClientRect(); if (_tr0.height > 0) _tp0 = Math.max(44, _tr0.bottom + 6); }
-        document.documentElement.style.setProperty("--tour-promo-top", Math.round(_tp0 + 6) + "px");
-        document.documentElement.style.setProperty("--tour-mid-pad", "0px");
-      } catch (e) {}
-      return;
-    }
-    var top = document.getElementById("map-top");
-    var topPx = 84;
-    if (top) { var r = top.getBoundingClientRect(); if (r.height > 0) topPx = Math.max(44, r.bottom + 6); }
-    el.style.top = Math.round(topPx) + "px";
-    try { document.documentElement.style.setProperty("--tour-promo-top", Math.round(topPx + 58) + "px");
-      /* v4.3.71: 모드 바(56px) 아래로 지도 좌/우 버튼 열을 내려 겹침 0px — map-mid padding-top 으로 밀어냄 */
-      var mid = document.querySelector("#screen-map .map-mid");
-      var pad = 0;
-      if (mid) { var mr = mid.getBoundingClientRect(); pad = Math.max(0, Math.round(topPx + 62 - mr.top)); }
-      document.documentElement.style.setProperty("--tour-mid-pad", pad + "px");
+    /* v4.3.75 (#56221): 지도 위 [라이더 | 전업 라이더] 모드 바는 대기·운행 모두 항상 숨김.
+       모드 선택·전환은 [운행 시작] 시트와 내 차고에서만! 지도 상단 공간은 항상 깨끗하게(--tour-mid-pad: 0px). */
+    el.classList.add("hidden");
+    try {
+      var _t0 = document.getElementById("map-top"); var _tp0 = 84;
+      if (_t0) { var _tr0 = _t0.getBoundingClientRect(); if (_tr0.height > 0) _tp0 = Math.max(44, _tr0.bottom + 6); }
+      document.documentElement.style.setProperty("--tour-promo-top", Math.round(_tp0 + 6) + "px");
+      document.documentElement.style.setProperty("--tour-mid-pad", "0px");
     } catch (e) {}
-    var rpm = rpmSummary();
-    var rc = document.getElementById("tour-mode-rpm");
-    if (rc) rc.textContent = fmtKm(rpm.dayKm * 1000) + "km · +" + rpm.dayRpm + " RPM";
   }
   function renderModeBar() {
     var el = document.getElementById("tour-modebar"); if (!el) return;
@@ -838,7 +850,7 @@
     naviLaunch: naviLaunch, tourCourses: tourCourses,
     addPin: addPin, listPins: listPins, savePins: savePins, tryStampSpot: tryStampSpot, stampTitle: stampTitle, seedSpots: seedSpots,
     rpmSummary: rpmSummary, ingestRpmTick: ingestRpmTick, loadRpm: loadRpm, saveRpm: saveRpm,
-    avatarHTML: avatarHTML, setAvatarEnabled: setAvatarEnabled, avatarEnabled: avatarEnabled,
+    avatarHTML: avatarHTML, setAvatarEnabled: setAvatarEnabled, avatarEnabled: avatarEnabled, equippedFigurineId: equippedFigurineId,
     bucketForHeading: bucketForHeading, spriteBaseFor: spriteBaseFor, avatarSetOf: avatarSetOf, AVATAR_FALLBACK: AVATAR_FALLBACK,
     capsuleHTML: capsuleHTML, capsuleData: capsuleData,
     onPromos: onPromos, onPromoSheetClosed: onPromoSheetClosed, promoShimmerState: promoShimmerState, chimeOnce: chimeOnce,
