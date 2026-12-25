@@ -266,11 +266,14 @@
     if (b.rot === -12) return b.flip === -1 ? row[4] : row[2];
     return row[0];
   }
+  /* v4.3.76 (#56462): 아바타 62→74px(+약 20%) — 머리 꼭대기 px 도 같은 비율(74/62)로 환산해 이름표 밀착(5px) 유지 */
+  var AVA_SIZE_PX = 74, AVA_HEAD_BASE_PX = 62;
   function avatarHeadPx() {
     try {
       var base = spriteBaseFor(currentMode());
-      return headTopPxFor(base, avatarBucket());
-    } catch (e) { return 50; }
+      var v = headTopPxFor(base, avatarBucket()) * (AVA_SIZE_PX / AVA_HEAD_BASE_PX);
+      return Math.round(v * 10) / 10;
+    } catch (e) { return Math.round(50 * (AVA_SIZE_PX / AVA_HEAD_BASE_PX) * 10) / 10; }
   }
   window.__mxmAvatar = {
     enabled: avatarEnabled,

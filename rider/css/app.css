@@ -4269,9 +4269,9 @@ html[data-theme="light"] .tour-mode-btn.on{color:#0F1114;}
 #app #screen-map .map-ui .map-mid{padding-top:var(--tour-mid-pad,52px) !important;}
 #app #screen-map .map-ui .map-mid>.map-quick-left{margin-top:0 !important;}
 /* 2) 2.5D 아바타 35% 축소 (96px → 62px) + 이름표/칭호 비율 축소 */
-.mk-ava{left:-31px !important;top:-56px !important;width:62px !important;height:62px !important;transform-origin:31px 56px !important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)) !important;}
-.mk-ava-img{width:62px !important;height:62px !important;}
-.mk-ava-halo{left:-16px !important;top:-20px !important;width:32px !important;height:32px !important;}
+.mk-ava{left:-37px !important;top:-67.0625px !important;width:74px !important;height:74px !important;transform-origin:37px 67.0625px !important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)) !important;}
+.mk-ava-img{width:74px !important;height:74px !important;}
+.mk-ava-halo{left:-19px !important;top:-24px !important;width:38px !important;height:38px !important;}
 .mk-ava.riding .mk-ava-img{animation:mkAvaRide .55s ease-in-out infinite alternate;}
 .mk-me-wrap .mk-me-tag{font-size:calc(9.5px * var(--font-scale,1)) !important;padding:1px 5px !important;border-radius:7px !important;bottom:53px !important;line-height:1.25 !important;}
 #app .mk-rider-me .mk-me-title,#app #screen-map .mk-me-wrap .mk-me-title,#app #screen-map .mk-rider-me .mk-me-title{bottom:82px !important;font-size:calc(9px * var(--font-scale,1)) !important;padding:1px 5px !important;line-height:1.25 !important;}
@@ -4350,8 +4350,8 @@ html[data-hand-side="left"] #screen-map .leaflet-control-attribution{margin-righ
 /* 6) v4.3.72 (사용자 #55447): 아바타 스프라이트 모드에선 노란 핀 점 제거 — 바퀴 접지점 = GPS 좌표(앵커 128/232) · 아주 연한 타원 접지 그림자만 */
 .avatar-ground-shadow{position:absolute !important;left:-19px !important;top:-4px !important;width:38px !important;height:9px !important;border-radius:50% !important;background:rgba(0,0,0,.16) !important;filter:blur(2px) !important;pointer-events:none !important;z-index:0 !important;display:block !important;}
 html[data-theme="dark"] .avatar-ground-shadow{background:rgba(0,0,0,.22) !important;}
-/* 7) v4.3.72 (#55447): 바퀴 접지 중심(256×256 기준 128,232) = GPS 앵커 정확 일치 — 62px 환산 31px / 56.1875px(232/256×62) */
-.mk-ava{left:-31px !important;top:-56.1875px !important;transform-origin:31px 56.1875px !important;}
+/* 7) v4.3.72 (#55447): 바퀴 접지 중심(256×256 기준 128,232) = GPS 앵커 정확 일치 — v4.3.76(#56462): 74px 환산 37px / 67.0625px(232/256×74) */
+.mk-ava{left:-37px !important;top:-67.0625px !important;transform-origin:37px 67.0625px !important;}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    v4.3.73 — 대마감 (프로모션·오와열·라디오·브릉부릉·80종)
@@ -4673,3 +4673,14 @@ html[data-theme="light"] .odo-err{background:#FDECEC;border-color:rgba(220,38,38
   #hl-panel-used .hl-act-sub{justify-content:flex-start;}
   #hl-panel-used .hl-act-sub .hl-fee{margin-right:0;}
 }
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+   v4.3.76 — (#56450) 뉴스 티커 배지 좌측·우측 › 절대 안 잘리게(384×772 실기기 실측) + (#56462) 2.5D 아바타 74px
+   ════════════════════════════════════════════════════════════════════════════ */
+.chat-news-wrap{width:100% !important;max-width:100% !important;min-width:0 !important;box-sizing:border-box !important;overflow:hidden !important;}
+.chat-news-ticker{display:flex !important;align-items:center !important;justify-content:flex-start !important;gap:8px !important;padding:0 12px !important;width:100% !important;max-width:100% !important;min-width:0 !important;margin:0 !important;box-sizing:border-box !important;overflow:hidden !important;-webkit-appearance:none !important;appearance:none !important;}
+.chat-news-ticker .cnt-ico{flex:0 0 auto !important;width:0 !important;min-width:0 !important;overflow:hidden !important;}
+.chat-news-ticker .cnt-kicker{flex:0 0 auto !important;white-space:nowrap !important;}
+.chat-news-ticker .cnt-track{flex:1 1 0 !important;min-width:0 !important;max-width:100% !important;overflow:hidden !important;}
+.chat-news-ticker .cnt-go{flex:0 0 auto !important;}
