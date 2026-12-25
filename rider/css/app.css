@@ -4505,3 +4505,97 @@ html[data-rider-mode="general"] #app #screen-map .map-ui #map-iocard .map-io-top
 #app #screen-map .map-ui #map-iocard .map-io-top #map-promo-chip.promo-shimmer{
   position:static !important;left:auto !important;right:auto !important;top:auto !important;bottom:auto !important;transform:none !important;
   height:28px !important;min-height:28px !important;max-height:28px !important;z-index:auto !important;margin:0 !important;animation:none !important;}
+
+/* ════════════════════ v4.3.74 ════════════════════
+   ① 장부 → 차계부 P0 복구: .exp(인라인 배지) 클래스 충돌 제거 + 세로 스택 고정
+   ② 동네 → 맥시멈장터 다이어트
+   ③ 날씨 팝오버 컴팩트 + 5단계 미세먼지 컬러 배지
+   ④ 뉴스 티커 좌우 14px 여백 + 긴 제목 가로 슬라이드 */
+/* ① 차계부 */
+#care-panel{display:flex!important;flex-direction:column!important;gap:10px!important;width:100%!important;}
+#care-panel>.lg-month-sum,#care-panel>.lg-cal-card{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;}
+#care-panel .lgms-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;}
+#care-panel .lgms-stats.two{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%;}
+#care-panel .lgms-stat{min-width:0!important;overflow:hidden;}
+#care-panel .lgms-stat small{display:block;line-height:1.3;word-break:keep-all;}
+#care-panel .lgms-stat b{display:block;white-space:nowrap!important;font-variant-numeric:tabular-nums;font-size:calc(15px * var(--font-scale,1));letter-spacing:-.02em;overflow:visible;text-overflow:clip;}
+#care-panel .lgms-sub{white-space:normal;word-break:keep-all;}
+#care-panel .lgm-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;}
+#care-panel .cal-dows{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;width:100%;}
+#care-panel .ic-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;width:100%;}
+#care-panel .ic-cell{min-width:0!important;}
+#care-panel .ic-amt{max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+/* ② 맥시멈장터 */
+#hl-panel-used .hl-mkt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 6px;}
+#hl-panel-used .hl-mkt-title{font-size:calc(19px * var(--font-scale,1));font-weight:900;letter-spacing:-.02em;color:var(--tx-title,var(--text));}
+#hl-panel-used .hl-mkt-head-btns{display:flex;align-items:center;gap:6px;}
+#hl-panel-used .hl-mkt-ico-btn{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);background:var(--surface-2);color:var(--gold-ink,var(--gold));cursor:pointer;}
+#hl-panel-used .hl-mkt-ico-btn svg{width:18px;height:18px;display:block;}
+#hl-panel-used .hl-goods-search-row{margin:0 0 8px;}
+#hl-panel-used .hl-goods-search{width:100%;height:40px!important;min-height:40px!important;padding:6px 10px!important;border-radius:12px!important;font-size:calc(13px * var(--font-scale,1))!important;}
+#hl-panel-used .hl-mkt-cats{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 0 8px;padding:2px 0 4px;width:100%;box-sizing:border-box;}
+#hl-panel-used .hl-mkt-cats::-webkit-scrollbar{display:none;}
+#hl-panel-used .hl-mkt-cats .chip{flex:0 0 auto!important;white-space:nowrap!important;margin:0;}
+#hl-panel-used .hl-mkt-filter-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px;margin:0 0 10px;width:100%;}
+#hl-panel-used .hl-mkt-sort{flex:0 0 auto;height:34px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:calc(12px * var(--font-scale,1));font-weight:800;appearance:none;-webkit-appearance:none;cursor:pointer;}
+#hl-panel-used .hl-mkt-viewseg{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);}
+#hl-panel-used .hl-mkt-vbtn{height:28px;padding:0 9px;border-radius:8px;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:calc(12px * var(--font-scale,1));font-weight:800;white-space:nowrap;cursor:pointer;}
+#hl-panel-used .hl-mkt-vbtn.on{background:#E5B935;color:#14110B;font-weight:900;}
+#hl-panel-used .hl-mkt-list{gap:10px;}
+#hl-panel-used .hl-mkt-foot{padding:12px 0 78px;text-align:center;font-size:calc(11.5px * var(--font-scale,1));font-weight:600;color:var(--tx-sub,var(--muted));letter-spacing:-.01em;}
+#hl-panel-used .hl-mkt-fab{position:sticky;bottom:8px;margin-left:auto;display:flex;align-items:center;justify-content:center;gap:4px;height:46px;padding:0 18px;border-radius:23px;border:1px solid rgba(120,88,0,.55);background:linear-gradient(180deg,#FFD166,#E5B935);color:#1A1610;font-family:inherit;font-size:calc(14px * var(--font-scale,1));font-weight:900;box-shadow:0 8px 20px rgba(0,0,0,.28);cursor:pointer;z-index:5;}
+#hl-panel-used .hl-mkt-fab svg{width:16px;height:16px;}
+#hl-panel-used .hl-empty-ico{display:block;color:var(--muted);opacity:.55;margin-bottom:2px;}
+#hl-panel-used .hl-empty-cta{margin-top:8px;}
+.hl-safety-sheet .hl-safety-lead{font-size:calc(14px * var(--font-scale,1));font-weight:900;color:var(--tx-title,var(--text));margin-bottom:8px;}
+.hl-safety-sheet .hl-safety-list{margin:0 0 8px;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:calc(13px * var(--font-scale,1));line-height:1.5;color:var(--tx-body,var(--text));}
+/* ③ 날씨 팝오버 + 미세먼지 */
+#app #screen-map .map-wrap .map-ui{z-index:1300 !important;}
+.mw-pop{top:auto;z-index:1310!important;width:calc(100% - 20px)!important;max-width:360px;padding:8px 10px 8px!important;border-radius:16px!important;opacity:1!important;background:#0B0D12!important;}
+.mw-pop-head{margin-bottom:4px!important;font-size:calc(12.5px * var(--font-scale,1))!important;}
+.mw-pop .mw-pop-src{font-size:calc(10.5px * var(--font-scale,1))!important;}
+.mw-pop .mw-air{display:flex;align-items:center;gap:5px;margin:0 0 6px;padding:4px 6px;border-radius:9px;background:rgba(255,255,255,.06);font-size:calc(11.5px * var(--font-scale,1));font-weight:800;color:#F5F6F8;white-space:nowrap;overflow:hidden;}
+.mw-pop .mw-air .mw-air-badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;color:#10130E;font-weight:900;font-size:calc(11px * var(--font-scale,1));flex:0 0 auto;}
+.mw-pop .mw-air .mw-air-item{flex:0 0 auto;color:#C9CED6;}
+.mw-pop .mw-air .mw-air-item b{color:#F5F6F8;font-weight:900;}
+.mw-pop .mw-air .mw-air-unit{color:#8E96A3;font-size:calc(10px * var(--font-scale,1));}
+.mw-pop .mw-air .mw-air-empty{color:#9AA3AF;font-weight:700;}
+.mw-pop .mw-hours{display:flex!important;flex-wrap:nowrap!important;gap:5px!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;padding:0 0 3px;scrollbar-width:none;}
+.mw-pop .mw-hours::-webkit-scrollbar{display:none;}
+.mw-pop .mw-hour{flex:0 0 48px!important;min-width:48px;padding:5px 2px!important;gap:1px!important;border-radius:10px!important;box-sizing:border-box;}
+.mw-pop .mw-hour .mwh-t,.mw-pop .mw-hour .mwh-temp,.mw-pop .mw-hour .mwh-prob{font-size:calc(11px * var(--font-scale,1))!important;line-height:1.15!important;}
+.mw-pop .mw-hour .mwh-ico,.mw-pop .mw-hour .mwh-ico svg{width:14px!important;height:14px!important;}
+.mw-pop .mc-empty{padding:8px 4px;}
+html[data-theme="light"] .mw-pop{background:#FFFFFF!important;border-color:rgba(168,123,8,.55)!important;color:#14171C!important;box-shadow:0 12px 26px rgba(15,17,20,.18)!important;}
+html[data-theme="light"] .mw-pop .mw-pop-head{color:#7A5800!important;}
+html[data-theme="light"] .mw-pop .mw-pop-src{color:#7A5800!important;}
+html[data-theme="light"] .mw-pop .mw-pop-close{background:#F1EEE2!important;color:#5B4B1E!important;}
+html[data-theme="light"] .mw-pop .mw-air{background:#F6F3E8;}
+html[data-theme="light"] .mw-pop .mw-air .mw-air-item{color:#3B4250;}
+html[data-theme="light"] .mw-pop .mw-air .mw-air-item b{color:#14171C;}
+html[data-theme="light"] .mw-pop .mw-air .mw-air-unit{color:#6B7280;}
+html[data-theme="light"] .mw-pop .mw-hour{background:#F6F3E8!important;border-color:rgba(15,17,20,.10)!important;}
+html[data-theme="light"] .mw-pop .mw-hour .mwh-t{color:#4B5563!important;}
+html[data-theme="light"] .mw-pop .mw-hour .mwh-temp{color:#14171C!important;}
+html[data-theme="light"] .mw-pop .mw-hour .mwh-prob{color:#4B5563!important;}
+html[data-theme="light"] .mw-pop .mc-empty{color:#4B5563!important;}
+#map-weather .mw-dust{display:inline-flex;align-items:center;height:18px;padding:0 6px;margin-left:4px;border-radius:9px;color:#10130E!important;font-size:calc(10.5px * var(--font-scale,1));font-weight:900;letter-spacing:-.02em;white-space:nowrap;line-height:1;box-sizing:border-box;flex:0 0 auto;text-shadow:none!important;}
+#map-weather .mw-dust.hidden{display:none!important;}
+#map-weather{padding-right:6px!important;}
+/* ④ 뉴스 티커 */
+.chat-news-wrap{padding-left:14px!important;padding-right:14px!important;}
+.chat-news-ticker{display:flex!important;align-items:center!important;gap:6px!important;width:100%!important;min-width:0!important;overflow:hidden!important;box-sizing:border-box!important;}
+.chat-news-ticker .cnt-kicker{flex:0 0 auto!important;white-space:nowrap!important;}
+.chat-news-ticker .cnt-go{flex:0 0 auto!important;}
+.chat-news-ticker .cnt-track{flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;overflow:hidden!important;white-space:nowrap!important;position:relative;}
+.chat-news-ticker .cnt-track .cnt-move{flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;gap:5px!important;width:max-content!important;max-width:none!important;white-space:nowrap!important;will-change:transform;}
+.chat-news-ticker .cnt-track .cnt-move .cnt-title{flex:0 0 auto!important;min-width:0!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;display:inline!important;}
+.chat-news-ticker .cnt-track .cnt-move .cnt-src{flex:0 0 auto!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;}
+.chat-news-ticker .cnt-track.cnt-slide .cnt-move{animation:cntSlide var(--cnt-dur,8s) linear infinite alternate;}
+.chat-news-ticker .cnt-track.cnt-paused .cnt-move{animation-play-state:paused!important;}
+@keyframes cntSlide{0%,12%{transform:translateX(0);}88%,100%{transform:translateX(var(--cnt-shift,-40px));}}
+@media (prefers-reduced-motion: reduce){.chat-news-ticker .cnt-track.cnt-slide .cnt-move{animation:none!important;transform:none!important;}}
+/* v4.3.74: 마감 km 검증 실패 안내 — 빨간 박스 + 토스트 동시 표시(조용히 무시 0) */
+.odo-err{display:block;margin-top:2px;padding:8px 10px;border-radius:10px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.5);color:#FCA5A5;font-size:calc(12.5px * var(--font-scale,1));font-weight:800;line-height:1.45;word-break:keep-all;}
+html[data-theme="light"] .odo-err{background:#FDECEC;border-color:rgba(220,38,38,.55);color:#991B1B;}
+.odo-err.hidden{display:none!important;}

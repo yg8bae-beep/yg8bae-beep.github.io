@@ -114,6 +114,7 @@
             <div id="call-verdict" class="call-verdict hidden" role="status" aria-live="polite"></div>
             <div id="mw-pop" class="mw-pop hidden" role="dialog" aria-label="시간대별 날씨·강수 예보">
               <div class="mw-pop-head"><b>시간대별 예보</b><span class="mw-pop-src" id="mw-pop-src">현위치 기준 · 위치 확인 중</span><button type="button" class="mw-pop-close" id="mw-pop-close" aria-label="닫기"></button></div>
+              <div class="mw-air" id="mw-air" aria-live="polite"></div>
               <div class="mw-hours" id="mw-hours"></div>
             </div>
             <div class="map-mid" id="map-mid">
@@ -504,23 +505,24 @@
           <div class="hl-list" id="hl-center-list"></div>
         </div>
         <div id="hl-panel-used" class="hl-panel hidden">
-          <div class="hl-hero">
-            <div class="hl-hero-row"><div class="hl-hero-title">맥시멈장터</div><button class="info-btn sm" type="button" data-info="hl-used-info" aria-label="맥시멈장터 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button></div>
-            <div class="hl-hero-sub info-box" id="hl-used-info">배달용품 15종 중고 직거래(전체 16칩) — <b>내 동네 가까운 순</b> · 직거래 위주 · 수수료 0% · 안전 필터(불법개조·사기·선입금·외부링크 자동 차단/경고 · 신고 3회 자동 숨김) · <b>채팅으로 거래하기</b>(1:1 거래방) · 가격 제안 · 찜 가격 하락 알림 · 키워드 알림 · 끌올(1일 1회) · 물품 등록 <b>+20 RPM</b>(첫 물품 +30 보너스)</div>
+          <div class="hl-mkt-head">
+            <div class="hl-mkt-title">맥시멈장터</div>
+            <div class="hl-mkt-head-btns">
+              <button class="hl-mkt-ico-btn" type="button" id="hl-mkt-alert-btn" aria-label="키워드 알림" title="키워드 알림"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 20a2.4 2.4 0 0 0 4 0"/></svg></button>
+              <button class="hl-mkt-ico-btn" type="button" id="hl-mkt-safety-btn" aria-label="안전안내" title="안전안내"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button>
+            </div>
           </div>
-          
           <div class="hl-goods-search-row">
             <input class="hl-input hl-goods-search" id="hl-goods-search" type="search" maxlength="40" placeholder="배달용품 검색 — 제목·카테고리·설명" autocomplete="off" aria-label="맥시멈장터 키워드 검색">
           </div>
-          <div class="hl-toolbar hl-goods-cats-row">
-            <div class="chip-wrap" id="hl-goods-cats"></div>
-            <button class="btn btn-primary btn-sm hl-reg-btn" type="button" id="hl-goods-add">+ 사진으로 등록 <span class="rw-badge rpm">+20 RPM</span></button>
+          <div class="hl-mkt-cats" id="hl-goods-cats" role="tablist" aria-label="맥시멈장터 카테고리"></div>
+          <div class="hl-mkt-filter-row">
+            <select class="hl-mkt-sort" id="hl-goods-sort" aria-label="정렬"></select>
+            <div class="hl-mkt-viewseg" id="hl-goods-view" role="tablist" aria-label="거래 보기"></div>
           </div>
-          <div class="hl-toolbar hl-sort-row">
-            <div class="chip-wrap" id="hl-goods-view"></div>
-            <div class="chip-wrap" id="hl-goods-sort"></div>
-          </div>
-          <div class="hl-list" id="hl-used-list"></div>
+          <div class="hl-list hl-mkt-list" id="hl-used-list"></div>
+          <div class="hl-mkt-foot">직거래는 당사자 간 거래입니다</div>
+          <button class="hl-mkt-fab" type="button" id="hl-goods-add" aria-label="글쓰기 — 사진으로 중고 물품 등록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>글쓰기</span></button>
         </div>
       </section>
 
