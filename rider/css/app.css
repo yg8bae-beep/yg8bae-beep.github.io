@@ -6297,3 +6297,205 @@ html .fs-wallet.fs-cap .fs-coin::after{background:#07090C !important;}
   .num-pop{animation:none !important;}
   .num-float{display:none !important;animation:none !important;}
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.97 — (1) 현황판 4행 CSS Grid 오와열 0px 재설계
+ *   Row1: 12/26 · 13h 21m | ● 프로모션 N(0건 숨김) · 날씨 · 접기  (높이 26px 동일)
+ *   Row2: 260,540원 (좌, tabular-nums) | [🛍 맥시미샵] 30px 1탭 버튼 (우)
+ *   Row3: 풀폭 5px 목표 바(+우측 짧은 라벨) · [● MAX 0][● RPM 9965만][오늘 +0 RPM] 3칸 균등(gap 6px)
+ *   Row4: 6칸 균등 그리드 (총 배차·수락·완료·진행·취소·거절)
+ *   · 1,234,560원 · 9965만 · 오늘 +12,340 RPM 최악 길이에서도 겹침 0 · overflow 0
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+#app #screen-map .map-ui #map-iocard#map-iocard{padding:5px 0 4px !important;overflow:hidden !important;box-sizing:border-box !important;width:100% !important;}
+#app #screen-map .map-ui #map-iocard .map-io-top{display:flex !important;align-items:center !important;justify-content:space-between !important;height:26px !important;min-height:26px !important;max-height:26px !important;padding:0 10px !important;gap:4px !important;box-sizing:border-box !important;}
+#app #screen-map .map-ui #map-iocard .map-io-top .map-sum-bar{flex:1 1 auto !important;min-width:0 !important;height:26px !important;min-height:26px !important;display:flex !important;align-items:center !important;gap:4px !important;padding:0 !important;margin:0 !important;overflow:hidden !important;white-space:nowrap !important;}
+#app #screen-map .map-ui #map-iocard .map-io-top .map-sum-bar .msb-date,#app #screen-map .map-ui #map-iocard .map-io-top .map-sum-bar .msb-work,#app #screen-map .map-ui #map-iocard .map-io-top .map-sum-bar .msb-dot{font-size:calc(11.5px * var(--font-scale,1)) !important;line-height:26px !important;height:26px !important;display:inline-flex !important;align-items:center !important;white-space:nowrap !important;flex:0 0 auto !important;}
+#app #screen-map .map-ui #map-iocard .map-io-top #map-promo-chip,#app #screen-map .map-ui #map-iocard .map-io-top #map-weather,#app #screen-map .map-ui #map-iocard .map-io-top #map-io-fold{flex:0 0 auto !important;height:26px !important;min-height:26px !important;max-height:26px !important;box-sizing:border-box !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;margin:0 !important;}
+#app #screen-map .map-ui #map-iocard .map-io-top #map-io-fold{width:26px !important;min-width:26px !important;padding:0 !important;}
+
+/* ── Row2 — 히어로 금액 단독 1줄 + [🛍 맥시미샵] ── */
+#app #screen-map .map-ui #map-iocard .mio-row2{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;padding:2px 10px 0 !important;margin:0 !important;min-width:0 !important;width:100% !important;box-sizing:border-box !important;}
+#app #screen-map .map-ui #map-iocard .mio-row2 .mio-left{flex:1 1 auto !important;min-width:0 !important;overflow:hidden !important;display:flex !important;align-items:center !important;}
+#app #screen-map .map-ui #map-iocard .mio-row2 .mio-amt-btn{display:inline-flex !important;align-items:baseline !important;gap:4px !important;max-width:100% !important;min-width:0 !important;overflow:hidden !important;padding:0 !important;margin:0 !important;border:0 !important;background:none !important;font-family:inherit !important;text-align:left !important;}
+#app #screen-map .map-ui #map-iocard .mio-row2 .mio-amt-num{display:block !important;font-size:calc(28px * var(--font-scale,1)) !important;font-weight:900 !important;line-height:1.08 !important;letter-spacing:-.035em !important;font-variant-numeric:tabular-nums !important;font-feature-settings:"tnum" 1 !important;color:var(--mui-gold-t,#FFD166) !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;max-width:100% !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-iocard .mio-row2 .mio-amt-num{color:#7A5200 !important;}
+#app #screen-map .map-ui #map-iocard .mio-row2 .mio-shop-btn{flex:0 0 auto !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;gap:4px !important;height:30px !important;min-height:30px !important;min-width:86px !important;padding:0 10px !important;border-radius:10px !important;border:1px solid rgba(255,224,138,.9) !important;background:linear-gradient(180deg,#FFD866 0%,#F8B31E 100%) !important;color:#1B1300 !important;font-family:inherit !important;font-size:calc(11.5px * var(--font-scale,1)) !important;font-weight:900 !important;letter-spacing:-.02em !important;white-space:nowrap !important;box-shadow:0 4px 12px rgba(245,170,20,.28), inset 0 1px 0 rgba(255,255,255,.55) !important;cursor:pointer !important;}
+#app #screen-map .map-ui #map-iocard .mio-row2 .mio-shop-btn .ms-svg,#app #screen-map .map-ui #map-iocard .mio-row2 .mio-shop-btn svg{width:15px !important;height:15px !important;flex:0 0 auto !important;}
+#app #screen-map .map-ui #map-iocard .mio-row2 .mio-shop-btn span{line-height:1 !important;display:inline-block !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-iocard .mio-row2 .mio-shop-btn{background:linear-gradient(180deg,#FFCF55 0%,#F2A90F 100%) !important;color:#1B1300 !important;}
+
+/* ── Row3 — 풀폭 5px 목표 바 + 재화 3칸 균등 ── */
+#app #screen-map .map-ui #map-iocard .mio-row3{display:flex !important;flex-direction:column !important;gap:4px !important;padding:3px 10px 0 !important;margin:0 !important;width:100% !important;box-sizing:border-box !important;min-width:0 !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-goal-full{display:block !important;width:100% !important;padding:0 !important;margin:0 !important;box-sizing:border-box !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-goal-full .map-goal-row{display:flex !important;flex-direction:column !important;align-items:stretch !important;justify-content:center !important;gap:3px !important;width:100% !important;height:auto !important;min-height:20px !important;padding:0 !important;margin:0 !important;background:none !important;border:0 !important;font-family:inherit !important;cursor:pointer !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-goal-full .mg-txt{display:block !important;width:100% !important;font-size:calc(10.5px * var(--font-scale,1)) !important;font-weight:900 !important;letter-spacing:-.01em !important;line-height:1.15 !important;text-align:right !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-goal-full .mg-bar{display:block !important;width:100% !important;height:5px !important;min-height:5px !important;max-height:5px !important;border-radius:3px !important;background:rgba(255,255,255,.13) !important;overflow:hidden !important;padding:0 !important;margin:0 !important;position:static !important;flex:none !important;box-sizing:border-box !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-iocard .mio-row3 .map-goal-full .mg-bar{background:rgba(15,17,20,.10) !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-goal-full .mg-bar b{display:block !important;height:100% !important;border-radius:3px !important;background:linear-gradient(90deg,#FFE08A,#E5B935) !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-goal-full .mg-done{font-style:normal !important;color:#FFD166 !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-iocard .mio-row3 .map-goal-full .mg-done{color:#7A5200 !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-econ{display:flex !important;align-items:center !important;gap:6px !important;width:100% !important;min-width:0 !important;flex-wrap:nowrap !important;margin:0 !important;padding:0 !important;box-sizing:border-box !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-econ-chip,
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-rpm-today{flex:1 1 0 !important;min-width:0 !important;width:auto !important;max-width:none !important;height:24px !important;min-height:24px !important;padding:0 5px !important;margin:0 !important;border-radius:8px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;gap:3px !important;font-size:calc(10px * var(--font-scale,1)) !important;font-weight:900 !important;letter-spacing:-.015em !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;font-variant-numeric:tabular-nums !important;box-sizing:border-box !important;line-height:1 !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-econ-chip{border:1px solid rgba(229,185,53,.45) !important;background:rgba(229,185,53,.12) !important;color:#E5B935 !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-econ-chip.rpm{border-color:rgba(56,189,248,.5) !important;background:rgba(56,189,248,.12) !important;color:#38BDF8 !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-econ-chip .mei-dot{flex:0 0 auto !important;margin:0 !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-econ-chip b{font-size:calc(11.5px * var(--font-scale,1)) !important;font-weight:900 !important;font-family:inherit !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;min-width:0 !important;margin:0 !important;line-height:1 !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-econ-chip.max b{color:#FFD166 !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-econ-chip.rpm b{color:#7DD3FC !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-rpm-today{border:1px solid rgba(52,199,123,.46) !important;background:rgba(52,199,123,.16) !important;color:#7CF2A0 !important;margin-left:0 !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-econ-chip{color:#7A5600 !important;border-color:rgba(122,86,0,.45) !important;background:rgba(245,184,46,.18) !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-econ-chip.max b{color:#6B4A00 !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-econ-chip.rpm{color:#0369A1 !important;border-color:rgba(3,105,161,.45) !important;background:rgba(3,105,161,.10) !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-econ-chip.rpm b{color:#075985 !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-rpm-today{color:#0B7A43 !important;background:rgba(52,199,123,.15) !important;border-color:rgba(17,138,79,.4) !important;}
+
+/* ── Row4 — 6칸 균등 그리드 · 카드 좌우 패딩선 정렬 ── */
+#app #screen-map .map-ui #map-iocard .map-io-stage{padding:4px 10px 0 !important;margin:0 !important;box-sizing:border-box !important;border-top:1px solid rgba(255,255,255,.08) !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-iocard .map-io-stage{border-top-color:rgba(15,17,20,.08) !important;}
+#app #screen-map .map-ui #map-iocard #map-stage-bar{display:grid !important;grid-template-columns:repeat(6,minmax(0,1fr)) !important;gap:0 !important;width:100% !important;padding:3px 0 4px !important;margin:0 !important;box-sizing:border-box !important;align-items:stretch !important;}
+#app #screen-map .map-ui #map-iocard #map-stage-bar .mio-cell{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;place-items:center !important;min-width:0 !important;padding:1px 0 !important;border-left:1px solid rgba(255,255,255,.07) !important;border-right:0 !important;}
+#app #screen-map .map-ui #map-iocard #map-stage-bar .mio-cell:first-child{border-left:0 !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-iocard #map-stage-bar .mio-cell{border-left-color:rgba(15,17,20,.08) !important;}
+
+/* ── 접힘 · 라이더(일반) 모드 · 글씨 크기 · 좁은 화면 ── */
+#app #screen-map .map-ui #map-iocard.io-folded .mio-row2,#app #screen-map .map-ui #map-iocard.io-folded .mio-row3,
+html[data-rider-mode="general"] #app #screen-map .map-ui #map-iocard .mio-row2,html[data-rider-mode="general"] #app #screen-map .map-ui #map-iocard .mio-row3{display:none !important;}
+html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .mio-row2 .mio-amt-num{font-size:calc(31px * var(--font-scale,1)) !important;}
+html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .mio-row2 .mio-amt-num{font-size:calc(34px * var(--font-scale,1)) !important;}
+@media (max-width:360px){
+  #app #screen-map .map-ui #map-iocard .mio-row2{padding-left:8px !important;padding-right:8px !important;}
+  #app #screen-map .map-ui #map-iocard .mio-row3{padding-left:8px !important;padding-right:8px !important;}
+  #app #screen-map .map-ui #map-iocard .map-io-stage{padding-left:8px !important;padding-right:8px !important;}
+  #app #screen-map .map-ui #map-iocard .mio-row2 .mio-amt-num{font-size:calc(24px * var(--font-scale,1)) !important;}
+  #app #screen-map .map-ui #map-iocard .mio-row2 .mio-shop-btn{min-width:82px !important;height:28px !important;min-height:28px !important;padding:0 8px !important;font-size:calc(11px * var(--font-scale,1)) !important;}
+  #app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-econ-chip,#app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-rpm-today{font-size:calc(9.5px * var(--font-scale,1)) !important;padding:0 3px !important;gap:2px !important;}
+  #app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-econ-chip b{font-size:calc(11px * var(--font-scale,1)) !important;}
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * v4.3.97 — (2) 맥시미샵: 스크롤 시에도 맥시미가 항상 보이는 158px 상단 고정 미니 무대
+ *   · 펼침(기본): 아바타 88→102px 확대 · 무대 218→226px
+ *   · 스크롤(data-fs-sc=1): 158px 미니 무대(좌측 116px 아바타 + 우측 파츠명 1줄 + 액션바) — 0px로 사라지지 않음
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+/* ── 펼침(기본) — 맥시미를 좀 더 크게 ── */
+.fs-root:not([data-fs-cur-main="deco"]) .fs-stage{height:236px !important;}
+.fs-root:not([data-fs-cur-main="deco"]) .fs-hero{top:36px !important;height:100px !important;}
+.fs-root:not([data-fs-cur-main="deco"]) .fs-mod-hero{width:102px !important;height:102px !important;transform:scale(.444) !important;}
+.fs-root:not([data-fs-cur-main="deco"]) .fs-hero-img{width:100px !important;height:100px !important;}
+.fs-root:not([data-fs-cur-main="deco"]) .fs-floor{top:84px !important;width:118px !important;height:22px !important;}
+.fs-root:not([data-fs-cur-main="deco"]) .fs-floor-ring{top:81px !important;width:130px !important;height:26px !important;}
+.fs-root:not([data-fs-cur-main="deco"]) .fs-hero-name{top:138px !important;height:22px !important;line-height:22px !important;font-size:16.5px !important;}
+.fs-root:not([data-fs-cur-main="deco"]) .fs-hero-sub{top:162px !important;height:15px !important;}
+.fs-root:not([data-fs-cur-main="deco"]) .fs-actionbar{top:180px !important;height:44px !important;}
+/* 넓게 모드(data-fs-xl=1)는 기존 148px 컴팩트 유지 (스크롤과 무관) */
+.fs-root[data-fs-xl="1"]:not([data-fs-cur-main="deco"]):not([data-fs-sc="1"]) .fs-stage{height:148px !important;}
+.fs-root[data-fs-xl="1"]:not([data-fs-cur-main="deco"]):not([data-fs-sc="1"]) .fs-actionbar{top:91px !important;}
+
+/* ── 스크롤(data-fs-sc=1): 158px 고정 미니 무대 — 아바타 크게 + 현재 파츠명 1줄 ── */
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-stage{height:158px !important;transition:none !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-topbar{height:36px !important;min-height:36px !important;padding:2px 14px 0 !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-brand h1.fs-title{font-size:18px !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-eyebrow{display:none !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-wallet{height:30px !important;min-height:30px !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-close{width:34px !important;height:34px !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-dots{opacity:.55 !important;transform:none !important;pointer-events:none !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-hero{left:8px !important;right:auto !important;top:36px !important;width:122px !important;height:116px !important;justify-content:center !important;opacity:1 !important;transform:none !important;pointer-events:none !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-mod-hero{width:116px !important;height:116px !important;transform:scale(.505) !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-hero-img{width:112px !important;height:112px !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-floor{left:50% !important;top:92px !important;width:100px !important;height:20px !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-floor-ring{left:50% !important;top:90px !important;width:110px !important;height:24px !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-hero-name{left:136px !important;right:12px !important;top:46px !important;height:24px !important;line-height:24px !important;font-size:16px !important;text-align:left !important;opacity:1 !important;transform:none !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-hero-sub{left:136px !important;right:12px !important;top:72px !important;height:18px !important;justify-content:flex-start !important;font-size:11.5px !important;opacity:1 !important;transform:none !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-actionbar{left:132px !important;right:12px !important;top:94px !important;height:44px !important;opacity:1 !important;transform:none !important;pointer-events:auto !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-cta{height:44px !important;font-size:14px !important;border-radius:14px !important;gap:5px !important;}
+.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-undo{height:44px !important;font-size:12px !important;padding:0 9px !important;border-radius:14px !important;gap:4px !important;}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * v4.3.97 — (3) 첫 시작화면(#intro-splash) 정통 로고 유지 + 둥근 사각 박스 경계 0
+ *   · 로고는 번개 SVG 로 덮지 않는다 — 기존 MAXIMUM RIDER. (육각+스파크플러그+피스톤) 원본 PNG 계열 유지
+ *   · 배경 #07090D + 은은한 골드 오라 · 박스 배경 제거(투명) + 2× 업스케일/샤픈 아트
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+#intro-splash{background:radial-gradient(62% 44% at 50% 40%, rgba(245,196,81,.13) 0%, rgba(245,196,81,.04) 36%, rgba(7,9,13,0) 70%),radial-gradient(120% 70% at 50% 108%, rgba(245,196,81,.05), transparent 60%),#07090D !important;}
+#intro-splash .is-crest{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;}
+#intro-splash .is-logo{width:172px !important;height:172px !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;object-fit:contain !important;filter:drop-shadow(0 16px 34px rgba(0,0,0,.62)) drop-shadow(0 0 26px rgba(245,196,81,.20)) !important;}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * v4.3.97 — (4) 지도 내 맥시미 테마 프레임: 사각 박스 0 → 실루엣 후광 + 발밑 원형 오라만
+ *   · .avatar-fx-slot 의 사각 시트 배경(불투명 1152×864) 제거 → radial-gradient 원형 오라
+ *   · .mk-ava 의 outline/box-shadow 사각 테두리 제거 · 배경 투명
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+#app #screen-map .mk-ava[data-econ-bd^="set_"],
+#app #screen-map .mk-ava,
+#app #screen-map .mk-me-wrap[data-fx-tier] .mk-ava,
+#app #screen-map .mk-me-wrap[data-fx-tier] .mk-ava-img{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;outline:0 !important;}
+#app #screen-map .mk-me-wrap[data-fx-tier] .avatar-fx-slot,
+#app #screen-map .mk-friend-wrap[data-fx-tier] .avatar-fx-slot{background-image:none !important;background-color:transparent !important;mix-blend-mode:normal !important;opacity:1 !important;filter:none !important;border:0 !important;box-shadow:none !important;outline:0 !important;overflow:visible !important;}
+#app #screen-map .mk-me-wrap[data-fx-tier] .avatar-fx-slot::before,
+#app #screen-map .mk-friend-wrap[data-fx-tier] .avatar-fx-slot::before{content:"";position:absolute;left:50%;top:88%;width:78px;height:24px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,var(--tier-g,rgba(255,209,102,.55)) 0%,rgba(0,0,0,0) 100%);box-shadow:0 0 18px 4px var(--tier-g,rgba(255,209,102,.45));pointer-events:none;z-index:0;animation:fxPinAura 2.8s ease-in-out infinite;}
+#app #screen-map .mk-me-wrap[data-fx-tier] .mk-ava .mk-ava-img{filter:drop-shadow(0 0 7px var(--tier-g,rgba(255,209,102,.6))) drop-shadow(0 0 3px var(--tier-c,rgba(255,209,102,.55))) drop-shadow(0 2px 3px rgba(0,0,0,.4)) !important;}
+#app #screen-map .mk-me-wrap[data-fx-tier] .mk-ava-halo{background:radial-gradient(circle,var(--tier-g,rgba(255,209,102,.42)) 0%,rgba(0,0,0,0) 68%) !important;border-color:var(--tier-c,#FFD166) !important;box-shadow:0 0 12px 3px var(--tier-g,rgba(255,209,102,.45)) !important;}
+#app #screen-map .mk-me-wrap[data-fx-tier] .avatar-layer::before{background:radial-gradient(closest-side,var(--tier-g,rgba(255,209,102,.55)),rgba(0,0,0,0)) !important;}
+/* 이름표·칭호 배지 테두리만 테마 컬러 (머리 위 고급 배지) */
+#app #screen-map .mk-me-wrap[data-fx-tier] .avatar-nameplate-layer .mk-me-tag,
+#app #screen-map .mk-me-wrap[data-fx-tier] .avatar-nameplate-layer .mk-me-title,
+#app #screen-map .mk-friend-wrap[data-fx-tier] .avatar-nameplate-layer .mk-name,
+#app #screen-map .mk-friend-wrap[data-fx-tier] .avatar-nameplate-layer .mk-friend-title{border:1px solid var(--tier-c,#FFD166) !important;box-shadow:0 0 10px var(--tier-g,rgba(255,209,102,.45)) !important;}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * v4.3.97 — 통합 라디오 '장르' 탭: 상위 탭 줄 · 세부 장르 칩 줄 flex-shrink 0 (찌그러짐·가로 스크롤바 선 0)
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+.radio-tabs,.radio-genres,#radio-host .radio-tabs,#radio-host .radio-genres,.radio-list .radio-genres{flex:0 0 auto !important;flex-shrink:0 !important;min-height:42px !important;height:auto !important;padding:4px 0 8px !important;overflow-x:auto !important;overflow-y:hidden !important;scrollbar-width:none !important;-ms-overflow-style:none !important;align-items:center !important;box-sizing:border-box !important;}
+.radio-tabs::-webkit-scrollbar,.radio-genres::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important;background:transparent !important;}
+.radio-tabs > .radio-tab,.radio-genres > .radio-genre-chip{flex:0 0 auto !important;white-space:nowrap !important;min-height:34px !important;line-height:34px !important;box-sizing:border-box !important;}
+.radio-genres > .radio-genre-chip{height:34px !important;min-height:34px !important;max-height:34px !important;padding:0 13px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;}
+
+@media (max-width:360px){
+  .fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-actionbar{left:128px !important;right:10px !important;}
+  .fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-undo{font-size:11px !important;padding:0 7px !important;}
+  .fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-cta{font-size:13px !important;}
+  .fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-hero-name,.fs-root[data-fs-sc="1"]:not([data-fs-cur-main="deco"]) .fs-hero-sub{left:130px !important;right:10px !important;}
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.97 풀QA P0/P1 즉시 반영 (scratch/v4397_full_qa_audit/FULL_QA_REPORT.md)
+   ① P0-2 라디오 [장르] 칩 줄 클릭 가능 · ② P1-1 접힘 현황판 오늘 금액 노출 ·
+   ③ P1-2 라이트 채팅 내 말풍선 닉네임 대비 ≥4.5:1 · ④ P1-3 맥시미샵 풀폭 [닫기] 44px ·
+   ⑤ P1-4 시트 sticky 닫기 바 z-index 1000 (Leaflet 마커 600 위)
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* ① P0-2 — #radio-genres 압축(8px) 방지: 줄 고정 높이 42px↑ · 칩 34px nowrap · 클릭 가능 */
+#radio-host{min-height:0 !important;}
+#radio-host > .radio-tabs,#radio-host > .radio-genres{flex:0 0 auto !important;flex-shrink:0 !important;min-height:42px !important;height:auto !important;overflow-x:auto !important;overflow-y:hidden !important;scrollbar-width:none !important;-ms-overflow-style:none !important;}
+#radio-host > #radio-genres{display:flex !important;align-items:center !important;gap:6px !important;padding:4px 0 6px !important;}
+#radio-host > #radio-genres::-webkit-scrollbar{display:none !important;height:0 !important;}
+#radio-host > #radio-genres > .radio-genre-chip{flex:0 0 auto !important;white-space:nowrap !important;min-height:34px !important;height:34px !important;max-height:34px !important;display:inline-flex !important;align-items:center !important;pointer-events:auto !important;}
+#radio-host > .radio-list{flex:1 1 auto !important;min-height:0 !important;overflow-y:auto !important;position:relative !important;z-index:1 !important;}
+
+/* ② P1-1 — 접힘(.io-folded) 1줄: 오늘 금액(.msb-fold-amt) 표시 · 0분(.msb-work) 등 펼침 전용 숨김 */
+html #app #screen-map .map-ui #map-iocard.io-folded .map-io-top .map-sum-bar .msb-fold-amt,
+html #app #screen-map .map-ui #map-iocard.io-folded .map-io-top .map-sum-bar .msb-fold-amt.hidden{display:inline-flex !important;align-items:center !important;flex:0 0 auto !important;white-space:nowrap !important;font-variant-numeric:tabular-nums !important;font-size:calc(11.5px * var(--font-scale,1)) !important;font-weight:900 !important;color:#8F6200 !important;opacity:1 !important;visibility:visible !important;}
+html #app #screen-map .map-ui #map-iocard.io-folded .map-io-top .map-sum-bar .msb-fold-amt .msb-amt{display:inline !important;font-size:inherit !important;font-weight:900 !important;color:#8F6200 !important;}
+html[data-theme="dark"] #app #screen-map .map-ui #map-iocard.io-folded .map-io-top .map-sum-bar .msb-fold-amt,
+html[data-theme="dark"] #app #screen-map .map-ui #map-iocard.io-folded .map-io-top .map-sum-bar .msb-fold-amt .msb-amt{color:#FFD166 !important;}
+html #app #screen-map .map-ui #map-iocard.io-folded .map-io-top .map-sum-bar .msb-work,
+html #app #screen-map .map-ui #map-iocard.io-folded .map-io-top .map-sum-bar .msb-work-sep{display:none !important;}
+html #app #screen-map .map-ui #map-iocard:not(.io-folded) .map-io-top .map-sum-bar .msb-fold-amt{display:none !important;}
+
+/* ③ P1-2 — 라이트/다크 테마 닉네임: 내 말풍선 .msg-name.msg-my-name 에도 테마 색(--tier-c2/--tier-c) 적용 */
+.msg-row[data-fx-tier] .msg-name.msg-my-name[class*="nke-set_"],.msg-row[data-fx-tier] .msg-name-btn[class*="nke-set_"],.cy-name[class*="nke-set_"],.rk-nick[class*="nke-set_"],.mk-me-nick[class*="nke-set_"]{color:var(--tier-c2,#FFE7A6) !important;text-shadow:0 0 10px var(--tier-g,rgba(255,209,102,.55)),0 1px 1px rgba(0,0,0,.6) !important;font-weight:900 !important;}
+html[data-theme="light"] .msg-row[data-fx-tier] .msg-name.msg-my-name[class*="nke-set_"],html[data-theme="light"] .msg-row[data-fx-tier] .msg-name-btn[class*="nke-set_"],html[data-theme="light"] .cy-name[class*="nke-set_"],html[data-theme="light"] .rk-nick[class*="nke-set_"]{color:var(--tier-c,#7A5200) !important;text-shadow:none !important;}
+
+/* ④ P1-3 — 맥시미샵 상단 풀폭 [닫기] 44px 바 복원 · 우측 작은 ∨(.fs-close) 중복 제거 */
+html #modal-root .sheet.sheet-econ.sheet-fs .sheet-top-close,
+html .sheet.sheet-fs .sheet-top-close{display:flex !important;visibility:visible !important;position:sticky !important;top:0 !important;width:100% !important;min-width:0 !important;max-width:none !important;height:44px !important;min-height:44px !important;margin:0 0 4px !important;padding:0 12px !important;border-radius:0 !important;align-items:center !important;justify-content:center !important;gap:6px !important;font-size:calc(14px * var(--font-scale,1)) !important;font-weight:900 !important;border:0 !important;border-bottom:1px solid rgba(255,255,255,.10) !important;background:#1A1E26 !important;color:#F5F6F8 !important;z-index:1000 !important;}
+html[data-theme="light"] #modal-root .sheet.sheet-econ.sheet-fs .sheet-top-close,
+html[data-theme="light"] .sheet.sheet-fs .sheet-top-close{background:#FFFFFF !important;color:#0F1114 !important;border-bottom:1px solid rgba(15,17,20,.12) !important;}
+html .sheet.sheet-fs .sheet-top-close::before{display:none !important;content:none !important;}
+html .sheet.sheet-fs .sheet-top-close svg{display:none !important;}
+html .sheet.sheet-fs .fs-root .fs-close{display:none !important;}
+html .sheet.sheet-fs .fs-root{height:calc(100dvh - env(safe-area-inset-top,0px) - 118px) !important;max-height:672px !important;}
+
+/* ⑤ P1-4 — 모든 시트 상단 sticky [닫기] 바 z-index 1000 (시트 내 미니맵 Leaflet 마커 600 · pane 400~500 위) */
+html #modal-root .sheet .sheet-top-close,
+html .sheet .sheet-top-close{position:sticky !important;top:0 !important;z-index:1000 !important;}
+html .sheet .mini-map{isolation:isolate !important;z-index:0 !important;}

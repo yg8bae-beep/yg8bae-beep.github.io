@@ -49,6 +49,13 @@
     if (!a || a.length < 2) return [0, 0];
     return [Number(a[0]) || 0, Number(a[1]) || 0];
   }
+  /* v4.3.97: 거치대(mount) 차종별 실차 앵커 오프셋 — 미등록 바이크는 gripOff 로 폴백 */
+  function mountOff(bikeId) {
+    var c = C();
+    var a = c && c.mountOffsetByBike ? c.mountOffsetByBike[bikeId] : null;
+    if (!a || a.length < 2) return gripOff(bikeId);
+    return [Number(a[0]) || 0, Number(a[1]) || 0];
+  }
   function headTopY(loadout) {
     var best = 9999;
     var l = loadout || {};
@@ -137,9 +144,10 @@
     var sr = rec(shadowOf(true));
     if (sr && sr.ok && sr.img) ctx.drawImage(sr.img, ox, oy, full, full);
     var g = gripOff(loadout && loadout.bike);
+    var mo = mountOff(loadout && loadout.bike);
     if (loadout.box) put(loadout.box, 0, boxDy(loadout.bike));
     if (loadout.bike) put(loadout.bike, 0, 0);
-    if (loadout.mount) put(loadout.mount, g[0], g[1]);
+    if (loadout.mount) put(loadout.mount, mo[0], mo[1]);
     if (loadout.cupholder) put(loadout.cupholder, g[0], g[1]);
     if (loadout.base) put(loadout.base, 0, 0);
     if (loadout.pants) put(loadout.pants, 0, 0);
@@ -234,6 +242,8 @@
     var dy = boxDy(l.bike) * k;
     var g = gripOff(l.bike);
     var gx = g[0] * k, gy = g[1] * k;
+    var mo = mountOff(l.bike);
+    var mx = mo[0] * k, my = mo[1] * k;
     function tr(dx, dyy) { return (dx || dyy) ? ' style="transform:translate(' + (Math.round(dx * 100) / 100) + 'px,' + (Math.round(dyy * 100) / 100) + 'px)"' : ""; }
     function img(slot, id, extra) {
       var src = slot === "shadow" ? shadowOf(false) : layerOf(id, false);
@@ -243,7 +253,7 @@
     var out = img("shadow", "ground_shadow");
     if (l.box) out += img("box", l.box, tr(0, dy));
     if (l.bike) out += img("bike", l.bike);
-    if (l.mount) out += img("mount", l.mount, tr(gx, gy));
+    if (l.mount) out += img("mount", l.mount, tr(mx, my));
     if (l.cupholder) out += img("cupholder", l.cupholder, tr(gx, gy));
     if (l.base) out += img("base", l.base);
     if (l.pants) out += img("pants", l.pants);
@@ -273,9 +283,10 @@
           var sr = rec(shadowOf(false));
           if (sr && sr.ok && sr.img) ctx.drawImage(sr.img, 0, 0, 1024, 1024);
           var g = gripOff(loadout.bike);
+          var mo = mountOff(loadout.bike);
           if (loadout.box) put(loadout.box, 0, boxDy(loadout.bike));
           if (loadout.bike) put(loadout.bike, 0, 0);
-          if (loadout.mount) put(loadout.mount, g[0], g[1]);
+          if (loadout.mount) put(loadout.mount, mo[0], mo[1]);
           if (loadout.cupholder) put(loadout.cupholder, g[0], g[1]);
           if (loadout.base) put(loadout.base, 0, 0);
           if (loadout.pants) put(loadout.pants, 0, 0);
@@ -306,6 +317,7 @@
   window.ModularAvatar = {
     version: "1.1.0",
     gripOff: gripOff,
+    mountOff: mountOff,
     ready: function () { return !!C(); },
     catalog: C,
     keyOf: keyOf,
