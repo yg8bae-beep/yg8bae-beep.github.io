@@ -11,13 +11,13 @@
   var SIDE256 = "assets/modular/v1/side256/";
   var THUMB = "assets/modular/v1/thumbs/";
   /* v4.3.92: 모듈형 2차 확장 플래그 ON (economy.js ECON_MODULAR_FLAGS 와 같은 시점 · Worker v1.0.28 534종과 일치) */
-  var MOD_EXTRA_FLAGS = { season1: true, wave1a: true, wave1b: true, wave2: true, wave2a: true };
+  var MOD_EXTRA_FLAGS = { season1: true, wave1a: true, wave1b: true, wave2: true, wave2a: true, wave2b: true };
   function it(id, slot, bbox) {
     return { slot: slot, layer: SIDE + slot + "/" + id + ".webp", layer256: SIDE256 + slot + "/" + id + ".webp", thumb: THUMB + id + ".webp", bbox: bbox };
   }
   window.MODULAR_V1 = {
     schema: "maximum-rider.modular.v1",
-    version: "4.3.97",
+    version: "4.3.98",
     comboCount: 1296,
     view: "side",
     canvas: [1024, 1024],
@@ -58,14 +58,16 @@
       mk_bike_adv_sand: [2, -4], mk_bike_retro_mint: [0, 0], mk_bike_cafe_amber: [20, -12],
       mk_bike_metro_pearl: [0, 0], mk_bike_cub_cream: [27, 5], mk_bike_eco_swap_white: [0, 0],
       mk_bike_step_blue: [0, 0], mk_bike_cargo_yellow: [27, 5], mk_bike_s1_obsidian_gold: [2, -4],
-      mk_bike_sport_crimson: [21, -1], mk_bike_cruiser_matte: [23, 8], mk_bike_electric_lime: [0, 0], mk_bike_tourer_cobalt: [2, 11]
+      mk_bike_sport_crimson: [21, -1], mk_bike_cruiser_matte: [23, 8], mk_bike_electric_lime: [0, 0], mk_bike_tourer_cobalt: [2, 11],
+      mk_bike_scrambler_bronze: [20, -2], mk_bike_bobber_cream: [20, -2], mk_bike_trike_silver: [1, 0]
     },
     /* v4.3.97: 거치대(mount) 차종별 실차 앵커 오프셋 [dx,dy] px — 16종 바이크 전수 실측·보정 (mount 전용 · cupholder 는 gripOffsetByBike 유지) */
     mountOffsetByBike: {
       mk_bike_pulse_white: [0, 0], mk_bike_retro_mint: [0, 0], mk_bike_cafe_amber: [2, 38], mk_bike_trail_olive: [0, 21],
       mk_bike_adv_sand: [-3, 24], mk_bike_maxi_obsidian: [-3, 26], mk_bike_step_blue: [0, 0], mk_bike_cargo_yellow: [2, 21],
       mk_bike_metro_pearl: [0, 0], mk_bike_cub_cream: [2, 21], mk_bike_eco_swap_white: [0, 0], mk_bike_s1_obsidian_gold: [-3, 26],
-      mk_bike_sport_crimson: [0, 43], mk_bike_cruiser_matte: [4, 59], mk_bike_electric_lime: [0, 0], mk_bike_tourer_cobalt: [-6, 34]
+      mk_bike_sport_crimson: [0, 43], mk_bike_cruiser_matte: [4, 59], mk_bike_electric_lime: [0, 0], mk_bike_tourer_cobalt: [-6, 34],
+      mk_bike_scrambler_bronze: [2, 48], mk_bike_bobber_cream: [2, 48], mk_bike_trike_silver: [0, 0]
     },
     mapAnchor92: { x: 46, y: 83.375 },
     items: {
@@ -248,6 +250,22 @@
     { id: "mk_gloves_heated_winter", slot: "gloves", bbox: [512, 487, 631, 563] }
   ];
   if (MOD_EXTRA_FLAGS.wave2a) modExtraApply(window.MODULAR_V1, WAVE2A_EXTRA);
+  /* v4.3.98: Wave 2B 신규 12종 (바이크3·배달통3·재킷2·헬멧2·바지1·신발1) — manifest_wave2b.json 실측 bbox */
+  var WAVE2B_EXTRA = [
+    { id: "mk_bike_scrambler_bronze", slot: "bike", bbox: [211, 486, 847, 895], boxDy: 34, ground: { x: 529, y: 890 } },
+    { id: "mk_bike_bobber_cream", slot: "bike", bbox: [213, 486, 848, 893], boxDy: 77, ground: { x: 529, y: 889 } },
+    { id: "mk_bike_trike_silver", slot: "bike", bbox: [153, 442, 836, 891], boxDy: 1, ground: { x: 530, y: 888 } },
+    { id: "mk_box_pizza_wide_black", slot: "box", bbox: [101, 500, 353, 645] },
+    { id: "mk_box_frame_rack_olive", slot: "box", bbox: [157, 495, 375, 645] },
+    { id: "mk_box_aero_tailbag_slate", slot: "box", bbox: [127, 520, 363, 645] },
+    { id: "mk_jacket_tactical_vest_olive", slot: "jacket", bbox: [369, 364, 585, 614] },
+    { id: "mk_jacket_touring_silver", slot: "jacket", bbox: [373, 361, 590, 607] },
+    { id: "mk_helmet_adv_sand", slot: "helmet", bbox: [332, 145, 690, 492] },
+    { id: "mk_helmet_half_mat_navy", slot: "helmet", bbox: [331, 151, 603, 429] },
+    { id: "mk_pants_rain_over_navy", slot: "pants", bbox: [382, 568, 585, 762] },
+    { id: "mk_shoes_touring_gore_olive", slot: "shoes", bbox: [499, 703, 616, 807] }
+  ];
+  if (MOD_EXTRA_FLAGS.wave2b) modExtraApply(window.MODULAR_V1, WAVE2B_EXTRA);
   /* 4슬롯(바이크·배달통·재킷·헬멧) 조합 20,280 · 12부위 전체 조합 수백만(105,131,520) */
   (function () {
     var M = window.MODULAR_V1;
