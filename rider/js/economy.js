@@ -627,6 +627,8 @@ function v77ShopHeadHTML(mode){
     `<div class="v77-stageinfo"><div class="name"><b>${esc(fname)}</b><small>${mode==="delivery"?"전업 라이더":"라이더"} 프리셋 · ${esc(rr.label)}</small></div><button class="v77-ghostsm" type="button" id="v77-shop-lobby">장착창 <i>›</i></button></div></div></section>`;
 }
 function v77GearRarity(g){const k=String(g||"").toLowerCase();if(k==="legend"||k==="mythic"||k==="master")return "legend";return k;}
+/* v4.3.86 — 장비 카드 썸네일: 누끼 투명 384×384 스튜디오 썸네일(assets/shop/gear/{id}.webp) 우선, 로드 실패 시 기존 원본으로 폴백 */
+function shopGearThumb(id){return "assets/shop/gear/"+String(id)+".webp";}
 function v77GearCardsHTML(mode){
   if(mode!=="delivery"){
     const eq=hobbyEquipped();const list=hobbyItems();
@@ -635,7 +637,7 @@ function v77GearCardsHTML(mode){
       const on=(eq[it.slot]||"")===it.id||(it.slot==="bike"&&(eq.bike||"kit_touring_gt")===it.id);
       const rc=v77GearRarity(it.grade);
       return `<button class="v77-card v77-card--${rc}${on?" on":""}" type="button" data-tour-pick="${esc(it.id)}" data-v77-gear="${esc(it.id)}" aria-pressed="${on?"true":"false"}">`+
-        `<span class="v77-thumb"><img src="${esc(it.lobby||("assets/map_avatars/"+it.id+"_side.webp"))}" alt="" loading="lazy" decoding="async"><span class="v77-rar v77-rar--${rc}">${esc(it.gradeLabel||"")}</span></span>`+
+        `<span class="v77-thumb"><img src="${esc(shopGearThumb(it.id))}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${esc(it.lobby||("assets/map_avatars/"+it.id+"_side.webp"))}'"><span class="v77-rar v77-rar--${rc}">${esc(it.gradeLabel||"")}</span></span>`+
         `<span class="v77-cname">${esc(it.label)}</span>`+
         `<span class="v77-cmeta">${esc(it.slotLabel||"")} · ${esc((it.tags&&it.tags[0])||it.subtitle||"")}</span>`+
         `<span class="v77-cfoot"><b class="v77-price owned">${on?"장착 중":"무료"}</b><span class="v77-buy${on?" ghost":""}">${on?"장착됨":"장착"}</span></span></button>`;
@@ -647,9 +649,10 @@ function v77GearCardsHTML(mode){
   const cards=deliv.map((it)=>{
     const on=(it.category==="box"?curBox:curBike)===it.id;
     const rc=it.category==="scooter"?"legend":(it.category==="box"?"epic":"rare");
-    const img=(it.views&&it.views.side)||("assets/map_avatars/"+it.id+"_side.webp");
+    const img=shopGearThumb(it.id);
+    const imgFb=(it.views&&it.views.side)||("assets/map_avatars/"+it.id+"_side.webp");
     return `<button class="v77-card v77-card--${rc}${on?" on":""}" type="button" data-v77-dgear="${esc(it.id)}" aria-pressed="${on?"true":"false"}">`+
-      `<span class="v77-thumb"><img src="${esc(img)}" alt="" loading="lazy" decoding="async"><span class="v77-rar v77-rar--${rc}">${esc(it.category==="scooter"?"바이크":(it.category==="box"?"배달통":"키트"))}</span></span>`+
+      `<span class="v77-thumb"><img src="${esc(img)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${esc(imgFb)}'"><span class="v77-rar v77-rar--${rc}">${esc(it.category==="scooter"?"바이크":(it.category==="box"?"배달통":"키트"))}</span></span>`+
       `<span class="v77-cname">${esc(it.label)}</span>`+
       `<span class="v77-cmeta">${esc(it.subtitle||it.categoryLabel||"")}</span>`+
       `<span class="v77-cfoot"><b class="v77-price owned">${on?"장착 중":"보유"}</b><span class="v77-buy${on?" ghost":""}">${on?"장착됨":"장착"}</span></span></button>`;

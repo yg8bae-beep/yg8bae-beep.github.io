@@ -4786,10 +4786,11 @@ html[data-theme="light"] .v77-stagecard{box-shadow:0 14px 30px rgba(60,44,10,.22
 html[data-theme="light"] .v77-card--rare{box-shadow:inset 0 0 0 1px rgba(14,134,209,.48),0 0 12px rgba(14,134,209,.12);}
 html[data-theme="light"] .v77-card--epic{box-shadow:inset 0 0 0 1px rgba(109,69,217,.50),0 0 12px rgba(109,69,217,.14);}
 .v77-card.on{outline:1px solid rgba(243,211,131,.75);outline-offset:-1px;}
-.v77-thumb{position:relative;display:block;height:92px;border-radius:11px;overflow:hidden;background:#0B0E14;}
-.v77-thumb img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;}
-.v77-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 56%,rgba(6,8,12,.55));pointer-events:none;}
-.v77-thumb .v77-rar{position:absolute;left:6px;top:6px;z-index:2;}
+.v77-thumb{position:relative;display:block;height:112px;border-radius:12px;overflow:hidden;background:radial-gradient(120% 78% at 50% 0%, var(--v77-studio-hi) 0%, transparent 62%), linear-gradient(180deg, var(--v77-studio-1) 0%, var(--v77-studio-2) 100%);box-shadow:inset 0 0 0 1px var(--v77-studio-edge);}
+.v77-thumb img{width:100%;height:100%;object-fit:contain;object-position:50% 50%;padding:7px 10px 11px;box-sizing:border-box;display:block;position:relative;z-index:1;filter:drop-shadow(0 2px 3px var(--v77-studio-cast));}
+.v77-thumb::before{content:"";position:absolute;left:15%;right:15%;bottom:5px;height:14px;border-radius:50%;background:radial-gradient(ellipse at 50% 50%, var(--v77-studio-shadow) 0%, transparent 72%);pointer-events:none;z-index:0;}
+.v77-thumb::after{content:none;}
+.v77-thumb .v77-rar{position:absolute;left:6px;top:6px;z-index:3;}
 .v77-cname{display:block;margin-top:6px;font-size:12.5px;font-weight:900;color:var(--v77-text);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .v77-cmeta{display:block;font-size:10px;font-weight:700;color:var(--v77-muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .v77-cfoot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;}
@@ -5240,3 +5241,13 @@ html[data-board-size="xlarge"] #app #screen-map .map-ui #map-iocard .map-stage-b
 .st-google-row .sgr-main small{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.35 !important;}
 /* 7) P2-7 설정 Google 계정 행 — 누르면 로그인 경로 안내 토스트 */
 .st-google-row#st-google-row{cursor:pointer;}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   v4.3.86 — 아이템샵 장비 썸네일: 누끼 면처리 + 주간/야간 적응형 소프트 스튜디오
+   · 검은 사각 박스(#0B0E14) 제거 → 주간 #f3f4f7→#e7eaf0 · 야간 #161b24→#0f131a
+   · object-fit: cover(헬멧·바퀴 크롭) → contain + 상하좌우 안전 여백(전신)
+   · 발밑 소프트 그림자 + 상단 하이라이트 — 대기업 게임샵 로비 톤
+   ════════════════════════════════════════════════════════════════════════════ */
+:root{--v77-studio-1:#161b24;--v77-studio-2:#0f131a;--v77-studio-hi:rgba(255,240,205,.07);--v77-studio-shadow:rgba(0,0,0,.55);--v77-studio-edge:rgba(255,255,255,.07);--v77-studio-cast:rgba(0,0,0,.42);}
+html[data-theme="light"]{--v77-studio-1:#f3f4f7;--v77-studio-2:#e7eaf0;--v77-studio-hi:rgba(255,255,255,.9);--v77-studio-shadow:rgba(15,20,30,.16);--v77-studio-edge:rgba(15,20,30,.08);--v77-studio-cast:rgba(15,20,30,.18);}
+
