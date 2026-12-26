@@ -593,7 +593,7 @@
     return row[0];
   }
   /* v4.3.76 (#56462): 아바타 62→74px(+약 20%) — 머리 꼭대기 px 도 같은 비율(74/62)로 환산해 이름표 밀착(5px) 유지 */
-  var AVA_SIZE_PX = 74, AVA_HEAD_BASE_PX = 62;
+  var AVA_SIZE_PX = 92, AVA_HEAD_BASE_PX = 62;   /* v4.3.89: 지도 아바타 74→92px (+24%) */
   function avatarHeadPx() {
     try {
       var base = spriteBaseFor(currentMode());
