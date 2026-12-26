@@ -136,6 +136,8 @@ export function importRecordsFromTable(header, rows){
   const records=[]; let skipped=0;
   const hasAmt=cols.amount>=0||cols.mission>=0||cols.expense>=0;
   if(!hasAmt){ return {records, skipped:(rows||[]).length, cols}; }
+  /* v4.3.95: 행 상한을 CSV·XLSX·JSON 공통 적용 — 초과 시 에러(부분 반영 금지) */
+  if((rows||[]).length>IMPORT_MAX_ROWS){ const err=new Error("행이 너무 많아요 — 최대 60,000행까지 가져올 수 있어요"); err.code="too_many_rows"; throw err; }
   for(const row of (rows||[])){
     if(!row||!row.length) { continue; }
     const cell=(k)=>{const i=cols[k]; return i>=0&&i<row.length?impTrim(row[i]):"";};
@@ -153,7 +155,7 @@ export function importRecordsFromTable(header, rows){
     else if(main<=0){ amount=Math.max(mis,exp); }
     if(amount<=0) { skipped++; continue; }
     const cnt=Math.max(1, Math.round(importParseNumber(cell("count"))||1));
-    const rec={kind, at, amount:Math.abs(amount), count:kind==="delivery"?cnt:1, platform:cell("platform"), memo:cell("memo"), category:kind==="expense"?(cell("category")||""):""};
+    const rec={kind, at, amount:Math.abs(amount), count:kind==="delivery"?cnt:1, platform:cell("platform").slice(0,20), memo:cell("memo").slice(0,120), category:kind==="expense"?(cell("category")||"").slice(0,20):""};
     records.push(rec);
   }
   return {records, skipped, cols};
@@ -173,20 +175,20 @@ export function importParseDelimited(text){
     const ch=src[i];
     if(q){
       if(ch==='"'){ if(src[i+1]==='"'){ cur+='"'; i++; } else q=false; }
-      else cur+=ch;
+      else if(cur.length<4000) cur+=ch;
     } else {
       if(ch==='"'){ q=true; }
-      else if(ch===delim){ row.push(cur); cur=""; }
+      else if(ch===delim){ row.push(cur.length>4000?cur.slice(0,4000):cur); cur=""; }
       else if(ch==="\r"||ch==="\n"){
         if(ch==="\r"&&src[i+1]==="\n") i++;
-        row.push(cur); cur="";
+        row.push(cur.length>4000?cur.slice(0,4000):cur); cur="";
         if(row.some((x)=>impTrim(x).length>0)) rows.push(row);
         row=[];
         if(rows.length>IMPORT_MAX_ROWS) break;
-      } else cur+=ch;
+      } else if(cur.length<4000) cur+=ch;
     }
   }
-  if(cur.length>0||row.length>0){ row.push(cur); if(row.some((x)=>impTrim(x).length>0)) rows.push(row); }
+  if(cur.length>0||row.length>0){ row.push(cur.length>4000?cur.slice(0,4000):cur); if(row.some((x)=>impTrim(x).length>0)) rows.push(row); }
   if(!rows.length) return {header:[], rows:[], delimiter:delim};
   const header=rows[0].map((h)=>impTrim(h));
   return {header, rows:rows.slice(1), delimiter:delim};

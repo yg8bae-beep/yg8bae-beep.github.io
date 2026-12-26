@@ -298,10 +298,10 @@
     var cands = econItems().filter(function (it) { return it.type === "figurine" && it.owned; });
     var rows = cands.map(function (it) {
       var on = items.figurine === it.id;
-      return '<button class="v77-pick' + (on ? " on" : "") + '" type="button" data-v77-fig="' + esc(it.id) + '"><span class="v77-pick-txt"><b>' + esc(it.name) + '</b><small>대표 2.5D 아바타</small></span><span class="v77-pick-go">' + (on ? "장착 중" : "장착") + '</span></button>';
+      return '<button class="v77-pick' + (on ? " on" : "") + '" type="button" data-v77-fig="' + esc(it.id) + '"><span class="v77-pick-txt"><b>' + esc(it.name) + '</b><small>내 맥시미</small></span><span class="v77-pick-go">' + (on ? "장착 중" : "장착") + '</span></button>';
     }).join("");
     openSheetSafe({
-      title: "대표 아바타", desc: "", sheetClass: "sheet-v77-picker",
+      title: "내 맥시미", desc: "", sheetClass: "sheet-v77-picker",
       body: '<div class="v77-picker" data-v77-slot="figurine">' + (rows || '<div class="es-empty">보유한 피규어가 없어요</div>') + '</div>',
       onMount: function (el, close) {
         el.querySelectorAll("[data-v77-fig]").forEach(function (b) {
@@ -330,7 +330,7 @@
     var setBase = "";
     if (wantSet) { try { setBase = spriteSetForPreset(mode, items); } catch (eS) { setBase = ""; } }
     var hero = (wantSet && setBase) ? ("assets/map_avatars/" + setBase + "_side.webp") : ("assets/figurines/thumbs/" + fig + ".webp");
-    var figName = (wantSet && setBase) ? ((itemNameOf(items.bike) || "2.5D 세트") + " 세트") : (itemNameOf(fig) || "2.5D 아바타");
+    var figName = (wantSet && setBase) ? ((itemNameOf(items.bike) || "2.5D 세트") + " 세트") : (itemNameOf(fig) || "맥시미");
     var title = (items.deco && items.deco.title) || "tt_rookie";
     var rar = "v77-rar--legend";
     var cls = econItems().filter(function (it) { return it.id === title; })[0];
@@ -355,15 +355,15 @@
       '<div class="v77-beam"></div>' +
       '<div class="v77-slotcol left">' + left + '</div><div class="v77-slotcol right">' + right + '</div>' +
       '<div class="v77-pedestal"></div>' +
-      '<button class="v77-hero-btn" type="button" id="v77-eq-hero-btn" data-hero-kind="' + ((wantSet && setBase) ? "set" : "fig") + '" aria-label="대표 아바타 교체"><img class="v77-hero" id="v77-eq-hero" src="' + esc(hero) + '" alt="' + esc(figName) + '"></button>' +
+      '<button class="v77-hero-btn" type="button" id="v77-eq-hero-btn" data-hero-kind="' + ((wantSet && setBase) ? "set" : "fig") + '" aria-label="내 맥시미 교체"><img class="v77-hero" id="v77-eq-hero" src="' + esc(hero) + '" alt="' + esc(figName) + '"></button>' +
       '<div class="v77-plate"><div class="row"><span class="v77-rar ' + rar + '">2.5D</span><b id="v77-eq-figname">' + esc(figName) + '</b></div>' +
       '<small>대표 2.5D · ' + esc(itemNameOf(items.box)) + ' · ' + esc(itemNameOf(items.helmet)) + '</small></div>' +
-      '<div class="v77-lobby-note">지도 아바타는 대표 2.5D 세트로 반영 · 개별 파츠 합성은 다음 업데이트</div>' +
+      '<div class="v77-lobby-note">지도 맥시미는 대표 2.5D 세트로 반영 · 부위별 조합은 맥시미샵 [맥시미 조합]에서</div>' +
       '</section>' +
       '<div class="v77-presets" role="tablist" aria-label="모드별 프리셋">' +
       '<button class="v77-ptab' + (mode === "casual" ? " on" : "") + '" type="button" role="tab" aria-selected="' + (mode === "casual") + '" data-v77-mode-tab="casual"><i class="role-dot role-dot--casual"></i>라이더 프리셋</button>' +
       '<button class="v77-ptab' + (mode === "delivery" ? " on" : "") + '" type="button" role="tab" aria-selected="' + (mode === "delivery") + '" data-v77-mode-tab="delivery"><i class="role-dot role-dot--delivery"></i>전업 프리셋</button></div>' +
-      '<div class="v77-lobbyfoot"><button class="v77-btn ghost" type="button" id="v77-eq-shop">보관함</button>' +
+      '<div class="v77-lobbyfoot"><button class="v77-btn ghost" type="button" id="v77-eq-shop">맥시미샵</button>' +
       '<button class="v77-btn primary" type="button" id="v77-eq-done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7"/></svg>장착 완료 · 지도에 적용</button></div>' +
       '</div>';
   }
@@ -391,7 +391,7 @@
     var dn = el.querySelector("#v77-eq-done"); if (dn) dn.addEventListener("click", function () {
       try { var D = dmDoc(); if (D && D.refresh) D.refresh(); } catch (e) {}
       try { sfx("ok"); } catch (e2) {}
-      toast("장착 완료 · 지도 아바타에 바로 반영됐어요", "ok");
+      toast("장착 완료 · 지도 맥시미에 바로 반영됐어요", "ok");
       close();
     });
   }
@@ -586,11 +586,14 @@
         var _mu = "";
         try { _mu = (window.ModularAvatar && window.ModularAvatar.mapUrlFor) ? window.ModularAvatar.mapUrlFor(_ml) : ""; } catch (eM) {}
         var _mfb = "assets/map_avatars/" + fb;
-        return '<div class="mk-ava ava-25d ava-modular' + (spd > 2 ? " riding" : "") + '" data-ava-dir="' + b.dir + '" data-ava-view="' + b.view + '" data-ava-base="modular" data-ava-mode="' + mode + '" data-ava-mod="1" data-ava-ready="' + (_mu ? 1 : 0) + '" data-ava-flip="' + b.flip + '" data-ava-rot="' + b.rot + '" style="--ava-rot:' + b.rot + 'deg;--ava-flip:' + b.flip + '">' +
+        var _bdId = ""; try { _bdId = (document.documentElement && document.documentElement.dataset && document.documentElement.dataset.econBorder) || ""; } catch (eB) {}
+        /* v4.3.95: 모듈러 92px 아바타에도 테두리·아우라(data-econ-bd) 부여 */
+        return '<div class="mk-ava ava-25d ava-modular' + (spd > 2 ? " riding" : "") + '" data-econ-bd="' + esc(_bdId) + '" data-ava-dir="' + b.dir + '" data-ava-view="' + b.view + '" data-ava-base="modular" data-ava-mode="' + mode + '" data-ava-mod="1" data-ava-ready="' + (_mu ? 1 : 0) + '" data-ava-flip="' + b.flip + '" data-ava-rot="' + b.rot + '" style="--ava-rot:' + b.rot + 'deg;--ava-flip:' + b.flip + '">' +
           '<img class="mk-ava-img" src="' + esc(_mu || _mfb) + '" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.src=\'' + _mfb + '\'">' +
           '</div>' + (o.tag === false ? "" : '<span class="mk-ava-halo" aria-hidden="true"></span>');
       }
-      return '<div class="mk-ava ava-25d' + (spd > 2 ? " riding" : "") + '" data-ava-dir="' + b.dir + '" data-ava-view="' + b.view + '" data-ava-base="' + esc(base) + '" data-ava-mode="' + mode + '" data-ava-flip="' + b.flip + '" data-ava-rot="' + b.rot + '" style="--ava-rot:' + b.rot + 'deg;--ava-flip:' + b.flip + '">' +
+      var _bdId2 = ""; try { _bdId2 = (document.documentElement && document.documentElement.dataset && document.documentElement.dataset.econBorder) || ""; } catch (eB2) {}
+      return '<div class="mk-ava ava-25d' + (spd > 2 ? " riding" : "") + '" data-econ-bd="' + esc(_bdId2) + '" data-ava-dir="' + b.dir + '" data-ava-view="' + b.view + '" data-ava-base="' + esc(base) + '" data-ava-mode="' + mode + '" data-ava-flip="' + b.flip + '" data-ava-rot="' + b.rot + '" style="--ava-rot:' + b.rot + 'deg;--ava-flip:' + b.flip + '">' +
         '<img class="mk-ava-img" src="' + esc(src) + '" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.src=\'assets/map_avatars/' + fb + '\'">' +
         '</div>' + (o.tag === false ? "" : '<span class="mk-ava-halo" aria-hidden="true"></span>');
     } catch (e) { return ""; }
@@ -1100,17 +1103,17 @@
     var body = '<div class="tour-settings">' +
       '<div class="tour-set-row"><div><b>모드</b><small>라이더가 기본이에요</small></div>' +
       '<div class="tour-seg" id="tour-set-mode"><button type="button" data-set-mode="casual" class="' + (mode === "casual" ? "on" : "") + '">라이더</button><button type="button" data-set-mode="delivery" class="' + (mode === "delivery" ? "on" : "") + '">전업</button></div></div>' +
-      '<div class="tour-set-row"><div><b>지도 아바타</b><small>장착한 바이크가 8방향으로 달려요</small></div>' +
+      '<div class="tour-set-row"><div><b>지도 맥시미</b><small>장착한 바이크가 8방향으로 달려요</small></div>' +
       '<div class="tour-seg" id="tour-set-avatar"><button type="button" data-set-avatar="1" class="' + (av ? "on" : "") + '">ON</button><button type="button" data-set-avatar="0" class="' + (!av ? "on" : "") + '">OFF</button></div></div>' +
       '<button class="tour-btn tour-btn-ghost tour-btn-block" type="button" id="tour-set-garage">내 차고 열기</button>' +
       '<button class="tour-btn tour-btn-ghost tour-btn-block" type="button" id="tour-set-capsule">플로팅 캡슐 미리보기</button>' +
       '<button class="tour-btn tour-btn-ghost tour-btn-block" type="button" id="tour-set-pins">개인 핀 · 메모</button>' +
       '</div>';
     openSheetSafe({
-      title: "라이더 모드 · 아바타", desc: "", sheetClass: "sheet-tour-settings", body: body,
+      title: "라이더 모드 · 맥시미", desc: "", sheetClass: "sheet-tour-settings", body: body,
       onMount: function (el, close) {
         el.querySelectorAll("[data-set-mode]").forEach(function (b) { b.addEventListener("click", function () { setMode(b.dataset.setMode); close(); }); });
-        el.querySelectorAll("[data-set-avatar]").forEach(function (b) { b.addEventListener("click", function () { setAvatarEnabled(b.dataset.setAvatar === "1"); toast(b.dataset.setAvatar === "1" ? "지도 아바타 ON" : "지도 아바타 OFF"); close(); }); });
+        el.querySelectorAll("[data-set-avatar]").forEach(function (b) { b.addEventListener("click", function () { setAvatarEnabled(b.dataset.setAvatar === "1"); toast(b.dataset.setAvatar === "1" ? "지도 맥시미 ON" : "지도 맥시미 OFF"); close(); }); });
         el.querySelector("#tour-set-garage").addEventListener("click", function () { close(); garageSheet(); });
         el.querySelector("#tour-set-capsule").addEventListener("click", function () { close(); capsulePreviewSheet(); });
         el.querySelector("#tour-set-pins").addEventListener("click", function () { close(); pinSheet(); });
