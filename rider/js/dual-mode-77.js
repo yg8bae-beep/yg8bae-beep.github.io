@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "4.3.86";
+  var VERSION = "4.3.87";
   var STATE_PREFIX = "mxm_dual_v1::";
   var LEGACY_OWNER_KEY = "mxm_legacy_owner_v1";
   var ROLE_CACHE_KEY = "mxm_role_cache_v1";
@@ -205,7 +205,7 @@
     /* v4.3.78: 지도 2.5D 아바타 우선순위 — 마지막으로 장착한 쪽("fig" 피규어 / "set" 바이크·수트·배달통 세트).
      *  종전에는 피규어가 항상 우선이라 바이크·수트·헬멧·배달통을 바꿔도 지도가 같은 피규어로 고정됐다. */
     out.avatar = (!out.figurine || src.avatar === "set") ? "set" : "fig";
-    out.avatarSlot = (GEAR_SLOTS.indexOf(src.avatarSlot) >= 0) ? src.avatarSlot : "bike";
+    out.avatarSlot = (GEAR_SLOTS.indexOf(src.avatarSlot) >= 0 || EXTRA_SLOTS.indexOf(src.avatarSlot) >= 0) ? src.avatarSlot : "bike";   /* v4.3.87: 새 슬롯 9종 avatarSlot 허용 */
     var d = (src.deco && typeof src.deco === "object") ? src.deco : {};
     DECO_SLOTS.forEach(function (k) {
       if (typeof d[k] === "string") out.deco[k] = d[k];
@@ -428,9 +428,10 @@
       p.items.deco[slot] = v || DEFAULT_DECO[slot];
     } else if (EXTRA_SLOTS.indexOf(slot) >= 0) {
       /* v4.3.79: 투어링 새 슬롯 9종(목4·가방2·하의1·고글1·장식1) — items.extra 보조 슬롯에 저장 */
+      /* v4.3.87: 2탄 2.5D 스프라이트가 있는 새 슬롯도 지도 대표 세트로 반영(avatarSlot) */
       if (!v) { if (p.items.extra) delete p.items.extra[slot]; }
       else if (!visibleInMode(v, mode)) return { ok: false, reason: "mode_locked", code: "mode_locked" };
-      else { p.items.extra = p.items.extra || {}; p.items.extra[slot] = v; }
+      else { p.items.extra = p.items.extra || {}; p.items.extra[slot] = v; p.items.avatar = "set"; p.items.avatarSlot = slot; }
     } else if (GEAR_SLOTS.indexOf(slot) >= 0) {
       if (!v || v === DEFAULTS[mode][slot]) { p.items[slot] = DEFAULTS[mode][slot]; }
       else if (!visibleInMode(v, mode) || itemModeOf(v) === "both") return { ok: false, reason: "mode_locked", code: "mode_locked" };
