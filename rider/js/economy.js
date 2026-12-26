@@ -735,7 +735,9 @@ function avaMode(){try{return (E.equipped&&E.equipped.avatarMode==="modular")?"m
 function mkEquipped(){const eq=(E.equipped||{});const o={};for(const k of MK_SLOT_KEYS){const v=String(eq[k]||"");const it=ECON_ITEM_MAP[v];o[k]=(it&&it.type===k)?v:MK_DEF_LOADOUT[k];}return o;}
 function mkLoadout(){const o=mkEquipped();if(fsPreview){const it=ECON_ITEM_MAP[fsPreview];if(it&&it.type===fsMslot&&fsMslot!=="base")o[fsMslot]=fsPreview;}return o;}
 function mkKey(ld){return [ld.base,ld.bike,ld.box,ld.jacket,ld.helmet].join("|");}
-function mkSlotItems(slot){return ECON_ITEMS.filter((it)=>it.type===slot&&/^mk_/.test(it.id));}
+/* v4.3.94: 전 탭 공통 등급 오름차순(FIG_RARITY_ORDER 12단계) → 같은 등급 내 가격 오름차순 → 이름순 */
+function fsTierCmp(a,b){const rr=(o)=>{const k=FIG_RARITY_ORDER.indexOf(tierKeyOf(o&&o.rarity));return k<0?0:k;};return rr(a)-rr(b)||(+a.price||0)-(+b.price||0)||String(a.name||"").localeCompare(String(b.name||""),"ko");}
+function mkSlotItems(slot){return ECON_ITEMS.filter((it)=>it.type===slot&&/^mk_/.test(it.id)).slice().sort(fsTierCmp);}
 function mkSlotItem(slot){const eq=mkEquipped();return ECON_ITEM_MAP[eq[slot]]||null;}
 function mkShownItem(){if(fsPreview){const it=ECON_ITEM_MAP[fsPreview];if(it&&it.type===fsMslot)return it;}return mkSlotItem(fsMslot);}
 function mkPreviewing(){const sh=mkShownItem();return !!(sh&&fsPreview&&sh.id!==mkEquipped()[fsMslot]);}
@@ -780,10 +782,10 @@ function fsModStageHTML(){
 function fsModListHTML(){
   const list=mkSlotItems(fsMslot);const eq4=mkEquipped();
   const chips=MK_SLOT_DEFS.map((sd)=>`<button class="fs-chip${fsMslot===sd.k?" on":""}" type="button" role="tab" aria-selected="${fsMslot===sd.k}" data-fs-mslot="${sd.k}">${esc(sd.l)}</button>`).join("");
-  const grid=list.map((c)=>{const cOwned=isOwned(c);const cEq=eq4[fsMslot]===c.id;const cSel=(fsPreview===c.id)||(!fsPreview&&cEq);const cth=tierThemeOf(c.rarity);const cc=cth.color||"#FFC53D";let line="";if(cEq)line=`<span class="fs-ln equipped-on">${FS_ICON.check}장착 중</span>`;else if(cOwned)line=`<span class="fs-ln owned">보유</span>`;else line=`<span class="fs-ln">${FS_ICON.coin}${fmtInt(+c.price||0)} RPM</span>`;return `<button class="fs-card${cSel?" sel":""}${cEq?" equipped":""}${cOwned?" owned":""}" type="button" data-fs-card="${esc(c.id)}" aria-label="${esc(c.name)}" style="--rar:${cc};--rar-soft:${fsRgba(cc,.16)};--rar-ring:${fsRgba(cc,.34)}"><span class="fs-art"><img src="${esc(mkThumbURL(c.id))}" alt="" width="220" height="220" loading="eager" decoding="async" draggable="false"></span><span class="fs-nm">${esc(c.name)}</span>${line}</button>`;}).join("");
+  const grid=list.map((c)=>{const cOwned=isOwned(c);const cEq=eq4[fsMslot]===c.id;const cSel=(fsPreview===c.id)||(!fsPreview&&cEq);const cth=tierThemeOf(c.rarity);const cc=cth.color||"#FFC53D";let line="";if(cEq)line=`<span class="fs-ln equipped-on">${FS_ICON.check}장착 중</span>`;else if(cOwned)line=`<span class="fs-ln owned">보유</span>`;else line=`<span class="fs-ln">${FS_ICON.coin}${fmtInt(+c.price||0)} RPM</span>`;return `<button class="fs-card${cSel?" sel":""}${cEq?" equipped":""}${cOwned?" owned":""}" type="button" data-fs-card="${esc(c.id)}" aria-label="${esc(c.name)}" style="--rar:${cc};--rar-soft:${fsRgba(cc,.16)};--rar-ring:${fsRgba(cc,.34)}"><span class="fs-art"><img src="${esc(mkThumbURL(c.id))}" alt="" width="220" height="220" loading="eager" decoding="async" draggable="false"></span><span class="fs-rar" aria-label="등급 ${esc(cth.label||"general")}">${esc(cth.label||"")}</span><span class="fs-nm">${esc(c.name)}</span>${line}</button>`;}).join("");
   return `<section class="fs-list fs-mod-list" aria-label="커스텀 조합 목록"><div class="fs-grab" aria-hidden="true"></div>${fsMainTabsHTML("mod")}
     <div class="fs-chips" id="fs-chips" role="tablist" aria-label="슬롯">${chips}</div>
-    <div class="fs-modinfo" id="fs-modinfo">커스텀 조합 ${list.length}종 · 바이크×배달통×재킷×헬멧 자유 조합 · 지도 92px 실시간 합성</div>
+    <div class="fs-modinfo" id="fs-modinfo">커스텀 조합 ${list.length}종 · 탭 → 미리보기 · 보유는 1탭 장착</div>
     <div class="fs-grid" id="fs-grid" data-fs-count="${list.length}">${mkRepriceBannerHTML()}${grid}</div></section>`;
 }
 
@@ -806,8 +808,8 @@ function mrFsImgErr(img){try{if(!img)return;if(img.dataset&&img.dataset.fbDone!=
 function fsFallbackURL(it){try{if(!it)return "";if(it.fsKind==="fig")return figThumbURL(it.id);return it.lobby||fsSpriteURL(it);}catch(e){return "";}}
 function fsPseudoDefault(slot){try{if(slot==="fig"||slot==="closet")return null;const eq=fsEquippedId(slot);if(!eq)return null;const lab=slot==="bike"?(fsModeOf()==="delivery"?"기본 스쿠터":"기본 투어링 세트"):(slot==="helmet"?"기본 헬멧":"기본 수트");return {id:eq,fsKind:"gear",fsSlot:slot,fsPseudo:true,label:lab,subtitle:"기본 2.5D 세트",grade:"common",gradeLabel:"일반",lobby:FS_GEAR_PART_ART[eq]||""};}catch(e){return null;}}
 function fsShownItem(){try{const list=fsSlotItems(fsSlot);if(fsPreview){const p=list.find((x)=>x.id===fsPreview);if(p)return p;}const eq=fsEquippedId(fsSlot);const e=list.find((x)=>x.id===eq);if(e)return e;const pd=fsPseudoDefault(fsSlot);if(pd)return pd;return list.length?list[0]:null;}catch(e){return null;}}
-function fsFiltered(){try{let list=fsSlotItems(fsSlot);const tab=(fsMain==="deco")?"all":fsTab;if(tab==="limited")list=list.filter((it)=>it.fsKind==="fig"&&it.limitedTag);else if(tab==="mine")list=list.filter((it)=>fsOwned(it));if(fsSlot==="fig"||fsSlot==="closet"){if(fsGender==="male")list=list.filter((it)=>it.genderLabel==="남");else if(fsGender==="female")list=list.filter((it)=>it.genderLabel==="여");}return list;}catch(e){return [];}}
-function fsFilterList(){let list=fsSlotItems(fsSlot);const tab=(fsMain==="deco")?"all":fsTab;if(tab==="limited")list=list.filter((it)=>it.fsKind==="fig"&&it.limitedTag);else if(tab==="mine")list=list.filter((it)=>fsOwned(it));if(fsSlot==="fig"||fsSlot==="closet"){if(fsGender==="male")list=list.filter((it)=>it.genderLabel==="남");else if(fsGender==="female")list=list.filter((it)=>it.genderLabel==="여");}return list;}
+function fsFiltered(){try{let list=fsSlotItems(fsSlot);const tab=(fsMain==="deco")?"all":fsTab;if(tab==="limited")list=list.filter((it)=>it.fsKind==="fig"&&it.limitedTag);else if(tab==="mine")list=list.filter((it)=>fsOwned(it));if(fsSlot==="fig"||fsSlot==="closet"){if(fsGender==="male")list=list.filter((it)=>it.genderLabel==="남");else if(fsGender==="female")list=list.filter((it)=>it.genderLabel==="여");}return list.slice().sort(fsTierCmp);}catch(e){return [];}}
+function fsFilterList(){let list=fsSlotItems(fsSlot);const tab=(fsMain==="deco")?"all":fsTab;if(tab==="limited")list=list.filter((it)=>it.fsKind==="fig"&&it.limitedTag);else if(tab==="mine")list=list.filter((it)=>fsOwned(it));if(fsSlot==="fig"||fsSlot==="closet"){if(fsGender==="male")list=list.filter((it)=>it.genderLabel==="남");else if(fsGender==="female")list=list.filter((it)=>it.genderLabel==="여");}return list.slice().sort(fsTierCmp);}
 function fsStageHTML(){
   const sh=fsShownItem();const eq=fsEquippedId(fsSlot);
   const previewing=!!(sh&&!sh.fsPseudo&&sh.id!==eq);
@@ -845,7 +847,7 @@ function fsListHTML(){
   const gfilter=showGender?[["all","전체"],["male","남"],["female","여"]].map(([k,lb])=>`<button class="fs-gf${fsGender===k?" on":""}" type="button" role="tab" aria-selected="${fsGender===k}" data-fs-gender="${k}">${lb}</button>`).join(""):"";
   let grid="";
   if(!list.length){grid=`<div class="fs-empty">${fsTab==="limited"?"이 슬롯에는 시즌 한정이 없어요":(fsTab==="mine"?"아직 보유한 피규어가 없어요 — 전체에서 첫 피규어를 만나 보세요":"표시할 아이템이 없어요")}</div>`;}
-  else{grid=list.map((c)=>{const cOwned=fsOwned(c);const cEq=(c.id===eq);const cSel=!!(sh&&sh.id===c.id&&!sh.fsPseudo||sh&&sh.id===c.id&&cEq);const cth=tierThemeOf(fsItemRarity(c));const cc=cth.color||"#FFC53D";let line="";if(cEq)line=`<span class="fs-ln equipped-on">${FS_ICON.check}장착 중</span>`;else if(cOwned)line=`<span class="fs-ln owned">보유</span>`;else line=`<span class="fs-ln">${FS_ICON.coin}${fmtInt(+c.price||0)} RPM</span>`;return `<button class="fs-card${cSel?" sel":""}${cEq?" equipped":""}" type="button" data-fs-card="${esc(c.id)}" aria-label="${esc(fsItemName(c))}" style="--rar:${cc};--rar-soft:${fsRgba(cc,.16)};--rar-ring:${fsRgba(cc,.34)}"><span class="fs-art"><img src="${esc(fsSpriteURL(c))}" alt="" loading="lazy" decoding="async" draggable="false" data-fb="${esc(fsFallbackURL(c))}" onerror="mrFsImgErr(this)"></span><span class="fs-nm">${esc(fsItemName(c))}</span>${line}</button>`;}).join("");}
+  else{grid=list.map((c)=>{const cOwned=fsOwned(c);const cEq=(c.id===eq);const cSel=!!(sh&&sh.id===c.id&&!sh.fsPseudo||sh&&sh.id===c.id&&cEq);const cth=tierThemeOf(fsItemRarity(c));const cc=cth.color||"#FFC53D";let line="";if(cEq)line=`<span class="fs-ln equipped-on">${FS_ICON.check}장착 중</span>`;else if(cOwned)line=`<span class="fs-ln owned">보유</span>`;else line=`<span class="fs-ln">${FS_ICON.coin}${fmtInt(+c.price||0)} RPM</span>`;return `<button class="fs-card${cSel?" sel":""}${cEq?" equipped":""}" type="button" data-fs-card="${esc(c.id)}" aria-label="${esc(fsItemName(c))}" style="--rar:${cc};--rar-soft:${fsRgba(cc,.16)};--rar-ring:${fsRgba(cc,.34)}"><span class="fs-art"><img src="${esc(fsSpriteURL(c))}" alt="" loading="lazy" decoding="async" draggable="false" data-fb="${esc(fsFallbackURL(c))}" onerror="mrFsImgErr(this)"></span><span class="fs-rar" aria-label="등급 ${esc(cth.label||"general")}">${esc(cth.label||"")}</span><span class="fs-nm">${esc(fsItemName(c))}</span>${line}</button>`;}).join("");}
   return `<section class="fs-list" aria-label="완성 세트 목록"><div class="fs-grab" aria-hidden="true"></div>${fsMainTabsHTML("fig")}
     <div class="fs-chips" id="fs-chips" role="tablist" aria-label="슬롯">${chips}</div>
     <div class="fs-tabbar"><div class="fs-tabs" id="fs-tabs" role="tablist" aria-label="필터">${tabs}</div><div class="fs-gfilter${showGender?"":" hidden"}" id="fs-gfilter" role="tablist" aria-label="성별">${gfilter}</div></div>
@@ -868,6 +870,10 @@ function fsDecoHTML(){
       ${titleSplit?_gridTitle:_gridMain}</div>`;
 }
 function fsEquipGear(it){try{const D=window.DualMode77;if(!D||!it)return{ok:false,msg:"장착할 수 없어요"};const sm=FS_GEAR_SLOT[it.fsSlot||it.slot];if(!sm)return{ok:false,msg:"장착할 수 없는 슬롯이에요"};const cur=fsModeOf();let r=D.equip(sm,it.id,cur);if(r&&r.ok){try{D.refresh&&D.refresh();}catch(e){}return {ok:true,otherMode:false};}const om=cur==="delivery"?"casual":"delivery";r=D.equip(sm,it.id,om);if(r&&r.ok){try{D.refresh&&D.refresh();}catch(e){}return {ok:true,otherMode:true,otherModeName:om};}return{ok:false,msg:(r&&(r.msg||r.reason))||"장착에 실패했어요"};}catch(e){return{ok:false,msg:"장착에 실패했어요"};}}
+/* v4.3.94: 피규어샵 스크롤 연동 무대 자동 접기(히스테리시스 >36 접기 / <=8 펼치기) — 스크롤 내리면 아이템 창이 위로 쭉 확장 */
+let fsCollapsed=false;
+function fsApplyScrollCollapse(sc){try{const root=document.getElementById("fs-root");if(!root)return;if(root.getAttribute("data-fs-cur-main")==="deco"){if(fsCollapsed){fsCollapsed=false;root.dataset.fsSc="0";}return;}const top=sc?sc.scrollTop:0;let next=fsCollapsed;if(!fsCollapsed&&top>36)next=true;else if(fsCollapsed&&top<=8)next=false;if(next!==fsCollapsed){fsCollapsed=next;root.dataset.fsSc=next?"1":"0";}}catch(e){}}
+function fsBindScroll(sc){try{if(!sc||sc.dataset.fsScrollBound==="1")return;sc.dataset.fsScrollBound="1";sc.addEventListener("scroll",()=>{fsApplyScrollCollapse(sc);},{passive:true});fsApplyScrollCollapse(sc);}catch(e){}}
 function renderShop(){const host=$("#econ-shop-host");if(!host)return;
   if(["mod","fig","deco"].indexOf(fsMain)<0)fsMain="mod";
   if(!FS_SLOT_DEFS.some((x)=>x.k===fsSlot))fsSlot="fig";
@@ -876,8 +882,9 @@ function renderShop(){const host=$("#econ-shop-host");if(!host)return;
   if(!MK_SLOT_DEFS.some((x)=>x.k===fsMslot))fsMslot="bike";
   if(fsMain==="deco")fsPreview=null;
   const pg0=host.querySelector("#fs-grid");const keepTop=pg0?pg0.scrollTop:0;
-  host.innerHTML=`<div class="fs-root" id="fs-root" data-fs-cur-main="${fsMain}" data-fs-cur-slot="${esc(fsSlot)}" data-fs-cur-tab="${esc(fsTab)}" data-fs-cur-mslot="${esc(fsMslot)}" data-fs-xl="${fsXL?"1":"0"}" data-avatar-mode="${avaMode()}">${fsMain==="mod"?fsModStageHTML():fsStageHTML()}${fsMain==="deco"?fsDecoHTML():(fsMain==="mod"?fsModListHTML():fsListHTML())}</div>`;
+  host.innerHTML=`<div class="fs-root" id="fs-root" data-fs-cur-main="${fsMain}" data-fs-cur-slot="${esc(fsSlot)}" data-fs-cur-tab="${esc(fsTab)}" data-fs-cur-mslot="${esc(fsMslot)}" data-fs-xl="${fsXL?"1":"0"}" data-fs-sc="${fsCollapsed?"1":"0"}" data-avatar-mode="${avaMode()}">${fsMain==="mod"?fsModStageHTML():fsStageHTML()}${fsMain==="deco"?fsDecoHTML():(fsMain==="mod"?fsModListHTML():fsListHTML())}</div>`;
   const g=host.querySelector("#fs-grid");if(g&&keepTop>0)g.scrollTop=keepTop;
+  try{fsBindScroll(g);}catch(e){}
   if(fsMain==="mod")mkPreloadSlot();
   if(fsMain==="deco")startSeasonRoll();else stopSeasonRoll();
 }

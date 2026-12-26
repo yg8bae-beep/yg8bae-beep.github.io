@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════════
- * v4.3.93 — 모듈형 자유조합 아바타 카탈로그 (스타터 6×6×6×6=1,296 + 2027 시즌1 4 + Wave 1A 10 = 8,000조합 · 사이드뷰)
+ * v4.3.94 — 모듈형 자유조합 아바타 카탈로그 (스타터 6×6×6×6=1,296 + 2027 시즌1 4 + Wave 1A 10 = 8,000조합 · 사이드뷰)
  *   · 앵커 좌표계 1024×1024 · z순서 shadow → box → bike → base → jacket → helmet
  *   · 레이어는 빌드 타임 정적 WebP (assets/modular/v1/side/*, side256/*, thumbs/*) — 런타임 생성 0
  *   · 아이템 ID 접두 mk_ (기존 fig_ · part_ · 투어링 bike_ box_ helmet_ jacket_ 와 충돌 0)
@@ -17,7 +17,7 @@
   }
   window.MODULAR_V1 = {
     schema: "maximum-rider.modular.v1",
-    version: "4.3.93",
+    version: "4.3.94",
     comboCount: 1296,
     view: "side",
     canvas: [1024, 1024],
