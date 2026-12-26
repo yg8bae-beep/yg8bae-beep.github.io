@@ -15,7 +15,7 @@
   }
   window.MODULAR_V1 = {
     schema: "maximum-rider.modular.v1",
-    version: "4.3.90",
+    version: "4.3.91",
     comboCount: 1296,
     view: "side",
     canvas: [1024, 1024],
