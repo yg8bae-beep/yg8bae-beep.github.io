@@ -5642,3 +5642,14 @@ html[data-theme="dark"] .btn-primary:disabled, html[data-theme="dark"] #rp-submi
 #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2.s-cancel i{background:#EF4444 !important;opacity:.85 !important;}
 #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2.s-reject{color:#FDBA74 !important;}
 #app #screen-map .map-ui #map-iocard .map-stage-bar .msb2.s-reject i{background:#FB923C !important;opacity:1 !important;}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * v4.3.92 — 8,000조합(시즌1 4 + Wave 1A 10) · 1km당 +2 RPM · 가격 개편 안내 배너
+ *  · #fs-reprice-note = 커스텀 조합 그리드 첫 줄(2열 전체) 안내 배너 · [확인] 44px · 1회 닫기
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+.fs-grid > .fs-reprice-note{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(255,197,61,.14);border:1px solid rgba(255,197,61,.46);color:var(--fs-text);font-size:11.5px;line-height:1.42;font-weight:800;letter-spacing:-.01em;}
+.fs-reprice-note .fs-rpn-ic{flex:0 0 auto;font-size:15px;line-height:1;}
+.fs-reprice-note .fs-rpn-tx{flex:1 1 auto;min-width:0;word-break:keep-all;overflow-wrap:anywhere;}
+.fs-root .fs-reprice-ok{flex:0 0 auto;min-width:48px;height:44px;padding:0 12px;border-radius:13px;border:0;background:linear-gradient(180deg,#FFD866 0%, #F8B31E 100%);color:#1B1300;font-size:13px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 4px 10px rgba(245,170,20,.28), inset 0 1px 0 rgba(255,255,255,.5);}
+html[data-theme="light"] .fs-grid > .fs-reprice-note{background:#FFF4D2;border-color:#E0A81F;color:#2A1E00;}
+html[data-theme="light"] .fs-root .fs-reprice-ok{color:#1B1300;}

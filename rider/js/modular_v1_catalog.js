@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════════
- * v4.3.90 — 모듈형 자유조합 아바타 카탈로그 (정식 6×6×6×6 = 1,296조합 · 사이드뷰)
+ * v4.3.92 — 모듈형 자유조합 아바타 카탈로그 (스타터 6×6×6×6=1,296 + 2027 시즌1 4 + Wave 1A 10 = 8,000조합 · 사이드뷰)
  *   · 앵커 좌표계 1024×1024 · z순서 shadow → box → bike → base → jacket → helmet
  *   · 레이어는 빌드 타임 정적 WebP (assets/modular/v1/side/*, side256/*, thumbs/*) — 런타임 생성 0
  *   · 아이템 ID 접두 mk_ (기존 fig_ · part_ · 투어링 bike_ box_ helmet_ jacket_ 와 충돌 0)
@@ -10,12 +10,14 @@
   var SIDE = "assets/modular/v1/side/";
   var SIDE256 = "assets/modular/v1/side256/";
   var THUMB = "assets/modular/v1/thumbs/";
+  /* v4.3.92: 모듈형 2차 확장 플래그 ON (economy.js ECON_MODULAR_FLAGS 와 같은 시점 · Worker v1.0.28 534종과 일치) */
+  var MOD_EXTRA_FLAGS = { season1: true, wave1a: true };
   function it(id, slot, bbox) {
     return { slot: slot, layer: SIDE + slot + "/" + id + ".webp", layer256: SIDE256 + slot + "/" + id + ".webp", thumb: THUMB + id + ".webp", bbox: bbox };
   }
   window.MODULAR_V1 = {
     schema: "maximum-rider.modular.v1",
-    version: "4.3.91",
+    version: "4.3.92",
     comboCount: 1296,
     view: "side",
     canvas: [1024, 1024],
@@ -72,4 +74,46 @@
       mk_base_m01: it("mk_base_m01", "base", [339, 149, 630, 810]),
     }
   };
+  /* ═══ v4.3.92 모듈형 2차 확장(플래그 ON 시에만 적용) ═══
+   *  · season1: 2027 시즌 1 새해·설날 리미티드 4종 — 에셋은 scratch/season1_2027_newyear/pkg/rider/assets/modular/v1/{side,side256,thumbs} 를 같은 경로로 복사
+   *    (bbox·box_offset_dy·bikeGround 는 manifest_s1.json 실측값 그대로)
+   *  · wave1a : Top 20 확장 1차 10종 — manifest_wave1a.json · anchors_wave1a.json 실측 bbox·box_offset_dy·bikeGround 를 WAVE1A_EXTRA 에 그대로 반영 · 플래그 ON
+   *  · 적용 후 comboCount = 10×10×10×8×1 = 8,000 (아래 modExtraApply 가 슬롯 곱으로 재계산) */
+  var S1_EXTRA = [
+    { id: "mk_bike_s1_obsidian_gold", slot: "bike", bbox: [176, 450, 838, 877], boxDy: -69, ground: { x: 526, y: 872 } },
+    { id: "mk_box_s1_lacquer_gold", slot: "box", bbox: [116, 517, 336, 645] },
+    { id: "mk_jacket_s1_hanbok_bomber", slot: "jacket", bbox: [371, 369, 586, 596] },
+    { id: "mk_helmet_s1_cloud_tassel", slot: "helmet", bbox: [325, 157, 610, 486] }
+  ];
+  var WAVE1A_IDS = ["mk_bike_metro_pearl", "mk_bike_cub_cream", "mk_bike_eco_swap_white", "mk_box_epp_cooler", "mk_box_expand_backpack", "mk_box_giant_alu", "mk_jacket_black_shell", "mk_jacket_neon_rain", "mk_jacket_puffer_long", "mk_helmet_system_gray"];
+  var WAVE1A_EXTRA = [
+    { id: "mk_bike_metro_pearl", slot: "bike", bbox: [173, 416, 836, 891], boxDy: 1, ground: { x: 530, y: 887 } },
+    { id: "mk_bike_cub_cream", slot: "bike", bbox: [175, 451, 847, 893], boxDy: 0, ground: { x: 529, y: 889 } },
+    { id: "mk_bike_eco_swap_white", slot: "bike", bbox: [172, 439, 837, 892], boxDy: 2, ground: { x: 530, y: 888 } },
+    { id: "mk_box_epp_cooler", slot: "box", bbox: [116, 517, 336, 645] },
+    { id: "mk_box_expand_backpack", slot: "box", bbox: [107, 417, 317, 645] },
+    { id: "mk_box_giant_alu", slot: "box", bbox: [101, 471, 357, 645] },
+    { id: "mk_jacket_black_shell", slot: "jacket", bbox: [373, 372, 586, 602] },
+    { id: "mk_jacket_neon_rain", slot: "jacket", bbox: [372, 374, 590, 610] },
+    { id: "mk_jacket_puffer_long", slot: "jacket", bbox: [368, 372, 590, 703] },
+    { id: "mk_helmet_system_gray", slot: "helmet", bbox: [333, 151, 613, 444] }
+  ]; /* manifest_wave1a.json · anchors_wave1a.json 실측값 (bbox · box_offset_dy · bikeGround) */
+  function modExtraApply(M, list) {
+    var added = 0;
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (!e || !e.id || !e.slot || !e.bbox) continue;
+      M.items[e.id] = it(e.id, e.slot, e.bbox);
+      for (var s = 0; s < M.slots.length; s++) { if (M.slots[s].key === e.slot) { if (M.slots[s].items.indexOf(e.id) < 0) M.slots[s].items.push(e.id); break; } }
+      if (typeof e.boxDy === "number") M.boxOffsetByBikeDy[e.id] = e.boxDy;
+      if (e.ground) M.bikeGround[e.id] = e.ground;
+      added++;
+    }
+    if (added > 0) M.comboCount = M.slots.reduce(function (a, sl) { return a * sl.items.length; }, 1);
+    return added;
+  }
+  if (MOD_EXTRA_FLAGS.season1) modExtraApply(window.MODULAR_V1, S1_EXTRA);
+  if (MOD_EXTRA_FLAGS.wave1a) modExtraApply(window.MODULAR_V1, WAVE1A_EXTRA);
+  window.MODULAR_V1.modularFlags = MOD_EXTRA_FLAGS;
+  window.MODULAR_V1.wave1aPending = WAVE1A_IDS.filter(function (id) { return !window.MODULAR_V1.items[id]; });
 })();
