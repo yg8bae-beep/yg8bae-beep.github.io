@@ -1,0 +1,295 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * v4.3.90 — 모듈형 자유조합 합성 엔진 (사이드뷰 · 클라이언트 전용 · 0원 출혈 0)
+ *   · 무대 스테이지: <img> 6장 스택(1024 WebP) — 카드 탭 즉시 교체(동기, 모달 0)
+ *   · 지도 92px: 장착 변경 시 1회만 184×184 오프스크린 Canvas 합성 → toBlob ObjectURL LRU 24
+ *   · 지도 핀은 <img> 1장만(주행 중 재합성 0) — 핀 점 = 선택 바이크 접지 중심(ground)을 92px 앵커(46,83.375)에 정렬
+ *   · 신규 Worker 엔드포인트 0 · 신규 재화 0 · 서버 이미지 생성 0(정적 WebP만)
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  var LRU_MAX = 24;
+  var MAP_SIZE = 184; /* 92px @2x */
+  var MAP_ANCHOR = { x: 46, y: 83.375 }; /* .mk-ava 92px 박스의 핀 점(앵커) */
+  var LAYER_ORDER = ["box", "bike", "base", "jacket", "helmet"];
+  var layerRecs = {}; /* src -> {img, ok, err, waiters[]} */
+  var urlLRU = new Map(); /* key -> {url, at} */
+  var pending = {}; /* key -> [resolve...] */
+  var onReadyFn = null;
+  var st = { compose: 0, hit: 0, miss: 0, evict: 0, revoke: 0, fallback: 0, lastMs: 0, png: 0 };
+
+  function C() {
+    try { return (typeof window !== "undefined" && window.MODULAR_V1) || null; } catch (e) { return null; }
+  }
+  function itemOf(id) { var c = C(); return (c && id && c.items && c.items[id]) || null; }
+  function layerOf(id, small) {
+    var o = itemOf(id);
+    if (!o) return "";
+    return small ? (o.layer256 || o.layer) : (o.layer || o.layer256);
+  }
+  function shadowOf(small) {
+    var c = C();
+    if (!c) return "";
+    return small ? (c.shadow.layer256 || c.shadow.layer) : (c.shadow.layer || c.shadow.layer256);
+  }
+  function boxDy(bikeId) {
+    var c = C();
+    var v = c && c.boxOffsetByBikeDy ? Number(c.boxOffsetByBikeDy[bikeId]) : 0;
+    return isFinite(v) ? v : 0;
+  }
+  function groundOf(bikeId) {
+    var c = C();
+    var g = c && c.bikeGround ? c.bikeGround[bikeId] : null;
+    return g ? { x: Number(g.x) || 505, y: Number(g.y) || 887 } : { x: 505, y: 887 };
+  }
+  function headTopY(loadout) {
+    var best = 9999;
+    var l = loadout || {};
+    for (var i = 0; i < LAYER_ORDER.length; i += 1) {
+      var o = itemOf(l[LAYER_ORDER[i]]);
+      if (o && o.bbox && o.bbox.length === 4 && o.bbox[1] < best) best = o.bbox[1];
+    }
+    return best === 9999 ? 146 : best;
+  }
+  /* 이름표(headPx)용: 62px 기준 "바닥에서 머리 꼭대기까지" — tour-ui avatarHeadPx 가 ×92/62 로 환산한다 */
+  function headTop62(loadout) {
+    try {
+      var g = groundOf(loadout && loadout.bike);
+      return Math.max(8, Math.round((g.y - headTopY(loadout)) * 62 / 1024 * 10) / 10);
+    } catch (e) { return 44.9; }
+  }
+  function keyOf(l, size) {
+    l = l || {};
+    return [l.base || "", l.bike || "", l.box || "", l.jacket || "", l.helmet || ""].join("|") + "@" + (size || MAP_SIZE);
+  }
+  function rec(src) {
+    if (!src) return null;
+    if (layerRecs[src]) return layerRecs[src];
+    var r = { img: null, ok: false, err: false, waiters: [] };
+    layerRecs[src] = r;
+    try {
+      var im = new Image();
+      im.decoding = "async";
+      im.onload = function () {
+        r.img = im; r.ok = true;
+        var w = r.waiters; r.waiters = [];
+        for (var i = 0; i < w.length; i += 1) { try { w[i](true); } catch (e) {} }
+      };
+      im.onerror = function () {
+        r.err = true;
+        var w = r.waiters; r.waiters = [];
+        for (var i = 0; i < w.length; i += 1) { try { w[i](false); } catch (e) {} }
+      };
+      im.src = src;
+    } catch (e) { r.err = true; }
+    return r;
+  }
+  /* 현재 조합에 필요한 레이어(그림자+5) 로드 완료 콜백 */
+  function whenLayers(loadout, small, cb) {
+    var l = loadout || {};
+    var srcs = [shadowOf(small)];
+    for (var i = 0; i < LAYER_ORDER.length; i += 1) {
+      if (l[LAYER_ORDER[i]]) srcs.push(layerOf(l[LAYER_ORDER[i]], small));
+    }
+    var need = [];
+    for (var j = 0; j < srcs.length; j += 1) { if (srcs[j] && need.indexOf(srcs[j]) < 0) need.push(srcs[j]); }
+    if (!need.length) { cb(false); return; }
+    var left = need.length, bad = 0, fired = false;
+    function finish(ok) {
+      if (!ok) bad += 1;
+      left -= 1;
+      if (left <= 0 && !fired) { fired = true; cb(bad === 0); }
+    }
+    for (var k = 0; k < need.length; k += 1) {
+      (function (src) {
+        var r = rec(src);
+        if (!r) { finish(false); return; }
+        if (r.ok) { finish(true); return; }
+        if (r.err) { finish(false); return; }
+        r.waiters.push(finish);
+      })(need[k]);
+    }
+  }
+  function drawMap(ctx, loadout) {
+    var c = C();
+    var k = MAP_SIZE / 1024;
+    var full = 1024 * k;
+    var g = groundOf(loadout && loadout.bike);
+    /* 핀 점(선택 바이크의 접지 중심)이 184px 캔버스의 (92, 166.75)에 오도록 전체를 이동 */
+    var ox = (MAP_ANCHOR.x * 2) - g.x * k;
+    var oy = (MAP_ANCHOR.y * 2) - g.y * k;
+    ctx.imageSmoothingEnabled = true;
+    if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
+    function put(id, dy) {
+      var src = layerOf(id, true);
+      var r = src ? layerRecs[src] : null;
+      if (r && r.ok && r.img) ctx.drawImage(r.img, ox, oy + (Number(dy) || 0) * k, full, full);
+    }
+    var sr = rec(shadowOf(true));
+    if (sr && sr.ok && sr.img) ctx.drawImage(sr.img, ox, oy, full, full);
+    if (loadout.box) put(loadout.box, boxDy(loadout.bike));
+    if (loadout.bike) put(loadout.bike, 0);
+    if (loadout.base) put(loadout.base, 0);
+    if (loadout.jacket) put(loadout.jacket, 0);
+    if (loadout.helmet) put(loadout.helmet, 0);
+  }
+  function touch(key) {
+    var r = urlLRU.get(key);
+    if (r) { urlLRU.delete(key); urlLRU.set(key, r); }
+  }
+  function put(key, url) {
+    if (!url) return;
+    if (urlLRU.has(key)) urlLRU.delete(key);
+    urlLRU.set(key, { url: url, at: Date.now() });
+    while (urlLRU.size > LRU_MAX) {
+      var oldest = urlLRU.keys().next().value;
+      var r = urlLRU.get(oldest);
+      urlLRU.delete(oldest);
+      st.evict += 1;
+      try {
+        if (r && /^blob:/.test(r.url) && typeof URL !== "undefined" && URL.revokeObjectURL) {
+          URL.revokeObjectURL(r.url);
+          st.revoke += 1;
+        }
+      } catch (e) {}
+    }
+  }
+  /* 184×184 지도 합성 1회 → toBlob ObjectURL → LRU 24. 캐시 히트 시 즉시 resolve */
+  function ensureMap(loadout) {
+    var key = keyOf(loadout, MAP_SIZE);
+    if (urlLRU.has(key)) { touch(key); st.hit += 1; return Promise.resolve(urlLRU.get(key).url); }
+    if (pending[key]) {
+      return new Promise(function (res) { pending[key].push(res); });
+    }
+    pending[key] = [];
+    st.miss += 1;
+    return new Promise(function (resolve) {
+      pending[key].push(resolve);
+      whenLayers(loadout, true, function (ok) {
+        if (!ok || typeof document === "undefined") {
+          st.fallback += 1;
+          var ws0 = pending[key] || []; delete pending[key];
+          for (var q = 0; q < ws0.length; q += 1) { try { ws0[q](""); } catch (e) {} }
+          return;
+        }
+        try {
+          var t0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+          var cv = document.createElement("canvas");
+          cv.width = MAP_SIZE; cv.height = MAP_SIZE;
+          var ctx = cv.getContext("2d");
+          ctx.clearRect(0, 0, MAP_SIZE, MAP_SIZE);
+          drawMap(ctx, loadout);
+          function done(url) {
+            st.compose += 1;
+            var t1 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+            st.lastMs = Math.round((t1 - t0) * 100) / 100;
+            put(key, url);
+            var ws = pending[key] || []; delete pending[key];
+            for (var i = 0; i < ws.length; i += 1) { try { ws[i](url); } catch (e) {} }
+            if (url && typeof onReadyFn === "function") { try { onReadyFn(loadout, url); } catch (e) {} }
+          }
+          if (cv.toBlob) {
+            cv.toBlob(function (blob) {
+              if (blob) {
+                try { done(URL.createObjectURL(blob)); } catch (e) { try { done(cv.toDataURL("image/png")); } catch (e2) { done(""); } }
+              } else { try { done(cv.toDataURL("image/png")); } catch (e3) { done(""); } }
+            }, "image/png");
+          } else {
+            done(cv.toDataURL("image/png"));
+          }
+        } catch (e) {
+          var ws1 = pending[key] || []; delete pending[key];
+          for (var z = 0; z < ws1.length; z += 1) { try { ws1[z](""); } catch (e4) {} }
+        }
+      });
+    });
+  }
+  /* 동기 조회 — 캐시 히트면 blobURL, 미스면 "" 반환 + 백그라운드 합성 시작(완료 시 onReady) */
+  function mapUrlFor(loadout) {
+    if (!loadout) return "";
+    var key = keyOf(loadout, MAP_SIZE);
+    if (urlLRU.has(key)) { touch(key); st.hit += 1; return urlLRU.get(key).url; }
+    ensureMap(loadout);
+    return "";
+  }
+  /* 무대 스테이지 <img> 6장 스택 HTML (1024 WebP · CSS .fs-mod-l 이 280px 로 확대 배치) */
+  function stackHTML(loadout) {
+    var l = loadout || {};
+    var dy = boxDy(l.bike) * (280 / 1024);
+    function img(slot, id, extra) {
+      var src = slot === "shadow" ? shadowOf(false) : layerOf(id, false);
+      if (!src) return "";
+      return '<img class="fs-mod-l" data-mk-layer="' + slot + '" src="' + src.replace(/"/g, "%22") + '" alt="" draggable="false" decoding="async"' + (extra || "") + ">";
+    }
+    var out = img("shadow", "ground_shadow");
+    if (l.box) out += img("box", l.box, ' style="transform:translateY(' + (Math.round(dy * 100) / 100) + 'px)"');
+    if (l.bike) out += img("bike", l.bike);
+    if (l.base) out += img("base", l.base);
+    if (l.jacket) out += img("jacket", l.jacket);
+    if (l.helmet) out += img("helmet", l.helmet);
+    return out;
+  }
+  function preload(ids, small) {
+    var arr = ids || [];
+    for (var i = 0; i < arr.length; i += 1) { var s = layerOf(arr[i], small); if (s) rec(s); }
+  }
+  /* 합성 PNG(dataURL) — 1024 원본 레이어로 1회 합성(수동 저장용 · 서버 생성 0) */
+  function composePNG(loadout) {
+    return new Promise(function (resolve) {
+      whenLayers(loadout, false, function (ok) {
+        if (!ok || typeof document === "undefined") { resolve(""); return; }
+        try {
+          var cv = document.createElement("canvas");
+          cv.width = 1024; cv.height = 1024;
+          var ctx = cv.getContext("2d");
+          function put(id, dy) {
+            var r = rec(layerOf(id, false));
+            if (r && r.ok && r.img) ctx.drawImage(r.img, 0, Number(dy) || 0, 1024, 1024);
+          }
+          var sr = rec(shadowOf(false));
+          if (sr && sr.ok && sr.img) ctx.drawImage(sr.img, 0, 0, 1024, 1024);
+          if (loadout.box) put(loadout.box, boxDy(loadout.bike));
+          if (loadout.bike) put(loadout.bike, 0);
+          if (loadout.base) put(loadout.base, 0);
+          if (loadout.jacket) put(loadout.jacket, 0);
+          if (loadout.helmet) put(loadout.helmet, 0);
+          st.png += 1;
+          resolve(cv.toDataURL("image/png"));
+        } catch (e) { resolve(""); }
+      });
+    });
+  }
+  function stats() {
+    var readyCount = 0, keys = Object.keys(layerRecs);
+    for (var i = 0; i < keys.length; i += 1) if (layerRecs[keys[i]].ok) readyCount += 1;
+    return {
+      compose: st.compose, hit: st.hit, miss: st.miss, evict: st.evict, revoke: st.revoke, fallback: st.fallback,
+      lastMs: st.lastMs, png: st.png, cacheSize: urlLRU.size, lruMax: LRU_MAX, mapSize: MAP_SIZE,
+      layersLoaded: readyCount, pending: Object.keys(pending).length
+    };
+  }
+  function clear() {
+    urlLRU.forEach(function (r) { try { if (/^blob:/.test(r.url)) URL.revokeObjectURL(r.url); } catch (e) {} });
+    urlLRU.clear();
+    pending = {};
+  }
+  window.ModularAvatar = {
+    version: "1.0.0",
+    ready: function () { return !!C(); },
+    catalog: C,
+    keyOf: keyOf,
+    boxDy: boxDy,
+    groundOf: groundOf,
+    headTop62: headTop62,
+    layerOf: layerOf,
+    shadowOf: shadowOf,
+    preload: preload,
+    stackHTML: stackHTML,
+    mapUrlFor: mapUrlFor,
+    ensureMap: ensureMap,
+    composePNG: composePNG,
+    stats: stats,
+    clear: clear,
+    setOnReady: function (fn) { onReadyFn = fn; },
+    _urlCache: urlLRU
+  };
+})();

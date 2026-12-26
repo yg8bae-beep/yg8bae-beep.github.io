@@ -1,0 +1,697 @@
+{
+ "schema": "maximum-rider.modular-avatar-v4390.anchors.v1",
+ "canvas": [
+  1024,
+  1024
+ ],
+ "coordinate_system": {
+  "origin": "top-left",
+  "unit": "px",
+  "view": "side profile facing right"
+ },
+ "canonical_anchors": {
+  "ground_y": 887,
+  "seat_xy": [
+   440,
+   615
+  ],
+  "grip_xy": [
+   578,
+   537
+  ],
+  "head_xy": [
+   466,
+   281
+  ],
+  "rack_xy": [
+   226,
+   641
+  ]
+ },
+ "z_order": [
+  {
+   "slot": "shadow",
+   "z": 0,
+   "note": "soft ground shadow (procedural, pilot reuse)"
+  },
+  {
+   "slot": "box",
+   "z": 10,
+   "note": "delivery box / top box / basket — behind bike, mounted on rear rack"
+  },
+  {
+   "slot": "bike",
+   "z": 20,
+   "note": "bike body (wheels, cowl, seat, handlebar, rack) — logo/text 0"
+  },
+  {
+   "slot": "rider",
+   "z": 30,
+   "note": "seated rider base (hip on saddle, hand on grip) — fixed (mk_base_m01)"
+  },
+  {
+   "slot": "jacket",
+   "z": 40,
+   "note": "jacket overlay — pixel-locked to rider base (edit-diff layer)"
+  },
+  {
+   "slot": "helmet",
+   "z": 50,
+   "note": "helmet overlay — pixel-locked to rider base (edit-diff layer)"
+  }
+ ],
+ "attach_rules": {
+  "box": "box bottom centre sits on the SELECTED bike rack_xy: offset = rack_xy(bike) - canonical rack [226,641]",
+  "box_offset_by_bike_dy": {
+   "mk_bike_pulse_white": 1,
+   "mk_bike_maxi_obsidian": -69,
+   "mk_bike_trail_olive": 0,
+   "mk_bike_adv_sand": -69,
+   "mk_bike_retro_mint": 0,
+   "mk_bike_cafe_amber": -10
+  },
+  "jacket": "offset [0,0] — pixel-locked to rider_base (mk_base_m01)",
+  "helmet": "offset [0,0] — pixel-locked to rider_base (mk_base_m01)",
+  "rider": "offset [0,0] — aligned to canonical seat_xy / grip_xy"
+ },
+ "ground_y_by_bike": {
+  "mk_bike_pulse_white": 887,
+  "mk_bike_maxi_obsidian": 872,
+  "mk_bike_trail_olive": 889,
+  "mk_bike_adv_sand": 872,
+  "mk_bike_retro_mint": 887,
+  "mk_bike_cafe_amber": 878
+ },
+ "confidence": "measured: anchor points read from gridded zoom crops + alpha auto-measure; see build/assemble_v4390.py",
+ "layers": {
+  "ground_shadow": {
+   "slot": "shadow",
+   "z": 0,
+   "file": "layers/shadow/ground_shadow.png",
+   "bbox": [
+    189,
+    854,
+    822,
+    915
+   ],
+   "source": "pilot-reuse"
+  },
+  "mk_base_m01": {
+   "slot": "rider",
+   "z": 30,
+   "file": "layers/rider/mk_base_m01.png",
+   "bbox": [
+    339,
+    149,
+    630,
+    810
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "source": "pilot-reuse",
+   "alias": "rider_base_m"
+  },
+  "mk_jacket_black_leather": {
+   "slot": "jacket",
+   "z": 40,
+   "file": "layers/jacket/mk_jacket_black_leather.png",
+   "bbox": [
+    373,
+    364,
+    586,
+    597
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "source": "pilot-reuse"
+  },
+  "mk_jacket_gray_hoodie": {
+   "slot": "jacket",
+   "z": 40,
+   "file": "layers/jacket/mk_jacket_gray_hoodie.png",
+   "bbox": [
+    372,
+    374,
+    586,
+    600
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "source": "pilot-reuse"
+  },
+  "mk_jacket_orange_team": {
+   "slot": "jacket",
+   "z": 40,
+   "file": "layers/jacket/mk_jacket_orange_team.png",
+   "bbox": [
+    373,
+    368,
+    586,
+    600
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "source": "pilot-reuse"
+  },
+  "mk_jacket_olive_field": {
+   "slot": "jacket",
+   "z": 40,
+   "file": "layers/jacket/mk_jacket_olive_field.png",
+   "bbox": [
+    370,
+    373,
+    590,
+    621
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "source": "new (edit-diff overlay on rider_base_m)"
+  },
+  "mk_jacket_navy_wind": {
+   "slot": "jacket",
+   "z": 40,
+   "file": "layers/jacket/mk_jacket_navy_wind.png",
+   "bbox": [
+    372,
+    361,
+    585,
+    598
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "source": "new (edit-diff overlay on rider_base_m)"
+  },
+  "mk_jacket_beige_puffer": {
+   "slot": "jacket",
+   "z": 40,
+   "file": "layers/jacket/mk_jacket_beige_puffer.png",
+   "bbox": [
+    368,
+    373,
+    590,
+    603
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "source": "new (edit-diff overlay on rider_base_m)"
+  },
+  "mk_helmet_black_openface": {
+   "slot": "helmet",
+   "z": 50,
+   "file": "layers/helmet/mk_helmet_black_openface.png",
+   "bbox": [
+    337,
+    198,
+    632,
+    434
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "source": "pilot-reuse re-extracted with collar trim"
+  },
+  "mk_helmet_white_retro": {
+   "slot": "helmet",
+   "z": 50,
+   "file": "layers/helmet/mk_helmet_white_retro.png",
+   "bbox": [
+    336,
+    148,
+    639,
+    435
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "source": "pilot-reuse re-extracted with collar trim"
+  },
+  "mk_helmet_carbon_neon": {
+   "slot": "helmet",
+   "z": 50,
+   "file": "layers/helmet/mk_helmet_carbon_neon.png",
+   "bbox": [
+    329,
+    146,
+    618,
+    491
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "source": "pilot-reuse re-extracted with collar trim"
+  },
+  "mk_helmet_olive_adv": {
+   "slot": "helmet",
+   "z": 50,
+   "file": "layers/helmet/mk_helmet_olive_adv.png",
+   "bbox": [
+    333,
+    145,
+    688,
+    495
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "source": "new (edit-diff overlay on rider_base_m)"
+  },
+  "mk_helmet_matte_half": {
+   "slot": "helmet",
+   "z": 50,
+   "file": "layers/helmet/mk_helmet_matte_half.png",
+   "bbox": [
+    340,
+    203,
+    632,
+    434
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "source": "new (edit-diff overlay on rider_base_m)"
+  },
+  "mk_helmet_amber_full": {
+   "slot": "helmet",
+   "z": 50,
+   "file": "layers/helmet/mk_helmet_amber_full.png",
+   "bbox": [
+    333,
+    147,
+    614,
+    494
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "source": "new (edit-diff overlay on rider_base_m)"
+  }
+ },
+ "bikes": {
+  "mk_bike_pulse_white": {
+   "slot": "bike",
+   "z": 20,
+   "file": "layers/bike/mk_bike_pulse_white.png",
+   "source": "new (edit of pilot bike base: 01_bike_pulse_white.png)",
+   "offset_applied_px": [
+    0,
+    0
+   ],
+   "measured_before_offset": {
+    "ground_y": 887,
+    "seat_top_y_at_hip_x": 618,
+    "rack_top_y": 642,
+    "bbox": [
+     173,
+     440,
+     837,
+     891
+    ]
+   },
+   "anchors_after": {
+    "seat_xy": [
+     440,
+     618
+    ],
+    "grip_xy": [
+     578,
+     537
+    ],
+    "rack_xy": [
+     226,
+     642
+    ],
+    "ground_y": 887
+   },
+   "bbox": [
+    173,
+    440,
+    837,
+    891
+   ]
+  },
+  "mk_bike_maxi_obsidian": {
+   "slot": "bike",
+   "z": 20,
+   "file": "layers/bike/mk_bike_maxi_obsidian.png",
+   "source": "new (edit of pilot bike base: 02_bike_maxi_obsidian.png)",
+   "offset_applied_px": [
+    0,
+    -15
+   ],
+   "measured_before_offset": {
+    "ground_y": 887,
+    "seat_top_y_at_hip_x": 636,
+    "rack_top_y": 587,
+    "bbox": [
+     176,
+     465,
+     838,
+     892
+    ]
+   },
+   "anchors_after": {
+    "seat_xy": [
+     440,
+     621
+    ],
+    "grip_xy": [
+     580,
+     533
+    ],
+    "rack_xy": [
+     226,
+     572
+    ],
+    "ground_y": 872
+   },
+   "bbox": [
+    176,
+    450,
+    838,
+    877
+   ]
+  },
+  "mk_bike_trail_olive": {
+   "slot": "bike",
+   "z": 20,
+   "file": "layers/bike/mk_bike_trail_olive.png",
+   "source": "new (edit of pilot bike base: 03_bike_trail_olive.png)",
+   "offset_applied_px": [
+    0,
+    0
+   ],
+   "measured_before_offset": {
+    "ground_y": 889,
+    "seat_top_y_at_hip_x": 617,
+    "rack_top_y": 641,
+    "bbox": [
+     175,
+     451,
+     846,
+     893
+    ]
+   },
+   "anchors_after": {
+    "seat_xy": [
+     440,
+     617
+    ],
+    "grip_xy": [
+     605,
+     542
+    ],
+    "rack_xy": [
+     226,
+     641
+    ],
+    "ground_y": 889
+   },
+   "bbox": [
+    175,
+    451,
+    846,
+    893
+   ]
+  },
+  "mk_bike_adv_sand": {
+   "slot": "bike",
+   "z": 20,
+   "file": "layers/bike/mk_bike_adv_sand.png",
+   "source": "new (edit of pilot bike base: 04_bike_adv_sand.png)",
+   "offset_applied_px": [
+    0,
+    -15
+   ],
+   "measured_before_offset": {
+    "ground_y": 887,
+    "seat_top_y_at_hip_x": 636,
+    "rack_top_y": 587,
+    "bbox": [
+     176,
+     467,
+     837,
+     891
+    ]
+   },
+   "anchors_after": {
+    "seat_xy": [
+     440,
+     621
+    ],
+    "grip_xy": [
+     580,
+     533
+    ],
+    "rack_xy": [
+     226,
+     572
+    ],
+    "ground_y": 872
+   },
+   "bbox": [
+    176,
+    452,
+    837,
+    876
+   ]
+  },
+  "mk_bike_retro_mint": {
+   "slot": "bike",
+   "z": 20,
+   "file": "layers/bike/mk_bike_retro_mint.png",
+   "source": "new (edit of pilot bike base: 05_bike_retro_mint.png)",
+   "offset_applied_px": [
+    0,
+    0
+   ],
+   "measured_before_offset": {
+    "ground_y": 887,
+    "seat_top_y_at_hip_x": 615,
+    "rack_top_y": 641,
+    "bbox": [
+     173,
+     426,
+     837,
+     891
+    ]
+   },
+   "anchors_after": {
+    "seat_xy": [
+     440,
+     615
+    ],
+    "grip_xy": [
+     578,
+     537
+    ],
+    "rack_xy": [
+     226,
+     641
+    ],
+    "ground_y": 887
+   },
+   "bbox": [
+    173,
+    426,
+    837,
+    891
+   ]
+  },
+  "mk_bike_cafe_amber": {
+   "slot": "bike",
+   "z": 20,
+   "file": "layers/bike/mk_bike_cafe_amber.png",
+   "source": "new (edit of pilot bike base: 06_bike_cafe_amber.png)",
+   "offset_applied_px": [
+    0,
+    -10
+   ],
+   "measured_before_offset": {
+    "ground_y": 888,
+    "seat_top_y_at_hip_x": 629,
+    "rack_top_y": 641,
+    "bbox": [
+     175,
+     487,
+     845,
+     893
+    ]
+   },
+   "anchors_after": {
+    "seat_xy": [
+     440,
+     619
+    ],
+    "grip_xy": [
+     598,
+     525
+    ],
+    "rack_xy": [
+     226,
+     631
+    ],
+    "ground_y": 878
+   },
+   "bbox": [
+    175,
+    477,
+    845,
+    883
+   ]
+  }
+ },
+ "boxes": {
+  "mk_box_black_hard": {
+   "slot": "box",
+   "z": 10,
+   "file": "layers/box/mk_box_black_hard.png",
+   "scale": 0.34056,
+   "size": [
+    220,
+    129
+   ],
+   "mount_point_canvas": [
+    226,
+    643
+   ],
+   "mount_x_offset_from_rack": 0.13,
+   "bbox": [
+    116,
+    516,
+    336,
+    645
+   ],
+   "source": "pilot-reuse"
+  },
+  "mk_box_mint_basket": {
+   "slot": "box",
+   "z": 10,
+   "file": "layers/box/mk_box_mint_basket.png",
+   "scale": 0.30571,
+   "size": [
+    225,
+    137
+   ],
+   "mount_point_canvas": [
+    226,
+    643
+   ],
+   "mount_x_offset_from_rack": 0.13,
+   "bbox": [
+    114,
+    508,
+    339,
+    645
+   ],
+   "source": "pilot-reuse"
+  },
+  "mk_box_tactical_bag": {
+   "slot": "box",
+   "z": 10,
+   "file": "layers/box/mk_box_tactical_bag.png",
+   "scale": 0.27027,
+   "size": [
+    210,
+    206
+   ],
+   "mount_point_canvas": [
+    226,
+    643
+   ],
+   "mount_x_offset_from_rack": 0.08,
+   "bbox": [
+    129,
+    451,
+    301,
+    645
+   ],
+   "source": "pilot-reuse"
+  },
+  "mk_box_silver_alu": {
+   "slot": "box",
+   "z": 10,
+   "file": "layers/box/mk_box_silver_alu.png",
+   "scale": 0.26731,
+   "size": [
+    220,
+    151
+   ],
+   "mount_point_canvas": [
+    226,
+    643
+   ],
+   "mount_x_offset_from_rack": 0.0,
+   "bbox": [
+    110,
+    493,
+    330,
+    644
+   ],
+   "source": "new (standalone render: 44_box_silver_alu.png)"
+  },
+  "mk_box_orange_soft": {
+   "slot": "box",
+   "z": 10,
+   "file": "layers/box/mk_box_orange_soft.png",
+   "scale": 0.2748,
+   "size": [
+    205,
+    174
+   ],
+   "mount_point_canvas": [
+    226,
+    643
+   ],
+   "mount_x_offset_from_rack": 0.15,
+   "bbox": [
+    124,
+    471,
+    329,
+    645
+   ],
+   "source": "new (standalone render: 45_box_orange_soft.png)"
+  },
+  "mk_box_khaki_crate": {
+   "slot": "box",
+   "z": 10,
+   "file": "layers/box/mk_box_khaki_crate.png",
+   "scale": 0.30239,
+   "size": [
+    228,
+    146
+   ],
+   "mount_point_canvas": [
+    226,
+    643
+   ],
+   "mount_x_offset_from_rack": -0.5,
+   "bbox": [
+    112,
+    499,
+    340,
+    645
+   ],
+   "source": "new (standalone render: 46_box_khaki_crate.png)"
+  }
+ }
+}

@@ -5419,9 +5419,9 @@ html[data-theme="light"] .fs-root .fs-cta.idle{color:#1B8F51;background:rgba(30,
 /* ── 하단 목록 시트 ── */
 .fs-list{position:relative;z-index:5;flex:1 1 auto;min-height:0;margin-top:-12px;background:var(--fs-sheet);border-radius:28px 28px 0 0;box-shadow:var(--fs-sheet-shadow);border-top:1px solid var(--fs-line-2);padding:0 14px 0;display:flex;flex-direction:column;}
 .fs-grab{width:36px;height:4px;border-radius:2px;background:var(--fs-grab);margin:8px auto 8px;flex:0 0 auto;}
-.fs-chips{display:flex;align-items:center;gap:6px;height:42px;flex:0 0 auto;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;}
+.fs-chips{display:flex;align-items:center;gap:6px;height:44px;flex:0 0 auto;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;}
 .fs-chips::-webkit-scrollbar{display:none;}
-.fs-root .fs-chip{flex:0 0 auto;height:42px;padding:0 12px;border-radius:14px;display:inline-flex;align-items:center;font-size:12.5px;font-weight:800;letter-spacing:-.015em;white-space:nowrap;background:var(--fs-chip);color:var(--fs-chip-ink);}
+.fs-root .fs-chip{flex:0 0 auto;height:44px;padding:0 12px;border-radius:14px;display:inline-flex;align-items:center;font-size:12.5px;font-weight:800;letter-spacing:-.015em;white-space:nowrap;background:var(--fs-chip);color:var(--fs-chip-ink);}
 .fs-root .fs-chip.on{background:linear-gradient(180deg,#FFD866 0%, #F8B31E 100%);color:var(--fs-on-gold);font-weight:900;box-shadow:0 6px 14px rgba(245,170,20,.30), inset 0 1px 0 rgba(255,255,255,.5);}
 .fs-chip-sep{flex:0 0 auto;width:1px;height:20px;background:var(--fs-line-2);margin:0 2px;}
 .fs-tabbar{display:flex;align-items:flex-end;justify-content:space-between;height:40px;margin-top:6px;flex:0 0 auto;gap:6px;}
@@ -5475,3 +5475,65 @@ html[data-theme="light"] .dh-amt.est{color:#8F5E00 !important;}
 html[data-theme="light"] .entry-amount.entry-est{color:#8F5E00 !important;}
 .lg-promo-goal{font-weight:900;color:#2FA05C;}
 html[data-theme="dark"] .lg-promo-goal{color:#4CC57D;}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * v4.3.90 — 커스텀 조합(모듈형 자유조합) 3탭 개편: 커스텀 조합 / 완성 세트 / 효과·꾸미기
+ *   · .fs-maintabs: 메인 3탭(44px+ 버튼) · .fs-mod-hero: 1024 레이어 6장 <img> 스택(280px 확대 배치)
+ *   · 카드 탭 즉시 상단 실시간 합성(모달 0) · 44~48px+ 장갑 터치 UX
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+.fs-maintabs{display:flex;align-items:stretch;gap:4px;height:48px;padding:2px;margin:2px 0 2px;flex:0 0 auto;border-radius:16px;background:var(--fs-chip);}
+.fs-root .fs-mtab{flex:1 1 0;min-width:0;height:44px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;color:var(--fs-chip-ink);background:transparent;}
+.fs-root .fs-mtab.on{background:linear-gradient(180deg,#FFD866 0%, #F8B31E 100%);color:var(--fs-on-gold);font-weight:900;box-shadow:0 6px 14px rgba(245,170,20,.30), inset 0 1px 0 rgba(255,255,255,.5);}
+.fs-mod-hero{position:relative;z-index:1;width:230px;height:230px;filter:var(--fs-hero-shadow);}
+.fs-mod-l{position:absolute;left:50%;top:50%;width:280px;height:280px;margin-left:-131px;margin-top:-145px;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;will-change:transform;}
+html[data-theme="light"] .fs-mod-l[data-mk-layer="shadow"]{opacity:.55;}
+html[data-theme="dark"] .fs-mod-l[data-mk-layer="shadow"]{opacity:.92;}
+.fs-modinfo{flex:0 0 auto;height:18px;line-height:18px;font-size:10.5px;font-weight:700;letter-spacing:-.01em;color:var(--fs-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fs-rand{gap:4px;}
+.fs-deco .fs-maintabs{margin-top:8px;}
+
+/* ═══════════════════════════════════════════════════════════════════
+   v4.3.90 — 야간 모드 지도 HUD·좌우 버튼·● 프로모션 칩 고대비 (AA 4.5:1↑)
+   · ● 프로모션 N 칩: 진한 앰버 솔리드 배경 + 밝은 골드 글씨(#FFE08A) + #FFC53D 테두리
+     (기존 var(--v77-mapbtn-bg) 덮어쓰기 규칙이 글씨만 #12100A 로 남겨 어두워지던 버그 완치)
+   · HUD·54px 버튼: 불투명도 .92 + blur + 밝은 골드 라벨·테두리
+   · '5.9만원 남음' 목표 보조 텍스트: 밝은 크림 골드(#F5E8C0)
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="dark"]{--v77-mapbtn-bg:rgba(15,17,22,.92);--v77-mapbtn-bd:rgba(212,175,55,.55);--v77-mapbtn-shadow:0 6px 16px rgba(0,0,0,.45);}
+html[data-theme="dark"] #app #screen-map .map-ui .map-quick-left>#fab-safety.map-ctl.fab-safety,
+html[data-theme="dark"] #app #screen-map .map-ui .map-quick-left>#map-log-btn,
+html[data-theme="dark"] #app #screen-map .map-ui .map-mid>#map-fabs>#fab-menu-toggle.map-ctl.fab-map-btn,
+html[data-theme="dark"] #app #screen-map .map-ui .map-bottom-tools>#tour-navi-hub.tour-navi-hub-btn,
+html[data-theme="dark"] #app #screen-map .map-ui .map-bottom #map-rank-btn,
+html[data-theme="dark"] #app #screen-map .map-ui .map-bottom-tools>#map-fit-chip.mt-fit,
+html[data-theme="dark"] #app #screen-map .map-ui>#map-fit-chip.mt-fit{
+  background:rgba(15,17,22,.92) !important;
+  border:1.5px solid rgba(255,206,84,.58) !important;
+  color:#FFE08A !important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.1) !important;
+  backdrop-filter:blur(8px) saturate(1.1) !important;
+  box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,224,138,.10) !important;
+}
+html[data-theme="dark"] #app #screen-map .map-ui #map-iocard.map-iocard{
+  background:rgba(13,15,18,.93) !important;
+  border:1px solid rgba(229,185,53,.42) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.2) !important;
+  backdrop-filter:blur(14px) saturate(1.2) !important;
+}
+html[data-theme="dark"] #app #screen-map .map-ui #map-iocard .map-io-foot .map-goal-row .mg-txt,
+html[data-theme="dark"] .map-goal-row .mg-txt{color:#F5E8C0 !important;font-weight:800 !important;}
+html[data-theme="dark"] .map-goal-row.done .mg-txt,
+html[data-theme="dark"] .map-goal-row.done .mg-done{color:#6EE7B7 !important;}
+html[data-theme="dark"] .map-goal-row .mg-bar{background:rgba(232,189,75,.24) !important;}
+html[data-theme="dark"] #app #screen-map .map-ui #map-iocard .map-io-top>#map-promo-chip.map-promo-chip,
+html[data-theme="dark"] #app #screen-map .map-ui #map-iocard .map-io-top>#map-promo-chip.map-promo-chip.promo-shimmer{
+  background:linear-gradient(180deg,#2C1F05 0%,#1A1203 100%) !important;
+  border:1.5px solid #FFC53D !important;
+  color:#FFE08A !important;
+  font-weight:900 !important;
+  text-shadow:none !important;
+  padding:0 10px !important;
+  box-shadow:0 3px 10px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,224,138,.22) !important;
+}
+html[data-theme="dark"] #app #screen-map .map-ui #map-iocard .map-io-top>#map-promo-chip.map-promo-chip b{color:#FFF6D6 !important;}
+html[data-theme="dark"] #app #screen-map .map-ui #map-iocard .map-io-top>#map-promo-chip.map-promo-chip .mpc-dot{background:#FFD166 !important;box-shadow:0 0 7px rgba(255,209,102,.95) !important;}

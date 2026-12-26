@@ -2,12 +2,12 @@ import{haversineKm,bearingDeg,clamp}from"./util.js";export const RULES={HARSH_DV
 
 /* ════════ v4.3.47: 과속카메라 프로급 5중 오탐 차단 엔진 (순수 로직 · Node 단위 테스트 가능) ════════
  *  ① 동적 알림 거리: 속도 × 12~15초 (최소 80m ~ 최대 500m)
- *  ② 벡터 복도: 내 진행 직선 기준 좌우 <= 20~25m · 전방 원뿔 ±35~45°
+ *  ② 벡터 복도: 내 진행 직선 기준 좌우 <= 35m · 전방 원뿔 ±50° (v4.3.90 도심 GPS ±20~30m 대응 — 반대차선은 cam.dir 로 계속 차단)
  *  ③ 설치 방향 일치: cam.dir 이 있으면 ±45° 일치만 · 반대 차로 >=120° 무음
  *  ④ 동일 지점 중복 통합: 40~60m 안의 카메라는 1회 알림으로 병합
  *  ⑤ 통과 1회 세션 + 저속 뮤트(<=8km/h): 구간을 벗어날 때까지 재경고 금지 · 통과 순간 통과음 1회
  *  ⑥ 지속 과속(2초↑) 판정 → UI 중앙 확대용 centerExpand */
-export const CAM_ENGINE = { TRIGGER_M: 100, MIN_M: 80, MAX_M: 500, LEAD_PER_SEC: 13.5, LEAD_SEC_MIN: 12, LEAD_SEC_MAX: 15, CORRIDOR_M: 22, CONE_DEG: 40, DIR_TOL_DEG: 45, OPPOSITE_DEG: 120, DEDUPE_M: 50, PASS_MIN_M: 15, PASS_MAX_M: 45, PASS_ANGLE_DEG: 100, COOLDOWN_MS: 30000, MUTE_KMH: 8, OVER_HOLD_MS: 2000, RELEASE_M: 90 };
+export const CAM_ENGINE = { TRIGGER_M: 100, MIN_M: 80, MAX_M: 500, LEAD_PER_SEC: 13.5, LEAD_SEC_MIN: 12, LEAD_SEC_MAX: 15, CORRIDOR_M: 35, CONE_DEG: 50, DIR_TOL_DEG: 45, OPPOSITE_DEG: 120, DEDUPE_M: 50, PASS_MIN_M: 15, PASS_MAX_M: 45, PASS_ANGLE_DEG: 100, COOLDOWN_MS: 30000, MUTE_KMH: 8, OVER_HOLD_MS: 2000, RELEASE_M: 90 };
 function _angDiff(a, b) { const d = Math.abs((((+a || 0) - (+b || 0)) % 360) + 360) % 360; return d > 180 ? 360 - d : d; }
 /* v4.3.67 (사용자 04:51·04:53): 단속 카메라 경고는 카메라 100m 전부터 — 속도와 무관하게 100m 진입에서 1회 */
 export function cameraLeadDistM(speedKmh, cfg = CAM_ENGINE) {

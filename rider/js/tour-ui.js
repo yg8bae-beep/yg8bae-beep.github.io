@@ -531,7 +531,18 @@
     if (D && typeof D.mapSetForPreset === "function") { try { var b2 = avatarSetOf(D.mapSetForPreset(mode, it)); if (AVA_HEAD[b2]) return b2; } catch (e) {} }
     return (mode === "delivery" ? "scooter_white" : "kit_touring_gt");
   }
+  /* v4.3.90: 커스텀 조합(모듈형) 아바타 — E.equipped.avatarMode === "modular" 이면 지도도 합성 92px(184² 캐시)을 쓴다 */
+  function modularLoadout() {
+    try {
+      var st = (window.ECON && typeof window.ECON.getState === "function") ? window.ECON.getState() : null;
+      var eq = (st && st.equipped) || {};
+      if (String(eq.avatarMode || "") !== "modular") return null;
+      if (!window.ModularAvatar || !window.ModularAvatar.ready()) return null;
+      return { base: eq.base || "mk_base_m01", bike: eq.bike || "mk_bike_pulse_white", box: eq.box || "mk_box_black_hard", jacket: eq.jacket || "mk_jacket_black_leather", helmet: eq.helmet || "mk_helmet_black_openface" };
+    } catch (e) { return null; }
+  }
   function spriteBaseFor(mode) {
+    if (modularLoadout()) return "modular";
     var m = mode === "delivery" ? "delivery" : (mode === "casual" ? "casual" : currentMode());
     var D = DM();
     if (D && typeof D.presetOf === "function") {
@@ -569,6 +580,16 @@
       var o = opts || {};
       var spd = num(tp && tp.speed);
       var fb = (mode === "delivery" ? "scooter_white" : "bike_touring_gt") + "_" + b.view + ".webp";
+      if (base === "modular") {
+        /* v4.3.90: 92px 합성 아바타 — 장착 변경 시 1회 합성한 blobURL(LRU 24)을 <img> 1장으로. 미완료면 대표 스프라이트로 잠깐 표시 */
+        var _ml = modularLoadout();
+        var _mu = "";
+        try { _mu = (window.ModularAvatar && window.ModularAvatar.mapUrlFor) ? window.ModularAvatar.mapUrlFor(_ml) : ""; } catch (eM) {}
+        var _mfb = "assets/map_avatars/" + fb;
+        return '<div class="mk-ava ava-25d ava-modular' + (spd > 2 ? " riding" : "") + '" data-ava-dir="' + b.dir + '" data-ava-view="' + b.view + '" data-ava-base="modular" data-ava-mode="' + mode + '" data-ava-mod="1" data-ava-ready="' + (_mu ? 1 : 0) + '" data-ava-flip="' + b.flip + '" data-ava-rot="' + b.rot + '" style="--ava-rot:' + b.rot + 'deg;--ava-flip:' + b.flip + '">' +
+          '<img class="mk-ava-img" src="' + esc(_mu || _mfb) + '" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.src=\'' + _mfb + '\'">' +
+          '</div>' + (o.tag === false ? "" : '<span class="mk-ava-halo" aria-hidden="true"></span>');
+      }
       return '<div class="mk-ava ava-25d' + (spd > 2 ? " riding" : "") + '" data-ava-dir="' + b.dir + '" data-ava-view="' + b.view + '" data-ava-base="' + esc(base) + '" data-ava-mode="' + mode + '" data-ava-flip="' + b.flip + '" data-ava-rot="' + b.rot + '" style="--ava-rot:' + b.rot + 'deg;--ava-flip:' + b.flip + '">' +
         '<img class="mk-ava-img" src="' + esc(src) + '" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.src=\'assets/map_avatars/' + fb + '\'">' +
         '</div>' + (o.tag === false ? "" : '<span class="mk-ava-halo" aria-hidden="true"></span>');
@@ -584,6 +605,7 @@
     return bucketForHeading(heading);
   }
   function headTopPxFor(base, b) {
+    if (base === "modular") { try { return window.ModularAvatar ? window.ModularAvatar.headTop62(modularLoadout()) : 44.9; } catch (eH) { return 44.9; } }
     var row = AVA_HEAD[base] || AVA_HEAD.bike_touring_gt;
     if (!row) return 50;
     if (b.view === "front") return row[5];
@@ -620,7 +642,9 @@
     rev: function () { return avatarRev; },
     refresh: function () { avatarRev += 1; try { if (A().renderMapOverlays) A().renderMapOverlays(); } catch (e) {} },
     baseFor: spriteBaseFor,
+    modular: modularLoadout,
   };
+  try { if (window.ModularAvatar && window.ModularAvatar.setOnReady) window.ModularAvatar.setOnReady(function () { try { window.__mxmAvatar.refresh(); } catch (e) {} }); } catch (e) {}
 
   /* ─────────────────────────── 3) 1km당 +1 RPM ─────────────────────────── */
   var rpmLedger = null;
