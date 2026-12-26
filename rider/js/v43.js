@@ -12,11 +12,11 @@ import{$,$$,esc,uid,fmtInt,fmtAgo,fmtTime,fmtDistM,maskPublicId,toast,openSheet,
         <label class="hl-lbl" for="hl-c-contact">연락처 <span class="req">*</span></label>
         <input class="hl-input" id="hl-c-contact" type="text" maxlength="30" placeholder="예) 02-1234-5678 / 010-0000-0000">
         <label class="hl-lbl" for="hl-c-proof">가게 확인용 증빙 사진 1장 <span class="req">*</span> <small>사업자등록증 등</small></label>
-        <input class="hl-input hl-file" id="hl-c-proof" type="file" accept="image/*">
+        <label class="hl-file-pick" for="hl-c-proof"><b>+ 증빙 사진 추가</b><small>사업자등록증 등 · 탭해서 고르기</small></label><input class="hl-file-hidden" id="hl-c-proof" type="file" accept="image/*">
         <div class="hl-claim-privacy">비공개 검토 전용 — 외부에 절대 공개되지 않아요. 승인 후 원본은 즉시 파기·최소 보관 원칙으로 처리돼요.</div>
         <img class="hl-claim-proof hidden" id="hl-c-proof-img" alt="증빙 사진 미리보기">
-        <label class="hl-lbl" for="hl-c-hours">수정·안내할 영업시간</label>
-        <input class="hl-input" id="hl-c-hours" type="text" maxlength="40" value="${esc(st.hours || "")}" placeholder="예) 05:00~22:00 (브레이크타임 없음)">
+        <label class="hl-lbl" for="hl-c-hours">수정·안내할 영업시간 <small>눌러서 고르기만 · 타이핑 0</small></label>
+        ${hlHoursUIHTML("hl-c", st.hours || "")}
         <div class="hl-lbl">라이더 특혜 (수정안) <small>선택</small></div>
         <div class="hl-checks" id="hl-c-benefits">${HL_BENEFITS.map((b) => `<label class="hl-check"><input type="checkbox" value="${b.id}" ${(st.benefits || []).includes(b.id) ? "checked" : ""}><span>${esc(b.label)}</span></label>`).join("")}</div>
         <label class="hl-lbl" for="hl-c-event">이벤트 문구</label>
@@ -24,7 +24,7 @@ import{$,$$,esc,uid,fmtInt,fmtAgo,fmtTime,fmtDistM,maskPublicId,toast,openSheet,
         <div class="hl-err hidden" id="hl-c-err"></div>
         <button class="btn btn-primary btn-lg btn-block" type="button" id="hl-c-submit">사장님 확인 신청</button>
         <div class="hint" style="margin-top:6px">'사장님 확인'은 운영자 검토를 거친 점주 확인 배지예요 — 정부·공공기관 인증을 뜻하지 않아요.</div>
-      </div>`,onMount(el,close){const pf=el.querySelector("#hl-c-proof");pf.addEventListener("change",()=>{const f=pf.files&&pf.files[0];if(!f)return;readPhotoFile(f,(dataUrl)=>{proof=dataUrl||"";const im=el.querySelector("#hl-c-proof-img");if(im){im.src=proof;im.classList.toggle("hidden",!proof);}},720,0.62);});el.querySelector("#hl-c-submit").addEventListener("click",()=>{const benefits=Array.from(el.querySelectorAll("#hl-c-benefits input:checked")).map((i)=>i.value);const r=addClaim(storeId,{applicantName:el.querySelector("#hl-c-name").value,contact:el.querySelector("#hl-c-contact").value,proofPhoto:proof,hours:el.querySelector("#hl-c-hours").value,benefits,eventNote:el.querySelector("#hl-c-event").value});if(!r.ok){const er=el.querySelector("#hl-c-err");er.textContent=r.msg;er.classList.remove("hidden");toast(r.msg,"err");return;}toast("\uc0ac\uc7a5\ub2d8 \ud655\uc778 \uc2e0\uccad\uc744 \uc811\uc218\ud588\uc5b4\uc694 \u2014 \uc6b4\uc601\uc790 \uac80\ud1a0 \ud6c4 \uace8\ub4dc \ubc30\uc9c0\uac00 \ubd99\uc5b4\uc694","ok");close();render();});},});}function renderChips(){const fc=$("#hl-food-cats");if(fc){fc.innerHTML=["\uc804\uccb4",...HL_STORE_CATEGORIES].map((c)=>`<button class="chip sm ${foodFilter === c ? "on" : ""}" type="button" data-hl-cat="${esc(c)}">${esc(c)}</button>`).join("");}const gc=$("#hl-goods-cats");if(gc)gc.innerHTML=HL_GOODS_CHIPS.map((c)=>`<button class="chip sm hl-mkt-cat ${goodsFilter === c.id ? "on" : ""}" type="button" role="tab" aria-selected="${goodsFilter === c.id ? "true" : "false"}" data-hl-gcat="${esc(c.id)}">${esc(c.label)}</button>`).join("");const gv=$("#hl-goods-view");if(gv)gv.innerHTML=HL_GOODS_VIEWS.map((v)=>`<button class="hl-mkt-vbtn ${goodsView === v.id ? "on" : ""}" type="button" role="tab" aria-selected="${goodsView === v.id ? "true" : "false"}" data-hl-gview="${esc(v.id)}">${esc(v.label)}</button>`).join("");const gq=$("#hl-goods-search");if(gq&&document.activeElement!==gq&&gq.value!==goodsQuery)gq.value=goodsQuery;const gs=$("#hl-goods-sort");if(gs)gs.innerHTML=HL_GOODS_SORTS.map((o)=>`<option value="${esc(o.id)}"${goodsSort === o.id ? " selected" : ""}>${esc(o.label)} ▾</option>`).join("");}
+      </div>`,onMount(el,close){try{huBindAll(el);}catch(_hu){}const pf=el.querySelector("#hl-c-proof");pf.addEventListener("change",()=>{const f=pf.files&&pf.files[0];if(!f)return;readPhotoFile(f,(dataUrl)=>{proof=dataUrl||"";const im=el.querySelector("#hl-c-proof-img");if(im){im.src=proof;im.classList.toggle("hidden",!proof);}},720,0.62);});el.querySelector("#hl-c-submit").addEventListener("click",()=>{const benefits=Array.from(el.querySelectorAll("#hl-c-benefits input:checked")).map((i)=>i.value);const r=addClaim(storeId,{applicantName:el.querySelector("#hl-c-name").value,contact:el.querySelector("#hl-c-contact").value,proofPhoto:proof,hours:el.querySelector("#hl-c-hours").value,benefits,eventNote:el.querySelector("#hl-c-event").value});if(!r.ok){const er=el.querySelector("#hl-c-err");er.textContent=r.msg;er.classList.remove("hidden");toast(r.msg,"err");return;}toast("\uc0ac\uc7a5\ub2d8 \ud655\uc778 \uc2e0\uccad\uc744 \uc811\uc218\ud588\uc5b4\uc694 \u2014 \uc6b4\uc601\uc790 \uac80\ud1a0 \ud6c4 \uace8\ub4dc \ubc30\uc9c0\uac00 \ubd99\uc5b4\uc694","ok");close();render();});},});}function renderChips(){const fc=$("#hl-food-cats");if(fc){fc.innerHTML=["\uc804\uccb4",...HL_STORE_CATEGORIES].map((c)=>`<button class="chip sm ${foodFilter === c ? "on" : ""}" type="button" data-hl-cat="${esc(c)}">${esc(c)}</button>`).join("");}const gc=$("#hl-goods-cats");if(gc)gc.innerHTML=HL_GOODS_CHIPS.map((c)=>`<button class="chip sm hl-mkt-cat ${goodsFilter === c.id ? "on" : ""}" type="button" role="tab" aria-selected="${goodsFilter === c.id ? "true" : "false"}" data-hl-gcat="${esc(c.id)}">${esc(c.label)}</button>`).join("");const gv=$("#hl-goods-view");if(gv)gv.innerHTML=HL_GOODS_VIEWS.map((v)=>`<button class="hl-mkt-vbtn ${goodsView === v.id ? "on" : ""}" type="button" role="tab" aria-selected="${goodsView === v.id ? "true" : "false"}" data-hl-gview="${esc(v.id)}">${esc(v.label)}</button>`).join("");const gq=$("#hl-goods-search");if(gq&&document.activeElement!==gq&&gq.value!==goodsQuery)gq.value=goodsQuery;const gs=$("#hl-goods-sort");if(gs)gs.innerHTML=HL_GOODS_SORTS.map((o)=>`<option value="${esc(o.id)}"${goodsSort === o.id ? " selected" : ""}>${esc(o.label)} ▾</option>`).join("");}
 function reviewHtml(r){const kws=(Array.isArray(r.keywords)?r.keywords:[]).filter((k)=>HL_KEYWORD_SET.has(k));return `<div class="hl-review" data-hl-review-id="${esc(r.id)}"><div class="hl-rv-head">${r.eventJoined ? '<span class="hl-event-tag">이벤트 참여</span>' : ""}<span class="hl-rv-by">${esc(maskName(r.byName))}</span><span class="hl-rv-at">${esc(fmtAgo(r.at))}</span></div>${kws.length ? `<div class="hl-rv-kws">${kws.map((k) => `<span class="hl-rv-kw">${esc(k)}</span>`).join("")}</div>` : ""}${r.text ? `<div class="hl-rv-txt">${esc(r.text)}</div>` : ""}${r.photo ? `<img class="hl-rv-photo" src="${esc(r.photo)}" alt="영수증 확인 사진(앱 내 표시 전용)">` : ""}<div class="hl-rv-meta"><span class="hl-receipt-tag">당일 영수증 확인</span> ${esc(r.receiptName)} · ${esc(r.receiptDate)} <button class="hl-report-btn" type="button" data-hl-report-review="${esc(r.id)}">신고</button></div></div>`;}function foodCardHTML(st,vip){const mine=isMine(st);const rv=reviewsFor(st.id);const rvHtml=rv.length?rv.slice(0,4).map(reviewHtml).join(""):`<div class="hl-rv-empty">아직 당일 영수증 확인 후기가 없어요.</div>`;const featured=storeRank(st)>0;const d=distM(st);const t=applyVoteState(st);const vs=st.verifyStatus||"none";const ks=keywordStats(st.id);const claim=claimFor(st.id);return `<div class="hl-card${isSponsoredStore(st) ? " hl-card-ad" : ""}${vip ? " hl-vip-card" : ""}" data-store-id="${esc(st.id)}"${vip ? ' data-vip="1"' : ""}>
         ${st.photo ? `<div class="hl-thumb-wrap"><img class="hl-store-photo" src="${esc(st.photo)}" alt="${esc(st.name)} 간판·대표 사진" loading="lazy"></div>` : ""}
         <div class="hl-card-head"><div class="hl-title-row"><b class="hl-store-name">${esc(st.name)}</b><span class="hl-cat">${esc(st.category || "기타")}</span>${vip ? '<span class="hl-ad-tag vip">VIP 제휴(광고)</span>' : `${featured ? '<span class="hl-feat-tag">상단 추천</span>' : ""}${adTagHTML(st)}`}</div></div>
@@ -77,10 +77,10 @@ return `<div class="hl-card${ts==="sold"?" sold":""}${drop?" price-drop":""}" da
         <div class="hl-geo-row"><span class="hl-geo-coord" id="hl-s-coord">좌표 확인 중…</span><button class="btn btn-ghost btn-sm" type="button" id="hl-s-mypos">내 위치로</button></div>
         <label class="hl-lbl" for="hl-s-addr">주소 <span class="req">*</span> <small id="hl-s-geo-state">핀을 옮기면 자동 입력</small></label>
         <input class="hl-input" id="hl-s-addr" type="text" maxlength="80" placeholder="예) 서울 송파구 오금로11길 12 (자유롭게 수정)">
-        <label class="hl-lbl" for="hl-s-hours">영업시간</label>
-        <input class="hl-input" id="hl-s-hours" type="text" maxlength="40" placeholder="예) 05:00~22:00 (브레이크타임 없음)">
+        <label class="hl-lbl" for="hl-s-hours">영업시간 <small>눌러서 고르기만 · 타이핑 0</small></label>
+        ${hlHoursUIHTML("hl-s", "")}
         <label class="hl-lbl" for="hl-s-photo">가게 간판·대표 사진 1장 <small>기기 내 자동 압축(~120KB)</small></label>
-        <input class="hl-input hl-file" id="hl-s-photo" type="file" accept="image/*">
+        <label class="hl-file-pick" for="hl-s-photo"><b>+ 사진 추가</b><small>탭해서 카메라·앨범에서 고르기</small></label><input class="hl-file-hidden" id="hl-s-photo" type="file" accept="image/*">
         <div class="hint hl-photo-hint">본인 촬영 사진 권장 · 타인 얼굴/번호판 주의 · 사진은 카드 상단 썸네일로 보여요</div>
         <img class="hl-store-photo-prev hidden" id="hl-s-photo-prev" alt="가게 사진 미리보기">
         <div class="hl-lbl">사장님 제공 라이더 특혜 <span class="req">*</span> <small>최소 1개 이상 필수</small></div>
@@ -89,7 +89,7 @@ return `<div class="hl-card${ts==="sold"?" sold":""}${drop?" price-drop":""}" da
         <input class="hl-input" id="hl-s-event" type="text" maxlength="60" placeholder="예) 영수증 후기 작성 시 음료 서비스">
         <div class="hl-err hidden" id="hl-s-err"></div>
         <button class="btn btn-primary btn-lg btn-block" type="button" id="hl-s-submit">가게 등록하기 ${rwBadge(`+${HL_REWARD.store} RPM`)}<small class="hl-sub-reward">첫 가게 등록 보너스 +${HL_REWARD.firstStore} RPM</small></button>
-      </div>`,onMount(el,close){const addrEl=el.querySelector("#hl-s-addr");const coordEl=el.querySelector("#hl-s-coord");const geoState=el.querySelector("#hl-s-geo-state");const paintCoord=(p)=>{coordEl.textContent=`위도 ${p.lat.toFixed(5)} · 경도 ${p.lng.toFixed(5)}`;};const fillAddr=(p)=>{const key=`${p.lat.toFixed(4)},${p.lng.toFixed(4)}`;if(key===lastGeoKey)return;lastGeoKey=key;geoState.textContent="\uc8fc\uc18c \ucc3e\ub294 \uc911\u2026";clearTimeout(geoTimer);geoTimer=setTimeout(async()=>{let a="";try{if(ctx.reverseGeocode)a=await ctx.reverseGeocode(p.lat,p.lng);}catch(e){a="";}if(a){addrEl.value=a;geoState.textContent="\uc790\ub3d9 \uc785\ub825 \uc644\ub8cc \u00b7 \uc218\uc815 \uac00\ub2a5";toast("\ud540 \uc704\uce58 \uc8fc\uc18c\ub97c \uc790\ub3d9\uc73c\ub85c \ucc44\uc6e0\uc5b4\uc694","ok");}else{geoState.textContent="\uc790\ub3d9 \uc8fc\uc18c \uc785\ub825 \uc2e4\ud328 \u2014 \uc9c1\uc811 \uc785\ub825\ud574 \uc8fc\uc138\uc694";}},350);};try{if(ctx.miniMap)mm=ctx.miniMap("hl-s-map",{lat:center.lat,lng:center.lng,color:"#E5B935",onPick:(p)=>{paintCoord(p);fillAddr(p);}});}catch(e){mm=null;}const cur=()=>(mm?mm.getPos():center);paintCoord(cur());if(c0)fillAddr(cur());el.querySelector("#hl-s-mypos").addEventListener("click",()=>{const c=coords();if(!c){toast("\ud604\uc7ac \uc704\uce58\ub97c \ud655\uc778\ud560 \uc218 \uc5c6\uc5b4\uc694","err");return;}if(mm)mm.setPos(c.lat,c.lng);paintCoord(c);fillAddr(c);});el.querySelector("#hl-s-photo").addEventListener("change",(ev)=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;readPhotoFile(f,(dataUrl)=>{storePhotoDraft=dataUrl||"";const im=el.querySelector("#hl-s-photo-prev");if(im){im.src=storePhotoDraft;im.classList.toggle("hidden",!storePhotoDraft);}},960,0.72,170000);});el.querySelector("#hl-s-submit").addEventListener("click",()=>{const benefits=Array.from(el.querySelectorAll("#hl-s-benefits input:checked")).map((i)=>i.value);const err=el.querySelector("#hl-s-err");if(!benefits.length){const m="\uc0ac\uc7a5\ub2d8 \uc81c\uacf5 \ub77c\uc774\ub354 \ud2b9\ud61c\ub97c \ucd5c\uc18c 1\uac1c \uc774\uc0c1 \uc120\ud0dd\ud574\uc57c \ub4f1\ub85d\ud560 \uc218 \uc788\uc5b4\uc694.";err.textContent=m;err.classList.remove("hidden");toast(m,"err");return;}const p=cur();const r=addStore({name:el.querySelector("#hl-s-name").value,category:el.querySelector("#hl-s-cat").value,address:addrEl.value,hours:el.querySelector("#hl-s-hours").value,eventNote:el.querySelector("#hl-s-event").value,benefits,lat:p.lat,lng:p.lng,photo:storePhotoDraft});if(!r.ok){err.textContent=r.msg;err.classList.remove("hidden");toast(r.msg,"err");return;}toast(`동네 맛집을 등록했어요${r.awarded ? ` · +${r.awarded.rpm} RPM${r.awarded.first ? " (첫 가게 보너스 포함)" : ""}` : ""}`,"ok");try{if(mm)mm.destroy();}catch(e){}close();render();});},});}function passClockText(now=new Date()){const p=(n)=>String(n).padStart(2,"0");return `${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;}function passDateText(now=new Date()){const w=["\uc77c","\uc6d4","\ud654","\uc218","\ubaa9","\uae08","\ud1a0"][now.getDay()];const p=(n)=>String(n).padStart(2,"0");return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${w}요일`;}function passBadgeText(){const d=district();return gpsOk()?`오늘 GPS 동네인증 완료 · ${d}`:"GPS \ub3d9\ub124\uc778\uc99d \ub300\uae30 \u2014 \uc704\uce58 \uad8c\ud55c\uc744 \ud5c8\uc6a9\ud558\uba74 \uc624\ub298\uc758 \ub3d9\ub124\uac00 \ud655\uc778\ub3fc\uc694";}function tickPass(){const el=document.getElementById("hl-pass");if(!el)return;el.querySelector("#hl-pass-clock").textContent=passClockText();el.querySelector("#hl-pass-date").textContent=passDateText();const bd=el.querySelector("#hl-pass-badge");const t=passBadgeText();if(bd.textContent!==t)bd.textContent=t;bd.classList.toggle("ok",gpsOk());el.dataset.tick=String((+el.dataset.tick||0)+1);}function closePass(){if(passTimer){clearInterval(passTimer);passTimer=0;}const el=document.getElementById("hl-pass");if(el)el.remove();passStore=null;try{if(prevPassFocus&&prevPassFocus.focus)prevPassFocus.focus();}catch(e){}prevPassFocus=null;}function openPass(storeId){const st=stores.find((x)=>x.id===storeId)||null;if(!st)return{ok:false};closePass();passStore=st;prevPassFocus=document.activeElement;const el=document.createElement("div");el.id="hl-pass";el.className="hl-pass"+(gpsOk()?" gps-ok":" gps-wait");el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","\ub9e5\uc2dc\uba48 \ub77c\uc774\ub354 \uc778\uc99d \ud328\uc2a4");const d=district();el.innerHTML=`
+      </div>`,onMount(el,close){try{huBindAll(el);}catch(_hu){}const addrEl=el.querySelector("#hl-s-addr");const coordEl=el.querySelector("#hl-s-coord");const geoState=el.querySelector("#hl-s-geo-state");const paintCoord=(p)=>{coordEl.textContent=`위도 ${p.lat.toFixed(5)} · 경도 ${p.lng.toFixed(5)}`;};const fillAddr=(p)=>{const key=`${p.lat.toFixed(4)},${p.lng.toFixed(4)}`;if(key===lastGeoKey)return;lastGeoKey=key;geoState.textContent="\uc8fc\uc18c \ucc3e\ub294 \uc911\u2026";clearTimeout(geoTimer);geoTimer=setTimeout(async()=>{let a="";try{if(ctx.reverseGeocode)a=await ctx.reverseGeocode(p.lat,p.lng);}catch(e){a="";}if(a){addrEl.value=a;geoState.textContent="\uc790\ub3d9 \uc785\ub825 \uc644\ub8cc \u00b7 \uc218\uc815 \uac00\ub2a5";toast("\ud540 \uc704\uce58 \uc8fc\uc18c\ub97c \uc790\ub3d9\uc73c\ub85c \ucc44\uc6e0\uc5b4\uc694","ok");}else{geoState.textContent="\uc790\ub3d9 \uc8fc\uc18c \uc785\ub825 \uc2e4\ud328 \u2014 \uc9c1\uc811 \uc785\ub825\ud574 \uc8fc\uc138\uc694";}},350);};try{if(ctx.miniMap)mm=ctx.miniMap("hl-s-map",{lat:center.lat,lng:center.lng,color:"#E5B935",onPick:(p)=>{paintCoord(p);fillAddr(p);}});}catch(e){mm=null;}const cur=()=>(mm?mm.getPos():center);paintCoord(cur());if(c0)fillAddr(cur());el.querySelector("#hl-s-mypos").addEventListener("click",()=>{const c=coords();if(!c){toast("\ud604\uc7ac \uc704\uce58\ub97c \ud655\uc778\ud560 \uc218 \uc5c6\uc5b4\uc694","err");return;}if(mm)mm.setPos(c.lat,c.lng);paintCoord(c);fillAddr(c);});el.querySelector("#hl-s-photo").addEventListener("change",(ev)=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;readPhotoFile(f,(dataUrl)=>{storePhotoDraft=dataUrl||"";const im=el.querySelector("#hl-s-photo-prev");if(im){im.src=storePhotoDraft;im.classList.toggle("hidden",!storePhotoDraft);}},960,0.72,170000);});el.querySelector("#hl-s-submit").addEventListener("click",()=>{const benefits=Array.from(el.querySelectorAll("#hl-s-benefits input:checked")).map((i)=>i.value);const err=el.querySelector("#hl-s-err");if(!benefits.length){const m="\uc0ac\uc7a5\ub2d8 \uc81c\uacf5 \ub77c\uc774\ub354 \ud2b9\ud61c\ub97c \ucd5c\uc18c 1\uac1c \uc774\uc0c1 \uc120\ud0dd\ud574\uc57c \ub4f1\ub85d\ud560 \uc218 \uc788\uc5b4\uc694.";err.textContent=m;err.classList.remove("hidden");toast(m,"err");return;}const p=cur();const r=addStore({name:el.querySelector("#hl-s-name").value,category:el.querySelector("#hl-s-cat").value,address:addrEl.value,hours:el.querySelector("#hl-s-hours").value,eventNote:el.querySelector("#hl-s-event").value,benefits,lat:p.lat,lng:p.lng,photo:storePhotoDraft});if(!r.ok){err.textContent=r.msg;err.classList.remove("hidden");toast(r.msg,"err");return;}toast(`동네 맛집을 등록했어요${r.awarded ? ` · +${r.awarded.rpm} RPM${r.awarded.first ? " (첫 가게 보너스 포함)" : ""}` : ""}`,"ok");try{if(mm)mm.destroy();}catch(e){}close();render();});},});}function passClockText(now=new Date()){const p=(n)=>String(n).padStart(2,"0");return `${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;}function passDateText(now=new Date()){const w=["\uc77c","\uc6d4","\ud654","\uc218","\ubaa9","\uae08","\ud1a0"][now.getDay()];const p=(n)=>String(n).padStart(2,"0");return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${w}요일`;}function passBadgeText(){const d=district();return gpsOk()?`오늘 GPS 동네인증 완료 · ${d}`:"GPS \ub3d9\ub124\uc778\uc99d \ub300\uae30 \u2014 \uc704\uce58 \uad8c\ud55c\uc744 \ud5c8\uc6a9\ud558\uba74 \uc624\ub298\uc758 \ub3d9\ub124\uac00 \ud655\uc778\ub3fc\uc694";}function tickPass(){const el=document.getElementById("hl-pass");if(!el)return;el.querySelector("#hl-pass-clock").textContent=passClockText();el.querySelector("#hl-pass-date").textContent=passDateText();const bd=el.querySelector("#hl-pass-badge");const t=passBadgeText();if(bd.textContent!==t)bd.textContent=t;bd.classList.toggle("ok",gpsOk());el.dataset.tick=String((+el.dataset.tick||0)+1);}function closePass(){if(passTimer){clearInterval(passTimer);passTimer=0;}const el=document.getElementById("hl-pass");if(el)el.remove();passStore=null;try{if(prevPassFocus&&prevPassFocus.focus)prevPassFocus.focus();}catch(e){}prevPassFocus=null;}function openPass(storeId){const st=stores.find((x)=>x.id===storeId)||null;if(!st)return{ok:false};closePass();passStore=st;prevPassFocus=document.activeElement;const el=document.createElement("div");el.id="hl-pass";el.className="hl-pass"+(gpsOk()?" gps-ok":" gps-wait");el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","\ub9e5\uc2dc\uba48 \ub77c\uc774\ub354 \uc778\uc99d \ud328\uc2a4");const d=district();el.innerHTML=`
       <div class="hl-pass-border" aria-hidden="true"></div>
       <div class="hl-pass-inner">
         <div class="hl-pass-brand"><span class="hl-pass-mark"></span>MAXIMUM RIDER <em>인증 패스</em></div>
@@ -103,7 +103,7 @@ return `<div class="hl-card${ts==="sold"?" sold":""}${drop?" price-drop":""}" da
       </div>`;el.addEventListener("click",(e)=>{if(e.target===el||(e.target.closest&&e.target.closest("#hl-pass-close")))closePass();});document.body.appendChild(el);el.dataset.tick="0";el.dataset.openedAt=String(Date.now());passTimer=setInterval(tickPass,250);try{ctx.sfx&&ctx.sfx("confirm");}catch(e){}return{ok:true};}function addReview(storeId,input){const st=stores.find((x)=>x.id===storeId);if(!st)return{ok:false,code:"store_not_found",msg:"\uac00\uac8c\ub97c \ucc3e\uc744 \uc218 \uc5c6\uc5b4\uc694."};const receiptName=String(input.receiptName||"").trim().slice(0,40);const receiptDate=String(input.receiptDate||"").trim().slice(0,10);const text=String(input.text||"").trim().slice(0,120);const keywords=[...new Set((Array.isArray(input.keywords)?input.keywords:[]).filter((k)=>HL_KEYWORD_SET.has(k)))];if(!input.photo)return{ok:false,code:"receipt_photo_required",msg:"\ub2f9\uc77c \uc601\uc218\uc99d \uc0ac\uc9c4\uc744 \ucca8\ubd80\ud574\uc57c \ud6c4\uae30\ub97c \ub4f1\ub85d\ud558\uace0 \ud3ec\uc778\ud2b8\ub97c \ubc1b\uc744 \uc218 \uc788\uc5b4\uc694."};if(hlHasProfanity(text))return{ok:false,code:"profanity",msg:"\uc695\uc124\u00b7\ube44\ubc29\uc774 \ud3ec\ud568\ub418\uc5b4 \ub4f1\ub85d\ud560 \uc218 \uc5c6\uc5b4\uc694."};if(hlHasCardLike(text)||hlHasCardLike(receiptName))return{ok:false,code:"card_number_blocked",msg:"\uce74\ub4dc\ubc88\ud638\u00b7\uc2b9\uc778\ubc88\ud638\ub294 \uc785\ub825\u00b7\uc800\uc7a5\ud558\uc9c0 \uc54a\uc544\uc694. \uc0c1\ud638\uc640 \ub0a0\uc9dc\ub9cc \ud655\uc778\ud574 \uc8fc\uc138\uc694."};const vr=hlValidateReceipt(st.name,receiptName,receiptDate);if(!vr.ok)return vr;if(keywords.length<1)return{ok:false,code:"keywords_required",msg:"\ub77c\uc774\ub354 \ud0a4\uc6cc\ub4dc\ub97c 1\uac1c \uc774\uc0c1 \uc120\ud0dd\ud574 \uc8fc\uc138\uc694 (\ucd5c\ub300 5\uac1c)."};if(keywords.length>HL_KEYWORDS_MAX)return{ok:false,code:"keywords_too_many",msg:`키워드는 최대 ${HL_KEYWORDS_MAX}개까지 선택할 수 있어요.`};const passage=`${storeId}|${receiptName.replace(/\s+/g, "").toLowerCase()}|${receiptDate}|${myId()}`;const hash=hashStr(passage);const photoHash=hashStr(String(input.photo||""));if(reviews.some((r)=>r&&(r.hash===hash||(r.photoHash&&r.photoHash===photoHash))))return{ok:false,code:"duplicate_receipt",msg:"\ub3d9\uc77c\ud55c \uc601\uc218\uc99d\uc740 \uc774\ubbf8 \uc0ac\uc6a9\ud588\uc5b4\uc694 (\uc774\ubbf8\uc9c0\u00b7\ub0b4\uc5ed \uc911\ubcf5 \ucc28\ub2e8)."};if(reviews.some((r)=>r&&r.storeId===storeId&&r.byId===myId()&&r.receiptDate===receiptDate))return{ok:false,code:"daily_limit",msg:"\uc774 \uac00\uac8c\ub294 \ud558\ub8e8 1\ud68c\ub9cc \ud6c4\uae30 \uc791\uc131\u00b7\ud3ec\uc778\ud2b8 \uc9c0\uae09\uc774 \uac00\ub2a5\ud574\uc694."};const rev={id:uid("hlr"),serverId:null,storeId,storeName:st.name,rating:5,text,keywords,byName:maskName(myName()),byId:myId(),receiptName,receiptDate,photo:String(input.photo||"").slice(0,24000),photoHash,eventJoined:!!input.eventJoined,hash,at:Date.now(),hidden:false,reports:0,};reviews.unshift(rev);saveReviews();let awarded=0;try{if(ctx.awardMax)awarded=ctx.awardMax(HL_REWARD.review,`당일 영수증 맛집 찐후기 (${st.name})`,`review:${rev.id}`)||HL_REWARD.review;}catch(e){}render();try{if(ctx.apiAuthed)ctx.apiAuthed(`/hl/stores/${encodeURIComponent(st.serverId || st.id)}/reviews`,{method:"POST",body:{rating:5,text,receiptName,receiptDate,eventJoined:rev.eventJoined,keywords,photoHash}}).then((r)=>{if(r&&r.review&&r.review.id){rev.serverId=r.review.id;saveReviews();}}).catch(()=>{});}catch(e){}return{ok:true,review:rev,awarded};}function openReviewSheet(storeId){const st=stores.find((x)=>x.id===storeId);if(!st)return;const revs=reviewsFor(storeId);let receiptPhoto="";const sel=new Set();openSheet({title:`${st.name} · 오늘 영수증 확인 찐후기`,desc:"\uc624\ub298(KST) \uc601\uc218\uc99d \uc0ac\uc9c4 \ud544\uc218 \u00b7 \ud0a4\uc6cc\ub4dc 1~5\uac1c \uc120\ud0dd\uc73c\ub85c 3\ucd08 \uc644\ub8cc \u00b7 \uce74\ub4dc\ubc88\ud638\ub294 \uc800\uc7a5\ud558\uc9c0 \uc54a\uc544\uc694.",body:`<div class="hl-form" id="hl-review-form">
         <div class="hint" style="margin-bottom:8px">기기 안에서 영수증 상호·날짜만 대조해요. <b>카드번호·승인번호는 입력·저장하지 않아요.</b> 공개 아이디는 ${esc(maskName(myName()))}처럼 *로 가려져요.</div>
         <label class="hl-lbl" for="hl-r-photo">영수증 사진 1장 <span class="req">*</span> <small>오늘 날짜(KST) 영수증만</small></label>
-        <input class="hl-input hl-file" id="hl-r-photo" type="file" accept="image/*" capture="environment">
+        <label class="hl-file-pick" for="hl-r-photo"><b>+ 영수증 사진 추가</b><small>오늘 날짜(KST) 영수증만</small></label><input class="hl-file-hidden" id="hl-r-photo" type="file" accept="image/*" capture="environment">
         <img class="hl-receipt-prev hidden" id="hl-r-photo-prev" alt="영수증 사진 미리보기">
         <label class="hl-lbl" for="hl-r-receipt">영수증 상호 <span class="req">*</span></label>
         <input class="hl-input" id="hl-r-receipt" type="text" maxlength="40" placeholder="영수증에 적힌 상호 (예: ${esc(st.name)})" value="${esc(st.name)}">
@@ -183,3 +183,150 @@ function openTradeFor(id){const g=goods.find((x)=>x&&x.id===id);if(!g)return;try
 function checkPriceDropNotices(){try{if(S.screen!=="neighborhood")return;const seen=load(HL_LS2.dropSeen,{})||{};let ch=false;for(const g of goods){if(!g||g.status==="hidden")continue;if(priceDropOf(g)&&!seen[`${g.id}:${g.price}`]){seen[`${g.id}:${g.price}`]=Date.now();ch=true;toast(`찜한 '${String(g.title||"상품").slice(0,16)}' 가격이 ${fmtInt(g.price)}원으로 내렸어요`,"ok");}}if(ch)save(HL_LS2.dropSeen,seen);}catch(e){}}
 
 bindEvents();return{render,switchTab,getState,closePass,openPass,syncFromServer,refresh:()=>{render();},actions:{openPass,closePass,hlSwitchTab:switchTab,hlAddStore:addStore,hlAddReview:addReview,hlAddGoods:addGoods,hlReportReview:reportReview,hlReportGoods:reportGoods,hlOpenStoreForm:openStoreForm,hlOpenGoodsForm:openGoodsForm,hlOpenReviewSheet:openReviewSheet,hlOpenVoteSheet:openVoteSheet,hlOpenClaimSheet:openClaimSheet,hlCastVote:castVote,hlAddClaim:addClaim,hlKeywordStats:keywordStats,hlVoteCheck:voteCheck,hlDraftFromPhoto,hlSync:syncFromServer,hlToggleLike:toggleLike,hlCycleTradeStatus:cycleTradeStatus,hlBumpGoods:bumpGoods,hlCanBump:canBump,hlOpenGoodsCats:openGoodsCatsModal,hlSetGoodsQuery:(q)=>{goodsQuery=String(q||"").slice(0,40);render();return goodsQuery;},hlProhibitedLabels,hlIsSponsored:isSponsoredStore,hlBetaStore:()=>({...HL_BETA_SPONSORED_STORE}),hlRenderCenters:renderCenters,hlAddTradeReview:addTradeReview,hlTradeRepOf:tradeRepOf,hlOpenKeywordSheet:openKeywordSheet,hlOpenOfferSheet:openOfferSheet,hlOpenTradeFor:openTradeFor,hlSafetyScan,hlIsTooCheap:isTooCheap,hlResponseRateOf:responseRateOf,hlGoodsDistKm:goodsDistKm,hlPriceDropOf:priceDropOf,hlSellerSummaryHTML:sellerSummaryHTML,},};}
+
+/* ════════════════════════════════════════════════════════════════════
+   v4.3.96: 네이버 스마트플레이스 방식 '영업시간' 입력 UI (타이핑 0글자)
+   · 매일 / 평일·주말 / 요일별 탭 · 시작~마감 30분 단위 드롭다운 · 24시간 토글
+   · 브레이크타임 · 라스트오더 · 정기휴무 요일 칩 → 사람이 읽는 40자 이내 문구로 합성
+   · 결과는 기존 input(#hl-s-hours · #hl-c-hours)에 기록 → 저장·검증 로직 무변경
+   ════════════════════════════════════════════════════════════════════ */
+const HU_DAYS = [["1", "월"], ["2", "화"], ["3", "수"], ["4", "목"], ["5", "금"], ["6", "토"], ["0", "일"]];
+const HU_DAY_NAME = { "1": "월", "2": "화", "3": "수", "4": "목", "5": "금", "6": "토", "0": "일" };
+const HU_ORDER = [1, 2, 3, 4, 5, 6, 0];
+function huTimeOptions(include24) {
+  let out = "";
+  for (let h = 0; h < 24; h += 1) {
+    const hh = String(h).padStart(2, "0");
+    out += `<option value="${hh}:00">${hh}:00</option><option value="${hh}:30">${hh}:30</option>`;
+  }
+  if (include24) out += '<option value="24:00">24:00</option>';
+  return out;
+}
+function huSel(name, include24, label) {
+  return `<select class="hl-hu-sel" data-hu-sel="${name}" aria-label="${label}">${huTimeOptions(include24)}</select>`;
+}
+function huShortDays(list) {
+  const sorted = HU_ORDER.filter((d) => list.indexOf(d) >= 0);
+  if (!sorted.length) return "";
+  const runs = []; let s0 = sorted[0], p = sorted[0];
+  for (let i = 1; i < sorted.length; i += 1) {
+    const d = sorted[i];
+    if (HU_ORDER.indexOf(d) === HU_ORDER.indexOf(p) + 1) { p = d; }
+    else { runs.push([s0, p]); s0 = d; p = d; }
+  }
+  runs.push([s0, p]);
+  return runs.map(([a, b]) => (a === b ? HU_DAY_NAME[String(a)] : `${HU_DAY_NAME[String(a)]}~${HU_DAY_NAME[String(b)]}`)).join("·");
+}
+function hlHoursUIHTML(prefix, initial) {
+  const chips = HU_DAYS.map(([v, l]) => `<button type="button" class="hl-hu-day" data-hu-day="${v}" aria-pressed="false">${l}</button>`).join("");
+  const dayRows = HU_DAYS.map(([v, l]) => `<div class="hl-hu-time hl-hu-drow"><span class="hl-hu-tag">${l}</span>${huSel("o" + v, false, l + " 시작")}<em>~</em>${huSel("c" + v, true, l + " 마감")}<button type="button" class="hl-hu-dayoff" data-hu-closed="${v}" aria-pressed="false">영업</button></div>`).join("");
+  return `<div class="hl-hu" data-hu="${esc(prefix)}" data-hu-initial="${esc(String(initial || ""))}">
+      <div class="hl-hu-tabs" role="tablist" aria-label="영업시간 입력 방식">
+        <button type="button" class="hl-hu-tab on" data-hu-mode="daily" role="tab" aria-selected="true">매일</button>
+        <button type="button" class="hl-hu-tab" data-hu-mode="split" role="tab" aria-selected="false">평일·주말</button>
+        <button type="button" class="hl-hu-tab" data-hu-mode="days" role="tab" aria-selected="false">요일별</button>
+      </div>
+      <div class="hl-hu-panel" data-hu-panel="daily"><div class="hl-hu-time"><span class="hl-hu-tag">매일</span>${huSel("dOpen", false, "매일 시작")}<em>~</em>${huSel("dClose", true, "매일 마감")}</div></div>
+      <div class="hl-hu-panel hidden" data-hu-panel="split">
+        <div class="hl-hu-time"><span class="hl-hu-tag">평일</span>${huSel("wkOpen", false, "평일 시작")}<em>~</em>${huSel("wkClose", true, "평일 마감")}</div>
+        <div class="hl-hu-time"><span class="hl-hu-tag">주말</span>${huSel("weOpen", false, "주말 시작")}<em>~</em>${huSel("weClose", true, "주말 마감")}</div>
+      </div>
+      <div class="hl-hu-panel hidden" data-hu-panel="days">${dayRows}</div>
+      <div class="hl-hu-switch"><span>24시간 영업</span><button type="button" class="hl-hu-toggle" data-hu-24 role="switch" aria-checked="false"><i></i><b>아니요</b></button></div>
+      <div class="hl-hu-switch"><span>브레이크타임</span><button type="button" class="hl-hu-toggle" data-hu-on="break" role="switch" aria-checked="false"><i></i><b>없음</b></button></div>
+      <div class="hl-hu-time hl-hu-sub hidden" data-hu-sub="break"><span class="hl-hu-tag">브레이크</span>${huSel("bOpen", false, "브레이크타임 시작")}<em>~</em>${huSel("bClose", false, "브레이크타임 마감")}</div>
+      <div class="hl-hu-switch"><span>라스트오더</span><button type="button" class="hl-hu-toggle" data-hu-on="last" role="switch" aria-checked="false"><i></i><b>없음</b></button></div>
+      <div class="hl-hu-time hl-hu-sub hidden" data-hu-sub="last"><span class="hl-hu-tag">주문 마감</span>${huSel("last", false, "라스트오더 시간")}</div>
+      <div class="hl-hu-switch hl-hu-daysrow"><span>정기휴무</span><div class="hl-hu-daychips">${chips}</div></div>
+      <div class="hl-hu-preview"><small>저장 문구</small><b data-hu-preview>—</b></div>
+      <input type="hidden" id="${esc(prefix)}-hours" value="">
+    </div>`;
+}
+function huBind(box) {
+  if (!box || box.dataset.huBound === "1") return;
+  box.dataset.huBound = "1";
+  const prefix = box.dataset.hu || "";
+  const target = document.getElementById(prefix + "-hours");
+  const S = { mode: "daily", is24: false, breakOn: false, lastOn: false, closed: new Set() };
+  const q = (n) => box.querySelector(`[data-hu-sel="${n}"]`);
+  const def = { dOpen: "09:00", dClose: "22:00", wkOpen: "09:00", wkClose: "18:00", weOpen: "10:00", weClose: "17:00", bOpen: "14:00", bClose: "15:00", last: "21:30" };
+  ["1", "2", "3", "4", "5", "6", "0"].forEach((d) => { def["o" + d] = "09:00"; def["c" + d] = "22:00"; });
+  const init = box.dataset.huInitial || "";
+  if (init) {
+    if (/24\s*(시간|시|h)|24\/7/i.test(init)) S.is24 = true;
+    const pairs = [...init.matchAll(/(\d{1,2}:\d{2})\s*~\s*(\d{1,2}:\d{2})/g)].map((m) => [m[1], m[2]]);
+    if (pairs.length) {
+      if (/평일/.test(init) && /주말/.test(init) && pairs.length >= 2) { S.mode = "split"; def.wkOpen = pairs[0][0]; def.wkClose = pairs[0][1]; def.weOpen = pairs[1][0]; def.weClose = pairs[1][1]; }
+      else { def.dOpen = pairs[0][0]; def.dClose = pairs[0][1]; }
+    }
+    const bm = init.match(/브(?:레이크)?\s*(\d{1,2}:\d{2})\s*~\s*(\d{1,2}:\d{2})/); if (bm) { S.breakOn = true; def.bOpen = bm[1]; def.bClose = bm[2]; }
+    const lm = init.match(/라(?:오|스트오더)?\s*(\d{1,2}:\d{2})/); if (lm) { S.lastOn = true; def.last = lm[1]; }
+    const offm = init.match(/휴무\s*([월화수목금토일·,\s]+)/); if (offm) { const map = { "월": "1", "화": "2", "수": "3", "목": "4", "금": "5", "토": "6", "일": "0" }; for (const ch of offm[1]) { if (map[ch]) S.closed.add(map[ch]); } }
+  }
+  const setSel = (name, val) => { const el = q(name); if (!el) return; if (val && [...el.options].some((o) => o.value === val)) el.value = val; else el.value = [...el.options][0].value; };
+  for (const k in def) setSel(k, def[k]);
+  const vals = () => { const o = {}; box.querySelectorAll("[data-hu-sel]").forEach((s) => { o[s.dataset.huSel] = s.value; }); return o; };
+  const paint = () => {
+    box.querySelectorAll("[data-hu-mode]").forEach((b) => { const on = b.dataset.huMode === S.mode; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+    box.querySelectorAll("[data-hu-panel]").forEach((p) => { const on = !S.is24 && p.dataset.huPanel === S.mode; p.classList.toggle("hidden", !on); });
+    const t24 = box.querySelector("[data-hu-24]"); if (t24) { t24.setAttribute("aria-checked", S.is24 ? "true" : "false"); t24.classList.toggle("on", S.is24); const b = t24.querySelector("b"); if (b) b.textContent = S.is24 ? "24시간" : "아니요"; }
+    const tb = box.querySelector('[data-hu-on="break"]'); if (tb) { tb.setAttribute("aria-checked", S.breakOn ? "true" : "false"); tb.classList.toggle("on", S.breakOn); const b = tb.querySelector("b"); if (b) b.textContent = S.breakOn ? "켜짐" : "없음"; }
+    const tl = box.querySelector('[data-hu-on="last"]'); if (tl) { tl.setAttribute("aria-checked", S.lastOn ? "true" : "false"); tl.classList.toggle("on", S.lastOn); const b = tl.querySelector("b"); if (b) b.textContent = S.lastOn ? "켜짐" : "없음"; }
+    const sb = box.querySelector('[data-hu-sub="break"]'); if (sb) sb.classList.toggle("hidden", !S.breakOn || S.is24);
+    const sl = box.querySelector('[data-hu-sub="last"]'); if (sl) sl.classList.toggle("hidden", !S.lastOn || S.is24);
+    box.querySelectorAll("[data-hu-day]").forEach((b) => { const on = S.closed.has(b.dataset.huDay); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    box.querySelectorAll("[data-hu-closed]").forEach((b) => { const on = S.closed.has(b.dataset.huClosed); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "휴무" : "영업"; });
+    box.querySelectorAll("select").forEach((s) => { s.disabled = S.is24; });
+  };
+  const compose = () => {
+    const v = vals(); let txt = "";
+    if (S.is24) txt = "24시간";
+    else if (S.mode === "daily") {
+      const closedArr = [...S.closed];
+      if (!closedArr.length) txt = `매일 ${v.dOpen}~${v.dClose}`;
+      else { const open = HU_ORDER.filter((d) => !S.closed.has(String(d))); txt = open.length ? `${huShortDays(open)} ${v.dOpen}~${v.dClose}` : "매일 휴무"; }
+    } else if (S.mode === "split") {
+      const closedWe = S.closed.has("6") && S.closed.has("0");
+      const closedWk = [1, 2, 3, 4, 5].every((d) => S.closed.has(String(d)));
+      if (closedWk && closedWe) txt = "매일 휴무";
+      else if (closedWe) txt = `평일 ${v.wkOpen}~${v.wkClose} · 주말 휴무`;
+      else if (closedWk) txt = `주말 ${v.weOpen}~${v.weClose}`;
+      else txt = `평일 ${v.wkOpen}~${v.wkClose} · 주말 ${v.weOpen}~${v.weClose}`;
+    } else {
+      const segs = []; let cur = null;
+      for (const d of HU_ORDER) {
+        if (S.closed.has(String(d))) { if (cur) { segs.push(cur); cur = null; } continue; }
+        const t = `${v["o" + d]}~${v["c" + d]}`;
+        if (cur && cur.t === t && HU_ORDER.indexOf(d) === HU_ORDER.indexOf(cur.end) + 1) cur.end = d;
+        else { if (cur) segs.push(cur); cur = { s: d, end: d, t }; }
+      }
+      if (cur) segs.push(cur);
+      const parts = segs.map((g) => `${g.s === g.end ? HU_DAY_NAME[String(g.s)] : `${HU_DAY_NAME[String(g.s)]}~${HU_DAY_NAME[String(g.end)]}`} ${g.t}`);
+      const closedDays = HU_ORDER.filter((d) => S.closed.has(String(d))).map((d) => HU_DAY_NAME[String(d)]).join(",");
+      if (closedDays && parts.length) { const off = `${closedDays} 휴무`; if ((parts.join(" · ") + " · " + off).length <= 40) parts.push(off); }
+      txt = parts.join(" · ") || "매일 휴무";
+    }
+    const extras = [];
+    if (!S.is24 && S.breakOn) extras.push(`브 ${v.bOpen}~${v.bClose}`);
+    if (S.lastOn && !S.is24) extras.push(`라오 ${v.last}`);
+    for (const ex of extras) { if ((txt + " · " + ex).length <= 40) txt += " · " + ex; }
+    if (txt.length > 40) txt = txt.slice(0, 40);
+    if (target) { target.value = txt; try { target.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {} }
+    const pv = box.querySelector("[data-hu-preview]"); if (pv) pv.textContent = txt || "—";
+    return txt;
+  };
+  box.addEventListener("click", (e) => {
+    const t = e.target && e.target.closest ? e.target.closest("button") : null; if (!t) return;
+    if (t.dataset.huMode) S.mode = t.dataset.huMode;
+    else if (t.hasAttribute("data-hu-24")) S.is24 = !S.is24;
+    else if (t.dataset.huOn === "break") S.breakOn = !S.breakOn;
+    else if (t.dataset.huOn === "last") S.lastOn = !S.lastOn;
+    else if (t.dataset.huDay) { const d = t.dataset.huDay; if (S.closed.has(d)) S.closed.delete(d); else S.closed.add(d); }
+    else if (t.dataset.huClosed) { const d = t.dataset.huClosed; if (S.closed.has(d)) S.closed.delete(d); else S.closed.add(d); }
+    else return;
+    paint(); compose();
+  });
+  box.addEventListener("change", (e) => { if (e.target && e.target.matches && e.target.matches("select[data-hu-sel]")) { paint(); compose(); } });
+  paint(); compose();
+}
+function huBindAll(root) { try { (root || document).querySelectorAll(".hl-hu").forEach(huBind); } catch (e) {} }

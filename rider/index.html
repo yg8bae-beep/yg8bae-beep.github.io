@@ -45,17 +45,19 @@
       <div class="tb-row">
         
         <div class="brand brand-logo-name" aria-label="맥시멈 라이더">
-          <div class="brand-mark">
-            <img src="icons/logo-mark-crop-b.png" alt="">
-          </div>
-          <span class="brand-name" id="hdr-brand-name">맥시멈 라이더</span>
+          <!-- v4.3.96: [로고] 맥시멈 {닉네임} 라이더 — 1탭 → 내 프로필 -->
+          <button class="brand-me" id="hdr-me-btn" type="button" aria-label="내 프로필 열기">
+            <span class="brand-mark">
+              <img src="icons/logo-mark-crop-b.png" alt="">
+            </span>
+            <span class="brand-name" id="hdr-brand-name">맥시멈 라이더</span>
+          </button>
           
           <span class="relay-chip hidden" id="relay-chip" title="실시간 연결 상태"><i></i><span id="relay-text">연결 중</span></span>
         </div>
         <div class="tb-actions">
-          
-          
-          
+          <!-- v4.3.96: [◑ 자동] 앞 오늘 주행거리 컴팩트 칩 -->
+          <button class="hdr-km-chip" id="hdr-km-chip" type="button" data-action="open-ledger" aria-label="오늘 주행거리 — 눌러서 오늘 운행 장부 열기">오늘 0.0 km</button>
           <button class="icon-btn theme-capsule" id="btn-theme" type="button" aria-label="화면 모드: 자동 — 탭하면 자동·주간·야간 순환" data-mode="auto">
             <span class="tc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></span><span class="tc-txt">자동</span>
           </button>
@@ -125,8 +127,8 @@
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 6v5.6c0 4.4-3.1 8-7.5 9.2-4.4-1.2-7.5-4.8-7.5-9.2V6z"/><path d="M12 8.4v4.2"/><circle cx="12" cy="15.6" r=".9" fill="currentColor" stroke="none"/></svg>
                   <span class="mc-lbl fab-lbl">안전제보</span>
                 </button>
-                <!-- v4.3.55: 관리자(마스터 계정) 전용 LOG 버튼 — 일반·다른 테스터 계정에서는 JS 가 hidden 유지 -->
-                <button class="map-log-btn hidden" id="map-log-btn" type="button" aria-label="관리자 알림 진단 로그 (LOG)">LOG</button>
+                <!-- v4.3.96: LOG(관리자 전용) → 오류 신고 버튼 (전 라이더 노출 · 토스·카카오 톤 시트) -->
+                <button class="map-log-btn" id="map-log-btn" type="button" aria-label="오류 신고 — 불편한 점 알려 주기">오류</button>
               </div>
               
               <div class="map-fabs collapsed" id="map-fabs" role="group" aria-label="지도 표시">

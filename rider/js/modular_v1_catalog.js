@@ -11,13 +11,13 @@
   var SIDE256 = "assets/modular/v1/side256/";
   var THUMB = "assets/modular/v1/thumbs/";
   /* v4.3.92: 모듈형 2차 확장 플래그 ON (economy.js ECON_MODULAR_FLAGS 와 같은 시점 · Worker v1.0.28 534종과 일치) */
-  var MOD_EXTRA_FLAGS = { season1: true, wave1a: true };
+  var MOD_EXTRA_FLAGS = { season1: true, wave1a: true, wave1b: true, wave2: true };
   function it(id, slot, bbox) {
     return { slot: slot, layer: SIDE + slot + "/" + id + ".webp", layer256: SIDE256 + slot + "/" + id + ".webp", thumb: THUMB + id + ".webp", bbox: bbox };
   }
   window.MODULAR_V1 = {
     schema: "maximum-rider.modular.v1",
-    version: "4.3.95",
+    version: "4.3.96",
     comboCount: 1296,
     view: "side",
     canvas: [1024, 1024],
@@ -26,16 +26,21 @@
     thumbDir: THUMB,
     shadow: { layer: SIDE + "shadow/ground_shadow.webp", layer256: SIDE256 + "shadow/ground_shadow.webp", bbox: [189, 854, 822, 915] },
     anchors: { ground_y: 887, seat_xy: [440, 615], grip_xy: [578, 537], head_xy: [466, 281], rack_xy: [226, 641] },
-    z: ["shadow", "box", "bike", "base", "jacket", "helmet"],
+    z: ["shadow", "box", "bike", "mount", "cupholder", "base", "pants", "shoes", "jacket", "gloves", "helmet"],
     slots: [
       { key: "bike", label: "바이크", items: ["mk_bike_pulse_white", "mk_bike_retro_mint", "mk_bike_cafe_amber", "mk_bike_trail_olive", "mk_bike_adv_sand", "mk_bike_maxi_obsidian"] },
       { key: "box", label: "배달통", items: ["mk_box_black_hard", "mk_box_mint_basket", "mk_box_tactical_bag", "mk_box_khaki_crate", "mk_box_orange_soft", "mk_box_silver_alu"] },
       { key: "jacket", label: "재킷", items: ["mk_jacket_black_leather", "mk_jacket_gray_hoodie", "mk_jacket_orange_team", "mk_jacket_navy_wind", "mk_jacket_olive_field", "mk_jacket_beige_puffer"] },
       { key: "helmet", label: "헬멧", items: ["mk_helmet_black_openface", "mk_helmet_matte_half", "mk_helmet_white_retro", "mk_helmet_olive_adv", "mk_helmet_amber_full", "mk_helmet_carbon_neon"] },
+      { key: "gloves", label: "장갑", items: ["mk_gloves_black_knit", "mk_gloves_leather_rider", "mk_gloves_neon_lime_summer", "mk_gloves_winter_muff", "mk_gloves_carbon_knuckle_pro", "mk_gloves_gold_limited"] },
+      { key: "pants", label: "바지", items: ["mk_pants_cotton_cargo", "mk_pants_slim_black_denim", "mk_pants_kevlar_riding_jeans", "mk_pants_navy_windproof_work", "mk_pants_carbon_protector_touring", "mk_pants_obsidian_gold_limited"] },
+      { key: "shoes", label: "신발", items: ["mk_shoes_black_sneakers", "mk_shoes_rain_boots", "mk_shoes_hightop_riding", "mk_shoes_brown_work_boots", "mk_shoes_carbon_short_racing", "mk_shoes_gold_edge_limited"] },
+      { key: "mount", label: "거치대", items: ["mk_mount_silver_clamp", "mk_mount_matte_vibration", "mk_mount_alu_waterproof_case", "mk_mount_gold_pro_magnetic"] },
+      { key: "cupholder", label: "물병거치대", items: ["mk_cup_black_cage", "mk_cup_mint_retro", "mk_cup_stainless_touring", "mk_cup_carbon_gold", "mk_cup_hbar_black", "mk_cup_hbar_silver"] },
       { key: "base", label: "캐릭터", items: ["mk_base_m01"] },
     ],
     /* 바이크별 배달통 부착 높이(1024 좌표 px) — 리어 랙 높이 차이(맥시·어드벤처 −69 · 앰버 −10 · 화이트 +1) */
-    boxOffsetByBikeDy: { mk_bike_pulse_white: 1, mk_bike_maxi_obsidian: -69, mk_bike_trail_olive: 0, mk_bike_adv_sand: -69, mk_bike_retro_mint: 0, mk_bike_cafe_amber: -10 },
+    boxOffsetByBikeDy: { mk_bike_pulse_white: 1, mk_bike_maxi_obsidian: -69, mk_bike_trail_olive: 0, mk_bike_adv_sand: -69, mk_bike_retro_mint: 0, mk_bike_cafe_amber: -10, mk_bike_step_blue: 2, mk_bike_cargo_yellow: -1 },
     /* 바이크 접지 중심(1024 좌표) — 지도 핀 점 = 이 점을 92px 마커 앵커(46, 83.375)에 맞춘다 */
     bikeGround: {
       mk_bike_pulse_white: { x: 530, y: 887 },
@@ -44,6 +49,15 @@
       mk_bike_trail_olive: { x: 529, y: 889 },
       mk_bike_adv_sand: { x: 523, y: 872 },
       mk_bike_maxi_obsidian: { x: 526, y: 872 },
+      mk_bike_step_blue: { x: 530, y: 887 },
+      mk_bike_cargo_yellow: { x: 529, y: 889 },
+    },
+    /* v4.3.96: 거치대·물병거치대 부착 오프셋 = grip_xy(bike) − [578,537] (anchors_wave1b mount_cupholder_offset_by_bike) */
+    gripOffsetByBike: {
+      mk_bike_pulse_white: [0, 0], mk_bike_maxi_obsidian: [2, -4], mk_bike_trail_olive: [27, 5],
+      mk_bike_adv_sand: [2, -4], mk_bike_retro_mint: [0, 0], mk_bike_cafe_amber: [20, -12],
+      mk_bike_metro_pearl: [0, 0], mk_bike_cub_cream: [27, 5], mk_bike_eco_swap_white: [0, 0],
+      mk_bike_step_blue: [0, 0], mk_bike_cargo_yellow: [27, 5], mk_bike_s1_obsidian_gold: [2, -4]
     },
     mapAnchor92: { x: 46, y: 83.375 },
     items: {
@@ -71,6 +85,44 @@
       mk_helmet_olive_adv: it("mk_helmet_olive_adv", "helmet", [333, 145, 688, 495]),
       mk_helmet_amber_full: it("mk_helmet_amber_full", "helmet", [333, 147, 614, 494]),
       mk_helmet_carbon_neon: it("mk_helmet_carbon_neon", "helmet", [329, 146, 618, 491]),
+      mk_gloves_black_knit: it("mk_gloves_black_knit", "gloves", [536, 497, 630, 559]),
+      mk_gloves_leather_rider: it("mk_gloves_leather_rider", "gloves", [537, 498, 630, 560]),
+      mk_gloves_neon_lime_summer: it("mk_gloves_neon_lime_summer", "gloves", [535, 498, 629, 561]),
+      mk_gloves_winter_muff: it("mk_gloves_winter_muff", "gloves", [510, 478, 681, 598]),
+      mk_gloves_carbon_knuckle_pro: it("mk_gloves_carbon_knuckle_pro", "gloves", [521, 490, 632, 565]),
+      mk_gloves_gold_limited: it("mk_gloves_gold_limited", "gloves", [538, 497, 628, 560]),
+      mk_pants_cotton_cargo: it("mk_pants_cotton_cargo", "pants", [382, 574, 585, 755]),
+      mk_pants_slim_black_denim: it("mk_pants_slim_black_denim", "pants", [382, 574, 585, 755]),
+      mk_pants_kevlar_riding_jeans: it("mk_pants_kevlar_riding_jeans", "pants", [382, 574, 585, 755]),
+      mk_pants_navy_windproof_work: it("mk_pants_navy_windproof_work", "pants", [382, 574, 585, 755]),
+      mk_pants_carbon_protector_touring: it("mk_pants_carbon_protector_touring", "pants", [382, 574, 585, 755]),
+      mk_pants_obsidian_gold_limited: it("mk_pants_obsidian_gold_limited", "pants", [382, 574, 585, 755]),
+      mk_shoes_black_sneakers: it("mk_shoes_black_sneakers", "shoes", [499, 741, 616, 807]),
+      mk_shoes_rain_boots: it("mk_shoes_rain_boots", "shoes", [499, 677, 616, 807]),
+      mk_shoes_hightop_riding: it("mk_shoes_hightop_riding", "shoes", [499, 741, 616, 807]),
+      mk_shoes_brown_work_boots: it("mk_shoes_brown_work_boots", "shoes", [499, 741, 616, 807]),
+      mk_shoes_carbon_short_racing: it("mk_shoes_carbon_short_racing", "shoes", [499, 741, 616, 807]),
+      mk_shoes_gold_edge_limited: it("mk_shoes_gold_edge_limited", "shoes", [499, 741, 616, 807]),
+      mk_mount_silver_clamp: it("mk_mount_silver_clamp", "mount", [607, 432, 656, 520]),
+      mk_mount_matte_vibration: it("mk_mount_matte_vibration", "mount", [596, 451, 643, 518]),
+      mk_mount_alu_waterproof_case: it("mk_mount_alu_waterproof_case", "mount", [557, 453, 618, 528]),
+      mk_mount_gold_pro_magnetic: it("mk_mount_gold_pro_magnetic", "mount", [608, 421, 672, 553]),
+      mk_cup_black_cage: it("mk_cup_black_cage", "cupholder", [581, 635, 639, 740]),
+      mk_cup_mint_retro: it("mk_cup_mint_retro", "cupholder", [583, 628, 648, 718]),
+      mk_cup_stainless_touring: it("mk_cup_stainless_touring", "cupholder", [579, 635, 644, 747]),
+      mk_cup_carbon_gold: it("mk_cup_carbon_gold", "cupholder", [572, 624, 639, 739]),
+      mk_cup_hbar_black: it("mk_cup_hbar_black", "cupholder", [537, 429, 613, 536]),
+      mk_cup_hbar_silver: it("mk_cup_hbar_silver", "cupholder", [530, 453, 613, 554]),
+      mk_box_dual_zip_black: it("mk_box_dual_zip_black", "box", [107, 406, 325, 645]),
+      mk_box_slim_hard_olive: it("mk_box_slim_hard_olive", "box", [132, 572, 322, 645]),
+      mk_box_tall_pro_silver: it("mk_box_tall_pro_silver", "box", [104, 477, 348, 645]),
+      mk_jacket_heated_vest_navy: it("mk_jacket_heated_vest_navy", "jacket", [372, 371, 587, 599]),
+      mk_jacket_mesh_summer_gray: it("mk_jacket_mesh_summer_gray", "jacket", [373, 373, 586, 599]),
+      mk_jacket_rain_poncho_yellow: it("mk_jacket_rain_poncho_yellow", "jacket", [342, 364, 593, 664]),
+      mk_helmet_modular_white: it("mk_helmet_modular_white", "helmet", [331, 146, 619, 491]),
+      mk_helmet_half_matte: it("mk_helmet_half_matte", "helmet", [336, 148, 636, 431]),
+      mk_bike_step_blue: it("mk_bike_step_blue", "bike", [173, 440, 837, 891]),
+      mk_bike_cargo_yellow: it("mk_bike_cargo_yellow", "bike", [149, 450, 847, 893]),
       mk_base_m01: it("mk_base_m01", "base", [339, 149, 630, 810]),
     }
   };
@@ -112,8 +164,63 @@
     if (added > 0) M.comboCount = M.slots.reduce(function (a, sl) { return a * sl.items.length; }, 1);
     return added;
   }
+  /* v4.3.96: Wave 1B 12종 (바이크2·배달통3·재킷3·헬멧2·핸들바 물병 2) — manifest_wave1b.json 실측 bbox */
+  var WAVE1B_EXTRA = [
+    { id: "mk_cup_hbar_black", slot: "cupholder", bbox: [537, 429, 613, 536] },
+    { id: "mk_cup_hbar_silver", slot: "cupholder", bbox: [530, 453, 613, 554] },
+    { id: "mk_box_dual_zip_black", slot: "box", bbox: [107, 406, 325, 645] },
+    { id: "mk_box_slim_hard_olive", slot: "box", bbox: [132, 572, 322, 645] },
+    { id: "mk_box_tall_pro_silver", slot: "box", bbox: [104, 477, 348, 645] },
+    { id: "mk_jacket_heated_vest_navy", slot: "jacket", bbox: [372, 371, 587, 599] },
+    { id: "mk_jacket_mesh_summer_gray", slot: "jacket", bbox: [373, 373, 586, 599] },
+    { id: "mk_jacket_rain_poncho_yellow", slot: "jacket", bbox: [342, 364, 593, 664] },
+    { id: "mk_helmet_modular_white", slot: "helmet", bbox: [331, 146, 619, 491] },
+    { id: "mk_helmet_half_matte", slot: "helmet", bbox: [336, 148, 636, 431] },
+    { id: "mk_bike_step_blue", slot: "bike", bbox: [173, 440, 837, 891], boxDy: 2, ground: { x: 530, y: 887 } },
+    { id: "mk_bike_cargo_yellow", slot: "bike", bbox: [149, 450, 847, 893], boxDy: -1, ground: { x: 529, y: 889 } }
+  ];
+  /* v4.3.96: 12부위 1차 확장 26종 (장갑6·바지6·신발6·거치대4·물병거치대4) — manifest_wave2.json 실측 bbox (물병 4종 v2 이너카울 수정본) */
+  var WAVE2_EXTRA = [
+    { id: "mk_gloves_black_knit", slot: "gloves", bbox: [536, 497, 630, 559] },
+    { id: "mk_gloves_leather_rider", slot: "gloves", bbox: [537, 498, 630, 560] },
+    { id: "mk_gloves_neon_lime_summer", slot: "gloves", bbox: [535, 498, 629, 561] },
+    { id: "mk_gloves_winter_muff", slot: "gloves", bbox: [510, 478, 681, 598] },
+    { id: "mk_gloves_carbon_knuckle_pro", slot: "gloves", bbox: [521, 490, 632, 565] },
+    { id: "mk_gloves_gold_limited", slot: "gloves", bbox: [538, 497, 628, 560] },
+    { id: "mk_pants_cotton_cargo", slot: "pants", bbox: [382, 574, 585, 755] },
+    { id: "mk_pants_slim_black_denim", slot: "pants", bbox: [382, 574, 585, 755] },
+    { id: "mk_pants_kevlar_riding_jeans", slot: "pants", bbox: [382, 574, 585, 755] },
+    { id: "mk_pants_navy_windproof_work", slot: "pants", bbox: [382, 574, 585, 755] },
+    { id: "mk_pants_carbon_protector_touring", slot: "pants", bbox: [382, 574, 585, 755] },
+    { id: "mk_pants_obsidian_gold_limited", slot: "pants", bbox: [382, 574, 585, 755] },
+    { id: "mk_shoes_black_sneakers", slot: "shoes", bbox: [499, 741, 616, 807] },
+    { id: "mk_shoes_rain_boots", slot: "shoes", bbox: [499, 677, 616, 807] },
+    { id: "mk_shoes_hightop_riding", slot: "shoes", bbox: [499, 741, 616, 807] },
+    { id: "mk_shoes_brown_work_boots", slot: "shoes", bbox: [499, 741, 616, 807] },
+    { id: "mk_shoes_carbon_short_racing", slot: "shoes", bbox: [499, 741, 616, 807] },
+    { id: "mk_shoes_gold_edge_limited", slot: "shoes", bbox: [499, 741, 616, 807] },
+    { id: "mk_mount_silver_clamp", slot: "mount", bbox: [607, 432, 656, 520] },
+    { id: "mk_mount_matte_vibration", slot: "mount", bbox: [596, 451, 643, 518] },
+    { id: "mk_mount_alu_waterproof_case", slot: "mount", bbox: [557, 453, 618, 528] },
+    { id: "mk_mount_gold_pro_magnetic", slot: "mount", bbox: [608, 421, 672, 553] },
+    { id: "mk_cup_black_cage", slot: "cupholder", bbox: [581, 635, 639, 740] },
+    { id: "mk_cup_mint_retro", slot: "cupholder", bbox: [583, 628, 648, 718] },
+    { id: "mk_cup_stainless_touring", slot: "cupholder", bbox: [579, 635, 644, 747] },
+    { id: "mk_cup_carbon_gold", slot: "cupholder", bbox: [572, 624, 639, 739] }
+  ];
   if (MOD_EXTRA_FLAGS.season1) modExtraApply(window.MODULAR_V1, S1_EXTRA);
   if (MOD_EXTRA_FLAGS.wave1a) modExtraApply(window.MODULAR_V1, WAVE1A_EXTRA);
+  if (MOD_EXTRA_FLAGS.wave1b) modExtraApply(window.MODULAR_V1, WAVE1B_EXTRA);
+  if (MOD_EXTRA_FLAGS.wave2) modExtraApply(window.MODULAR_V1, WAVE2_EXTRA);
+  /* 4슬롯(바이크·배달통·재킷·헬멧) 조합 20,280 · 12부위 전체 조합 수백만(105,131,520) */
+  (function () {
+    var M = window.MODULAR_V1;
+    function prod(keys) { return keys.reduce(function (a, k) { var sl = null; for (var i = 0; i < M.slots.length; i += 1) { if (M.slots[i].key === k) { sl = M.slots[i]; break; } } return a * (sl ? sl.items.length : 1); }, 1); }
+    M.comboCount4 = prod(["bike", "box", "jacket", "helmet"]);
+    M.comboCountAll = M.slots.reduce(function (a, sl) { return a * sl.items.length; }, 1);
+    M.comboCount = M.comboCount4;
+    M.itemTotal = Object.keys(M.items).filter(function (id) { return /^mk_/.test(id) && id !== "mk_base_m01"; }).length;
+  })();
   window.MODULAR_V1.modularFlags = MOD_EXTRA_FLAGS;
   window.MODULAR_V1.wave1aPending = WAVE1A_IDS.filter(function (id) { return !window.MODULAR_V1.items[id]; });
 })();

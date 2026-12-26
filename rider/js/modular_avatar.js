@@ -10,7 +10,8 @@
   var LRU_MAX = 24;
   var MAP_SIZE = 184; /* 92px @2x */
   var MAP_ANCHOR = { x: 46, y: 83.375 }; /* .mk-ava 92px 박스의 핀 점(앵커) */
-  var LAYER_ORDER = ["box", "bike", "base", "jacket", "helmet"];
+  /* v4.3.96: 12부위 z순서 (shadow → box → bike → mount → cupholder → base → pants → shoes → jacket → gloves → helmet) */
+  var LAYER_ORDER = ["box", "bike", "mount", "cupholder", "base", "pants", "shoes", "jacket", "gloves", "helmet"];
   var layerRecs = {}; /* src -> {img, ok, err, waiters[]} */
   var urlLRU = new Map(); /* key -> {url, at} */
   var pending = {}; /* key -> [resolve...] */
@@ -41,6 +42,13 @@
     var g = c && c.bikeGround ? c.bikeGround[bikeId] : null;
     return g ? { x: Number(g.x) || 505, y: Number(g.y) || 887 } : { x: 505, y: 887 };
   }
+  /* v4.3.96: 거치대·물병거치대 = grip_xy(bike) − [578,537] 오프셋 (다른 바이크에서도 핸들바에 붙는다) */
+  function gripOff(bikeId) {
+    var c = C();
+    var a = c && c.gripOffsetByBike ? c.gripOffsetByBike[bikeId] : null;
+    if (!a || a.length < 2) return [0, 0];
+    return [Number(a[0]) || 0, Number(a[1]) || 0];
+  }
   function headTopY(loadout) {
     var best = 9999;
     var l = loadout || {};
@@ -59,7 +67,9 @@
   }
   function keyOf(l, size) {
     l = l || {};
-    return [l.base || "", l.bike || "", l.box || "", l.jacket || "", l.helmet || ""].join("|") + "@" + (size || MAP_SIZE);
+    var out = [];
+    for (var i = 0; i < LAYER_ORDER.length; i += 1) out.push(l[LAYER_ORDER[i]] || "");
+    return out.join("|") + "@" + (size || MAP_SIZE);
   }
   function rec(src) {
     if (!src) return null;
@@ -119,18 +129,24 @@
     var oy = (MAP_ANCHOR.y * 2) - g.y * k;
     ctx.imageSmoothingEnabled = true;
     if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
-    function put(id, dy) {
+    function put(id, dx, dy) {
       var src = layerOf(id, true);
       var r = src ? layerRecs[src] : null;
-      if (r && r.ok && r.img) ctx.drawImage(r.img, ox, oy + (Number(dy) || 0) * k, full, full);
+      if (r && r.ok && r.img) ctx.drawImage(r.img, ox + (Number(dx) || 0) * k, oy + (Number(dy) || 0) * k, full, full);
     }
     var sr = rec(shadowOf(true));
     if (sr && sr.ok && sr.img) ctx.drawImage(sr.img, ox, oy, full, full);
-    if (loadout.box) put(loadout.box, boxDy(loadout.bike));
-    if (loadout.bike) put(loadout.bike, 0);
-    if (loadout.base) put(loadout.base, 0);
-    if (loadout.jacket) put(loadout.jacket, 0);
-    if (loadout.helmet) put(loadout.helmet, 0);
+    var g = gripOff(loadout && loadout.bike);
+    if (loadout.box) put(loadout.box, 0, boxDy(loadout.bike));
+    if (loadout.bike) put(loadout.bike, 0, 0);
+    if (loadout.mount) put(loadout.mount, g[0], g[1]);
+    if (loadout.cupholder) put(loadout.cupholder, g[0], g[1]);
+    if (loadout.base) put(loadout.base, 0, 0);
+    if (loadout.pants) put(loadout.pants, 0, 0);
+    if (loadout.shoes) put(loadout.shoes, 0, 0);
+    if (loadout.jacket) put(loadout.jacket, 0, 0);
+    if (loadout.gloves) put(loadout.gloves, 0, 0);
+    if (loadout.helmet) put(loadout.helmet, 0, 0);
   }
   function touch(key) {
     var r = urlLRU.get(key);
@@ -214,17 +230,26 @@
   /* 무대 스테이지 <img> 6장 스택 HTML (1024 WebP · CSS .fs-mod-l 이 280px 로 확대 배치) */
   function stackHTML(loadout) {
     var l = loadout || {};
-    var dy = boxDy(l.bike) * (280 / 1024);
+    var k = 280 / 1024;
+    var dy = boxDy(l.bike) * k;
+    var g = gripOff(l.bike);
+    var gx = g[0] * k, gy = g[1] * k;
+    function tr(dx, dyy) { return (dx || dyy) ? ' style="transform:translate(' + (Math.round(dx * 100) / 100) + 'px,' + (Math.round(dyy * 100) / 100) + 'px)"' : ""; }
     function img(slot, id, extra) {
       var src = slot === "shadow" ? shadowOf(false) : layerOf(id, false);
       if (!src) return "";
       return '<img class="fs-mod-l" data-mk-layer="' + slot + '" src="' + src.replace(/"/g, "%22") + '" alt="" draggable="false" decoding="async"' + (extra || "") + ">";
     }
     var out = img("shadow", "ground_shadow");
-    if (l.box) out += img("box", l.box, ' style="transform:translateY(' + (Math.round(dy * 100) / 100) + 'px)"');
+    if (l.box) out += img("box", l.box, tr(0, dy));
     if (l.bike) out += img("bike", l.bike);
+    if (l.mount) out += img("mount", l.mount, tr(gx, gy));
+    if (l.cupholder) out += img("cupholder", l.cupholder, tr(gx, gy));
     if (l.base) out += img("base", l.base);
+    if (l.pants) out += img("pants", l.pants);
+    if (l.shoes) out += img("shoes", l.shoes);
     if (l.jacket) out += img("jacket", l.jacket);
+    if (l.gloves) out += img("gloves", l.gloves);
     if (l.helmet) out += img("helmet", l.helmet);
     return out;
   }
@@ -241,17 +266,23 @@
           var cv = document.createElement("canvas");
           cv.width = 1024; cv.height = 1024;
           var ctx = cv.getContext("2d");
-          function put(id, dy) {
+          function put(id, dx, dy) {
             var r = rec(layerOf(id, false));
-            if (r && r.ok && r.img) ctx.drawImage(r.img, 0, Number(dy) || 0, 1024, 1024);
+            if (r && r.ok && r.img) ctx.drawImage(r.img, Number(dx) || 0, Number(dy) || 0, 1024, 1024);
           }
           var sr = rec(shadowOf(false));
           if (sr && sr.ok && sr.img) ctx.drawImage(sr.img, 0, 0, 1024, 1024);
-          if (loadout.box) put(loadout.box, boxDy(loadout.bike));
-          if (loadout.bike) put(loadout.bike, 0);
-          if (loadout.base) put(loadout.base, 0);
-          if (loadout.jacket) put(loadout.jacket, 0);
-          if (loadout.helmet) put(loadout.helmet, 0);
+          var g = gripOff(loadout.bike);
+          if (loadout.box) put(loadout.box, 0, boxDy(loadout.bike));
+          if (loadout.bike) put(loadout.bike, 0, 0);
+          if (loadout.mount) put(loadout.mount, g[0], g[1]);
+          if (loadout.cupholder) put(loadout.cupholder, g[0], g[1]);
+          if (loadout.base) put(loadout.base, 0, 0);
+          if (loadout.pants) put(loadout.pants, 0, 0);
+          if (loadout.shoes) put(loadout.shoes, 0, 0);
+          if (loadout.jacket) put(loadout.jacket, 0, 0);
+          if (loadout.gloves) put(loadout.gloves, 0, 0);
+          if (loadout.helmet) put(loadout.helmet, 0, 0);
           st.png += 1;
           resolve(cv.toDataURL("image/png"));
         } catch (e) { resolve(""); }
@@ -273,7 +304,8 @@
     pending = {};
   }
   window.ModularAvatar = {
-    version: "1.0.0",
+    version: "1.1.0",
+    gripOff: gripOff,
     ready: function () { return !!C(); },
     catalog: C,
     keyOf: keyOf,

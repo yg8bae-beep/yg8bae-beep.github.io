@@ -3,6 +3,9 @@
  *  · YouTube 추출·프록시·녹음·토큰 우회 없음. external_link 채널은 공식 앱/웹 1탭 열기 전용.
  *  · Android 네이티브(AndroidRider.radioPlay/…)가 있으면 포그라운드 미디어 서비스 + MediaSession 으로
  *    재생(화면 꺼짐·배민/쿠팡 전환에도 유지, 알림바 재생/정지). 없으면 HTMLAudio 폴백(MP3/AAC).
+ *  · v4.3.96: One UI '미디어 출력' 카드 ◀/⏸/▶/■ — 네이티브 MediaSession state JSON 의 {nav:"prev"|"next", navSeq}
+ *    를 syncNativeState 가 받아 현재 선택 필터/장르 큐 안에서 순환 재생(skip). 브라우저 폴백은 MediaSession
+ *    previoustrack/nexttrack + artwork 로 동일 동작.
  *  · 같은 크루방 멤버가 같은 채널을 동시에 듣도록 {t:"radio"} 릴레이 신호를 주고받는다.
  *  · 음악(YouTube)과 완전히 독립된 볼륨(0~100%, 기기별 저장) — 자동 덕킹 없음(일정 출력).
  */
@@ -29,6 +32,10 @@ export function radioGenres(includeExtra = false) {
 
 const LS_VOL = "rider_radio_vol_v1";
 const LS_LAST = "rider_radio_last_v1";
+const RADIO_ART_FILE = "../icons/icon-192.png";
+function radioArtUrl() {
+  try { return new URL(RADIO_ART_FILE, import.meta.url).href; } catch (e) { return ""; }
+}
 
 function clampVol(v) {
   const n = Math.round(Number(v));
@@ -45,6 +52,8 @@ export class RadioStation {
     this.native = native;
     this.audio = null;
     this._errRetry = 0;
+    this._queueProvider = null; // v4.3.96: 현재 화면 필터(장르/즐겨찾기/추천) 큐 제공자
+    this._lastNavSeq = 0;       // v4.3.96: 네이티브 nav 중복 처리 방지
     this.st = {
       channelId: null,
       name: "",
@@ -190,11 +199,17 @@ export class RadioStation {
     try {
       if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
       if (typeof MediaMetadata === "function") {
-        navigator.mediaSession.metadata = new MediaMetadata({ title: ch.name, artist: "맥시멈 라이더 라디오", album: ch.genre || "" });
+        const art = radioArtUrl();
+        const md = { title: ch.name, artist: "맥시멈 라이더 라디오", album: ch.genre || "" };
+        if (art) md.artwork = [{ src: art, sizes: "192x192", type: "image/png" }];
+        navigator.mediaSession.metadata = new MediaMetadata(md);
       }
       navigator.mediaSession.setActionHandler("play", () => this.resume());
       navigator.mediaSession.setActionHandler("pause", () => this.pause());
       navigator.mediaSession.setActionHandler("stop", () => this.stop());
+      /* v4.3.96: 브라우저/잠금화면 이전·다음 트랙 버튼 → 현재 선택 큐 내 순환 */
+      try { navigator.mediaSession.setActionHandler("previoustrack", () => this.skip(-1)); } catch (e) {}
+      try { navigator.mediaSession.setActionHandler("nexttrack", () => this.skip(1)); } catch (e) {}
     } catch (e) {}
   }
 
@@ -298,13 +313,58 @@ export class RadioStation {
     }
   }
 
-  /* 네이티브 알림바 재생/정지 버튼 등으로 상태가 바뀌었을 때 호출 */
+  /* ═══════════ v4.3.96: 이전/다음 채널 순환 (현재 선택 장르·필터 큐 기준) ═══════════
+   *  · setQueueProvider(fn) 로 현재 화면 필터(장르/즐겨찾기/추천/전체) 순서를 그대로 받는다.
+   *  · 제공자가 없으면 현재 재생 채널의 장르 안에서 이름순 순환(폴백).
+   *  · external_link(공식 앱 열기 전용) · 스트림 없는 채널은 큐에서 제외. */
+  setQueueProvider(fn) {
+    this._queueProvider = typeof fn === "function" ? fn : null;
+    return !!this._queueProvider;
+  }
+
+  queueIds() {
+    const clean = (arr) => (Array.isArray(arr) ? arr : []).filter((id) => {
+      const ch = radioChannelById(id);
+      return !!(ch && ch.playMode !== "external_link" && ch.streamUrl);
+    });
+    let ids = [];
+    try { if (this._queueProvider) ids = clean(this._queueProvider()); } catch (e) { ids = []; }
+    if (ids.length) return ids;
+    const cur = this.st.channelId ? radioChannelById(this.st.channelId) : null;
+    const g = this.st.genre || (cur ? cur.genre : "");
+    if (!g) return [];
+    const inGenre = RADIO_CHANNELS.filter((c) => c.genre === g);
+    const core = inGenre.filter((c) => c.tier !== "extra"); // 화면 장르 탭과 동일 순서(예비 50 제외)
+    const pool = (core.length ? core : inGenre).sort((a, b) => (a.top || 99) - (b.top || 99) || a.name.localeCompare(b.name));
+    return clean(pool.map((c) => c.id));
+  }
+
+  /* dir: +1 다음 · -1 이전. 큐가 1개뿐이거나 채널이 없으면 상태만 돌려준다(네이티브 폴백에 맡김). */
+  skip(dir = 1, opts = {}) {
+    const ids = this.queueIds();
+    if (!ids.length) return this.state;
+    const cur = ids.indexOf(this.st.channelId);
+    const step = dir < 0 ? -1 : 1;
+    const nextId = ids[((cur < 0 ? 0 : cur) + step + ids.length) % ids.length];
+    if (!nextId || (ids.length <= 1 && nextId === this.st.channelId)) return this.state;
+    const ch = radioChannelById(nextId);
+    if (!ch) return this.state;
+    this.play(ch.id, { byName: (opts.byName != null ? opts.byName : this.st.byName) || "", silent: !!opts.silent });
+    return this.state;
+  }
+
+  /* 네이티브 알림바 재생/정지 · One UI ◀/▶ 버튼 등으로 상태가 바뀌었을 때 호출 */
   syncNativeState(json) {
     try {
       const s = typeof json === "string" ? JSON.parse(json) : json;
       if (!s) return;
       if (typeof s.playing === "boolean") this.st.playing = s.playing;
       if (s.status) this.st.status = s.status;
+      /* v4.3.96: 이전/다음 요청 — navSeq 로 1회만 처리 → 현재 선택 큐 안에서 순환 */
+      if (s.nav && Number(s.navSeq) && Number(s.navSeq) !== this._lastNavSeq) {
+        this._lastNavSeq = Number(s.navSeq);
+        if (this.st.channelId) this.skip(s.nav === "prev" ? -1 : 1);
+      }
       this._emit();
     } catch (e) {}
   }
