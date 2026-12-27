@@ -206,10 +206,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #m
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-promo-chip.map-promo-chip.hidden{display:none !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-promo-chip.map-promo-chip b{color:var(--pol-ink) !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-promo-chip.map-promo-chip .mpc-dot{background:var(--pol-gold) !important;box-shadow:none !important;}
-/* 프로모 칩이 뜨면 Row1 자리를 위해 km·LIVE 점 접기(기존 '좋음' 배지 접기 규칙과 동일 원칙) */
-html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .msb-km,
-html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .msb-dot-km,
-html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .live-dot{display:none !important;}
+/* v4.3.101 (P0-2): 프로모 칩이 떠도 km(.msb-km·.msb-dot-km)는 절대 숨기지 않는다 — 상세 규칙은 §6-1(파일 끝) 참조 */
 
 /* 2-3) Row2 — 초대형 금액(좌) + 목표 바 / MAX · RPM · +N · 샵(우) : 줄 간격 시원하게 */
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2{
@@ -627,3 +624,230 @@ html #modal-root .sheet #cy-card .cy-hero,html .sheet #cy-card .cy-hero{aspect-r
 html #modal-root .sheet #cy-card .cy-hero .cy-hero-fig,html .sheet #cy-card .cy-hero-fig{object-position:50% 22% !important;}
 html #modal-root .sheet #cy-card .cy-hero .cy-hero-photo,html .sheet #cy-card .cy-hero-photo{object-position:50% 22% !important;}
 html #modal-root .sheet #cy-card .cy-hero-art,html .sheet #cy-card .cy-hero-art{padding-top:0 !important;}
+
+/* ═════════════════════════════════════════════════════════════════════════════════════════════
+ *  §6. v4.3.101 (APK 106) 긴급 실기기 핫픽스 — 정산 가드 · km 복구 · 현황판 ≤134px · 오오라 · 채팅
+ *   6-1) 현황판 컴팩트 다이어트(384 ≤134px) · 프로모 칩이 떠도 .msb-km/.msb-dot-km 절대 숨김 금지
+ *   6-2) 맥시미 발밑 오오라 축소(::before 62×22 · 0.50 / halo 0.42)
+ *   6-3) 커뮤니티(친구·채팅·게시판) — 서브탭은 채팅 탭에서만 · 탭바 3칸 · 섹션 헤더 우측에 1개 방·최근순
+ *        룸 카드 3줄 정렬 · 친구 4버튼 동일 그리드 · 뉴스 티커 정지+말줄임
+ *   6-4) 상단 헤더 닉네임 말줄임 ↔ ● 운행 중 칩 compact(겹침 0)
+ *   6-5) 기록 탭 — 카페 스탬프 버튼 · 전업(배달 정산) 모드 1탭 알약 · 안내문 2줄 · 차계부 달력 화살표 좌우 끝
+ * ═════════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ───────── 6-1) 현황판 컴팩트 (384 기준 126~134px · 한글 뭉개짐 0 · 최악 길이 겹침 0) ───────── */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard{
+  padding:10px 14px 10px !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded{padding:10px 14px !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top{
+  height:26px !important;min-height:26px !important;max-height:26px !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar{
+  height:26px !important;min-height:26px !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-weather.map-weather,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-io-fold.map-io-fold{
+  height:26px !important;min-height:26px !important;max-height:26px !important;border-radius:13px !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-weather.map-weather{padding:0 8px !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-io-fold.map-io-fold{width:26px !important;min-width:26px !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-promo-chip.map-promo-chip{
+  height:26px !important;min-height:26px !important;max-height:26px !important;border-radius:13px !important;
+  padding:0 8px !important;white-space:nowrap !important;flex:0 0 auto !important;
+}
+/* Row2 — 패딩·간격 다이어트 (금액 24px · 목표바 4px 유지) */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2{
+  gap:2px 4px !important;min-height:0 !important;padding:3px 0 2px !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-left{gap:2px !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-goal-row{
+  height:14px !important;min-height:14px !important;max-height:14px !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-goal-row .mg-txt{
+  height:14px !important;line-height:14px !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-right,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-econ{margin-top:1px !important;}
+/* Row3 — 2줄 스택 유지(라벨 10.5px · 숫자 16px) · 셀 간격만 압축 */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-stage{padding:4px 0 0 !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar.has-reject{
+  min-height:0 !important;padding:0 !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell{
+  gap:1px !important;padding:0 2px !important;min-height:0 !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell small{min-height:13px !important;line-height:1.25 !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell b{min-height:18px !important;line-height:1.15 !important;}
+/* 프로모 칩이 떠도 km 는 영웅 — 절대 숨기지 않는다 (P0-2) */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .msb-km,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .msb-dot-km{
+  display:inline-flex !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .msb-dot-km{font-size:min(calc(10px * var(--font-scale,1)),10px) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .live-dot{display:none !important;}
+/* 프로모 칩 표시 중 Row1 압축 — 날씨 '좋음' 배지 접기 + 글자·간격 축소로 km 자리 확보 */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) #map-weather .mw-dust{display:none !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .map-sum-bar{gap:4px !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .map-sum-bar .msb-date{font-size:min(calc(12.5px * var(--font-scale,1)),12.5px) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .map-sum-bar .msb-work,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .map-sum-bar .msb-km{
+  font-size:min(calc(11px * var(--font-scale,1)),11px) !important;gap:2px !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .map-sum-bar .msb-work svg{width:11px !important;height:11px !important;flex:0 0 11px !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) > #map-promo-chip.map-promo-chip{
+  font-size:min(calc(10.5px * var(--font-scale,1)),10.5px) !important;padding:0 7px !important;gap:3px !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) > #map-promo-chip .mpc-dot{width:5px !important;height:5px !important;min-width:5px !important;flex:0 0 5px !important;}
+@media (max-width:370px){
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard{padding:10px 12px 10px !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2{gap:2px 4px !important;min-height:0 !important;padding:3px 0 2px !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .map-sum-bar{gap:3px !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .map-sum-bar .msb-date{font-size:min(calc(11.5px * var(--font-scale,1)),11.5px) !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .map-sum-bar .msb-work svg{display:none !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .map-sum-bar .msb-work,
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .map-sum-bar .msb-km{
+    font-size:min(calc(10.5px * var(--font-scale,1)),10.5px) !important;
+  }
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) > #map-promo-chip.map-promo-chip{padding:0 6px !important;font-size:min(calc(10px * var(--font-scale,1)),10px) !important;gap:2px !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) > #map-weather.map-weather{padding:0 6px !important;}
+}
+
+/* ───────── 6-2) 맥시미 발밑 오오라 축소 — 은은·고급 (다크·라이트 공용) ───────── */
+html #app #screen-map .mk-me-wrap[data-fx-tier] .avatar-fx-slot::before{
+  width:62px !important;height:22px !important;opacity:0.50 !important;
+}
+html[data-theme="light"] #app #screen-map .mk-me-wrap[data-fx-tier] .avatar-fx-slot::before{
+  width:62px !important;height:22px !important;opacity:0.50 !important;
+}
+html #app #screen-map .mk-me-wrap[data-fx-tier] .mk-ava-halo{opacity:0.42 !important;}
+html[data-theme="light"] #app #screen-map .mk-me-wrap[data-fx-tier] .mk-ava-halo{opacity:0.42 !important;}
+
+/* ───────── 6-3) 커뮤니티(친구·채팅·게시판) — 탭 위계·정렬 정리 ───────── */
+/* (a) 서브탭 줄은 채팅 탭에서만 — hidden 이 항상 이긴다 */
+html #screen-chat .cc-tab-row.hidden{display:none !important;}
+html #screen-chat .cc-wrap .cc-tab-row.hidden{display:none !important;}
+/* (b) 탭바 — 최근 대화 · 크루방 · 지역 채팅 3칸 균등 (최근순·1개 방은 섹션 헤더로 분리) */
+html #screen-chat .cc-sort-row.cc-tab-row{
+  display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;align-items:center !important;
+  gap:2px !important;height:44px !important;min-height:44px !important;
+  padding:0 14px !important;margin:0 0 2px !important;
+  border-bottom:1px solid var(--pol-hairline) !important;
+}
+html #screen-chat .cc-tab-row .cc-tab-chips{display:contents !important;}
+html #screen-chat .cc-tab-row .cc-tab-chips .cc-sort{
+  width:100% !important;min-width:0 !important;height:44px !important;min-height:44px !important;
+  padding:0 4px !important;border:0 !important;background:transparent !important;
+  color:var(--pol-ink-3) !important;font-size:min(calc(13.5px * var(--font-scale,1)),14px) !important;font-weight:800 !important;
+  text-align:center !important;white-space:nowrap !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;
+}
+html #screen-chat .cc-tab-row .cc-tab-chips .cc-sort.on{color:var(--pol-ink) !important;}
+html #screen-chat .cc-tab-row .cc-tab-chips .cc-sort.on::after{left:10px !important;right:10px !important;bottom:0 !important;height:2.5px !important;border-radius:2px !important;background:var(--pol-gold) !important;}
+/* (c) 섹션 헤더 — 제목(좌) · 1개 방 + 최근순(우) */
+html #screen-chat .cc-sec-head{
+  display:flex !important;align-items:center !important;gap:8px !important;
+  margin:8px 14px 6px !important;padding:0 !important;min-height:44px !important;
+}
+html #screen-chat .cc-sec-head > b{flex:0 0 auto !important;font-size:min(calc(16px * var(--font-scale,1)),16.5px) !important;font-weight:900 !important;letter-spacing:-.02em !important;white-space:nowrap !important;}
+html #screen-chat .cc-sec-head > small{flex:1 1 auto !important;min-width:0 !important;font-size:min(calc(11.5px * var(--font-scale,1)),12px) !important;font-weight:700 !important;opacity:.85 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;}
+html #screen-chat .cc-sec-head > .cc-sec-tools{
+  flex:0 0 auto !important;display:inline-flex !important;align-items:center !important;gap:6px !important;margin-left:auto !important;
+}
+html #screen-chat .cc-sec-tools .cc-count{
+  font-size:min(calc(11.5px * var(--font-scale,1)),12px) !important;font-weight:800 !important;color:var(--pol-ink-3) !important;
+  white-space:nowrap !important;
+}
+html #screen-chat .cc-sec-tools .cc-sort-toggle{
+  height:44px !important;min-height:44px !important;padding:0 12px !important;border-radius:12px !important;
+  border:1px solid var(--pol-glass-bd) !important;background:var(--pol-glass-bg) !important;color:var(--pol-ink) !important;
+  box-shadow:none !important;font-size:min(calc(12px * var(--font-scale,1)),12.5px) !important;font-weight:800 !important;
+  display:inline-flex !important;align-items:center !important;
+}
+html #screen-chat .cc-sec-tools .cc-sort-toggle.on{border-color:var(--pol-gold-line) !important;color:var(--pol-gold) !important;background:var(--pol-gold-soft) !important;}
+/* (d) 룸 카드 — Row1: 이름·태그(좌) + 시간/안읽음(우) / Row2: 미리보기(좌) + N명(우) / Row3: 온라인·아바타 */
+html #screen-chat .cc-row .cc-mid{gap:4px !important;}
+html #screen-chat .cc-row .cc-top{display:flex !important;align-items:center !important;gap:6px !important;width:100% !important;min-width:0 !important;}
+html #screen-chat .cc-row .cc-top .cc-right{
+  margin-left:auto !important;flex:0 0 auto !important;display:inline-flex !important;flex-direction:row !important;align-items:center !important;
+  gap:6px !important;min-width:0 !important;
+}
+html #screen-chat .cc-row .cc-top .cc-right .cc-time{font-size:min(calc(11px * var(--font-scale,1)),11.5px) !important;font-weight:800 !important;color:var(--pol-ink-3) !important;}
+html #screen-chat .cc-row .cc-last-row{display:flex !important;align-items:center !important;gap:8px !important;width:100% !important;min-width:0 !important;}
+html #screen-chat .cc-row .cc-last-row .cc-last{flex:1 1 auto !important;min-width:0 !important;}
+html #screen-chat .cc-row .cc-last-row .cc-members{flex:0 0 auto !important;margin-left:auto !important;font-size:min(calc(12px * var(--font-scale,1)),12.5px) !important;font-weight:800 !important;color:var(--pol-ink-2) !important;}
+html #screen-chat .cc-row .cc-people{margin-top:0 !important;gap:8px !important;}
+html #screen-chat .cc-row .cc-online{font-size:min(calc(11px * var(--font-scale,1)),11.5px) !important;font-weight:800 !important;}
+/* (e) 친구 탭 — 내 프로필 카드 위 여유 12px · 친구 4버튼 동일 그리드 */
+html #screen-chat .cc-wrap .friends-list{padding:12px 14px 12px !important;}
+html #screen-chat .friends-list .fr-row{padding:10px 12px !important;gap:8px 10px !important;}
+html #screen-chat .friends-list .fr-row .fr-btns{
+  display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:8px !important;
+  flex:1 1 100% !important;width:100% !important;
+}
+html #screen-chat .friends-list .fr-row .fr-btns .fr-btn{
+  width:100% !important;min-width:0 !important;height:38px !important;min-height:38px !important;
+  padding:0 6px !important;border-radius:10px !important;
+  font-size:min(calc(12.5px * var(--font-scale,1)),13px) !important;font-weight:900 !important;
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;
+}
+/* (f) 배달 뉴스 티커 — 흐르는 잘림 제거 → 한 줄 정지 + 끝 말줄임 */
+html #screen-chat .chat-news-ticker{gap:8px !important;padding:0 12px !important;overflow:hidden !important;}
+html #screen-chat .chat-news-ticker .cnt-track{overflow:hidden !important;}
+html #screen-chat .chat-news-ticker .cnt-track.cnt-slide .cnt-move{animation:none !important;transform:none !important;}
+html #screen-chat .chat-news-ticker .cnt-track .cnt-move{
+  flex:0 1 auto !important;min-width:0 !important;max-width:100% !important;width:auto !important;
+  display:flex !important;align-items:center !important;gap:4px !important;overflow:hidden !important;
+}
+html #screen-chat .chat-news-ticker .cnt-track .cnt-move .cnt-title{
+  flex:0 1 auto !important;min-width:0 !important;max-width:100% !important;
+  display:block !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;
+}
+html #screen-chat .chat-news-ticker .cnt-track .cnt-move .cnt-src{
+  flex:0 0 auto !important;min-width:0 !important;max-width:45% !important;
+  overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;
+}
+html #screen-chat .chat-news-ticker .cnt-track .cnt-move .cnt-dot{flex:0 0 auto !important;}
+html #screen-chat .chat-news-ticker .cnt-kicker{flex:0 0 auto !important;}
+html #screen-chat .chat-news-ticker .cnt-go{flex:0 0 auto !important;}
+
+/* ───────── 6-4) 상단 헤더 — 닉네임 말줄임 ↔ ● 운행 중 칩 compact (겹침 0) ───────── */
+html #app #topbar .tb-row{gap:6px !important;}
+html #app #topbar .brand.brand-logo-name{flex:0 1 auto !important;min-width:0 !important;overflow:hidden !important;}
+html #app #topbar .brand.brand-logo-name .brand-me{min-width:0 !important;flex:0 1 auto !important;overflow:hidden !important;}
+html #app #topbar .brand.brand-logo-name .brand-name{
+  flex:0 1 auto !important;min-width:0 !important;display:block !important;
+  overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;
+}
+html #app #topbar .brand.brand-logo-name .relay-chip{
+  flex:0 0 auto !important;padding:0 8px !important;gap:4px !important;
+}
+html #app #topbar .brand.brand-logo-name .relay-chip #relay-text{font-size:min(calc(11px * var(--font-scale,1)),11px) !important;}
+
+/* ───────── 6-5) 기록 탭 — 카페 스탬프 버튼 · 전업 모드 1탭 알약 · 안내문 · 차계부 달력 화살표 ───────── */
+html #screen-drive #v77-casual-km .v77-mode-cta{
+  display:flex !important;align-items:center !important;justify-content:center !important;gap:6px !important;
+  width:100% !important;height:42px !important;min-height:42px !important;margin:0 0 10px !important;padding:0 12px !important;
+  border-radius:12px !important;border:1px solid var(--pol-gold-line) !important;background:var(--pol-gold-soft) !important;
+  color:var(--pol-gold) !important;font-family:inherit !important;font-size:min(calc(13px * var(--font-scale,1)),13.5px) !important;
+  font-weight:900 !important;letter-spacing:-.02em !important;cursor:pointer !important;white-space:nowrap !important;
+}
+html #screen-drive #v77-casual-km .v77-mode-cta em{font-style:normal !important;font-size:17px !important;line-height:1 !important;}
+html #screen-drive #v77-casual-km .v77-ck-btn{
+  appearance:none !important;-webkit-appearance:none !important;
+  background:transparent !important;border:0 !important;border-radius:10px !important;
+  padding:0 !important;margin:0 !important;font:inherit !important;color:inherit !important;
+  text-align:left !important;cursor:pointer !important;min-height:44px !important;
+  display:flex !important;flex-direction:column !important;justify-content:center !important;gap:2px !important;align-items:flex-start !important;
+}
+html #screen-drive #v77-casual-km .v77-ck-btn:active{background:var(--pol-gold-soft) !important;}
+html #screen-drive #v77-casual-km .v77-ck-btn small{color:var(--pol-gold) !important;}
+html #screen-drive #v77-casual-km .v77-ck-btn b{display:inline-flex !important;align-items:baseline !important;gap:2px !important;}
+html #screen-drive #v77-casual-km .v77-ck-go{font-style:normal !important;font-size:14px !important;font-weight:900 !important;color:var(--pol-gold) !important;margin-left:2px !important;}
+html #screen-drive #v77-casual-km .v77-ck-sub{
+  white-space:normal !important;overflow:hidden !important;text-overflow:clip !important;
+  display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;
+  line-height:1.4 !important;
+}
+/* 차계부 달력 헤더 — <  제목  > 좌우 끝 정렬 */
+html #app #care-panel .lgm-head-row > .lgm-head{flex:1 1 100% !important;width:100% !important;min-width:0 !important;}
