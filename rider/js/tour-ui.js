@@ -1149,19 +1149,22 @@
       if (b) { if (b.dataset.tourMode !== currentMode()) { setMode(b.dataset.tourMode); sfx("toggle"); } }
     });
     renderModeBar();
-    setInterval(positionModeBar, 800);
+    /* v4.3.102: 800ms 상시 setInterval 제거(모드 바는 항상 숨김 — 강제 레이아웃·전역 스타일 재계산 0.8초마다) → resize·3초 tick·화면 전환 때만 */
     window.addEventListener("resize", positionModeBar);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) { try { positionModeBar(); } catch (e) {} } });
     positionModeBar();
   }
+  var _pmTop = -1;
   function positionModeBar() {
     var el = document.getElementById("tour-modebar"); if (!el) return;
     /* v4.3.75 (#56221): 지도 위 [라이더 | 전업 라이더] 모드 바는 대기·운행 모두 항상 숨김.
        모드 선택·전환은 [운행 시작] 시트와 내 차고에서만! 지도 상단 공간은 항상 깨끗하게(--tour-mid-pad: 0px). */
-    el.classList.add("hidden");
+    if (!el.classList.contains("hidden")) el.classList.add("hidden");
     try {
       var _t0 = document.getElementById("map-top"); var _tp0 = 84;
       if (_t0) { var _tr0 = _t0.getBoundingClientRect(); if (_tr0.height > 0) _tp0 = Math.max(44, _tr0.bottom + 6); }
-      document.documentElement.style.setProperty("--tour-promo-top", Math.round(_tp0 + 6) + "px");
+      var _want = Math.round(_tp0 + 6);
+      if (_want !== _pmTop) { _pmTop = _want; document.documentElement.style.setProperty("--tour-promo-top", _want + "px"); }
       document.documentElement.style.setProperty("--tour-mid-pad", "0px");
     } catch (e) {}
   }
@@ -1180,7 +1183,11 @@
   function refreshGarageBadge() { renderModeBar(); }
 
   /* ─────────────────────────── 주기 틱 (RPM · 모드바 위치) ─────────────────────────── */
+  function _tourBg() {
+    try { return !!(document.hidden || (window.__rider && window.__rider.state && window.__rider.state.power && window.__rider.state.power.bg)); } catch (e) { return false; }
+  }
   function tick() {
+    if (_tourBg()) return; /* v4.3.102: 백그라운드·화면 꺼짐에선 3초 tick 정지 */
     try { ingestRpmTick(); } catch (e) {}
     try { positionModeBar(); } catch (e) {}
     try { applyShimmer(); } catch (e) {}

@@ -246,7 +246,7 @@
     var mx = mo[0] * k, my = mo[1] * k;
     function tr(dx, dyy) { return (dx || dyy) ? ' style="transform:translate(' + (Math.round(dx * 100) / 100) + 'px,' + (Math.round(dyy * 100) / 100) + 'px)"' : ""; }
     function img(slot, id, extra) {
-      var src = slot === "shadow" ? shadowOf(false) : layerOf(id, false);
+      var src = slot === "shadow" ? shadowOf(true) : layerOf(id, true); /* v4.3.102: 280px 무대는 side256 사용 — 1024 레이어 11장 디코드(51MB) 절감 */
       if (!src) return "";
       return '<img class="fs-mod-l" data-mk-layer="' + slot + '" src="' + src.replace(/"/g, "%22") + '" alt="" draggable="false" decoding="async"' + (extra || "") + ">";
     }
@@ -315,7 +315,7 @@
     pending = {};
   }
   window.ModularAvatar = {
-    version: "1.1.0",
+    version: "1.2.0",
     gripOff: gripOff,
     mountOff: mountOff,
     ready: function () { return !!C(); },

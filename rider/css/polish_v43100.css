@@ -851,3 +851,17 @@ html #screen-drive #v77-casual-km .v77-ck-sub{
 }
 /* 차계부 달력 헤더 — <  제목  > 좌우 끝 정렬 */
 html #app #care-panel .lgm-head-row > .lgm-head{flex:1 1 100% !important;width:100% !important;min-width:0 !important;}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   §7. v4.3.102 — 기록/장부 정돈(단독 탭 풀폭 · 수익기록 유지) · 라이트 대비 3건 4.5:1+
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* (a) 수익기록 유지 상태(일반 모드라도 배민·쿠팡 감지 또는 오늘 배달 정산 1건+)에선 수익기록 탭을 숨기지 않는다
+ *     — mode 가시성 규칙(html[data-rider-mode="general"] …[data-drivetab="ledger"])이 .hidden 토글을 덮어쓰던 문제(P1-2/3) */
+html[data-rider-mode="general"] #drive-seg [data-drivetab="ledger"]:not(.hidden){display:block !important;}
+/* (b) 수익기록 탭이 숨겨져 차계부 단독일 때 — 2칸 그리드의 빈 오른쪽 절반 제거(풀폭 1칸) */
+html #drive-seg:has(> button.hidden){grid-template-columns:minmax(0,1fr) !important;}
+html #drive-seg:has(> button.hidden) > button{width:100% !important;}
+/* (c) 라이트 대비 4.5:1+ — 정비센터 거리 1.78→5.36 · 맛집 빈 상태 +50 RPM 1.48→6.29 · 활성 칩 3.73→9.63 */
+html[data-theme="light"] .center-tab-card .ct-dist{color:#8F6200 !important;}
+html[data-theme="light"] .hl-empty-clean .hl-empty-rw b{color:#7A5200 !important;}
+html[data-theme="light"] .chip.on{color:#241A00 !important;}

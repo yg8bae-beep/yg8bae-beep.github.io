@@ -10,20 +10,23 @@
   var SIDE = "assets/modular/v1/side/";
   var SIDE256 = "assets/modular/v1/side256/";
   var THUMB = "assets/modular/v1/thumbs/";
+  /* v4.3.102: 단독 아이템 썸네일(착용 샷 아님 — 파츠 자체만 크롭) */
+  var THUMB_ITEM = "assets/modular/v1/thumbs_item/";
   /* v4.3.92: 모듈형 2차 확장 플래그 ON (economy.js ECON_MODULAR_FLAGS 와 같은 시점 · Worker v1.0.28 534종과 일치) */
   var MOD_EXTRA_FLAGS = { season1: true, wave1a: true, wave1b: true, wave2: true, wave2a: true, wave2b: true };
   function it(id, slot, bbox) {
-    return { slot: slot, layer: SIDE + slot + "/" + id + ".webp", layer256: SIDE256 + slot + "/" + id + ".webp", thumb: THUMB + id + ".webp", bbox: bbox };
+    return { slot: slot, layer: SIDE + slot + "/" + id + ".webp", layer256: SIDE256 + slot + "/" + id + ".webp", thumb: THUMB + id + ".webp", thumbItem: THUMB_ITEM + id + ".webp", bbox: bbox };
   }
   window.MODULAR_V1 = {
     schema: "maximum-rider.modular.v1",
-    version: "4.3.101",
+    version: "4.3.102",
     comboCount: 1296,
     view: "side",
     canvas: [1024, 1024],
     dir: SIDE,
     dir256: SIDE256,
     thumbDir: THUMB,
+    thumbItemDir: THUMB_ITEM,
     shadow: { layer: SIDE + "shadow/ground_shadow.webp", layer256: SIDE256 + "shadow/ground_shadow.webp", bbox: [189, 854, 822, 915] },
     anchors: { ground_y: 887, seat_xy: [440, 615], grip_xy: [578, 537], head_xy: [466, 281], rack_xy: [226, 641] },
     z: ["shadow", "box", "bike", "mount", "cupholder", "base", "pants", "shoes", "jacket", "gloves", "helmet"],
