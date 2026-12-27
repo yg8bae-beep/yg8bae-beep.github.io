@@ -865,3 +865,38 @@ html #drive-seg:has(> button.hidden) > button{width:100% !important;}
 html[data-theme="light"] .center-tab-card .ct-dist{color:#8F6200 !important;}
 html[data-theme="light"] .hl-empty-clean .hl-empty-rw b{color:#7A5200 !important;}
 html[data-theme="light"] .chip.on{color:#241A00 !important;}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   §8. v4.3.103 — 주유소 유종 선택(전체·휘발유·고급유·경유 · 44px+ 장갑 버튼) · 홈 Row1 여백
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* (a) 주유소 유종 칩 — 4등분 풀폭 · 44px 장갑 터치 */
+.fuel-kind-row{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:6px !important;margin-bottom:6px !important;}
+.fuel-kind-row .fuel-kind-btn{
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;
+  width:100% !important;height:44px !important;min-height:44px !important;padding:0 4px !important;margin:0 !important;
+  border-radius:12px !important;font-size:calc(14px * var(--font-scale,1)) !important;font-weight:900 !important;
+  letter-spacing:-.02em !important;white-space:nowrap !important;line-height:1 !important;
+}
+.fuel-kind-row .fuel-kind-btn.on{box-shadow:0 4px 10px rgba(229,185,53,.26) !important;}
+html[data-theme="light"] .fuel-kind-row .fuel-kind-btn:not(.on){color:#3F4754 !important;border-color:var(--line-2) !important;}
+
+/* (b) 홈 현황판 Row1 — '30m 0s · 12.4 km' 와 '-2° 보통' 사이 여백 확보 (384·360 겹침 0 · 잘림 0) */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top{gap:6px !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar{gap:4px !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-date{font-size:min(calc(12px * var(--font-scale,1)),12px) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-work,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-km{font-size:min(calc(11.5px * var(--font-scale,1)),11.5px) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-dot{font-size:min(calc(9.5px * var(--font-scale,1)),9.5px) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-weather{gap:3px !important;padding:0 7px !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-weather .mw-temp{font-size:min(calc(11.5px * var(--font-scale,1)),11.5px) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-weather .mw-dust{font-size:min(calc(10px * var(--font-scale,1)),10px) !important;padding:2px 3px !important;}
+@media (max-width:370px){
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top{gap:5px !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar{gap:3px !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-date{font-size:min(calc(11.5px * var(--font-scale,1)),11.5px) !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-work,
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-km{font-size:min(calc(11px * var(--font-scale,1)),11px) !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-work .ms-svg,
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-work svg{width:11px !important;height:11px !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot{display:none !important;}
+}

@@ -13,13 +13,13 @@
   /* v4.3.102: 단독 아이템 썸네일(착용 샷 아님 — 파츠 자체만 크롭) */
   var THUMB_ITEM = "assets/modular/v1/thumbs_item/";
   /* v4.3.92: 모듈형 2차 확장 플래그 ON (economy.js ECON_MODULAR_FLAGS 와 같은 시점 · Worker v1.0.28 534종과 일치) */
-  var MOD_EXTRA_FLAGS = { season1: true, wave1a: true, wave1b: true, wave2: true, wave2a: true, wave2b: true };
+  var MOD_EXTRA_FLAGS = { season1: true, wave1a: true, wave1b: true, wave2: true, wave2a: true, wave2b: true, wave3a: true };
   function it(id, slot, bbox) {
     return { slot: slot, layer: SIDE + slot + "/" + id + ".webp", layer256: SIDE256 + slot + "/" + id + ".webp", thumb: THUMB + id + ".webp", thumbItem: THUMB_ITEM + id + ".webp", bbox: bbox };
   }
   window.MODULAR_V1 = {
     schema: "maximum-rider.modular.v1",
-    version: "4.3.102",
+    version: "4.3.103",
     comboCount: 1296,
     view: "side",
     canvas: [1024, 1024],
@@ -62,7 +62,8 @@
       mk_bike_metro_pearl: [0, 0], mk_bike_cub_cream: [27, 5], mk_bike_eco_swap_white: [0, 0],
       mk_bike_step_blue: [0, 0], mk_bike_cargo_yellow: [27, 5], mk_bike_s1_obsidian_gold: [2, -4],
       mk_bike_sport_crimson: [21, -1], mk_bike_cruiser_matte: [23, 8], mk_bike_electric_lime: [0, 0], mk_bike_tourer_cobalt: [2, 11],
-      mk_bike_scrambler_bronze: [20, -2], mk_bike_bobber_cream: [20, -2], mk_bike_trike_silver: [1, 0]
+      mk_bike_scrambler_bronze: [20, -2], mk_bike_bobber_cream: [20, -2], mk_bike_trike_silver: [1, 0],
+      mk_bike_underbone_mint: [27, 5], mk_bike_supermoto_orange: [18, 2], mk_bike_longtail_ev_teal: [0, 0]
     },
     /* v4.3.97: 거치대(mount) 차종별 실차 앵커 오프셋 [dx,dy] px — 16종 바이크 전수 실측·보정 (mount 전용 · cupholder 는 gripOffsetByBike 유지) */
     mountOffsetByBike: {
@@ -70,7 +71,8 @@
       mk_bike_adv_sand: [-3, 24], mk_bike_maxi_obsidian: [-3, 26], mk_bike_step_blue: [0, 0], mk_bike_cargo_yellow: [2, 21],
       mk_bike_metro_pearl: [0, 0], mk_bike_cub_cream: [2, 21], mk_bike_eco_swap_white: [0, 0], mk_bike_s1_obsidian_gold: [-3, 26],
       mk_bike_sport_crimson: [0, 43], mk_bike_cruiser_matte: [4, 59], mk_bike_electric_lime: [0, 0], mk_bike_tourer_cobalt: [-6, 34],
-      mk_bike_scrambler_bronze: [2, 48], mk_bike_bobber_cream: [2, 48], mk_bike_trike_silver: [0, 0]
+      mk_bike_scrambler_bronze: [2, 48], mk_bike_bobber_cream: [2, 48], mk_bike_trike_silver: [0, 0],
+      mk_bike_underbone_mint: [0, 21], mk_bike_supermoto_orange: [-4, 39], mk_bike_longtail_ev_teal: [0, 0]
     },
     mapAnchor92: { x: 46, y: 83.375 },
     items: {
@@ -269,6 +271,22 @@
     { id: "mk_shoes_touring_gore_olive", slot: "shoes", bbox: [499, 703, 616, 807] }
   ];
   if (MOD_EXTRA_FLAGS.wave2b) modExtraApply(window.MODULAR_V1, WAVE2B_EXTRA);
+  /* v4.3.103: Wave 3A 신규 12종 (바이크3·배달통3·재킷2·헬멧2·장갑1·신발1) — manifest_wave3a.json 실측 bbox · 100→112종 */
+  var WAVE3A_EXTRA = [
+    { id: "mk_bike_underbone_mint", slot: "bike", bbox: [174, 451, 846, 893], boxDy: -1, ground: { x: 529, y: 889 } },
+    { id: "mk_bike_supermoto_orange", slot: "bike", bbox: [215, 497, 845, 893], boxDy: -26, ground: { x: 529, y: 888 } },
+    { id: "mk_bike_longtail_ev_teal", slot: "bike", bbox: [89, 440, 837, 892], boxDy: 1, ground: { x: 530, y: 888 } },
+    { id: "mk_box_touring_alu_brushed", slot: "box", bbox: [102, 469, 346, 645] },
+    { id: "mk_box_saddlebag_vintage_leather", slot: "box", bbox: [136, 420, 364, 645] },
+    { id: "mk_box_hiyiz_rolltop_yellow", slot: "box", bbox: [109, 379, 321, 645] },
+    { id: "mk_jacket_mesh_hiyiz_summer", slot: "jacket", bbox: [373, 363, 589, 603] },
+    { id: "mk_jacket_allweather_tech_teal", slot: "jacket", bbox: [371, 367, 590, 626] },
+    { id: "mk_helmet_adv_peak_hiyiz", slot: "helmet", bbox: [333, 147, 692, 492] },
+    { id: "mk_helmet_jet_smoke_neon", slot: "helmet", bbox: [332, 146, 615, 430] },
+    { id: "mk_gloves_carbon_mesh_short", slot: "gloves", bbox: [538, 498, 628, 562] },
+    { id: "mk_shoes_touring_hicut_waterproof", slot: "shoes", bbox: [494, 649, 620, 808] }
+  ];
+  if (MOD_EXTRA_FLAGS.wave3a) modExtraApply(window.MODULAR_V1, WAVE3A_EXTRA);
   /* 4슬롯(바이크·배달통·재킷·헬멧) 조합 20,280 · 12부위 전체 조합 수백만(105,131,520) */
   (function () {
     var M = window.MODULAR_V1;
