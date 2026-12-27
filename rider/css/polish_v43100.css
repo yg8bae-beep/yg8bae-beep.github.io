@@ -1,0 +1,629 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════
+ *  MAXIMUM RIDER v4.3.100 — 「대기업 여백의 미」 폴리시 오버라이드 (다크/라이트 공용)
+ *  파일 위치 : rider/css/polish_v43100.css
+ *  로드 위치 : rider/index.html — css/app.css 다음 줄에 <link rel="stylesheet" href="css/polish_v43100.css">
+ *  원칙
+ *   1) app.css 는 손대지 않는다(오버라이드 전용). 모든 규칙은 app.css 의 v4.3.99 규칙과
+ *      같거나 더 높은 특이도 + !important 로 작성 → 파일 순서만으로 승리한다.
+ *   2) 「노란 테두리 다이어트」 — 유리(glass) 표면은 1px rgba(255,255,255,.08) / 라이트 rgba(15,23,42,.08)
+ *      + 미세 그림자. 골드(#F6C344) 는 오직 ① [운행 시작] ② 활성 탭·활성 토글 ③ 핵심 수치(금액·MAX·진행)에만.
+ *   3) 글씨 크게 설정(--font-scale 1.25)에서도 넘침 0 — 모든 확대 폰트는 min(calc(...*var(--font-scale)),상한) 로 클램프.
+ *  목차
+ *   §0 토큰          §1 헤더(테마·설정 + 상태 램프)
+ *   §2 현황판 카드   §3 좌·우 지도 버튼 7개 통일(유리)
+ *   §4 단속 표지판 위치(safe inset)   §5 v4.3.99 전수검수 P0/P1 반영
+ * ═══════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ───────────────────────────── §0. 토큰 ───────────────────────────── */
+html{
+  --pol-gold:#F6C344;            /* 다크: 골드 액센트(본문 대비 12:1+) */
+  --pol-gold-2:#FFD97A;
+  --pol-gold-soft:rgba(246,195,68,.14);
+  --pol-gold-line:rgba(246,195,68,.42);
+  --pol-glass-bg:rgba(17,20,26,.84);
+  --pol-glass-bg-strong:rgba(14,17,22,.93);
+  --pol-glass-bd:rgba(255,255,255,.08);
+  --pol-glass-bd-2:rgba(255,255,255,.14);
+  --pol-glass-hi:inset 0 1px 0 rgba(255,255,255,.06);
+  --pol-glass-shadow:0 6px 18px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.06);
+  --pol-card-bg:rgba(14,16,21,.90);
+  --pol-card-bd:rgba(255,255,255,.08);
+  --pol-card-shadow:0 12px 30px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.05);
+  --pol-ink:#F5F3EC;
+  --pol-ink-2:#B4BAC4;
+  --pol-ink-3:#9AA1AD;
+  --pol-hairline:rgba(255,255,255,.07);
+  --pol-surface-2:rgba(255,255,255,.05);
+  --pol-rpm:#7DD3FC;
+  --pol-mint:#4ADE80;
+  --pol-radius:16px;
+}
+html[data-theme="light"]{
+  --pol-gold:#7A5200;            /* 라이트: 골드 '글씨'는 딥 브라운골드(흰/연회색 배경 5.5:1+) */
+  --pol-gold-2:#F5B82E;
+  --pol-gold-soft:rgba(245,184,46,.16);
+  --pol-gold-line:rgba(168,123,8,.42);
+  --pol-glass-bg:rgba(255,255,255,.90);
+  --pol-glass-bg-strong:rgba(255,255,255,.97);
+  --pol-glass-bd:rgba(15,23,42,.08);
+  --pol-glass-bd-2:rgba(15,23,42,.14);
+  --pol-glass-hi:inset 0 1px 0 rgba(255,255,255,.75);
+  --pol-glass-shadow:0 6px 16px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.75);
+  --pol-card-bg:rgba(255,255,255,.96);
+  --pol-card-bd:rgba(15,23,42,.08);
+  --pol-card-shadow:0 10px 24px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.85);
+  --pol-ink:#0F1114;
+  --pol-ink-2:#3F4754;
+  --pol-ink-3:#4A5260;
+  --pol-hairline:rgba(15,23,42,.09);
+  --pol-surface-2:rgba(15,23,42,.045);
+  --pol-rpm:#075985;
+  --pol-mint:#15803D;
+}
+
+/* ═══════════════════════ §1. 헤더 — 유리 2버튼 + 상태 램프에 이름표 ═══════════════════════ */
+/* 1-1) [화면 모드]·[설정] — 노란 테두리 → 1px 유리 테두리 (아이콘·글씨는 잉크색) */
+html[data-theme] #app #topbar .tb-actions>#btn-theme.theme-capsule,
+html[data-theme] #app #topbar .tb-actions>#btn-settings.icon-btn{
+  height:38px !important;min-height:38px !important;max-height:38px !important;
+  border-radius:12px !important;
+  border:1px solid var(--pol-glass-bd) !important;
+  background:var(--pol-glass-bg) !important;
+  color:var(--pol-ink) !important;
+  box-shadow:var(--pol-glass-shadow) !important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.15) !important;backdrop-filter:blur(12px) saturate(1.15) !important;
+}
+html[data-theme] #app #topbar .tb-actions>#btn-settings.icon-btn{width:38px !important;min-width:38px !important;padding:0 !important;}
+html[data-theme] #app #topbar .tb-actions>#btn-theme.theme-capsule{min-width:64px !important;padding:0 11px 0 9px !important;gap:5px !important;}
+html #app #topbar #btn-theme .tc-ico,
+html #app #topbar #btn-theme .tc-ico svg{color:var(--pol-ink) !important;stroke:currentColor !important;}
+html #app #topbar #btn-theme .tc-txt{color:var(--pol-ink) !important;font-weight:800 !important;font-size:min(calc(13px * var(--font-scale,1)),13.5px) !important;}
+html #app #topbar #btn-settings svg{color:var(--pol-ink) !important;}
+html #app #topbar .tb-actions>#btn-theme.theme-capsule .tc-ico svg{width:17px !important;height:17px !important;}
+@media (max-width:365px){
+  html[data-theme] #app #topbar .tb-actions>#btn-theme.theme-capsule{min-width:56px !important;height:36px !important;min-height:36px !important;max-height:36px !important;padding:0 9px 0 7px !important;}
+  html[data-theme] #app #topbar .tb-actions>#btn-settings.icon-btn{width:36px !important;min-width:36px !important;height:36px !important;min-height:36px !important;max-height:36px !important;}
+}
+
+/* 1-2) 헤더 상태 램프(.relay-chip) — '정체불명 회색/빨간 점' → ● 대기 / ● 운행 중 이름표 */
+html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip{
+  width:auto !important;min-width:0 !important;max-width:none !important;flex:0 0 auto !important;
+  height:24px !important;min-height:24px !important;max-height:24px !important;
+  padding:0 9px 0 8px !important;border-radius:12px !important;gap:5px !important;
+  background:transparent !important;border:1px solid var(--pol-glass-bd) !important;
+  color:var(--pol-ink-2) !important;box-shadow:none !important;overflow:visible !important;
+}
+html #app #topbar .brand.brand-logo-name .relay-chip.hidden{display:none !important;}
+html #app #topbar .brand.brand-logo-name .relay-chip i{width:7px !important;height:7px !important;min-width:7px !important;flex:0 0 7px !important;box-shadow:none !important;}
+html #app #topbar .brand.brand-logo-name .relay-chip #relay-text{
+  display:inline-block !important;font-size:min(calc(11px * var(--font-scale,1)),11.5px) !important;
+  font-weight:800 !important;letter-spacing:-.01em !important;line-height:1 !important;
+  white-space:nowrap !important;color:var(--pol-ink-2) !important;
+}
+html #app #topbar .brand.brand-logo-name .relay-chip.working #relay-text{color:#FFB4A8 !important;}
+html[data-theme="light"] #app #topbar .brand.brand-logo-name .relay-chip.working #relay-text{color:#B91C1C !important;}
+html[data-theme="light"] #app #topbar .brand.brand-logo-name .relay-chip i{background:#7D8594 !important;}
+/* 헤더 브랜드명 — 글씨 크게에서도 테마·설정과 겹침 0 */
+html #app #topbar .brand-name{
+  font-size:min(calc(17.5px * var(--font-scale,1)),18px) !important;
+  line-height:1.2 !important;letter-spacing:-.025em !important;
+}
+@media (max-width:365px){
+  html #app #topbar .brand-name{font-size:min(calc(16px * var(--font-scale,1)),16.5px) !important;}
+}
+
+/* ═══════════════════════ §2. 홈 현황판(#map-iocard) — 여백·정렬·한글 뭉개짐 완치 ═══════════════════════ */
+/* 2-1) 카드 프레임 : 골드 테두리 제거 → 유리 카드 + 안쪽 패딩 16px */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard{
+  display:flex !important;flex-direction:column !important;gap:0 !important;
+  padding:12px 16px 12px !important;
+  border-radius:20px !important;
+  background:var(--pol-card-bg) !important;
+  border:1px solid var(--pol-card-bd) !important;
+  box-shadow:var(--pol-card-shadow) !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.2) !important;backdrop-filter:blur(16px) saturate(1.2) !important;
+  overflow:hidden !important;box-sizing:border-box !important;width:100% !important;
+}
+
+/* 2-2) Row1 — 12/27 · ⏱ 0분 · 0.0 km ●  |  날씨 · 접기  : 수직 중앙 정렬 + 기준선 통일 */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top{
+  display:flex !important;align-items:center !important;justify-content:space-between !important;
+  height:30px !important;min-height:30px !important;max-height:30px !important;
+  padding:0 !important;margin:0 !important;gap:8px !important;box-sizing:border-box !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar{
+  flex:1 1 auto !important;min-width:0 !important;
+  height:30px !important;min-height:30px !important;
+  display:inline-flex !important;align-items:center !important;justify-content:flex-start !important;
+  gap:6px !important;padding:0 !important;margin:0 !important;
+  background:transparent !important;border:0 !important;box-shadow:none !important;
+  overflow:hidden !important;white-space:nowrap !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-date{
+  flex:0 0 auto !important;display:inline-flex !important;align-items:center !important;height:auto !important;
+  font-size:min(calc(14px * var(--font-scale,1)),14.5px) !important;font-weight:900 !important;
+  line-height:1.25 !important;letter-spacing:-.02em !important;color:var(--pol-ink) !important;
+  white-space:nowrap !important;padding:0 !important;margin:0 !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-dot{
+  flex:0 0 auto !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;
+  height:auto !important;padding:0 !important;margin:0 !important;
+  font-size:min(calc(11px * var(--font-scale,1)),11.5px) !important;line-height:1 !important;
+  opacity:.55 !important;color:var(--pol-ink-3) !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-work,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-km{
+  flex:0 0 auto !important;display:inline-flex !important;align-items:center !important;gap:4px !important;
+  height:auto !important;padding:0 !important;margin:0 !important;
+  font-size:min(calc(12.5px * var(--font-scale,1)),13px) !important;font-weight:800 !important;
+  line-height:1.25 !important;letter-spacing:-.01em !important;color:var(--pol-ink) !important;
+  white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;
+  font-variant-numeric:tabular-nums !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-work svg{
+  width:13px !important;height:13px !important;flex:0 0 13px !important;color:var(--pol-ink-2) !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot{
+  display:inline-flex !important;position:static !important;flex:0 0 auto !important;
+  width:7px !important;height:7px !important;min-width:7px !important;margin-left:1px !important;padding:0 !important;
+  font-size:0 !important;gap:0 !important;overflow:hidden !important;
+  box-shadow:0 0 0 3px var(--pol-hairline) !important;animation:none !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot i{width:7px !important;height:7px !important;margin:0 !important;box-shadow:none !important;}
+
+/* Row1 우측 — 날씨·프로모·접기: 유리 칩(노란 테두리 제거) */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-weather.map-weather,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-io-fold.map-io-fold{
+  flex:0 0 auto !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;
+  height:28px !important;min-height:28px !important;max-height:28px !important;box-sizing:border-box !important;margin:0 !important;
+  border-radius:14px !important;
+  border:1px solid var(--pol-glass-bd) !important;
+  background:var(--pol-glass-bg) !important;
+  color:var(--pol-ink) !important;
+  box-shadow:var(--pol-glass-shadow) !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-weather.map-weather{gap:4px !important;padding:0 9px !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-weather .mw-temp{color:var(--pol-ink) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-weather .mw-ico svg{color:var(--pol-ink-2) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-weather .mw-dust,
+html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-weather .mw-dust{
+  display:inline-flex !important;align-items:center !important;height:18px !important;min-height:18px !important;max-height:18px !important;
+  padding:0 6px !important;margin:0 !important;border-radius:9px !important;
+  background:var(--pol-surface-2) !important;color:var(--pol-ink-2) !important;
+  font-size:min(calc(10px * var(--font-scale,1)),10.5px) !important;font-weight:800 !important;line-height:1 !important;
+  letter-spacing:-.02em !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-io-fold.map-io-fold{width:28px !important;min-width:28px !important;padding:0 !important;color:var(--pol-ink-2) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-io-fold.map-io-fold svg{width:13px !important;height:13px !important;}
+/* 프로모 칩(있을 때만) — 골드 캡슐 유지하되 유리 톤다운 */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-promo-chip.map-promo-chip{
+  flex:0 0 auto !important;display:inline-flex !important;align-items:center !important;
+  height:28px !important;min-height:28px !important;max-height:28px !important;padding:0 9px !important;border-radius:14px !important;
+  background:var(--pol-gold-soft) !important;border:1px solid var(--pol-gold-line) !important;color:var(--pol-gold) !important;
+  box-shadow:none !important;text-shadow:none !important;animation:none !important;
+  font-size:min(calc(11px * var(--font-scale,1)),11.5px) !important;gap:4px !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-promo-chip.map-promo-chip.hidden{display:none !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-promo-chip.map-promo-chip b{color:var(--pol-ink) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-promo-chip.map-promo-chip .mpc-dot{background:var(--pol-gold) !important;box-shadow:none !important;}
+/* 프로모 칩이 뜨면 Row1 자리를 위해 km·LIVE 점 접기(기존 '좋음' 배지 접기 규칙과 동일 원칙) */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .msb-km,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .msb-dot-km,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .live-dot{display:none !important;}
+
+/* 2-3) Row2 — 초대형 금액(좌) + 목표 바 / MAX · RPM · +N · 샵(우) : 줄 간격 시원하게 */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2{
+  display:flex !important;flex-wrap:wrap !important;align-items:center !important;justify-content:space-between !important;
+  gap:6px 4px !important;height:auto !important;min-height:56px !important;max-height:none !important;
+  padding:8px 0 6px !important;margin:0 !important;box-sizing:border-box !important;width:100% !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-left{
+  display:flex !important;flex-direction:column !important;align-items:flex-start !important;justify-content:center !important;
+  gap:5px !important;flex:1 1 auto !important;min-width:0 !important;overflow:hidden !important;padding:0 !important;margin:0 !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-amt-btn,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-stage-amt{
+  display:inline-flex !important;flex-direction:row !important;align-items:baseline !important;justify-content:flex-start !important;
+  gap:5px !important;flex:0 0 auto !important;min-width:0 !important;max-width:100% !important;
+  padding:0 !important;margin:0 !important;border:0 !important;background:transparent !important;box-shadow:none !important;
+  text-align:left !important;overflow:visible !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-hero-amt{
+  display:block !important;flex:0 0 auto !important;flex-shrink:0 !important;
+  font-size:min(calc(24px * var(--font-scale,1)),25px) !important;
+  font-weight:900 !important;line-height:1.1 !important;letter-spacing:-.04em !important;
+  color:var(--pol-ink) !important;font-variant-numeric:tabular-nums !important;
+  white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;
+  padding:0 !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-amt-btn .msb2-est{
+  flex:0 0 auto !important;font-style:normal !important;font-size:min(calc(9.5px * var(--font-scale,1)),10px) !important;
+  font-weight:800 !important;color:var(--pol-gold) !important;letter-spacing:-.02em !important;line-height:1.1 !important;
+}
+/* 목표 진행 바 — 4px 트랙 + 11px 라벨, gap 8px */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-goal-row{
+  display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;
+  gap:8px !important;width:100% !important;height:16px !important;min-height:16px !important;max-height:16px !important;
+  margin:0 !important;padding:0 !important;border:0 !important;background:transparent !important;box-shadow:none !important;
+  overflow:hidden !important;text-align:left !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-goal-row .mg-bar{
+  flex:1 1 auto !important;display:block !important;width:auto !important;min-width:24px !important;
+  height:4px !important;min-height:4px !important;max-height:4px !important;border-radius:2px !important;
+  background:var(--pol-hairline) !important;overflow:hidden !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-goal-row .mg-bar b{
+  display:block !important;height:4px !important;max-height:4px !important;border-radius:2px !important;
+  background:linear-gradient(90deg,var(--pol-gold),var(--pol-gold-2)) !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-goal-row.done .mg-bar b{background:linear-gradient(90deg,#16A34A,#4ADE80) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-goal-row .mg-txt{
+  flex:0 0 auto !important;max-width:none !important;height:16px !important;line-height:16px !important;
+  font-size:min(calc(11px * var(--font-scale,1)),11.5px) !important;font-weight:800 !important;
+  color:var(--pol-ink-2) !important;white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;
+  letter-spacing:-.01em !important;font-variant-numeric:tabular-nums !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-goal-row.done .mg-txt{color:var(--pol-mint) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-io-goal-full{display:none !important;}
+
+/* 우측 재화 클러스터 — 유리 칩 3종 + 샵(골드 톤다운) */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-right,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-econ{
+  display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-end !important;
+  gap:2px !important;flex:0 0 auto !important;align-self:flex-start !important;width:auto !important;max-width:none !important;min-width:0 !important;
+  margin:2px 0 0 auto !important;padding:0 !important;flex-wrap:nowrap !important;white-space:nowrap !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-econ-chip{
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;gap:3px !important;
+  flex:0 0 auto !important;height:26px !important;min-height:26px !important;max-height:26px !important;
+  padding:0 2px !important;gap:2px !important;border-radius:9px !important;box-sizing:border-box !important;
+  background:var(--pol-surface-2) !important;border:0 !important;box-shadow:inset 0 0 0 1px var(--pol-glass-bd) !important;
+  font-size:min(calc(9px * var(--font-scale,1)),9px) !important;font-weight:800 !important;line-height:1 !important;letter-spacing:-.03em !important;
+  letter-spacing:-.02em !important;white-space:nowrap !important;box-shadow:none !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-econ-chip b{
+  font-size:min(calc(9.5px * var(--font-scale,1)),9.5px) !important;font-weight:900 !important;line-height:1 !important;letter-spacing:-.04em !important;
+  font-variant-numeric:tabular-nums !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-econ-chip.max{color:var(--pol-gold) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-econ-chip.max b{color:var(--pol-gold) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-econ-chip.rpm{color:var(--pol-rpm) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-econ-chip.rpm b{color:var(--pol-rpm) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-econ-chip .mei-dot{display:none !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-rpm-today{
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 auto !important;
+  height:20px !important;min-height:20px !important;max-height:20px !important;padding:0 3px !important;margin:0 !important;
+  border-radius:8px !important;background:rgba(52,199,123,.13) !important;border:0 !important;box-shadow:inset 0 0 0 1px rgba(52,199,123,.30) !important;
+  color:var(--pol-mint) !important;font-size:min(calc(8.5px * var(--font-scale,1)),9px) !important;font-weight:900 !important;
+  line-height:1 !important;letter-spacing:-.04em !important;white-space:nowrap !important;font-variant-numeric:tabular-nums !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-shop-btn{
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;gap:3px !important;flex:0 0 auto !important;
+  height:26px !important;min-height:26px !important;max-height:26px !important;padding:0 3px !important;border-radius:9px !important;
+  background:var(--pol-gold-soft) !important;border:0 !important;
+  color:var(--pol-gold) !important;box-shadow:inset 0 0 0 1px var(--pol-gold-line) !important;
+  font-size:min(calc(9px * var(--font-scale,1)),9.5px) !important;font-weight:900 !important;line-height:1 !important;white-space:nowrap !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-shop-btn svg,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-shop-btn .mei-shop-ico{width:10px !important;height:10px !important;color:var(--pol-gold) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-shop-btn span{color:var(--pol-gold) !important;font-weight:900 !important;}
+
+/* 2-4) Row3 — 배차 수치 6칸: 라벨(위) + 숫자(아래) 2줄 스택 → '총 배차'·'진행' 한글 뭉개짐 0 */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-stage{
+  display:block !important;flex:0 0 auto !important;
+  padding:10px 0 0 !important;margin:0 !important;
+  border-top:1px solid var(--pol-hairline) !important;box-sizing:border-box !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar.has-reject{
+  display:grid !important;grid-template-columns:repeat(6,minmax(0,1fr)) !important;align-items:stretch !important;
+  height:auto !important;min-height:42px !important;max-height:none !important;
+  padding:2px 0 0 !important;gap:0 !important;width:100% !important;
+  border-radius:0 !important;background:transparent !important;border:0 !important;box-shadow:none !important;
+  overflow:visible !important;font-size:inherit !important;justify-content:stretch !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell{
+  display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;
+  gap:4px !important;height:auto !important;min-height:40px !important;max-height:none !important;
+  min-width:0 !important;padding:2px 2px !important;margin:0 !important;
+  border-left:1px solid var(--pol-hairline) !important;border-right:0 !important;box-sizing:border-box !important;
+  white-space:nowrap !important;overflow:visible !important;line-height:normal !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell:first-child{border-left:0 !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell small{
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 auto !important;
+  height:auto !important;min-height:14px !important;max-height:none !important;
+  font-size:min(calc(10.5px * var(--font-scale,1)),11px) !important;font-weight:700 !important;
+  color:var(--pol-ink-2) !important;letter-spacing:-.02em !important;line-height:1.3 !important;
+  overflow:visible !important;text-overflow:clip !important;white-space:nowrap !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell b{
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 auto !important;
+  height:auto !important;min-height:19px !important;
+  font-size:min(calc(16px * var(--font-scale,1)),16.5px) !important;font-weight:900 !important;
+  color:var(--pol-ink-2) !important;letter-spacing:-.01em !important;line-height:1.2 !important;
+  font-variant-numeric:tabular-nums !important;overflow:visible !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell.on b{color:var(--pol-ink) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell.s-total.on b{color:var(--pol-ink) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell.s-accept.on b{color:var(--pol-gold) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell.s-progress.on b{color:#34D399 !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell.s-done.on b{color:#93C5FD !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell.s-cancel.on b{color:#F87171 !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell.s-reject.on b{color:#FDBA74 !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell b{color:#4A5260 !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell.on b{color:#15181D !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell.s-accept.on b{color:#8A5A00 !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell.s-progress.on b{color:#047857 !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell.s-done.on b{color:#1D4ED8 !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell.s-cancel.on b{color:#B91C1C !important;}
+html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell.s-reject.on b{color:#C2410C !important;}
+
+/* 현황판 글씨 크기(기본/크게/특대) — 클램프 포함 */
+html[data-board-size="large"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-hero-amt{font-size:min(calc(28px * var(--font-scale,1)),28px) !important;}
+html[data-board-size="xlarge"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-hero-amt{font-size:min(calc(31px * var(--font-scale,1)),31px) !important;}
+html[data-board-size="large"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell b{font-size:min(calc(17px * var(--font-scale,1)),17.5px) !important;}
+html[data-board-size="xlarge"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell b{font-size:min(calc(18.5px * var(--font-scale,1)),19px) !important;}
+html[data-board-size="large"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell small{font-size:min(calc(11px * var(--font-scale,1)),11.5px) !important;}
+html[data-board-size="xlarge"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell small{font-size:min(calc(11.5px * var(--font-scale,1)),12px) !important;}
+
+/* 접힘·일반(투어) 모드 — Row2·Row3 숨김 (앱 v4.3.99 숨김 규칙과 동일 값, 특이도만 4-id로 맞춤) */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .mio-row2,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .map-io-stage,
+html[data-rider-mode="general"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2,
+html[data-rider-mode="general"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-stage{display:none !important;}
+html[data-rider-mode="general"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-promo-chip.map-promo-chip{display:none !important;}
+
+/* 접힘(io-folded) — 1줄: 12/27 · 0원 | 날씨 · 펼치기 */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded{padding:12px 16px !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .map-io-top .map-sum-bar .msb-fold-amt,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .map-io-top .map-sum-bar .msb-fold-amt.hidden{
+  display:inline-flex !important;align-items:center !important;flex:0 0 auto !important;white-space:nowrap !important;
+  font-size:min(calc(13px * var(--font-scale,1)),13.5px) !important;font-weight:900 !important;
+  color:var(--pol-gold) !important;font-variant-numeric:tabular-nums !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .map-io-top .map-sum-bar .msb-fold-amt .msb-amt,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .map-io-top .map-sum-bar .msb-fold-amt .msb-amt.hidden{
+  display:inline !important;font-size:inherit !important;font-weight:900 !important;color:var(--pol-gold) !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .map-io-top .map-sum-bar .msb-work,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .map-io-top .map-sum-bar .msb-km,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .map-io-top .map-sum-bar .msb-dot-km,
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .map-io-top .map-sum-bar .live-dot{display:none !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard:not(.io-folded) .map-io-top .map-sum-bar .msb-fold-amt{display:none !important;}
+
+/* 360px 좁은 화면 — 최악 길이(1,234,560원 · 9966만 · +12,360) 잘림 0 */
+@media (max-width:370px){
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard{padding:12px 14px 10px !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded{padding:12px 14px !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2{gap:6px !important;min-height:54px !important;padding:8px 0 6px !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-hero-amt{font-size:min(calc(21px * var(--font-scale,1)),21px) !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-econ{gap:2px !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-econ-chip{padding:0 2px !important;font-size:min(calc(8.5px * var(--font-scale,1)),9px) !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-econ-chip b{font-size:min(calc(9px * var(--font-scale,1)),9.5px) !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-rpm-today{padding:0 3px !important;font-size:min(calc(8.5px * var(--font-scale,1)),9px) !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-shop-btn{padding:0 3px !important;font-size:min(calc(9px * var(--font-scale,1)),9.5px) !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell{padding:2px 1px !important;gap:3px !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell small{font-size:min(calc(10px * var(--font-scale,1)),10.5px) !important;letter-spacing:-.03em !important;}
+  html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell b{font-size:min(calc(15px * var(--font-scale,1)),15.5px) !important;}
+}
+
+/* ═══════════════════════ §3. 지도 좌·우 액션 버튼 7개 — 동일 규격 유리 카드 ═══════════════════════ */
+/* 3-1) 공통 규격 : 56×56 · radius 16 · 아이콘 20 + 1줄 라벨 11.5(클램프) */
+html[data-theme] #app #screen-map .map-ui .map-mid>.map-quick-left>#fab-safety.map-ctl.fab-safety,
+html[data-theme] #app #screen-map .map-ui .map-mid>.map-quick-left>#map-log-btn,
+html[data-theme] #app #screen-map .map-ui .map-mid>.map-quick-left>#map-pin-save-btn,
+html[data-theme] #app #screen-map .map-ui .map-mid>#map-fabs>#fab-menu-toggle.map-ctl.fab-map-btn,
+html[data-theme] #app #screen-map .map-ui .map-bottom .map-bottom-tools>#tour-navi-hub.tour-navi-hub-btn,
+html[data-theme] #app #screen-map .map-ui .map-bottom .map-bottom-row>#map-rank-btn.map-rank-btn,
+html[data-theme] #app #screen-map .map-ui>#map-fit-chip.mt-fit{
+  position:relative !important;
+  flex:0 0 auto !important;
+  width:56px !important;min-width:56px !important;max-width:56px !important;
+  height:56px !important;min-height:56px !important;max-height:56px !important;
+  padding:0 !important;margin:0 !important;box-sizing:border-box !important;
+  border-radius:16px !important;
+  border:1px solid var(--pol-glass-bd) !important;
+  background:var(--pol-glass-bg) !important;
+  color:var(--pol-ink) !important;
+  box-shadow:var(--pol-glass-shadow) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.15) !important;backdrop-filter:blur(14px) saturate(1.15) !important;
+  display:inline-flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;
+  gap:3px !important;
+  font-family:inherit !important;font-size:min(calc(11.5px * var(--font-scale,1)),12px) !important;font-weight:800 !important;
+  letter-spacing:-.03em !important;line-height:1.1 !important;white-space:nowrap !important;text-shadow:none !important;
+  overflow:visible !important;
+}
+/* 라이트 — 유리 흰 카드, 잉크 글씨 */
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>.map-quick-left>#fab-safety.map-ctl.fab-safety,
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>.map-quick-left>#map-log-btn,
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>.map-quick-left>#map-pin-save-btn,
+html[data-theme="light"] #app #screen-map .map-ui .map-mid>#map-fabs>#fab-menu-toggle.map-ctl.fab-map-btn,
+html[data-theme="light"] #app #screen-map .map-ui .map-bottom .map-bottom-tools>#tour-navi-hub.tour-navi-hub-btn,
+html[data-theme="light"] #app #screen-map .map-ui .map-bottom .map-bottom-row>#map-rank-btn.map-rank-btn,
+html[data-theme="light"] #app #screen-map .map-ui>#map-fit-chip.mt-fit{
+  border:1px solid var(--pol-glass-bd) !important;
+  background:var(--pol-glass-bg) !important;
+  color:var(--pol-ink) !important;
+  box-shadow:var(--pol-glass-shadow) !important;
+}
+/* 3-2) 아이콘·라벨 크기 통일 */
+html[data-theme] #app #screen-map .map-ui .map-mid>.map-quick-left>#fab-safety svg,
+html[data-theme] #app #screen-map .map-ui .map-mid>#map-fabs>#fab-menu-toggle svg,
+html[data-theme] #app #screen-map .map-ui .map-bottom .map-bottom-tools>#tour-navi-hub svg,
+html[data-theme] #app #screen-map .map-ui .map-bottom .map-bottom-row>#map-rank-btn svg,
+html[data-theme] #app #screen-map .map-ui>#map-fit-chip svg{
+  width:20px !important;height:20px !important;min-width:20px !important;max-width:20px !important;
+  flex:0 0 20px !important;color:var(--pol-ink) !important;stroke-width:1.8 !important;
+}
+html[data-theme] #app #screen-map .map-ui .map-mid>.map-quick-left>#fab-safety .fab-lbl,
+html[data-theme] #app #screen-map .map-ui .map-mid>#map-fabs>#fab-menu-toggle .mc-lbl,
+html[data-theme] #app #screen-map .map-ui .map-bottom .map-bottom-tools>#tour-navi-hub>span,
+html[data-theme] #app #screen-map .map-ui .map-bottom .map-bottom-row>#map-rank-btn .mrb-lbl,
+html[data-theme] #app #screen-map .map-ui>#map-fit-chip>span{
+  display:inline-block !important;
+  font-size:min(calc(11.5px * var(--font-scale,1)),12px) !important;font-weight:800 !important;
+  line-height:1.1 !important;letter-spacing:-.03em !important;color:var(--pol-ink) !important;
+  margin:0 !important;padding:0 !important;white-space:nowrap !important;
+}
+/* 3-3) [오류]·[핀 저장] — 부족한 아이콘을 CSS 마스크로 보완(파일 추가 0) */
+html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-log-btn::before,
+html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-pin-save-btn::before{
+  content:"" !important;display:block !important;width:20px !important;height:20px !important;flex:0 0 20px !important;
+  background-color:currentColor !important;
+  -webkit-mask-repeat:no-repeat !important;mask-repeat:no-repeat !important;
+  -webkit-mask-position:center !important;mask-position:center !important;
+  -webkit-mask-size:contain !important;mask-size:contain !important;
+}
+html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-log-btn::before{
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5.5h16v11h-8l-5 4v-4H4z'/%3E%3Cpath d='M12 8.4v4.2'/%3E%3Ccircle cx='12' cy='14.6' r='.9' fill='%23000' stroke='none'/%3E%3C/svg%3E") !important;
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5.5h16v11h-8l-5 4v-4H4z'/%3E%3Cpath d='M12 8.4v4.2'/%3E%3Ccircle cx='12' cy='14.6' r='.9' fill='%23000' stroke='none'/%3E%3C/svg%3E") !important;
+}
+html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-pin-save-btn::before{
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z'/%3E%3Ccircle cx='12' cy='10' r='2.4'/%3E%3C/svg%3E") !important;
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z'/%3E%3Ccircle cx='12' cy='10' r='2.4'/%3E%3C/svg%3E") !important;
+}
+/* [오류]·[핀 저장] 은 직접 텍스트 노드 → flex 열의 익명 아이템이 라벨 역할 */
+html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-log-btn,
+html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-pin-save-btn{
+  font-size:min(calc(11.5px * var(--font-scale,1)),12px) !important;font-weight:800 !important;
+  letter-spacing:-.03em !important;color:var(--pol-ink) !important;
+}
+/* 3-4) [메뉴] 배지 — 숫자 배지는 유지(핵심 배지), 색만 골드 */
+html #app #screen-map .map-ui .map-mid>#map-fabs>#fab-menu-toggle .fab-menu-badge{
+  position:absolute !important;top:3px !important;right:3px !important;margin:0 !important;
+  min-width:18px !important;height:18px !important;padding:0 5px !important;border-radius:9px !important;
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;
+  background:var(--pol-gold-2) !important;color:#14171B !important;
+  font-size:10.5px !important;font-weight:900 !important;line-height:1 !important;box-shadow:0 2px 6px rgba(0,0,0,.35) !important;
+}
+html #app #screen-map .map-ui .map-mid>#map-fabs>#fab-menu-toggle .fab-menu-badge.hidden{display:none !important;}
+/* 3-5) 좌측 열 간격·정렬 — 4개 동일 간격 10px */
+html #app #screen-map .map-ui .map-mid>.map-quick-left{gap:10px !important;align-items:flex-start !important;}
+html #app #screen-map .map-ui .map-mid{gap:10px !important;}
+html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-rest-add-pill{padding:0 12px !important;border-radius:14px !important;height:36px !important;}
+html[data-hand-side="right"] #app #screen-map .map-ui .map-mid>.map-quick-left>.map-pin-save-btn{align-self:auto !important;}
+/* 3-6) 우측 열 간격 */
+html #app #screen-map .map-ui .map-bottom .map-bottom-row{gap:8px !important;}
+html #app #screen-map .map-ui .map-bottom .map-bottom-tools{gap:8px !important;}
+/* 3-7) 활성 상태만 골드 — 맞춤 자동 ON(.on) 점 표시, 메뉴 펼침(.open)/레이어 ON(.on)은 골드 채움 유지 */
+html[data-theme] #app #screen-map .map-ui>#map-fit-chip.mt-fit.on::after{
+  content:"" !important;position:absolute !important;top:7px !important;right:7px !important;
+  width:6px !important;height:6px !important;border-radius:50% !important;background:var(--pol-gold) !important;
+}
+html[data-theme] #app #screen-map .map-ui>#map-fit-chip.mt-fit.manual{color:var(--pol-ink-2) !important;}
+
+/* 3-8) 메뉴 펼침 패널 — 골드 테두리 → 유리 패널 + 행 헤어라인 */
+html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open{
+  background:var(--pol-glass-bg-strong) !important;
+  border:1px solid var(--pol-glass-bd) !important;
+  border-radius:18px !important;
+  box-shadow:0 16px 36px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.06) !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.2) !important;backdrop-filter:blur(16px) saturate(1.2) !important;
+  flex:0 1 auto !important;min-height:0 !important;overflow-y:auto !important;overflow-x:hidden !important;
+  overscroll-behavior:contain;
+}
+html[data-theme="light"] #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open{
+  background:var(--pol-glass-bg-strong) !important;border-color:var(--pol-glass-bd) !important;
+  box-shadow:0 14px 30px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.8) !important;
+}
+html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl{
+  border-top:1px solid var(--pol-hairline) !important;
+  color:var(--pol-ink) !important;
+}
+html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl:first-child{border-top:0 !important;}
+html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl:not(.on) .mc-svg,
+html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl:not(.on) .mc-lbl{color:var(--pol-ink) !important;}
+html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl:not(.on) .mc-sub{color:var(--pol-ink-2) !important;border-color:var(--pol-glass-bd-2) !important;}
+/* 레이어 ON(활성) = 골드 채움(활성 토글 허용) */
+html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl.on{
+  background:var(--pol-gold) !important;border-color:var(--pol-gold) !important;color:#14171B !important;
+}
+html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl.on .mc-svg,
+html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl.on .mc-lbl,
+html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl.on .mc-sub{color:#14171B !important;border-color:rgba(20,23,27,.28) !important;}
+html[data-theme="light"] #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl.on{background:var(--pol-gold-2) !important;color:#14171B !important;border-color:#A97707 !important;}
+html[data-theme="light"] #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl.on .mc-svg,
+html[data-theme="light"] #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl.on .mc-lbl{color:#14171B !important;}
+/* 펼침 하단 [^ 닫기] 행 */
+html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>#fab-menu-toggle.map-ctl.fab-map-btn{
+  border-top:1px solid var(--pol-hairline) !important;border-radius:0 !important;
+  background:transparent !important;color:var(--pol-ink-2) !important;box-shadow:none !important;
+}
+
+/* ═══════════════════════ §4. 단속 표지판 알약(#map-cam-sign) — 버튼과 겹침 0 safe inset ═══════════════════════ */
+/* 좌·우 버튼 열(bottom:~200px) 위에 떠서 겹치던 174px 고정 → 현황판 바로 아래 중앙(가로 여백 확보) */
+html #app #screen-map .map-ui #map-cam-sign.map-cam-sign{
+  left:50% !important;right:auto !important;top:184px !important;bottom:auto !important;
+  transform:translateX(-50%) !important;
+  z-index:1200 !important;
+  padding:4px 10px 4px 4px !important;border-radius:999px !important;
+  background:var(--pol-glass-bg-strong) !important;
+  border:1px solid var(--pol-glass-bd) !important;
+  box-shadow:var(--pol-glass-shadow) !important;
+}
+html #app #screen-map:has(#map-iocard.io-folded) .map-ui #map-cam-sign.map-cam-sign{top:66px !important;}
+html[data-board-size="large"] #app #screen-map .map-ui #map-cam-sign.map-cam-sign{top:198px !important;}
+html[data-board-size="xlarge"] #app #screen-map .map-ui #map-cam-sign.map-cam-sign{top:202px !important;}
+html[data-rider-mode="general"] #app #screen-map .map-ui #map-cam-sign.map-cam-sign{top:126px !important;}
+html #app #screen-map:has(#map-iocard#map-iocard) .map-ui #map-cam-sign.map-cam-sign .mcs-m{color:var(--pol-ink) !important;}
+html[data-theme="light"] #app #screen-map .map-ui #map-cam-sign.map-cam-sign{background:var(--pol-glass-bg-strong) !important;border-color:var(--pol-glass-bd) !important;box-shadow:var(--pol-glass-shadow) !important;}
+
+/* ═══════════════════════ §5. v4.3.99 전수검수(REPORT.md) P0/P1 반영 ═══════════════════════ */
+/* P0-2) 날씨 팝오버 — ✕ 44×44 · 탭 가능(.map-ui 의 pointer-events:none 상속 끊기) */
+html #app #screen-map .map-ui > #mw-pop.mw-pop{
+  pointer-events:auto !important;
+  border:1px solid var(--pol-glass-bd) !important;
+  box-shadow:0 16px 34px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.05) !important;
+}
+html[data-theme="light"] #app #screen-map .map-ui > #mw-pop.mw-pop{
+  border-color:var(--pol-glass-bd) !important;box-shadow:0 16px 34px rgba(15,23,42,.16) !important;
+}
+html #app #screen-map .map-ui > #mw-pop .mw-pop-head{gap:8px !important;min-height:44px !important;align-items:center !important;margin-bottom:4px !important;}
+html #app #screen-map .map-ui > #mw-pop .mw-pop-close,
+html[data-theme="light"] #app #screen-map .map-ui > #mw-pop .mw-pop-close{
+  pointer-events:auto !important;
+  width:44px !important;height:44px !important;min-width:44px !important;min-height:44px !important;flex:0 0 44px !important;
+  border-radius:50% !important;margin:-6px -6px -6px 0 !important;
+  background:var(--pol-surface-2) !important;color:var(--pol-ink) !important;
+  border:1px solid var(--pol-glass-bd) !important;
+}
+html #app #screen-map .map-ui > #mw-pop .mw-pop-close::before{font-size:20px !important;line-height:1 !important;color:inherit !important;}
+
+/* P1-1) 설정 소형 버튼 30px → 장갑 대응 44px+ (같은 화면 세그먼트·저장 버튼과 규격 통일) */
+html #app #screen-settings .btn-sm,
+html #app #screen-settings .btn.btn-sm,
+html #app #screen-settings .st-float-card .btn,
+html #app #screen-settings .st-float-card .stf-foot .btn{
+  min-height:44px !important;height:auto !important;padding:10px 14px !important;border-radius:12px !important;
+  font-size:min(calc(14px * var(--font-scale,1)),14.5px) !important;font-weight:800 !important;line-height:1.2 !important;
+}
+html #app #screen-settings .btn-sm.hidden{display:none !important;}
+/* 랭킹 설정 시트 [지역 저장] · 시트 내 소형 저장 버튼 */
+html #app .sheet #rank-group-save,
+html #app .sheet #rank-group-save.btn-sm{min-height:44px !important;height:auto !important;padding:0 14px !important;border-radius:12px !important;}
+/* 동네 가게 위치 '내 위치로' 등 geo 소형 버튼 */
+html #app #screen-neighborhood .geo-refresh.btn-sm,
+html #app #screen-neighborhood .btn-sm{min-height:44px !important;height:auto !important;padding:10px 14px !important;}
+
+/* P1-2) 라이트 장부 저대비 8건 → 4.5:1+ */
+html[data-theme="light"] #biz-past-note,
+html[data-theme="light"] #biz-past-chip{color:#3F4754 !important;font-weight:700 !important;}
+html[data-theme="light"] .cal-cell.sun .cal-d{color:#B91C1C !important;}
+html[data-theme="light"] .cal-cell.sat .cal-d{color:#1D4ED8 !important;}
+html[data-theme="light"] .cal-cell .cal-cnt{color:#3F4754 !important;}
+/* 라이트 샵 안내문 #fs-modinfo 3.16:1 → 4.5:1+ */
+html[data-theme="light"] #fs-modinfo{color:#3F4754 !important;}
+html[data-theme="light"] #fs-modinfo b,
+html[data-theme="light"] #fs-modinfo strong{color:#15181D !important;}
+/* 라이트 홈 '+0'(#map-rpm-today) 4.38:1 → 4.5:1+ */
+html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-rpm-today{color:#166534 !important;background:rgba(22,163,74,.10) !important;border-color:rgba(22,163,74,.28) !important;}
+
+/* P1-7) 차계부 정비 카드 .ht-sub 잘림(53px 내용 > 35px 상자) → 줄 수 제한 해제 */
+html #app .hub-tile .ht-sub{display:block !important;-webkit-line-clamp:unset !important;overflow:visible !important;height:auto !important;max-height:none !important;text-overflow:clip !important;white-space:normal !important;line-height:1.35 !important;}
+
+/* P1-8) 프로필 시트 히어로 윗부분 크롭 → 3D 피규어 머리·상단이 닫기 바에 먹히지 않게 비율/초점 조정 */
+html #modal-root .sheet #cy-card .cy-hero,html .sheet #cy-card .cy-hero{aspect-ratio:1 / 1 !important;min-height:0 !important;max-height:300px !important;}
+html #modal-root .sheet #cy-card .cy-hero .cy-hero-fig,html .sheet #cy-card .cy-hero-fig{object-position:50% 22% !important;}
+html #modal-root .sheet #cy-card .cy-hero .cy-hero-photo,html .sheet #cy-card .cy-hero-photo{object-position:50% 22% !important;}
+html #modal-root .sheet #cy-card .cy-hero-art,html .sheet #cy-card .cy-hero-art{padding-top:0 !important;}
