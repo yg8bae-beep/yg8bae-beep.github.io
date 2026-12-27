@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "4.3.98";
+  var VERSION = "4.3.99";
   var STATE_PREFIX = "mxm_dual_v1::";
   var LEGACY_OWNER_KEY = "mxm_legacy_owner_v1";
   var ROLE_CACHE_KEY = "mxm_role_cache_v1";
@@ -394,6 +394,17 @@
     applyModeVisibility();
     return s;
   }
+  /* v4.3.99: [운행 시작]에서 고른 모드를 기본 모드로 저장(roleChosen 포함) */
+  function setDefault(role) {
+    var m = role === "delivery" ? "delivery" : "casual";
+    var s = state();
+    s.roleChosen = true;
+    s.defaultMode = m;
+    s.mode = m;
+    save();
+    applyModeVisibility();
+    return s;
+  }
   function switchMode(next) {
     if (!isMode(next)) return { ok: false, reason: "invalid" };
     var from = currentMode();
@@ -403,6 +414,7 @@
     var s = state();
     if (from === next) return { ok: true, from: from, to: next, changed: false, preset: presetOf(next) };
     s.mode = next;
+    s.defaultMode = next;   /* v4.3.99: 운행 시작·설정에서 고른 모드를 기본 모드로 저장 */
     save();
     applyModeVisibility();
     return { ok: true, from: from, to: next, changed: true, preset: presetOf(next) };
@@ -554,11 +566,11 @@
 
   /* ─────────────────────────── 11) 온보딩 역할 카드 마크업 ─────────────────────────── */
   function roleCardsHTML(compact) {
-    return '<div class="ob-role' + (compact ? " ob-role--sheet" : "") + '" id="onb-role" role="radiogroup" aria-label="라이더 유형 선택">' +
-      '<button class="ob-role-card" type="button" role="radio" aria-checked="false" data-ob-role="casual"><i class="role-dot role-dot--casual"></i><b>라이더</b><small>투어 · 취미 바이크</small></button>' +
-      '<button class="ob-role-card" type="button" role="radio" aria-checked="false" data-ob-role="delivery"><i class="role-dot role-dot--delivery"></i><b>전업 라이더</b><small>배달 · 정산</small></button>' +
+    return '<div class="ob-role' + (compact ? " ob-role--sheet" : "") + '" id="onb-role" role="radiogroup" aria-label="라이더 유형 선택 — 일반 라이더 · 배달 라이더">' +
+      '<button class="ob-role-card" type="button" role="radio" aria-checked="false" data-ob-role="casual" aria-label="🏍️ 일반 라이더 — 투어·일상·동호회"><span class="ob-role-ico" aria-hidden="true">🏍️</span><span class="ob-role-txt"><b>일반 라이더</b><i aria-hidden="true">—</i><small>투어·일상·동호회</small></span><span class="ob-role-go" aria-hidden="true">›</span></button>' +
+      '<button class="ob-role-card" type="button" role="radio" aria-checked="false" data-ob-role="delivery" aria-label="🛵 배달 라이더 — 정산·플로팅·단속 경고"><span class="ob-role-ico" aria-hidden="true">🛵</span><span class="ob-role-txt"><b>배달 라이더</b><i aria-hidden="true">—</i><small>정산·플로팅·단속 경고</small></span><span class="ob-role-go" aria-hidden="true">›</span></button>' +
       '</div>' +
-      '<p class="ob-role-note">나중에 언제든 바꿀 수 있어요 · RPM은 두 모드가 함께 써요</p>';
+      '<p class="ob-role-note">처음 한 번만 고르면 돼요 · 나중에 언제든 설정·[운행 시작]에서 바꿀 수 있어요 · RPM은 두 모드가 함께 써요</p>';
   }
 
   /* ─────────────────────────── 12) 초기 부팅 ─────────────────────────── */
@@ -581,6 +593,7 @@
     mode: currentMode,
     modeLabel: modeLabel,
     setRole: setRole,
+    setDefault: setDefault,
     switchMode: switchMode,
     forceMode: forceMode,
     presetOf: presetOf,

@@ -135,7 +135,7 @@ export function importRecordsFromTable(header, rows){
   const cols=importDetectColumns(header);
   const records=[]; let skipped=0;
   const hasAmt=cols.amount>=0||cols.mission>=0||cols.expense>=0;
-  if(!hasAmt){ return {records, skipped:(rows||[]).length, cols}; }
+  if(!hasAmt){ let _cr=null; try{_cr=importColumnReport(header,rows,cols,(rows||[]).length,(rows||[]).length);}catch(e){} return {records, skipped:(rows||[]).length, cols, colReport:_cr}; }
   /* v4.3.95: 행 상한을 CSV·XLSX·JSON 공통 적용 — 초과 시 에러(부분 반영 금지) */
   if((rows||[]).length>IMPORT_MAX_ROWS){ const err=new Error("행이 너무 많아요 — 최대 60,000행까지 가져올 수 있어요"); err.code="too_many_rows"; throw err; }
   for(const row of (rows||[])){
@@ -158,7 +158,8 @@ export function importRecordsFromTable(header, rows){
     const rec={kind, at, amount:Math.abs(amount), count:kind==="delivery"?cnt:1, platform:cell("platform").slice(0,20), memo:cell("memo").slice(0,120), category:kind==="expense"?(cell("category")||"").slice(0,20):""};
     records.push(rec);
   }
-  return {records, skipped, cols};
+  let colReport=null; try{colReport=importColumnReport(header,rows,cols,skipped,(rows||[]).length);}catch(e){}
+  return {records, skipped, cols, colReport};
 }
 
 /* ── CSV/TSV/세미콜론 파서 (따옴표·따옴표 안 줄바꿈·"" 이스케이프 지원) ── */
@@ -197,7 +198,7 @@ export function importParseDelimited(text){
 export function importParseCsvToRecords(text){
   const t=importParseDelimited(text);
   const r=importRecordsFromTable(t.header,t.rows);
-  return {records:r.records, skipped:r.skipped, cols:r.cols, header:t.header};
+  return {records:r.records, skipped:r.skipped, cols:r.cols, header:t.header, colReport:r.colReport||null};
 }
 
 export function importRowsFromObjects(arr){
@@ -253,9 +254,9 @@ export function importRecordsFromJsonText(text){
         }
         const r=importRecordsFromLedger({deliveries:dl, missions:ms, expenses:ex}); return {records:r.records, skipped:r.skipped, format:"ledger_array"};
       }
-      const t=importRowsFromObjects(objs); const r=importRecordsFromTable(t.header,t.rows); return {records:r.records, skipped:r.skipped, format:"array"};
+      const t=importRowsFromObjects(objs); const r=importRecordsFromTable(t.header,t.rows); return {records:r.records, skipped:r.skipped, format:"array", cols:r.cols, header:t.header, colReport:r.colReport||null};
     }
-    if(Array.isArray(j[0])){ const header=j[0].map((h)=>impTrim(h)); const r=importRecordsFromTable(header,j.slice(1)); return {records:r.records, skipped:r.skipped, format:"table"}; }
+    if(Array.isArray(j[0])){ const header=j[0].map((h)=>impTrim(h)); const r=importRecordsFromTable(header,j.slice(1)); return {records:r.records, skipped:r.skipped, format:"table", cols:r.cols, header, colReport:r.colReport||null}; }
     return {records:[], skipped:0, format:"array"};
   }
   if(j&&typeof j==="object"){
@@ -327,4 +328,49 @@ export function importBuildLedgerEntry(rec, mkId){
     return {kind:"expense", entry:{id, at, category:rec.category||"기타", amount:Math.abs(+rec.amount||0), memo:memo||"가져온 경비", imported:true, src:"import_file"}};
   }
   return {kind:"delivery", entry:{id, at, app:rec.platform||"기타", price:Math.abs(+rec.amount||0), travelMin:0, waitMin:0, memo:memo||"가져온 기록", auto:true, amountUnknown:false, type:"delivery", stage:"done", stageLabel:"완료", count:Math.max(1,Math.round(+rec.count||1)), imported:true, src:"import_file"}};
+}
+
+/* ════════════ v4.3.99: 가져오기 인식 실패 1탭 제보용 안전 요약 ════════════
+ *  · 원본 값·금액·개인정보 절대 미포함 — 헤더명 + 값 형식 패턴 + 실패 건수만.
+ *  · 형식 패턴 = 실제 값을 보지 않고 '어떤 모양인지'만 분류한 토큰(날짜 모양·숫자 모양·글자 수 등). */
+export function importValuePattern(v){
+  const s=impTrim(v);
+  if(!s) return "empty";
+  if(/^\d{4}[-./]\s?\d{1,2}[-./]\s?\d{1,2}/.test(s)) return "date:YYYY-MM-DD";
+  if(/^\d{1,2}[-./]\d{1,2}/.test(s)) return "date:MM-DD";
+  if(/^\d{1,2}:\d{2}/.test(s)) return "time:HH:MM";
+  if(/^\d{5}(\.\d+)?$/.test(s)) return "number:excel-serial";
+  if(/^0\d{1,3}[-. ]?\d{3,4}[-. ]?\d{4}$/.test(s)) return "phone-like";
+  if(/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(s)) return "email-like";
+  if(/^[-+]?[\d,]+(\.\d+)?$/.test(s)) return /,/.test(s)?(/\.\d+$/.test(s)?"number:#,##0.00":"number:#,##0"):(/\.\d+$/.test(s)?"number:0.00":"number:int");
+  if(/^[-+]?[\d,]+(\.\d+)?\s*(원|건|개|km|분|초|%|RPM|MAX)$/.test(s)) return "number+unit";
+  if(/^[가-힣\s·]{1,12}$/.test(s)) return "text:ko-short";
+  if(/^[가-힣\s·]{13,}$/.test(s)) return "text:ko-long";
+  if(/^[A-Za-z\s._-]{1,20}$/.test(s)) return "text:latin";
+  if(/\d/.test(s)&&/[가-힣A-Za-z]/.test(s)) return "text:mixed";
+  return "text:other";
+}
+export function importColumnReport(header, rows, cols, skipped, totalRows){
+  const hdr=(Array.isArray(header)?header:[]).map((h)=>impTrim(h).slice(0,24)).filter(Boolean).slice(0,16);
+  const used=new Set();
+  try{ Object.keys(cols||{}).forEach((k)=>{ const i=cols[k]; if(typeof i==="number"&&i>=0) used.add(i); }); }catch(e){}
+  const rs=Array.isArray(rows)?rows:[];
+  const unrecognized=[];
+  for(let i=0;i<hdr.length;i+=1){
+    if(used.has(i)) continue;
+    const counts={};
+    let n=0;
+    for(const row of rs){
+      if(!row||i>=row.length) continue;
+      const pat=importValuePattern(row[i]);
+      if(pat==="empty") continue;
+      counts[pat]=(counts[pat]||0)+1; n+=1;
+      if(n>=24) break;
+    }
+    let pat="empty";
+    if(n>0){ pat=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]; }
+    unrecognized.push({name:hdr[i],pattern:pat});
+    if(unrecognized.length>=10) break;
+  }
+  return {headerCount:hdr.length,recognizedCols:used.size,unrecognized,skipped:Math.max(0,Math.round(+skipped||0)),totalRows:Math.max(0,Math.round(+totalRows||0)),parsedCount:Math.max(0,(+totalRows||0)-(+skipped||0))};
 }

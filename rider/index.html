@@ -56,8 +56,7 @@
           <span class="relay-chip hidden" id="relay-chip" title="실시간 연결 상태"><i></i><span id="relay-text">연결 중</span></span>
         </div>
         <div class="tb-actions">
-          <!-- v4.3.96: [◑ 자동] 앞 오늘 주행거리 컴팩트 칩 -->
-          <button class="hdr-km-chip" id="hdr-km-chip" type="button" data-action="open-ledger" aria-label="오늘 주행거리 — 눌러서 오늘 운행 장부 열기">오늘 0.0 km</button>
+          <!-- v4.3.99: 헤더 오늘 km 칩 제거 — 현황판 Row1 로 이동 (Simple is Best) -->
           <button class="icon-btn theme-capsule" id="btn-theme" type="button" aria-label="화면 모드: 자동 — 탭하면 자동·주간·야간 순환" data-mode="auto">
             <span class="tc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></span><span class="tc-txt">자동</span>
           </button>
@@ -129,6 +128,7 @@
                 </button>
                 <!-- v4.3.96: LOG(관리자 전용) → 오류 신고 버튼 (전 라이더 노출 · 토스·카카오 톤 시트) -->
                 <button class="map-log-btn" id="map-log-btn" type="button" aria-label="오류 신고 — 불편한 점 알려 주기">오류</button>
+                <button class="map-pin-save-btn" id="map-pin-save-btn" type="button" aria-label="핀 저장 — 현재 위치에 화장실·쉼터·주차·위험·정비·메모 핀 남기기">핀 저장</button>
               </div>
               
               <div class="map-fabs collapsed" id="map-fabs" role="group" aria-label="지도 표시">
@@ -670,11 +670,11 @@
         </div>
         <div class="ob-field ob-role-field">
           <div class="ob-field-label">라이더 유형 <i>하나만 선택</i></div>
-          <div class="ob-role" id="onb-role" role="radiogroup" aria-label="라이더 유형 선택">
-            <button class="ob-role-card" type="button" role="radio" aria-checked="false" data-ob-role="casual"><i class="role-dot role-dot--casual"></i><b>라이더</b><small>투어 · 취미 바이크</small></button>
-            <button class="ob-role-card" type="button" role="radio" aria-checked="false" data-ob-role="delivery"><i class="role-dot role-dot--delivery"></i><b>전업 라이더</b><small>배달 · 정산</small></button>
+          <div class="ob-role" id="onb-role" role="radiogroup" aria-label="라이더 유형 선택 — 일반 라이더 · 배달 라이더">
+            <button class="ob-role-card" type="button" role="radio" aria-checked="false" data-ob-role="casual" aria-label="🏍️ 일반 라이더 — 투어·일상·동호회"><span class="ob-role-ico" aria-hidden="true">🏍️</span><span class="ob-role-txt"><b>일반 라이더</b><i aria-hidden="true">—</i><small>투어·일상·동호회</small></span><span class="ob-role-go" aria-hidden="true">›</span></button>
+            <button class="ob-role-card" type="button" role="radio" aria-checked="false" data-ob-role="delivery" aria-label="🛵 배달 라이더 — 정산·플로팅·단속 경고"><span class="ob-role-ico" aria-hidden="true">🛵</span><span class="ob-role-txt"><b>배달 라이더</b><i aria-hidden="true">—</i><small>정산·플로팅·단속 경고</small></span><span class="ob-role-go" aria-hidden="true">›</span></button>
           </div>
-          <p class="ob-role-note">나중에 언제든 바꿀 수 있어요 · RPM은 두 모드가 함께 써요</p>
+          <p class="ob-role-note">처음 한 번만 고르면 돼요 · 나중에 언제든 설정·[운행 시작]에서 바꿀 수 있어요 · RPM은 두 모드가 함께 써요</p>
         </div>
         <div class="ob-share">
           <div class="ob-field-label">크루방 위치 공유</div>
