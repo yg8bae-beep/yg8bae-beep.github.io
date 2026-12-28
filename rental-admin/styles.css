@@ -420,8 +420,8 @@ table.itable th{padding:8px 8px}
 .chg-b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-2)}
 .chg-arr{display:inline-block;margin:0 6px;color:var(--muted-2);font-weight:800}
 .chg-a{color:var(--txt);background:var(--surface-3);padding:1px 5px;border-radius:4px}
-.lg-delete .chg-a{color:var(--red);background:var(--red-bg)}
-.lg-add .chg-b{text-decoration:none}
+.aud-delete .chg-a{color:var(--red);background:var(--red-bg)}
+.aud-add .chg-b{text-decoration:none}
 .audit-compare .kv-grid{margin-top:10px}
 @media (max-width:760px){
   .audit-filters .inp{flex:1 1 120px;width:auto}

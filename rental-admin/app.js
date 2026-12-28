@@ -2051,7 +2051,7 @@
       var cell = (g.before !== undefined && g.after !== undefined && g.field)
         ? '<span class="chg-b">' + esc(g.before) + '</span><span class="chg-arr">→</span><span class="chg-a">' + esc(g.after) + '</span>'
         : esc(g.detail || '');
-      return '<tr class="lg-row lg-' + esc(g.kind || 'log') + '"><td>' + esc(kstFull(g.ts)) + '</td>' +
+      return '<tr class="aud-row aud-' + esc(g.kind || 'log') + '"><td>' + esc(kstFull(g.ts)) + '</td>' +
         '<td><b>' + esc(g.by || '-') + '</b>' + (g.role === 'master' ? ' ' + tag('마스터', 'solid') : (g.role === 'sub' ? ' ' + tag('입력 담당자') : '')) + '</td>' +
         '<td>' + esc(g.action || '') + '</td>' +
         '<td class="wrap">' + esc(g.target || '') + '</td>' +
