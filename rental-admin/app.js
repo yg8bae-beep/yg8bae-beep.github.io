@@ -17,13 +17,15 @@
     token: '', role: '', name: '', memberId: '', kickedMsg: '', gateErr: '', gateBusy: false,
     version: 0, server: null, data: null, pending: [], syncing: false, conn: 'idle', lastSync: null, lastErr: '',
     today: DT.today(), calc: null,
-    view: 'fleet', fleetFilter: 'all', fleetQuery: '', fleetSort: 'default',
+    view: 'home', fleetFilter: 'all', fleetQuery: '', fleetSort: 'default',
     inputMode: null,
     detailId: null,
     ledgerQuery: '', ledgerMonth: '',
     modal: null,
     depOCR: { busy: false, progress: 0, raw: '', txs: [], error: '', text: '', files: [] },
     fineOCR: { busy: false, progress: 0, raw: '', parsed: null, error: '', include: true, files: [], parsedFiles: 0, fromDetail: null },
+    fineFlow: { on: false, step: 1, query: '', vehicleId: null, draft: null, recId: null, text: '', pasteOpen: false },
+    fineText: '',
     contractOCR: { busy: false, progress: 0, raw: '', parsed: null, error: '', files: [] },
     photoURLs: {}, photoLoading: {},
     archiveQuery: '', archiveCat: 'all',
@@ -574,6 +576,7 @@
 
   function canAutoRender() {
     if (S.modal) return false;
+    if (S.view === 'fine' && S.fineFlow && S.fineFlow.on) return false;
     if (S.depOCR.busy || S.fineOCR.busy || (S.contractOCR && S.contractOCR.busy)) return false;
     var a = document.activeElement;
     if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return false;
@@ -689,6 +692,7 @@
 
   function tabs() {
     var a = [
+      { id: 'home', label: '홈', short: '홈' },
       { id: 'fleet', label: '차량·미수', short: '차량' },
       { id: 'input', label: '사진·입금 등록', short: '등록' },
       { id: 'ins', label: '보험·만기', short: '보험' }
@@ -706,7 +710,7 @@
   function headerHTML() {
     var tb = tabs().map(function (t) {
       var c = tabCount(t.id);
-      return '<button class="tab ' + (S.view === t.id ? 'on' : '') + '" data-act="tab" data-id="' + t.id + '">' + esc(t.label) + (c ? '<span class="cnt">' + c + '</span>' : '') + '</button>';
+      return '<button class="tab ' + (S.view === t.id ? 'on' : '') + '" data-act="tab" data-id="' + t.id + '">' + tabIcon(t.id) + esc(t.label) + (c ? '<span class="cnt">' + c + '</span>' : '') + '</button>';
     }).join('');
     return '<header class="topbar"><div class="tb-in">' +
       '<div class="brand"><div class="brand-mark">M</div><div class="brand-txt"><b>MAXIMUM MOBILITY</b><span>리스·렌탈 통합관리</span></div></div>' +
@@ -719,12 +723,14 @@
     var list = tabs();
     return '<nav class="bottom-nav" style="--n:' + list.length + '">' + list.map(function (t) {
       var c = tabCount(t.id);
-      return '<button class="bn ' + (S.view === t.id ? 'on' : '') + '" data-act="tab" data-id="' + t.id + '"><span>' + esc(t.short) + '</span>' + (c ? '<span class="cnt">' + c + '</span>' : '') + '</button>';
+      return '<button class="bn ' + (S.view === t.id || (t.id === 'home' && S.view === 'fine') ? 'on' : '') + '" data-act="tab" data-id="' + t.id + '">' + tabIcon(t.id) + '<span>' + esc(t.short) + '</span>' + (c ? '<span class="cnt">' + c + '</span>' : '') + '</button>';
     }).join('') + '</nav>';
   }
 
   function viewHTML() {
     switch (S.view) {
+      case 'home': return viewHome();
+      case 'fine': return viewFineFlow();
       case 'fleet': return viewFleet();
       case 'input': return viewInput();
       case 'ins': return viewIns();
@@ -749,6 +755,7 @@
     if (S.view === 'master' && !isMaster()) S.view = 'fleet';
     if (S.view === 'audit' && !isMaster()) S.view = 'fleet';
     if (!isMaster() && S.view === 'input' && S.inputMode === 'reset') S.inputMode = null;
+    if (S.view === 'home' && qs('go') === 'fine' && !(S.fineFlow && S.fineFlow.on)) { S.view = 'fine'; S.fineFlow = { on: true, step: 1, query: '', vehicleId: null, draft: null, recId: null, text: '', pasteOpen: false }; S.fineOCR = { busy: false, progress: 0, raw: '', parsed: null, error: '', include: true, files: [], parsedFiles: 0, fromDetail: null }; try { history.replaceState(null, '', location.pathname); } catch (e) { } }
     var bn = $('banner'); if (bn) bn.classList.add('hidden');
     S.today = DT.today();
     S.calc = MMCalc.calcAll(viewData(), S.today);
@@ -765,6 +772,7 @@
   }
 
   function afterRender() {
+    if (S.view === 'fine' && S.fineFlow && S.fineFlow.on && S.fineFlow.step === 3) refreshFineMatch();
     Array.prototype.forEach.call(document.querySelectorAll('img[data-photo]'), function (img) {
       var fid = img.getAttribute('data-photo');
       if (S.photoURLs[fid]) { img.src = S.photoURLs[fid]; return; }
@@ -1387,6 +1395,12 @@
     var voptFn = function (cur) { return '<option value="">차량 미매칭</option>' + S.calc.rows.map(function (r) { return '<option value="' + r.v.id + '"' + (r.v.id === cur ? ' selected' : '') + '>' + esc(r.v.vehicleNo + ' · ' + (r.v.customer || '')) + '</option>'; }).join(''); };
     var kinds = ['렌탈료', '리스', '계약금', '선납', '선납분할', '기타'];
     var rows = o.txs.map(function (t, i) {
+      var badges = '';
+      if (t.dup) badges += tag('중복 의심', 'danger');
+      if (t.balanceSuspect) badges += tag('잔액 의심 · 제외됨', 'danger');
+      if (t.noName) badges += tag('입금자 없음 · 확인', 'danger');
+      if (t.abnormal) badges += tag('금액 확인 ' + (t.amount < 30000 ? '3만 미만' : '50만 초과'), 'danger');
+      if (!badges) badges = t.include ? tag('신규', 'ok') : tag('제외됨');
       return '<tr class="' + (t.include ? '' : 'dim') + '">' +
         '<td><input type="checkbox" style="width:16px;height:16px;accent-color:#0B0D12" data-act="dep-toggle" data-id="' + i + '" ' + (t.include ? 'checked' : '') + '></td>' +
         '<td><input class="inp sm" type="date" data-act="dep-field" data-id="' + i + '" data-f="date" value="' + esc(t.date) + '"></td>' +
@@ -1394,14 +1408,18 @@
         '<td><select class="inp sm" style="max-width:170px" data-act="dep-field" data-id="' + i + '" data-f="vehicleId">' + voptFn(t.vehicleId) + '</select></td>' +
         '<td><select class="inp sm" style="width:96px" data-act="dep-field" data-id="' + i + '" data-f="kind">' + kinds.map(function (k) { return '<option ' + (k === t.kind ? 'selected' : '') + '>' + k + '</option>'; }).join('') + '</select></td>' +
         '<td><input class="inp sm" style="width:100px;text-align:right" type="number" step="100" data-act="dep-field" data-id="' + i + '" data-f="amount" value="' + esc(t.amount) + '"></td>' +
-        '<td>' + (t.dup ? tag('중복 의심', 'danger') : tag('신규', 'ok')) + '<div class="hint" style="max-width:200px;white-space:normal">' + esc((t.raw || '').slice(0, 60)) + '</div></td>' +
+        '<td>' + badges + '<div class="hint" style="max-width:200px;white-space:normal">' + esc((t.raw || '').slice(0, 60)) + '</div></td>' +
         '<td><button class="btn sm danger" data-act="dep-del" data-id="' + i + '">×</button></td></tr>';
     }).join('');
-    var n = o.txs.filter(function (t) { return t.include; }).length;
-    return '<div class="mt12"><div class="row between mb8"><b>추출 결과 ' + o.txs.length + '건</b><button class="btn primary" data-act="dep-apply"' + (n ? '' : ' disabled') + '>선택 ' + n + '건 일괄 반영</button></div>' +
+    var sel = o.txs.filter(function (t) { return t.include && Number(t.amount) > 0; });
+    var n = sel.length, sum = sel.reduce(function (a, t) { return a + (Number(t.amount) || 0); }, 0);
+    var ex = o.txs.length - n;
+    var wBad = o.txs.filter(function (t) { return t.balanceSuspect || t.noName || t.abnormal; }).length;
+    return '<div class="mt12"><div class="row between mb8"><div><b>추출 결과 ' + o.txs.length + '건</b> <span class="dep-sum">반영 선택 <b>' + n + '건</b> · 합계 <b>' + won(sum) + '원</b>' + (ex ? ' · 제외 ' + ex + '건' : '') + '</span>' +
+      (wBad ? '<div class="hint mt8 red" style="font-weight:700">잔액 의심 · 입금자 없음 · 금액 확인 필요 ' + wBad + '건은 기본 제외했습니다. 실제 입금이면 체크해서 반영하세요.</div>' : '') +
+      '</div><button class="btn primary" data-act="dep-apply"' + (n ? '' : ' disabled') + '>선택 ' + n + '건 (' + won(sum) + '원) 일괄 반영</button></div>' +
       '<div class="table-wrap"><table class="t" style="min-width:960px"><thead><tr><th>반영</th><th>입금일</th><th>입금자명</th><th>차량 매칭</th><th>구분</th><th class="num">금액</th><th>체크</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
-
   function ocrFileChips(o) {
     if (!o.files || !o.files.length) return '';
     return '<div class="file-chips">' + o.files.map(function (f) {
@@ -1428,7 +1446,7 @@
       '<div class="field"><label>일련번호</label><input class="inp" name="serialNo" id="fineSerialNo" value="' + esc(p.serialNo || '') + '"></div>' +
       '</div>' +
       '<div class="mt8 fine-match" id="fineMatch"><b>매칭 임차인:</b> ' + (p.matchedName ? '<span style="font-weight:800">' + esc(p.matchedName) + ' ' + esc(p.matchedPhone || '') + '</span> <span class="hint">(위반일시 당시 운행 계약)</span>' : '<span class="red">' + esc(p.matchNote || '미매칭') + '</span>') + (p.payerName ? ' · 고지서 납부자 ' + esc(p.payerName) : '') + '</div>' +
-      '<div class="row mt12"><label class="checkrow"><input type="checkbox" name="deductDeposit" checked> 보증금/미수금 차감 등록</label>' +
+      '<div class="row mt12"><label class="checkrow"><input type="checkbox" name="deductDeposit"> 보증금/미수금 차감 등록 (체크 안 하면 미납)</label>' +
       '<button class="btn primary" type="submit">과태료 등록</button>' +
       (isMaster() ? '<button class="btn" type="button" data-act="fine-sms">안내 문자 생성</button>' : '') +
       '<button class="btn ghost sm" type="button" data-act="fine-discard">취소</button></div></form>';
@@ -1440,7 +1458,7 @@
     var html = '<section class="panel"><h2>과태료 고지서 찍기 <span class="sub">사진 2장 이상을 한 번에 → 하나로 병합 분석</span></h2>' +
       '<div class="dropzone' + (o.busy ? ' busy' : '') + '" data-drop="fine">' +
       '<div class="dz-t">고지서 사진을 여기에 끌어다 놓거나 눌러서 여러 장 선택</div>' +
-      '<div class="hint">앞면·뒷면 2장을 한 번에 올리면 하나로 합쳐서 분석합니다 · Ctrl+V 붙여넣기도 가능 · 원본은 보관함에 저장</div>' +
+      '<div class="hint">같은 고지서의 앞·뒷면 2장을 한 번에 올리면 하나로 합쳐서 분석합니다 (서로 다른 고지서는 한 장씩 따로 등록) · Ctrl+V 붙여넣기도 가능 · 원본은 보관함에 저장</div>' +
       '<label class="btn primary lg mt8" style="cursor:pointer">고지서 사진 선택 / 촬영 (여러 장)<input type="file" id="fineFile" data-act="fine-ocr" accept="image/*" multiple style="display:none"></label>' +
       '</div>' +
       ocrFileChips(o) +
@@ -1449,6 +1467,9 @@
       (o.raw ? '<details class="mt12" data-dk="fine_raw"><summary class="hint" style="cursor:pointer">OCR 원문 보기 (' + (o.files ? o.files.length : 0) + '장 병합)</summary><div class="ocr-text mt8">' + esc(o.raw) + '</div></details>' : '');
     if (o.parsed) html += fineConfirmFormHTML(o.parsed);
     html += '</section>';
+    html += '<section class="panel"><h2>문자 · 카톡 · 조회화면 문구 붙여넣기 <span class="sub">사진 없이도 문구로 과태료 등록</span></h2>' +
+      '<textarea class="inp mt8" id="fineText" style="min-height:96px" placeholder="예: [서울시] 과태료 사전납부 안내 · 차량번호 12가3456 · 위반일시 2026.12.15 10:23 · 사전납부금액 32,000원">' + esc(S.fineText || '') + '</textarea>' +
+      '<div class="row mt8"><button class="btn primary" type="button" data-act="fine-parse-text">문구에서 고지서 정보 읽기</button><button class="btn sm ghost" type="button" data-act="fine-parse-clear">지우기</button></div></section>';
 
     html += '<section class="panel"><div class="row between"><h2>과태료 대장 <span class="sub">' + fines.length + '건</span></h2></div>' +
       '<div class="table-wrap mt12"><table class="t" style="min-width:760px"><thead><tr><th>등록일</th><th>차량</th><th>위반일시</th><th>내용 · 장소</th><th class="num">금액</th><th>납부기한</th><th>매칭 임차인</th><th>처리</th><th>원본</th>' + (isMaster() ? '<th></th>' : '') + '</tr></thead><tbody>' +
@@ -2758,6 +2779,8 @@
     if (!files.length || S.fineOCR.busy) return;
     var entries = makeEntries(files);
     var fromDetail = (opts && opts.vid) ? opts.vid : null;
+    var flow = !!(opts && opts.flow);
+    if (flow) { S.view = 'fine'; S.fineFlow = { on: true, step: 1, query: '', vehicleId: null, draft: null, recId: null, text: (S.fineFlow && S.fineFlow.text) || '', pasteOpen: false }; }
     S.fineOCR = { busy: true, progress: 0, raw: '', parsed: null, error: '', include: true, files: entries, parsedFiles: 0, fromDetail: fromDetail };
     render();
     MMOcr.ocrFiles(files, function (p) {
@@ -2781,7 +2804,8 @@
           refreshFineMatch();
         } else toast(S.fineOCR.error || '고지서 정보를 읽지 못했습니다');
       }
-    }).catch(function (e) { S.fineOCR.busy = false; S.fineOCR.error = 'OCR 오류: ' + (e.message || e); render(); toast(S.fineOCR.error); });
+      if (flow) fineFlowAfterOcr();
+    }).catch(function (e) { S.fineOCR.busy = false; S.fineOCR.error = 'OCR 오류: ' + (e.message || e); render(); toast(S.fineOCR.error); if (flow) { toast(S.fineOCR.error + ' — 차량과 금액을 직접 입력하세요'); fineFlowAfterOcr(); } });
   }
   function fineRegister(form) {
     var fd = new FormData(form);
@@ -2810,6 +2834,7 @@
         log: { action: '과태료 등록', target: fine.vehicleNo + ' ' + (fine.matchedName || ''), detail: fine.violationAt + ' ' + fine.description + ' ' + won(fine.amount) + '원' + (fine.deductDeposit ? ' · 보증금 차감' : '') + (ups.length ? ' · 원본 ' + ups.length + '장 보관' : '') }
       });
       S.fineOCR = { busy: false, progress: 0, raw: '', parsed: null, error: '', include: true, files: [], parsedFiles: 0, fromDetail: null };
+      if (S.fineFlow && S.fineFlow.on) { S.fineFlow = { on: false, step: 1, query: '', vehicleId: null, draft: null, recId: null, text: '', pasteOpen: false }; if (S.view === 'fine') S.view = 'home'; }
       if (wasModal) closeModal();
       render();
       toast('과태료를 등록했습니다 (' + (matched ? matched.customer + '님 매칭' : '임차인 미매칭') + ')' + (ups.length ? ' · 원본 ' + ups.length + '장 보관' : ''));
@@ -3443,6 +3468,411 @@
       }).catch(function () { loadState(); });
     } else renderGate();
   }
+
+  /* ============================================================
+     v3.4 웹앱 레이어 — 홈(카메라 고지서 촬영) · 3단계 과태료 입력
+      ① 고지서 찍기(카메라 capture=environment / 앨범 / 문자·카톡 붙여넣기 / 직접 입력)
+      ② 차량 선택(검색 · 자주 쓰는 차량 · OCR 추천은 '추천' 표시만, 자동 선택 금지)
+      ③ 금액·내용·납부기한 확인 → 저장(기존 fine.add op 그대로 사용)
+     기존 화면·DB·권한·동기화 로직은 그대로 두고 위에 얹기만 한다.
+     ============================================================ */
+  function tabIcon(id) {
+    var p = {
+      home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/>',
+      fleet: '<path d="M4 6.5h16M4 12h16M4 17.5h10"/>',
+      input: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
+      ins: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+      master: '<path d="M4 20V11M10 20V4M16 20v-6M2 20h20"/>',
+      logs: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+      audit: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
+    };
+    return '<svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (p[id] || p.fleet) + '</svg>';
+  }
+  function camIcon(cls) {
+    return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.7A1.5 1.5 0 0 1 10 3.6h4a1.5 1.5 0 0 1 1.2.7L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>';
+  }
+
+  /* ---------------- 홈 (앱 첫 화면) ---------------- */
+  function viewHome() {
+    var rows = S.calc.rows;
+    var unpaid = rows.filter(function (r) { return r.statusKey === 'danger'; }).sort(function (a, b) { return (b.unpaidShown || 0) - (a.unpaidShown || 0); }).slice(0, 4);
+    var fines = (S.data.fines || []).slice().sort(function (a, b) { return String(a.createdAt || '') < String(b.createdAt || '') ? 1 : -1; }).slice(0, 3);
+    var dow = ['일', '월', '화', '수', '목', '금', '토'][new Date(S.today + 'T00:00:00').getDay()] || '';
+    var nm = String(S.name || '');
+    if (isMaster() && nm && nm.indexOf('마스터') < 0 && nm.indexOf('대표') < 0) nm += ' 마스터';
+    else if (!isMaster() && nm && nm.indexOf('담당') < 0) nm += ' 입력 담당자';
+    var h = '<div class="home-hi"><span>' + esc(dv(S.today)) + ' ' + dow + '요일</span><b>' + esc(nm) + '</b></div>';
+    h += '<button class="cam-cta" data-ff="start" type="button" aria-label="카메라로 고지서 찍어 과태료 등록">' +
+      '<span class="cam-ico">' + camIcon() + '</span>' +
+      '<span class="cam-tx"><b>고지서 찍고 과태료 등록</b><small>사진 한 장 → 차량 선택 → 금액 확인 → 저장</small></span>' +
+      '<span class="cam-go" aria-hidden="true">›</span></button>';
+    h += '<div class="quick-grid">' +
+      '<button class="qbtn" data-act="tab" data-id="input" type="button"><span>＋</span>입금 캡처 등록</button>' +
+      '<button class="qbtn" data-act="tab" data-id="fleet" type="button"><span>≡</span>차량·미수</button>' +
+      '<button class="qbtn" data-act="tab" data-id="ins" type="button"><span>✓</span>보험·만기</button>' +
+      (isMaster()
+        ? '<button class="qbtn" data-act="open-notices" type="button"><span>!</span>미수 안내</button>'
+        : '<button class="qbtn" data-act="tab" data-id="input" type="button"><span>≡</span>입금 내역</button>') +
+      '</div>';
+    h += summaryHTML();
+    if (unpaid.length) {
+      h += '<div class="home-sec-h"><b>미수 관리 차량</b><span>' + rows.filter(function (r) { return r.statusKey === 'danger'; }).length + '대</span></div><div class="home-list">' +
+        unpaid.map(function (r) {
+          return '<button class="home-row" type="button" data-act="open-vehicle" data-id="' + esc(r.v.id) + '"><span class="hr-l"><b>' + esc(r.v.vehicleNo) + ' · ' + esc(r.v.customer || '') + '</b><span>연체 D+' + esc(r.overdueDays) + ' · 일요금 ' + (Number(r.v.dailyRate) ? won(r.v.dailyRate) + '원' : '미입력') + '</span></span><span class="hr-r red">' + won(r.unpaidShown || 0) + '원</span></button>';
+        }).join('') + '</div>';
+    }
+    if (fines.length) {
+      h += '<div class="home-sec-h"><b>최근 과태료</b><span>전체 ' + (S.data.fines || []).length + '건</span></div><div class="home-list">' +
+        fines.map(function (f) {
+          var act = isMaster() ? 'fine-edit' : (f.vehicleId ? 'open-vehicle' : '');
+          var att = act ? ' data-act="' + act + '" data-id="' + esc(act === 'fine-edit' ? f.id : f.vehicleId) + '"' : '';
+          var inner = '<span class="hr-l"><b>' + esc(f.vehicleNo || '차량 미지정') + ' · ' + esc(f.description || '위반') + '</b><span>' + esc(f.violationAt || '-') + ' · ' + esc(f.matchedName || '임차인 미매칭') + '</span></span><span class="hr-r">' + won(f.amount) + '원<small>' + esc(f.status || '미납') + '</small></span>';
+          return act ? '<button class="home-row" type="button"' + att + '>' + inner + '</button>' : '<div class="home-row">' + inner + '</div>';
+        }).join('') + '</div>';
+    }
+    return h;
+  }
+
+  /* ---------------- 3단계 과태료 입력 흐름 ---------------- */
+  function ffEmpty() { return { on: false, step: 1, query: '', vehicleId: null, draft: null, recId: null, text: '', pasteOpen: false }; }
+  function emptyFineOcr() { return { busy: false, progress: 0, raw: '', parsed: null, error: '', include: true, files: [], parsedFiles: 0, fromDetail: null }; }
+  function emptyFineParsed() {
+    return { vehicleId: null, vehicleNo: '', vehicleMatched: false, vehicleHint: '', violationAt: '', vDate: '', vTime: '', amount: 0, amountMissing: true, docKind: '', description: '', location: '', dueDate: '', noticeNo: '', serialNo: '', payerName: '', matchedName: '', matchedPhone: '', matchedContractId: null, matchNote: '', raw: '' };
+  }
+  function ensureFineParsed() { if (!S.fineOCR.parsed) S.fineOCR.parsed = emptyFineParsed(); return S.fineOCR.parsed; }
+  function startFineFlow() {
+    S.fineOCR = emptyFineOcr();
+    S.fineFlow = { on: true, step: 1, query: '', vehicleId: null, draft: null, recId: null, text: '', pasteOpen: false };
+    S.view = 'fine'; S.detailId = null; S.modal = null;
+    render(); window.scrollTo(0, 0);
+  }
+  function fineFlowExit() {
+    S.fineFlow = ffEmpty(); S.fineOCR = emptyFineOcr();
+    S.view = 'home'; render(); window.scrollTo(0, 0);
+  }
+  function fineFlowAfterOcr() {
+    ensureFineParsed();
+    var p = S.fineOCR.parsed;
+    S.fineFlow.step = 2; S.fineFlow.query = ''; S.fineFlow.vehicleId = null; S.fineFlow.draft = null;
+    S.fineFlow.recId = (p && p.vehicleMatched && p.vehicleId) ? p.vehicleId : null;   /* 추천 표시용으로만 — 자동 선택 안 함 */
+    render(); window.scrollTo(0, 0);
+  }
+  function ffStepper(step) {
+    var names = ['고지서 찍기', '차량 선택', '금액 확인 · 저장'];
+    return '<ol class="ff-steps" aria-label="진행 단계">' + names.map(function (n, i) {
+      var k = i + 1;
+      return '<li class="' + (k === step ? 'on' : (k < step ? 'done' : '')) + '"><i>' + (k < step ? '✓' : k) + '</i><span>' + n + '</span></li>';
+    }).join('') + '</ol>';
+  }
+  function ffThumbsHTML() {
+    var o = S.fineOCR;
+    if (!o.files || !o.files.length) return '';
+    return '<div class="ff-thumbs">' + o.files.map(function (f) { return f.url ? '<img src="' + f.url + '" alt="고지서 사진">' : ''; }).join('') + '</div>';
+  }
+  function ffStep1HTML() {
+    var o = S.fineOCR, fl = S.fineFlow;
+    var h = '<div class="ff-wrap"><div class="ff-bar"><button class="btn ghost sm" type="button" data-ff="exit">← 닫기</button><b>새 과태료 · 범칙금</b><span class="ff-b1">1/3</span></div>' + ffStepper(1);
+    h += '<section class="ff-card ff-cam-card">' +
+      '<div class="ff-cam-ico">' + camIcon() + '</div>' +
+      '<h2>고지서를 사진으로 찍으세요</h2>' +
+      '<p class="sub">과태료·범칙금 고지서를 찍으면<br>금액·위반일시·납부기한을 자동으로 읽습니다.</p>' +
+      '<label class="ff-btn-cam" for="ffCam" role="button" tabindex="0">' + camIcon() + '<span>카메라로 고지서 찍기</span></label>' +
+      '<input type="file" id="ffCam" accept="image/*" capture="environment" class="ff-file" aria-label="카메라로 고지서 촬영">' +
+      '<label class="ff-btn-sub" for="ffAlbum" role="button" tabindex="0">앨범 · 파일에서 고르기</label>' +
+      '<input type="file" id="ffAlbum" accept="image/*" multiple class="ff-file" aria-label="앨범에서 고지서 고르기">' +
+      '<div class="hint mt12" style="line-height:1.5">여러 장은 <b>같은 고지서의 앞·뒷면</b>을 합쳐 읽을 때만 고르세요.<br>서로 다른 고지서는 한 장씩 따로 등록하세요.</div>' +
+      '</section>';
+    if (o.busy) {
+      var pc = Math.round((o.progress || 0) * 100);
+      h += '<section class="ff-card ff-busy"><div class="row between"><b>고지서를 읽는 중…</b><span class="ff-pct">' + pc + '%</span></div>' +
+        '<div class="progress"><i style="width:' + pc + '%"></i></div>' +
+        '<div class="hint mt8">처음 한 번은 글자 인식 엔진을 내려받느라 조금 더 걸릴 수 있어요.</div>' + ocrFileChipsList(o) + '</section>';
+    }
+    h += '<details class="ff-paste"' + (fl.pasteOpen ? ' open' : '') + ' data-ark="ff-paste"><summary>문자 · 카톡 · 조회화면 문구 붙여넣기</summary>' +
+      '<textarea class="inp mt8" id="ffText" style="min-height:96px" placeholder="예: [서울시] 과태료 사전납부 안내&#10;차량번호 12가3456&#10;위반일시 2026.12.15 10:23&#10;사전납부금액 32,000원">' + esc(fl.text || '') + '</textarea>' +
+      '<button class="btn primary lg block mt8" type="button" data-ff="parse-text">문구에서 고지서 정보 읽기</button></details>';
+    h += '<div class="ff-alt"><button class="btn ghost" type="button" data-ff="manual">사진·문구 없이 직접 입력</button></div>';
+    h += '<p class="ff-note">사진 글자 인식은 이 기기 브라우저 안에서만 처리됩니다. 저장할 때 고지서 원본 사진이 함께 보관됩니다.</p></div>';
+    return h;
+  }
+  function ocrFileChipsList(o) {
+    if (!o.files || !o.files.length) return '';
+    return '<div class="file-chips">' + o.files.map(function (f) {
+      var st = f.status === 'done' ? tag('인식 완료', 'ok') : (f.status === 'error' ? tag('실패', 'danger') : (f.status === 'run' ? tag('인식 중 ' + Math.round((f.progress || 0) * 100) + '%') : tag('대기')));
+      return '<div class="file-chip">' + (f.url ? '<img src="' + f.url + '" alt="">' : '') + '<div class="fc-name">' + esc(f.name) + '</div>' + st + '</div>';
+    }).join('') + '</div>';
+  }
+  function ffVehicleBtn(v, extraCls, badge) {
+    var st = opStatusInfo(v);
+    return '<button class="ff-veh ' + (extraCls || '') + '" type="button" data-ff="pick" data-id="' + esc(v.id) + '">' +
+      '<span class="ff-veh-l"><b>' + esc(v.vehicleNo) + '</b><span class="plan">' + esc(v.planType || '-') + '</span>' +
+      '<span class="ff-veh-sub">' + esc(v.customer || '임차인 미입력') + (v.phone ? ' · ' + esc(v.phone) : '') + ' · ' + esc(st.label) + '</span></span>' +
+      (badge || '') + '<span class="ff-veh-go" aria-hidden="true">›</span></button>';
+  }
+  function ffFrequent(limit) {
+    var cnt = {};
+    (S.data.ledger || []).forEach(function (l) { if (l.vehicleId) cnt[l.vehicleId] = (cnt[l.vehicleId] || 0) + 1; });
+    (S.data.fines || []).forEach(function (f) { if (f.vehicleId) cnt[f.vehicleId] = (cnt[f.vehicleId] || 0) + 1; });
+    return S.data.vehicles.filter(function (v) { return cnt[v.id]; }).sort(function (a, b) { return (cnt[b.id] || 0) - (cnt[a.id] || 0); }).slice(0, limit || 4);
+  }
+  function ffVehicleListHTML() {
+    var p = S.fineOCR.parsed || {};
+    var q = String(S.fineFlow.query || '').trim().replace(/\s+/g, '').toLowerCase();
+    var all = S.data.vehicles.slice();
+    var h = '';
+    if (q) {
+      var hit = all.filter(function (v) {
+        var hay = ((v.vehicleNo || '') + (v.customer || '') + (v.phone || '') + phoneDigits(v.phone || '') + (v.model || '')).replace(/\s+/g, '').toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+      h += '<div class="ff-sec-h"><b>검색 결과</b><span>' + hit.length + '대</span></div>';
+      h += hit.length ? hit.map(function (v) { return ffVehicleBtn(v, v.id === S.fineFlow.recId ? 'rec' : '', v.id === S.fineFlow.recId ? '<span class="tag ok">추천</span>' : ''); }).join('')
+        : '<div class="ff-empty">일치하는 차량이 없습니다.<br>차량번호 · 임차인 이름 · 연락처로 검색해 보세요.</div>';
+      return h;
+    }
+    if (S.fineFlow.recId) {
+      var rv = all.filter(function (v) { return v.id === S.fineFlow.recId; })[0];
+      if (rv) {
+        h += '<div class="ff-sec-h rec"><b>추천</b><span>고지서에서 읽은 차량번호와 일치</span></div>' +
+          ffVehicleBtn(rv, 'rec', '<span class="tag solid">추천</span>') +
+          '<div class="ff-rec-note">자동 선택은 하지 않았어요 — 이 차량이 맞는지 확인하고 눌러 주세요.</div>';
+      }
+    } else if ((p.vehicleHint || p.vehicleNo) && !p.vehicleMatched) {
+      h += '<div class="ff-unmatched">사진에서 읽힌 번호 <b>' + esc(p.vehicleHint || p.vehicleNo) + '</b> — 등록된 차량과 일치하지 않아요. 아래에서 직접 골라 주세요.</div>';
+    }
+    var freq = ffFrequent(4);
+    if (freq.length) {
+      h += '<div class="ff-sec-h"><b>자주 쓰는 차량</b><span>입금·과태료 기록 많은 순</span></div><div class="ff-chips">' + freq.map(function (v) {
+        return '<button class="ff-chip" type="button" data-ff="pick" data-id="' + esc(v.id) + '"><b>' + esc(v.vehicleNo) + '</b><span>' + esc(v.customer || '') + '</span></button>';
+      }).join('') + '</div>';
+    }
+    h += '<div class="ff-sec-h"><b>전체 차량</b><span>' + all.length + '대</span></div>' + all.map(function (v) { return ffVehicleBtn(v); }).join('');
+    return h;
+  }
+  function refreshFFList() {
+    var el = $('ffVehicleList'); if (el) el.innerHTML = ffVehicleListHTML();
+  }
+  function ffPick(vid) {
+    var v = S.data.vehicles.filter(function (x) { return x.id === vid; })[0];
+    if (!v) return;
+    ensureFineParsed();
+    if (S.fineFlow.vehicleId !== vid) S.fineFlow.draft = null;
+    S.fineFlow.vehicleId = vid; S.fineFlow.step = 3;
+    render(); window.scrollTo(0, 0);
+  }
+  function ffMatchedFor(veh, when) {
+    if (!veh) return null;
+    var vd = (String(when || '').match(/^\d{4}-\d{2}-\d{2}/) || [''])[0];
+    var cs = veh.contracts || [];
+    if (vd) {
+      var m = cs.filter(function (c) { return c.start && c.start <= vd && (!c.end || c.end >= vd); })[0] || null;
+      if (m) return m;
+    }
+    if (!cs.length && veh.customer) return { id: null, customer: veh.customer, phone: veh.phone || '', start: veh.startDate || '', end: '', _fallback: true };
+    return null;
+  }
+  function ffStep2HTML() {
+    var p = S.fineOCR.parsed || {}, o = S.fineOCR;
+    var chips = [];
+    if (p.docKind) chips.push('<span class="ff-sumc"><i>문서</i><b>' + esc(p.docKind) + '</b></span>');
+    if (p.amount) chips.push('<span class="ff-sumc"><i>금액</i><b>' + won(p.amount) + '원</b></span>');
+    if (p.violationAt) chips.push('<span class="ff-sumc"><i>위반일시</i><b>' + esc(p.violationAt) + '</b></span>');
+    if (p.description) chips.push('<span class="ff-sumc"><i>내용</i><b>' + esc(p.description) + '</b></span>');
+    if (p.dueDate) chips.push('<span class="ff-sumc"><i>납부기한</i><b>' + esc(p.dueDate) + '</b></span>');
+    var sum = chips.length ? '<div class="ff-sum">' + chips.join('') + '</div>'
+      : '<div class="ff-sum fail">고지서에서 금액을 읽지 못했어요. 아래에서 차량을 고른 뒤 금액을 직접 입력하면 됩니다.</div>';
+    if (o.error && chips.length && !o.parsed) sum += '<div class="hint mt8 red">' + esc(o.error) + '</div>';
+    return '<div class="ff-wrap">' +
+      '<div class="ff-bar"><button class="btn ghost sm" type="button" data-ff="back1">← 다시 찍기</button><b>차량 선택</b><span class="ff-b1">2/3</span></div>' + ffStepper(2) +
+      ffThumbsHTML() + sum +
+      '<div class="ff-search-wrap"><input class="inp lg" id="ffQuery" type="search" placeholder="차량번호 · 임차인 · 연락처 검색" value="' + esc(S.fineFlow.query || '') + '" autocomplete="off" enterkeyhint="search"></div>' +
+      '<div id="ffVehicleList">' + ffVehicleListHTML() + '</div>' +
+      '<div class="ff-none"><button class="btn ghost sm" type="button" data-ff="picknone">목록에 없음 — 차량 미지정으로 저장</button></div>' +
+      '</div>';
+  }
+  function ffStep3HTML() {
+    var p = ensureFineParsed();
+    var vid = S.fineFlow.vehicleId || '';
+    var veh = vid ? S.data.vehicles.filter(function (v) { return v.id === vid; })[0] : null;
+    if (vid && !veh) { S.fineFlow.step = 2; return ffStep2HTML(); }
+    var d = S.fineFlow.draft || { amount: p.amount || '', description: p.description || '', violationAt: p.violationAt || '', dueDate: p.dueDate || '', location: p.location || '', noticeNo: p.noticeNo || '', serialNo: p.serialNo || '', deductDeposit: false };
+    var m = ffMatchedFor(veh, d.violationAt);
+    var matchHtml = '<b>매칭 임차인:</b> ' + (veh
+      ? (m ? '<span style="font-weight:800">' + esc(m.customer) + ' ' + esc(m.phone || '') + '</span> <span class="hint">' + (m._fallback ? '(계약 이력 없음 — 차량 등록 임차인 기준)' : '(위반일시 당시 운행 계약)') + '</span>'
+        : '<span class="red">' + (d.violationAt ? '해당 일시 운행 계약 없음' : '위반일시를 입력하면 임차인을 찾습니다') + '</span>')
+      : '<span class="red">차량 미지정 — 차량번호 없이 저장됩니다</span>') + (p.payerName ? ' · 고지서 납부자 ' + esc(p.payerName) : '');
+    var extraOpen = !!(d.location || d.noticeNo || d.serialNo);
+    var picked = veh
+      ? '<div class="ff-picked"><span class="ff-veh-l"><b>' + esc(veh.vehicleNo) + '</b><span class="plan">' + esc(veh.planType || '-') + '</span><span class="ff-veh-sub">' + esc(veh.customer || '') + (veh.phone ? ' · ' + esc(veh.phone) : '') + '</span></span><button class="btn sm" type="button" data-ff="back2">변경</button></div>'
+      : '<div class="ff-picked"><span class="ff-veh-l"><b>차량 미지정</b><span class="ff-veh-sub">고지서에 읽힌 번호: ' + esc(p.vehicleNo || p.vehicleHint || '없음') + '</span></span><button class="btn sm" type="button" data-ff="back2">변경</button></div>';
+    return '<div class="ff-wrap">' +
+      '<div class="ff-bar"><button class="btn ghost sm" type="button" data-ff="back2">← 차량 변경</button><b>금액 확인 · 저장</b><span class="ff-b1">3/3</span></div>' + ffStepper(3) +
+      picked + ffThumbsHTML() +
+      '<form id="fFineConfirm" class="card-form ff-form" autocomplete="off">' +
+      '<input type="hidden" name="vehicleId" id="fineVehicle" value="' + esc(vid) + '">' +
+      (p.amountMissing && !String(d.amount || '').trim() ? '<div class="ff-warn">고지서에서 금액을 읽지 못했어요 — 고지서를 보고 직접 입력해 주세요.</div>' : '') +
+      '<div class="ff-amt-box"><label for="fineAmount">' + (p.docKind === '범칙금' ? '범칙금 금액 (1차 납부)' : '사전납부 · 납부 금액') + '</label><div class="ff-amt-in"><input class="ff-amt" type="number" inputmode="numeric" name="amount" id="fineAmount" step="100" min="0" placeholder="0" value="' + esc(d.amount) + '"><span>원</span></div></div>' +
+      '<div class="field"><label for="fineDesc">위반내용</label><input class="inp lg" name="description" id="fineDesc" placeholder="예: 신호위반 · 속도위반 · 주정차위반" value="' + esc(d.description) + '"></div>' +
+      '<div class="ff-row2">' +
+      '<div class="field"><label for="fineWhen">위반일시</label><input class="inp lg" name="violationAt" id="fineWhen" data-act="fine-when" placeholder="2026-12-15 14:30" value="' + esc(d.violationAt) + '"></div>' +
+      '<div class="field"><label for="fineDue">납부기한</label><input class="inp lg" type="date" name="dueDate" id="fineDue" value="' + esc(d.dueDate) + '"></div>' +
+      '</div>' +
+      '<div class="mt8 fine-match" id="fineMatch">' + matchHtml + '</div>' +
+      '<details class="ff-more"' + ((extraOpen || S.fineFlow.moreOpen) ? ' open' : '') + ' data-ark="ff-more"><summary>추가 정보 (위반장소 · 고지서번호 · 일련번호)</summary>' +
+      '<div class="field mt8"><label for="fineLoc">위반장소</label><input class="inp" name="location" id="fineLoc" value="' + esc(d.location) + '"></div>' +
+      '<div class="field mt8"><label for="fineNoticeNo">과태료 고지서번호 · 통고서번호</label><input class="inp" name="noticeNo" id="fineNoticeNo" value="' + esc(d.noticeNo) + '"></div>' +
+      '<div class="field mt8"><label for="fineSerialNo">일련번호</label><input class="inp" name="serialNo" id="fineSerialNo" value="' + esc(d.serialNo) + '"></div>' +
+      '</details>' +
+      '<label class="checkrow mt12"><input type="checkbox" name="deductDeposit"' + (d.deductDeposit ? ' checked' : '') + '> 보증금/미수금 차감 등록 (체크 안 하면 미납으로 등록)</label>' +
+      '<div class="ff-save"><button class="ff-btn-save" type="submit">과태료 등록 저장</button>' +
+      (isMaster() ? '<button class="btn lg" type="button" data-act="fine-sms">안내 문자 생성</button>' : '') + '</div>' +
+      '<div class="row mt8"><button class="btn ghost sm" type="button" data-ff="restep1">사진 다시 찍기</button><button class="btn ghost sm" type="button" data-ff="exit">취소</button></div>' +
+      '</form></div>';
+  }
+  function viewFineFlow() {
+    if (!S.fineFlow || !S.fineFlow.on) { S.view = 'home'; return viewHome(); }
+    if (S.fineFlow.step === 2) return ffStep2HTML();
+    if (S.fineFlow.step === 3) return ffStep3HTML();
+    return ffStep1HTML();
+  }
+  function ffReadDraft() {
+    if (S.view !== 'fine' || !S.fineFlow.on || S.fineFlow.step !== 3) return;
+    if (!$('fineAmount')) return;
+    var g = function (id) { var el = $(id); return el ? el.value : ''; };
+    var chk = document.querySelector('#fFineConfirm input[name="deductDeposit"]');
+    S.fineFlow.draft = {
+      amount: g('fineAmount'), description: g('fineDesc'), violationAt: g('fineWhen'), dueDate: g('fineDue'),
+      location: g('fineLoc'), noticeNo: g('fineNoticeNo'), serialNo: g('fineSerialNo'), deductDeposit: chk ? !!chk.checked : false
+    };
+  }
+  function ffParseText(text) {
+    var t = String(text || '').trim();
+    if (!t) { toast('붙여넣은 문구가 없습니다'); return; }
+    S.fineOCR = emptyFineOcr();
+    S.fineOCR.raw = t;
+    S.fineOCR.parsed = MMOcr.parseFine(t, { vehicles: S.data.vehicles, today: S.today });
+    S.fineFlow.text = t; S.fineFlow.pasteOpen = true;
+    if (S.fineFlow.on) fineFlowAfterOcr();
+    else render();
+  }
+
+  /* ---------------- 문자 안내 모달 (기존 호출부 openSms 복구) ---------------- */
+  function openSms(vid, tplKey, fine) {
+    var v = vid ? S.data.vehicles.filter(function (x) { return x.id === vid; })[0] : null;
+    if (!v && !fine) { toast('차량을 찾을 수 없습니다'); return; }
+    var name = (fine && fine.matchedName) || (v && v.customer) || '';
+    var phone = (fine && fine.matchedPhone) || (v && v.phone) || '';
+    var plate = (v && v.vehicleNo) || (fine && fine.vehicleNo) || '';
+    var co = (S.data.settings && S.data.settings.companyName) || '맥시멈모빌리티';
+    var fl = fine ? ('· 차량 ' + plate + (fine.violationAt ? ' · ' + fine.violationAt : '') + (fine.description ? ' · ' + fine.description : '') + (fine.amount ? ' · ' + won(fine.amount) + '원' : '') + (fine.dueDate ? ' · 납부기한 ' + fine.dueDate : '') + (fine.noticeNo ? ' · 고지서번호 ' + fine.noticeNo : '')) : '';
+    var templates = [];
+    if (fine || tplKey === 'fine') {
+      templates.push({ label: '과태료 안내', text: name + '님, 안녕하세요. ' + co + '입니다.\n' + fl + '\n위반일시 기준 운행 계약 차량으로 확인되어 안내드립니다. 확인 후 회신 부탁드립니다.' });
+      templates.push({ label: '과태료 간단', text: '[' + co + '] ' + (name ? name + '님 ' : '') + '과태료 고지 안내 ' + fl + ' 문의 주세요.' });
+    }
+    if (tplKey !== 'fine') {
+      var unpaid = 0;
+      if (v && S.calc && S.calc.byId[v.id]) { var rr = S.calc.byId[v.id]; if (rr.statusKey === 'danger') unpaid = rr.unpaidShown || 0; }
+      templates.push({ label: '미수 안내', text: name + '님, ' + co + '입니다.\n' + plate + (unpaid ? ' 미수금 ' + won(unpaid) + '원' : '') + ' 관련 안내드립니다. 확인 부탁드립니다.' });
+      templates.push({ label: '계약 만기', text: name + '님, ' + co + '입니다. ' + plate + ' 계약 만기 안내드립니다. 연장 여부 회신 부탁드립니다.' });
+    }
+    openModal({ type: 'sms', to: phone, templates: templates, tplIdx: 0, text: templates[0].text, vehicleId: vid || '', fineId: (fine && fine.id) || null });
+  }
+
+  /* ---------------- 웹앱 이벤트 (기존 onClick/onChange/onInput 위에 얹음) ---------------- */
+  document.addEventListener('click', function (e) {
+    var tg = e.target;
+    if (!tg || !tg.closest) return;
+    var tabBtn = tg.closest('[data-act="tab"]');
+    if (tabBtn && S.fineFlow && S.fineFlow.on) { S.fineFlow = ffEmpty(); S.fineOCR = emptyFineOcr(); }
+    if (tg.closest('[data-act="logout"]')) { S.fineFlow = ffEmpty(); S.fineOCR = emptyFineOcr(); S.view = 'home'; }
+    var cbtn = tg.closest('[data-act="fine-parse-clear"]');
+    if (cbtn) { S.fineText = ''; S.fineOCR = emptyFineOcr(); render(); return; }
+    var pbtn = tg.closest('[data-act="fine-parse-text"]');
+    if (pbtn) {
+      var ta = $('fineText'); var txt = ta ? ta.value : (S.fineText || '');
+      if (!String(txt).trim()) { toast('붙여넣은 문구가 없습니다'); return; }
+      ensureFineParsed();
+      S.fineOCR = { busy: false, progress: 0, raw: txt, parsed: MMOcr.parseFine(txt, { vehicles: S.data.vehicles, today: S.today }), error: '', include: true, files: [], parsedFiles: 0, fromDetail: null };
+      S.fineText = txt; render(); window.scrollTo(0, 0);
+      toast('문구에서 고지서 정보를 읽었습니다 — 차량·금액을 확인하세요');
+      return;
+    }
+    var t = tg.closest('[data-ff]');
+    if (!t) return;
+    var act = t.getAttribute('data-ff');
+    if (act === 'start') { startFineFlow(); return; }
+    if (act === 'exit') { fineFlowExit(); return; }
+    if (act === 'manual') {
+      S.fineOCR = emptyFineOcr(); S.fineOCR.parsed = emptyFineParsed();
+      S.fineFlow.on = true; S.fineFlow.step = 2; S.fineFlow.query = ''; S.fineFlow.vehicleId = null; S.fineFlow.draft = null; S.fineFlow.recId = null;
+      render(); window.scrollTo(0, 0); return;
+    }
+    if (act === 'back1') { S.fineOCR = emptyFineOcr(); S.fineFlow.step = 1; S.fineFlow.vehicleId = null; S.fineFlow.draft = null; S.fineFlow.recId = null; render(); window.scrollTo(0, 0); return; }
+    if (act === 'restep1') { S.fineOCR = emptyFineOcr(); S.fineFlow.step = 1; S.fineFlow.vehicleId = null; S.fineFlow.draft = null; S.fineFlow.recId = null; render(); window.scrollTo(0, 0); return; }
+    if (act === 'back2') { S.fineFlow.step = 2; render(); window.scrollTo(0, 0); return; }
+    if (act === 'pick') { ffPick(t.getAttribute('data-id')); return; }
+    if (act === 'picknone') { S.fineFlow.vehicleId = ''; S.fineFlow.step = 3; S.fineFlow.draft = null; render(); window.scrollTo(0, 0); return; }
+    if (act === 'parse-text') {
+      var ta2 = $('ffText'); var txt2 = ta2 ? ta2.value : (S.fineFlow.text || '');
+      if (!String(txt2).trim()) { toast('붙여넣은 문구가 없습니다'); return; }
+      S.fineFlow.text = txt2;
+      ffParseText(txt2); return;
+    }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === 'ffCam' || t.id === 'ffAlbum') {
+      var files = Array.prototype.slice.call(t.files || []);
+      if (files.length) runFineOCR(files, { flow: true });
+      try { t.value = ''; } catch (err) { }
+      return;
+    }
+    if (t.id === 'ffText') { if (S.fineFlow) S.fineFlow.text = t.value; return; }
+    if (t.id === 'fineText') { S.fineText = t.value; return; }
+    if (S.view === 'fine' && S.fineFlow.on && S.fineFlow.step === 3) {
+      ffReadDraft();
+      if (t.id === 'fineWhen') { S.fineFlow.draft.violationAt = t.value; }
+    }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === 'ffQuery') { if (S.fineFlow) S.fineFlow.query = t.value; refreshFFList(); return; }
+    if (t.id === 'ffText') { if (S.fineFlow) { S.fineFlow.text = t.value; S.fineFlow.pasteOpen = true; } return; }
+    if (t.id === 'fineText') { S.fineText = t.value; return; }
+    if (S.view === 'fine' && S.fineFlow.on && S.fineFlow.step === 3) ffReadDraft();
+  });
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (!d || d.tagName !== 'DETAILS' || !d.getAttribute) return;
+    var k = d.getAttribute('data-ark');
+    if (k === 'ff-paste' && S.fineFlow) S.fineFlow.pasteOpen = d.open;
+    if (k === 'ff-more' && S.fineFlow) S.fineFlow.moreOpen = d.open;
+  }, true);
+  /* 저장 전 검증 (capture — 앱 onSubmit 보다 먼저) */
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || f.id !== 'fFineConfirm' || !(S.fineFlow && S.fineFlow.on)) return;
+    ffReadDraft();
+    var d = S.fineFlow.draft || {};
+    if (!(Number(d.amount) > 0)) {
+      e.preventDefault(); e.stopPropagation();
+      toast('금액을 입력해 주세요');
+      var a = $('fineAmount'); if (a) { a.focus(); try { a.select(); } catch (err) { } }
+      return;
+    }
+  }, true);
+  /* 저장 직후(앱 onSubmit 이 fineRegister 실행) 흐름 정리 → 홈으로 */
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || f.id !== 'fFineConfirm') return;
+    if (S.fineFlow && S.fineFlow.on) {
+      S.fineFlow = ffEmpty();
+      if (S.view === 'fine') { S.view = 'home'; render(); window.scrollTo(0, 0); }
+    }
+  });
 
   window.MMApp = { S: S, render: render, poll: poll, isMaster: isMaster, dueSoon: isDueSoon };
   boot();

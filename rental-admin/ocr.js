@@ -160,27 +160,28 @@
   }
 
   /* 줄에서 금액 추출 (날짜·시간 제거 후) */
+  /* 줄에서 금액 추출 (날짜·시간 제거 후).
+     v3.4: 경계 문자를 소비하지 않게 고쳐 연속으로 붙은 숫자의 앞자리가 잘리던 문제(9,112,571 → 112,571) 수정 */
   function extractAmounts(line) {
     var s = String(line);
     s = s.replace(/20\d{2}\s*[.\-\/년]\s*\d{1,2}\s*[.\-\/월]\s*\d{1,2}\s*일?/g, ' ');
     s = s.replace(/(?:^|[^\d])\d{1,2}\s*[.\-\/월]\s*\d{1,2}\s*일?(?!\d)/g, ' ');
     s = s.replace(/\d{1,2}\s*:\s*\d{2}(?::\d{2})?/g, ' ');   // 시각
-    var out = [], m, re = /(?:^|[^\d])((?:[\dOolI]{1,3}(?:,[\dOolI]{3})+)|(?:[\dOolI]{3,9}))\s*(원)?/g;
+    var out = [], m, re = /[\dOolI]{1,3}(?:,[\dOolI]{3})+|[\dOolI]{3,9}/g;
     while ((m = re.exec(s))) {
-      var raw = m[1];
-      var idx = m.index + m[0].indexOf(raw);
+      var raw = m[0];
+      var idx = m.index;
+      var prevCh = idx > 0 ? s.charAt(idx - 1) : '';
+      if (/[0-9]/.test(prevCh)) continue;                 // 앞이 숫자면 다른 숫자열의 일부
       var digits = raw.replace(/,/g, '').replace(/[Oo]/g, '0').replace(/[lI]/g, '1');
       var value = parseInt(digits, 10);
       if (!(value >= 1000 && value <= 99999999)) continue;
       var before = s.slice(Math.max(0, idx - 8), idx);
       if (/잔\s*액|한\s*도|수\s*료|이\s*자/.test(before)) continue;           // 잔액/한도/수수료 제외
-      out.push({ idx: idx, value: value, raw: raw, hasWon: !!m[2] });
+      out.push({ idx: idx, value: value, raw: raw, hasWon: /^\s*원/.test(s.slice(idx + raw.length)) });
     }
     return out;
   }
-
-  /* 라벨(예: 위반차량 / 사전납부 금액) 오른쪽 값 추출.
-     같은 줄에 값이 있으면 그 값, 없으면 다음 비어있지 않은 줄(최대 2줄)을 값으로 본다. */
   function labelValue(raw, labelRe) {
     var lines = normSpaces(raw).split('\n').map(cleanLine);
     for (var i = 0; i < lines.length; i++) {
@@ -265,7 +266,7 @@
     });
     if (!out.length) {
       // 등록 고객이 아니어도 한글 이름 후보 추출 (2~4글자, 흔한 단어 제외)
-      var stop = ['입금', '출금', '이체', '은행', '계좌', '잔액', '오늘', '어제', '이용', '안내', '알림', '결제', '승인', '취소', '합계'];
+      var stop = ['입금', '출금', '이체', '은행', '계좌', '잔액', '오늘', '어제', '이용', '안내', '알림', '결제', '승인', '취소', '합계', '렌탈', '리스', '내역', '거래', '적요', '통장', '입출금', '완료', '카드', '토스뱅크', '카카오뱅크'];
       var m, re = /(?:^|\s)([가-힣]{2,4})(?=\s|$)/g;
       while ((m = re.exec(String(text)))) {
         if (stop.indexOf(m[1]) >= 0) continue;
@@ -275,7 +276,16 @@
     return out;
   }
 
-  /* ---------------- 1) 입금내역 파서 ---------------- */
+  /* ---------------- 1) 입금내역 파서 ----------------
+     v3.4 가드: 통장 캡처의 '잔액' 숫자가 입금으로 잡히지 않게 한다.
+       · '잔액' 라벨 뒤/앞의 금액은 잔액으로 보고 거래 후보에서 제외
+       · (직전 잔액 + 입금) = 다른 금액 이면 그 금액은 잔액(산술 판별)
+       · 100만 원 초과 금액은 '잔액 의심'으로 기본 체크 해제
+       · 입금자명이 비었거나 '렌탈' 같은 헤더 단어뿐이면 기본 체크 해제
+       · 3만 원 미만 · 50만 원 초과 금액은 경고 배지 */
+  var DEP_HEADER_WORDS = ['렌탈', '리스', '렌탈료', '리스료', '입금', '입금액', '출금', '출금액', '이체', '합계', '잔액', '내역', '은행', '계좌', '거래', '적요', '메모', '카드', '금액', '날짜', '시간', '내용', '구분', '입출금', '통장', '토스뱅크', '카카오뱅크', '국민은행', '신한은행', '우리은행', '하나은행', '농협', '기업은행', '입금완료', '출금완료', '이체완료', '거래완료'];
+  var DEP_ABNORMAL_HIGH = 500000, DEP_ABNORMAL_LOW = 30000, DEP_BALANCE_MIN = 1000000;
+
   function parseDeposits(text, ctx) {
     ctx = ctx || {};
     var vehicles = ctx.vehicles || [], ledger = ctx.ledger || [], today = ctx.today || new Date().toISOString().slice(0, 10);
@@ -283,20 +293,62 @@
     var lines = normSpaces(text).split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
     var txs = [];
     var lastDate = null;
+    var prevBal = null;   // 직전에 확인된 통장 잔액 — 잔액 줄(열) 판별 기준
+
     for (var i = 0; i < lines.length; i++) {
       var line = lines[i];
       var dates = extractDates(line, today);
       if (dates.length) lastDate = dates[dates.length - 1].iso;
-      if (/잔\s*액/.test(line) && extractAmounts(line).length === 1 && !/입금|이체/.test(line)) continue; // 잔액 단독 줄
+      // ① '잔액' 라벨에 붙은 금액(라벨 뒤 "잔액 8,937,571" · 라벨 앞 "8,937,571 잔액")은 거래금액에서 뺀다.
+      //    extractAmounts가 '잔액' 앞 숫자를 이미 걸러낸 경우도 있어 라벨에서 직접 읽는다.
+      var labBal = null;
+      var bm = line.match(/잔\s*액\s*[:：]?\s*([0-9][0-9,]{2,})/);
+      if (!bm) bm = line.match(/([0-9][0-9,]{2,})\s*원?\s*잔\s*액/);
+      if (bm) { var bv = parseInt(bm[1].replace(/,/g, ''), 10); if (bv >= 1000) labBal = bv; }
       var amts = extractAmounts(line);
+      var balSet = {};
+      if (labBal !== null) {
+        prevBal = labBal;
+        for (var bi = amts.length - 1; bi >= 0; bi--) { if (amts[bi].value === labBal) { balSet[bi] = true; break; } }
+      }
       if (!amts.length) continue;
+      var anyLeft = false;
+      for (var q0 = 0; q0 < amts.length; q0++) if (!balSet[q0]) anyLeft = true;
+      if (!anyLeft) continue;
+      // ③ 산술 잔액: 직전 잔액 + 입금 = 다른 금액 → 그 금액은 잔액
+      var c0 = [];
+      for (var k0 = 0; k0 < amts.length; k0++) if (!balSet[k0]) c0.push(k0);
+      if (c0.length >= 2) {
+        var found = false;
+        for (var ci = c0.length - 1; ci >= 1 && !found; ci--) {
+          var big = amts[c0[ci]].value, small = amts[c0[ci - 1]].value;
+          if (prevBal !== null && Math.abs(big - (prevBal + small)) <= 5) { balSet[c0[ci]] = true; prevBal = big; found = true; }
+        }
+        // 3열([이전잔액, 입금, 잔액]) 첫 줄: 잔액 − 입금 = 이전잔액
+        if (!found && prevBal === null && c0.length >= 3) {
+          var A0 = amts[c0[0]].value, A1 = amts[c0[1]].value, A2 = amts[c0[2]].value;
+          if (Math.abs(A2 - (A0 + A1)) <= 5) { balSet[c0[0]] = true; balSet[c0[2]] = true; prevBal = A2; found = true; }
+        }
+        // ④ 마지막 금액이 100만 원 초과 + 다른 금액의 10배 이상이면 잔액으로 본다
+        if (!found) {
+          var lastI = c0[c0.length - 1], lv = amts[lastI].value;
+          var maxOther = 0;
+          for (var oj = 0; oj < c0.length - 1; oj++) maxOther = Math.max(maxOther, amts[c0[oj]].value);
+          if (lv > DEP_BALANCE_MIN && lv >= maxOther * 10) { balSet[lastI] = true; prevBal = lv; }
+        }
+      }
+      var cIdx = [];
+      for (var k = 0; k < amts.length; k++) if (!balSet[k]) cIdx.push(k);
+
       var prev = lines[i - 1] || '', next = lines[i + 1] || '';
       var prevDates = extractDates(prev, today);
       var date = dates.length ? dates[0].iso : (prevDates.length ? prevDates[prevDates.length - 1].iso : lastDate);
       if (!date) date = today;
       var lineNames = findNames(line, names);
       var winNames = lineNames.length ? lineNames : findNames(prev + ' ' + next, names);
-      amts.forEach(function (a) {
+
+      cIdx.forEach(function (k) {
+        var a = amts[k];
         var name = '', vehicleId = null;
         if (lineNames.length) {
           var best = null;
@@ -311,22 +363,99 @@
         if (/선납/.test(line + prev)) kind = '선납';
         else if (/계약금/.test(line + prev)) kind = '계약금';
         else if (veh && veh.planType === '리스') kind = '리스';
+
+        // ---- 가드 ----
+        var nmKey = String(name || '').replace(/\s/g, '');
+        var noName = !nmKey || DEP_HEADER_WORDS.indexOf(nmKey) >= 0;
+        var balanceSuspect = a.value > DEP_BALANCE_MIN;
+        var abnormal = !balanceSuspect && (a.value > DEP_ABNORMAL_HIGH || a.value < DEP_ABNORMAL_LOW);
         var dup = ledger.some(function (l) {
           return l.date === date && Number(l.amount) === a.value && ((vehicleId && l.vehicleId === vehicleId) || (!vehicleId && l.payer && name && l.payer === name));
         });
         txs.push({
-          date: date, name: name, amount: a.value, kind: kind, vehicleId: vehicleId,
-          vehicleNo: veh ? veh.vehicleNo : '', dup: dup, include: !dup, raw: line
+          date: date, name: noName && DEP_HEADER_WORDS.indexOf(nmKey) >= 0 ? '' : name, amount: a.value, kind: kind, vehicleId: vehicleId,
+          vehicleNo: veh ? veh.vehicleNo : '', dup: dup, include: !dup && !balanceSuspect && !noName && a.value > 0, raw: line,
+          balanceSuspect: balanceSuspect, noName: noName, abnormal: abnormal
         });
       });
     }
     return txs;
   }
-
   /* ---------------- 2) 과태료·범칙금 고지서 파서 (여러 장 병합 텍스트용) ---------------- */
   var FINE_KEYWORDS = ['속도위반', '신호위반', '주정차위반', '주정차', '안전운전불이행', '안전운전 불이행', '안전모', '무면허운전', '무면허',
     '중앙선침범', '중앙선 침범', '보행자보호의무', '보행자 보호', '끼어들기', '통행금지', '제한속도', '불법구조변경', '구조변경', '유상운송',
-    '지정차로', '차로준수', '차로 준수', '차로위반', '차로 위반', '좌회전금지', '유턴', '어린이보호구역', '횡단보도', '정차', '과속'];
+    '지정차로', '차로준수', '차로 준수', '차로위반', '차로 위반', '좌회전금지', '유턴', '어린이보호구역', '횡단보도', '정차', '과속',
+    '주차위반', '정차위반', '주·정차', '주정차금지구역', '주정차금지', '전용차로', '의무보험', '정기검사', '속도위반', '신호위반'];
+
+  /* 금액 후보 추출 — 번호(하이픈)·상식 범위(3,000~1,000,000원) 밖 숫자는 금액으로 보지 않는다. */
+  function moneyTokens(text) {
+    var s = String(text || '');
+    return extractAmounts(s).filter(function (a) {
+      var around = s.slice(Math.max(0, a.idx - 1), a.idx + a.raw.length + 1);
+      if (/[-‐‑–—]/.test(around)) return false;
+      if (a.value < 3000 || a.value > 1000000) return false;
+      return true;
+    });
+  }
+  /* 과태료·범칙금 금액: 라벨 우선순위
+       ① 사전납부금액 · 감경금액(납부금액(감경금액))
+       ② 납부금액 · 납부할금액 · 고지금액 · 과태료금액 · 부과금액 · 범칙금액 · 총금액
+       ③ 금액 단독 (가산금액 · 납부기한 후 금액 · 감경 전 금액 등은 제외)
+     라벨을 못 찾으면 '원'이 붙은 값이 하나뿐일 때만 채택한다. (통고서번호 속 숫자 오인 방지) */
+  function findFineAmount(raw) {
+    var lines = normSpaces(raw).split('\n').map(cleanLine);
+    var defs = [
+      { re: /사\s*전\s*납\s*부\s*금\s*액|감\s*경\s*금\s*액|납\s*부\s*금\s*액\s*[\(\[]\s*감\s*경/, accept: null },
+      { re: /납\s*부\s*금\s*액|납\s*부\s*할\s*금\s*액|납\s*부\s*할\s*총\s*액|고\s*지\s*금\s*액|과\s*태\s*료\s*금\s*액|과\s*태\s*료\s*부\s*과\s*금\s*액|부\s*과\s*금\s*액|범\s*칙\s*금\s*액|총\s*금\s*액/, accept: null },
+      { re: /금\s*액/, accept: function (line, idx) { var b = line.slice(0, idx).replace(/\s+$/, ''); return !/(가\s*산|후|감\s*경|위\s*반|지\s*연|연\s*체|할\s*인|할\s*증|벌\s*점)$/.test(b); } }
+    ];
+    for (var d = 0; d < defs.length; d++) {
+      var re = new RegExp(defs[d].re.source, 'g');
+      for (var i = 0; i < lines.length; i++) {
+        var m; re.lastIndex = 0;
+        while ((m = re.exec(lines[i]))) {
+          if (defs[d].accept && !defs[d].accept(lines[i], m.index, m[0])) continue;
+          var after = lines[i].slice(m.index + m[0].length).replace(/^[\s:：\-]+/, '').trim();
+          var toks = moneyTokens(after);
+          if (toks.length) return { amount: toks[0].value, line: lines[i] };
+          if (!after) {
+            for (var j = i + 1; j < lines.length && j <= i + 2; j++) {
+              if (!lines[j]) continue;
+              var t2 = moneyTokens(lines[j]);
+              if (t2.length) return { amount: t2[0].value, line: lines[j] };
+              break;
+            }
+          }
+        }
+      }
+    }
+    var wonVals = [];
+    lines.forEach(function (ln) {
+      moneyTokens(ln).forEach(function (a) { if (a.hasWon && wonVals.indexOf(a.value) < 0) wonVals.push(a.value); });
+    });
+    if (wonVals.length === 1) return { amount: wonVals[0], line: '' };
+    return { amount: 0, line: '' };
+  }
+  /* 여러 라벨 후보를 우선순위 순으로 시도 (같은 줄 값 → 없으면 다음 1~2줄) */
+  function labelValuePriority(raw, res, accept) {
+    var lines = normSpaces(raw).split('\n').map(cleanLine);
+    var list = Array.isArray(res) ? res : [res];
+    for (var r = 0; r < list.length; r++) {
+      var re = new RegExp(list[r].source, 'g');
+      for (var i = 0; i < lines.length; i++) {
+        var m; re.lastIndex = 0;
+        while ((m = re.exec(lines[i]))) {
+          if (accept && !accept(lines[i], m.index, m[0])) continue;
+          var after = lines[i].slice(m.index + m[0].length).replace(/^[\s:：\-]+/, '').trim();
+          if (after) return after;
+          for (var j = i + 1; j < lines.length && j <= i + 2; j++) {
+            if (lines[j]) return lines[j];
+          }
+        }
+      }
+    }
+    return null;
+  }
 
   function parseFine(text, ctx) {
     ctx = ctx || {};
@@ -336,7 +465,7 @@
     var flat = raw.replace(/\s+/g, '');
 
     // ---- 차량번호: '위반차량' 라벨 값 우선 → 전체 텍스트 정규화 매칭 ----
-    var plateHint = labelValue(raw, /위\s*반\s*차\s*량|차\s*량\s*번\s*호|차\s*번\s*호/) || '';
+    var plateHint = labelValue(raw, /위\s*반\s*차\s*량|차\s*량\s*번\s*호|차\s*번\s*호|자\s*동\s*차\s*등\s*록\s*번\s*호|자\s*동\s*차\s*번호/) || '';
     var vm = matchVehicle(plateHint, vehicles) || matchVehicle(raw, vehicles);
     var veh = vm ? vm.v : null;
     var vehicleNo = veh ? veh.vehicleNo : '';
@@ -347,7 +476,7 @@
 
     // ---- 위반일시 ----
     var vDate = null, vTime = '';
-    var whenVal = labelValue(raw, /위\s*반\s*일\s*시|위\s*반\s*일\s*자|단\s*속\s*일\s*시|위\s*반\s*날\s*짜/);
+    var whenVal = labelValue(raw, /위\s*반\s*일\s*시|위\s*반\s*일\s*자|단\s*속\s*일\s*시|위\s*반\s*날\s*짜|범\s*칙\s*행\s*위\s*일\s*시|위\s*반\s*행\s*위\s*일\s*시|위\s*반\s*행\s*위\s*일\s*자/);
     if (whenVal && parseDateStr(whenVal)) {
       vDate = parseDateStr(whenVal); vTime = parseTimeStr(whenVal);
     }
@@ -370,32 +499,17 @@
     var dueVal = labelValue(raw, /사\s*전\s*납\s*부\s*기\s*한|납\s*부\s*기\s*한|납\s*기\s*일|납\s*부\s*마\s*감/);
     var dueDate = dueVal ? parseDateStr(dueVal) : null;
 
-    // ---- 금액 (사전납부 금액 우선, 없으면 고지금액/납부금액/과태료) ----
-    var amount = 0;
-    var amtVal = labelValue(raw, /사\s*전\s*납\s*부\s*금\s*액|납\s*부\s*금\s*액|고\s*지\s*금\s*액|과\s*태\s*료\s*금\s*액|납\s*부\s*할\s*금\s*액|총\s*금\s*액/);
-    if (amtVal) {
-      var as0 = extractAmounts(amtVal).filter(function (a) { return a.value >= 1000; });
-      if (as0.length) amount = as0[0].value;
-    }
-    if (!amount) {
-      var amtKeys = /(사전납부|고지금액|납부금액|과태료|범칙금|총액|납부할|부과)/;
-      for (var j = 0; j < lines.length && !amount; j++) {
-        if (!amtKeys.test(lines[j])) continue;
-        var as1 = extractAmounts(lines[j]);
-        if (as1.length) amount = as1[as1.length - 1].value;
-      }
-    }
-    if (!amount) {
-      var all = extractAmounts(raw).filter(function (a) { return a.value >= 10000; });
-      if (all.length) amount = all[0].value;
-    }
+    // ---- 금액 (사전납부·감경금액 → 납부금액·고지금액·과태료금액 → 금액 단독, 번호 속 숫자는 금액으로 쓰지 않음) ----
+    var amtRes = findFineAmount(raw);
+    var amount = amtRes.amount || 0;
+    var amountMissing = !(amount > 0);
 
     // ---- 위반내용 ----
     var desc = '';
-    var descVal = labelValue(raw, /위\s*반\s*내\s*용/);
+    var descVal = labelValuePriority(raw, [/위\s*반\s*내\s*용|범\s*칙\s*내\s*용|위\s*반\s*사\s*항|법\s*규\s*위\s*반\s*내\s*용/]);
     if (descVal) desc = descVal.replace(/\s+/g, ' ').replace(/^[\s:：\-]+/, '').trim();
     // 라벨 값에 다른 라벨이 붙어 나온 경우 정리
-    desc = desc.replace(/\s*(적용\s*법조|위반\s*장소|위반\s*일시|일련\s*번호).*$/, '').trim();
+    desc = desc.replace(/\s*(적용\s*법조|위반\s*장소|위반\s*일시|일련\s*번호|범\s*칙\s*행\s*위|벌\s*점|차\s*량\s*번\s*호).*$/, '').trim();
     if (!desc || desc.length < 2) {
       desc = '';
       var flatNoSp = flat.replace(/\s/g, '');
@@ -404,11 +518,11 @@
     if (!desc) desc = '';
 
     // ---- 위반장소 ----
-    var locVal = labelValue(raw, /위\s*반\s*장\s*소|단\s*속\s*장\s*소|위\s*반\s*지\s*점/);
+    var locVal = labelValuePriority(raw, [/위\s*반\s*장\s*소|단\s*속\s*장\s*소|위\s*반\s*지\s*점|범\s*칙\s*행\s*위\s*장\s*소|단\s*속\s*지\s*점/, /(?:^|[^가-힣])장\s*소(?=\s|[:：])/]);
     var location = locVal ? locVal.replace(/\s+/g, ' ').replace(/\s*(적용\s*법조|위반\s*내용|일련\s*번호).*$/, '').trim() : '';
 
     // ---- 고지서번호 / 일련번호 / 납부자 ----
-    var noVal = labelValue(raw, /고\s*지\s*서\s*번\s*호|전\s*자\s*납\s*부\s*번\s*호|납\s*부\s*번\s*호/);
+    var noVal = labelValuePriority(raw, [/과\s*태\s*료\s*납\s*부\s*고\s*지\s*서\s*번\s*호|과\s*태\s*료\s*고\s*지\s*서\s*번\s*호|과\s*태\s*료\s*고\s*지\s*번\s*호|고\s*지\s*서\s*번\s*호|통\s*고\s*서\s*번\s*호|전\s*자\s*납\s*부\s*번\s*호|납\s*부\s*번\s*호/]);
     var noticeNo = '';
     if (noVal) {
       var n1 = noVal.replace(/\s+/g, '').replace(/[Oo]/g, '0').replace(/[lI]/g, '1');
@@ -432,18 +546,29 @@
       var cs = veh.contracts || [];
       matched = cs.filter(function (c) { return c.start && c.start <= vDate && (!c.end || c.end >= vDate); })[0] || null;
       if (!matched) {
-        if (!cs.length) matchNote = '계약 이력 없음';
+        if (!cs.length && veh.customer) {
+          matched = { id: null, customer: veh.customer, phone: veh.phone || '', start: veh.startDate || '', end: '', _fallback: true };
+          matchNote = '계약 이력 없음 — 차량 등록 임차인 기준';
+        }
+        else if (!cs.length) matchNote = '계약 이력 없음';
         else if (vDate < cs[0].start) matchNote = '첫 계약 시작일(' + cs[0].start + ') 이전 위반';
         else matchNote = '해당 일시 운행 계약 없음';
       }
     } else if (!veh) matchNote = '등록 차량과 매칭되지 않음 — 차량을 직접 선택하세요';
     else if (!vDate) matchNote = '위반일시를 확인하면 임차인을 자동 매칭합니다';
 
+    // ---- 문서 종류 (표시용) ----
+    var docKind = '';
+    if (/범\s*칙\s*금|통\s*고\s*서/.test(raw)) docKind = '범칙금';
+    else if (/사\s*전\s*납\s*부/.test(raw)) docKind = '과태료 사전납부';
+    else if (/사\s*전\s*통\s*지/.test(raw)) docKind = '과태료 사전통지';
+    else if (/과\s*태\s*료/.test(raw)) docKind = '과태료';
+
     var violationAt = vDate ? (vDate + (vTime ? ' ' + vTime : '')) : '';
     return {
       vehicleId: veh ? veh.id : null, vehicleNo: vehicleNo, vehicleMatched: !!veh, vehicleHint: plateHint,
       violationAt: violationAt, vDate: vDate || '', vTime: vTime,
-      amount: amount, description: desc, location: location,
+      amount: amount, amountMissing: amountMissing, docKind: docKind, description: desc, location: location,
       dueDate: dueDate || '', noticeNo: noticeNo, serialNo: serialNo, payerName: payerName,
       matchedName: matched ? matched.customer : '', matchedPhone: matched ? (matched.phone || '') : '',
       matchedContractId: matched ? matched.id : null, matchNote: matchNote, raw: raw

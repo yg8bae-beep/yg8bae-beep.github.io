@@ -1,9 +1,19 @@
 {
   "name": "맥시멈모빌리티 리스·렌탈 통합관리",
   "short_name": "맥시멈관리",
-  "description": "차량·계약·보험·원장·범칙금·수익을 한눈에 관리하는 리스·렌탈 통합관리",
+  "description": "고지서를 카메라로 찍어 과태료 등록 · 차량·계약·보험·원장·수익을 한눈에 관리하는 리스·렌탈 통합관리 웹앱",
   "lang": "ko",
   "start_url": "./",
+  "id": "./",
+  "display_override": ["standalone", "minimal-ui"],
+  "shortcuts": [
+    {
+      "name": "고지서 찍고 과태료 등록",
+      "short_name": "고지서 촬영",
+      "description": "카메라로 고지서를 찍어 차량·금액을 확인하고 과태료를 등록",
+      "url": "./?go=fine"
+    }
+  ],
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
