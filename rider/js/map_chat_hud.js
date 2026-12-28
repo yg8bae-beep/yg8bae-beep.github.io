@@ -385,6 +385,107 @@ function mchBtnShown(el) {
     return el.getClientRects().length > 0;
   } catch (e) { return false; }
 }
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * v4.3.112 #1 (실기기 05:44:49) — 채팅 HUD 좌우 풀폭 · 지도 화면 버튼은 HUD 상단 위로
+ *   · app.js mapSideColLayout 이 오른쪽 세로 열(#tour-navi-hub · #map-rank-btn · #map-fit-chip ·
+ *     #map-media-fab)을 position:fixed + 인라인 !important bottom 으로 고정한다 → CSS 로는 덮을 수 없다.
+ *   · 그래서 이 파일이 각 버튼의 실제 rect 를 재서 `translate` 로 HUD 상단 위로 올린다.
+ *       - 세로 열: 가장 아래 버튼(bottom)이 HUD 상단보다 gap(6px) 위에 오도록 3버튼을 통째로 lift
+ *       - 짧은 화면(360×640 등)에서 그대로 lift 하면 위쪽 위젯(현황판·기능 팁·퀘스트)까지 올라가
+ *         겹치면 → HUD 바로 위 가로 1줄(Row)로 펼쳐서 올린다(같은 높이, 8px 간격, 바깥쪽 가장자리 정렬)
+ *       - HUD 접힘(알약) · 숨김 · 입력 도킹 중에는 translate 0 (원래 자리로 복원)
+ *   · translate 는 app.js 가 건드리지 않는 CSS 개별변형 속성이라 인라인 bottom 과 충돌하지 않는다.
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+const MCH_STACK_IDS = ['map-media-fab', 'tour-navi-hub', 'map-rank-btn', 'map-fit-chip'];
+const mchStackShift = new Map(); /* el -> { dx, dy } (translate 로 적용한 이동량) */
+
+function mchStackShown(el) {
+  if (!el || !el.isConnected) return false;
+  /* 부모가 display:none(입력 도킹 중 #map-bottom 숨김 등)이면 rect 가 0 → 숨김으로 본다 */
+  try {
+    if (!mchVisible(el)) return false;
+    if (el.getClientRects().length < 1) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1;
+  } catch (e) { return false; }
+}
+function mchBoxShown(el) {
+  if (!el || !el.isConnected) return false;
+  try {
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+    if (el.getClientRects().length < 1) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1;
+  } catch (e) { return false; }
+}
+function mchSetStackShift(el, dx, dy) {
+  const cur = mchStackShift.get(el) || { dx: 0, dy: 0 };
+  const nx = Math.round(dx * 10) / 10;
+  const ny = Math.round(dy * 10) / 10;
+  if (Math.abs(cur.dx - nx) < 0.5 && Math.abs(cur.dy - ny) < 0.5) return;
+  mchStackShift.set(el, { dx: nx, dy: ny });
+  try {
+    if (nx === 0 && ny === 0) {
+      if (el.style.getPropertyValue('translate')) el.style.removeProperty('translate');
+    } else {
+      el.style.setProperty('translate', nx + 'px ' + ny + 'px');
+    }
+  } catch (e) {}
+}
+function mchPlaceStack(topLimit) {
+  const els = [];
+  for (const id of MCH_STACK_IDS) {
+    const el = document.getElementById(id);
+    if (mchStackShown(el)) els.push(el);
+  }
+  /* 더 이상 보이지 않는 버튼은 이동량 원복 */
+  for (const el of Array.from(mchStackShift.keys())) {
+    if (els.indexOf(el) < 0) mchSetStackShift(el, 0, 0);
+  }
+  if (!els.length) return;
+  const hudOpen = !!(mchHud && !mchHud.classList.contains('hidden') && !mchHud.classList.contains('collapsed') && !mchHud.classList.contains('mch-squeezed'));
+  if (!hudOpen) { for (const el of els) mchSetStackShift(el, 0, 0); return; }
+  const hr = mchHud.getBoundingClientRect();
+  if (hr.width < 10 || hr.height < 10 || hr.top <= 0) return;
+  const GAP = 6;
+  const base = els.map((el) => {
+    const cur = mchStackShift.get(el) || { dx: 0, dy: 0 };
+    const r = el.getBoundingClientRect(); /* 현재 rect = 원래 자리 + translate */
+    return {
+      el,
+      left: r.left - cur.dx, right: r.right - cur.dx,
+      top: r.top - cur.dy, bottom: r.bottom - cur.dy,
+      w: r.width, h: r.height,
+    };
+  });
+  /* 아래쪽 버튼부터 정렬 (가장 낮은 버튼이 HUD 상단을 넘지 않게) */
+  base.sort((a, b) => b.bottom - a.bottom);
+  const maxBottom = Math.max.apply(null, base.map((b) => b.bottom));
+  const lift = Math.max(0, Math.ceil(maxBottom - (hr.top - GAP)));
+  if (lift <= 0) { for (const b of base) mchSetStackShift(b.el, 0, 0); return; }
+  const topAfter = Math.min.apply(null, base.map((b) => b.top)) - lift;
+  const obstacle = Math.max(Number(topLimit) || 0, 0);
+  if (topAfter >= obstacle) {
+    /* 세로 열 그대로 HUD 위로 통째로 lift */
+    for (const b of base) mchSetStackShift(b.el, 0, -lift);
+    return;
+  }
+  /* 짧은 화면 — 위쪽 위젯과 겹치므로 HUD 바로 위 가로 1줄로 펼친다 */
+  const mid = window.innerWidth / 2;
+  const rightSide = (base[0].left + base[0].w / 2) >= mid;
+  const step = base[0].w + 8;
+  const anchor = rightSide
+    ? Math.max.apply(null, base.map((b) => b.right))
+    : Math.min.apply(null, base.map((b) => b.left));
+  const rowBottom = hr.top - GAP;
+  for (let i = 0; i < base.length; i++) {
+    const b = base[i];
+    const targetLeft = rightSide ? (anchor - b.w - i * step) : (anchor + i * step);
+    mchSetStackShift(b.el, targetLeft - b.left, rowBottom - b.bottom);
+  }
+}
+
 function mchPosition() {
   const screenEl = document.getElementById('screen-map');
   if (!mchHud || !screenEl) return;
@@ -411,7 +512,10 @@ function mchPosition() {
     ctrls.push({ id: el.id || '', l: r.left - sr.left, t: r.top - sr.top, r: r.right - sr.left, b: r.bottom - sr.top });
   });
   let left = 8;
-  let rightEdge = sr.width - 8;
+  /* v4.3.112 #1 (실기기 05:44:49 "채팅창 아래 좌우 딱 맞춰 화면 버튼은 그 위로 채팅창 위쪽에")
+     · 채팅 HUD = 좌우 8px 대칭 풀폭(더 이상 오른쪽 버튼 열에 HUD 폭을 양보하지 않는다).
+     · 화면 버튼(길찾기·랭킹·맞춤 · 음악 이퀄라이저)은 mchPlaceStack() 이 HUD 상단 위로 올린다. */
+  const rightCss = 8;
   /* 기본 바닥 = 화면 맨 아래 8px. 하단 탭바가 보이면 그 상단 바로 위 8px 을 기준선으로 쓴다(일반 유저). */
   let bottomEdge = sr.height - TAB_GAP;
   let topLimit = 4;
@@ -448,16 +552,15 @@ function mchPosition() {
      · 우측 열 판정: 오른쪽 끝 92px 안이면서 가로 위치도 오른쪽 28% 안(q.l >= 72%W) — 가운데 오류/관리자 버튼과 겹치지 않게 */
   for (const q of ctrls) {
     if (q.id === 'map-log-btn' && logBtnBottomAnchored) continue; /* 위에서 이미 실측 반영 */
+    if (MCH_STACK_IDS.indexOf(q.id) >= 0) continue; /* v4.3.112 #1: 우측 스택 4버튼은 mchPlaceStack 이 HUD 위로 올린다 */
     const fromBottom = sr.height - q.b;
     const atRight = q.l >= sr.width * 0.72 && q.t >= sr.height * 0.35;
     const atBottom = fromBottom <= 100;
-    if (atRight) { rightEdge = Math.min(rightEdge, q.l - gap); continue; }
+    if (atRight) { topLimit = Math.max(topLimit, q.b + gap); continue; } /* 우측 상단 위젯은 HUD 풀폭 상단 장애물로만 */
     if (atBottom) { bottomEdge = Math.min(bottomEdge, q.t - gap); continue; }
     topLimit = Math.max(topLimit, q.b + gap);
   }
-  rightEdge = Math.max(left + 120, rightEdge);
   const bottomCss = Math.max(0, Math.round(sr.height - bottomEdge));
-  const rightCss = Math.max(0, Math.round(sr.width - rightEdge));
   /* 정말 공간이 없을 때만 숨긴다 — 입력 중(키보드 열림)에는 절대 숨기지 않는다(포커스·키보드 유지).
      접힘(티커)은 34px, 펼침은 로그를 접은 최소 높이 56px. */
   const foldedNow = mchHud.classList.contains('collapsed');
@@ -476,6 +579,7 @@ function mchPosition() {
     mchReopen.style.setProperty('--mch-left', left + 'px');
     mchReopen.style.setProperty('--mch-bottom', bottomCss + 'px');
   }
+  try { mchPlaceStack(sr.top + topLimit); } catch (e) {}
   if (mchHud.classList.contains('hidden')) return;
 
   const card = mchEls.card;
@@ -860,13 +964,28 @@ function mchBind() {
   window.addEventListener('resize', rePos);
   try {
     const rops = [];
-    for (const sel of ['#map-top', '#map-feature-tips', '#map-iocard', '#map-bottom', '#screen-map', '#tabbar', '#map-log-btn']) {
+    for (const sel of ['#map-top', '#map-feature-tips', '#map-iocard', '#map-bottom', '#screen-map', '#tabbar', '#map-log-btn', '#ql-hud', '#map-quick-left']) {
       const el = document.querySelector(sel);
       if (el && typeof ResizeObserver !== 'undefined') {
         const ro = new ResizeObserver(rePos);
         ro.observe(el);
         rops.push(ro);
       }
+    }
+    /* v4.3.112 #1: 화면 버튼 스택의 위치·노출이 바뀌면(app.js mapSideColLayout · 음악 버튼 등장 등) 즉시 재배치 */
+    for (const id of MCH_STACK_IDS) {
+      const el = document.getElementById(id);
+      if (el && typeof MutationObserver !== 'undefined') {
+        const so = new MutationObserver(() => { try { mchPosCache.box = ''; mchPosition(); } catch (e) {} });
+        so.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
+        rops.push(so);
+      }
+    }
+    const qlEl = document.getElementById('ql-hud');
+    if (qlEl && typeof MutationObserver !== 'undefined') {
+      const qo = new MutationObserver(() => { try { mchPosCache.box = ''; mchPosition(); } catch (e) {} });
+      qo.observe(qlEl, { attributes: true, attributeFilter: ['style', 'class'] });
+      rops.push(qo);
     }
     const fabsEl = document.getElementById('map-fabs');
     if (fabsEl && typeof MutationObserver !== 'undefined') {
@@ -879,6 +998,149 @@ function mchBind() {
       const lo = new MutationObserver(() => { try { mchPosCache.box = ''; mchPosition(); } catch (e) {} });
       lo.observe(logBtnEl, { attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-hidden'] });
     }
+  } catch (e) {}
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * v4.3.112 (#73980·#73989) — 관리자 메뉴 통합 [관리] 1버튼
+ *   · 메뉴에 따로 떠 있던 [오류 신고] · [관리자] 두 버튼을 → [관리] 1버튼으로 통합(관리자 계정 전용).
+ *   · #map-log-btn 은 CSS(maxime_shop_v43112.css)로 숨기고, #map-admin-btn 라벨을 '관리' 로 바꾼다.
+ *   · #map-admin-btn 이 여는 '관리자 도구' 시트 안에 [오류 제보 · 로그 제출] 버튼을 끼워 넣고
+ *     시트 제목도 '관리' 로 맞춘다. (기존 받은 제보 조회·지급·로그·메모는 그대로)
+ *   · 일반 라이더: 두 버튼 모두 hidden(refreshAdminLogBtn) → 비노출 유지.
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+function mchAdminLabel() {
+  try {
+    const b = document.getElementById('map-admin-btn');
+    if (!b) return;
+    const lbl = b.querySelector('.mc-lbl');
+    if (lbl && lbl.textContent !== '관리') lbl.textContent = '관리';
+    const ar = '관리 — 오류 제출 · 받은 제보 · 관리자 도구';
+    if (b.getAttribute('aria-label') !== ar) b.setAttribute('aria-label', ar);
+  } catch (e) {}
+}
+/* v4.3.112: 관리 시트 상단 1줄 요약 — GET /api/admin/stats (지금 접속 · 오늘 가입 · 누적 회원 · 오늘 오류/미처리)
+ *   · 관리자 전용 시트(#admq-wrap) 안에서만 DOM 을 만든다(일반 라이더: 시트 자체가 안 열림).
+ *   · 로그인 토큰은 S.riderAuth.api("/admin/stats") 를 그대로 사용(추가 비밀값 0 · 실패 시 "—" 만 표시). */
+function mchAdmStatsStyle() {
+  try {
+    if (document.getElementById('mch-adm-stats-style')) return;
+    const st = document.createElement('style');
+    st.id = 'mch-adm-stats-style';
+    st.textContent = '.mch-adm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}'
+      + '.mch-adm-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:6px 3px;min-height:48px;text-align:center;min-width:0;}'
+      + '.mch-adm-chip small{font-size:calc(11px * var(--font-scale,1));font-weight:800;color:var(--muted);line-height:1.15;white-space:nowrap;}'
+      + '.mch-adm-chip b{font-size:calc(15px * var(--font-scale,1));font-weight:900;font-variant-numeric:tabular-nums;color:var(--text);line-height:1.15;}'
+      + '.mch-adm-chip i{font-style:normal;font-size:calc(11px * var(--font-scale,1));font-weight:800;color:var(--gold-ink);line-height:1.15;white-space:nowrap;}'
+      + '.mch-adm-chip.mch-adm-warn{border-color:rgba(229,185,53,.55);}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+}
+function mchAdmStatsSet(box, key, value) {
+  try {
+    const b = box && box.querySelector('[data-mch-stat="' + key + '"]');
+    if (b) b.textContent = value;
+  } catch (e) {}
+}
+function mchAdmStatsLoad(box, force) {
+  try {
+    if (!box) return;
+    if (!force && box.dataset.mchStatsBusy === '1') return;
+    box.dataset.mchStatsBusy = '1';
+    ['activeNow', 'newToday', 'users', 'diagToday'].forEach((k) => mchAdmStatsSet(box, k, '…'));
+    const io0 = box.querySelector('[data-mch-stat="diagOpen"]'); if (io0) io0.hidden = true;
+    const S = (window.__rider && window.__rider.state) || {};
+    const auth = S.riderAuth;
+    const fail = (why) => {
+      box.dataset.mchStatsBusy = '0';
+      ['activeNow', 'newToday', 'users', 'diagToday'].forEach((k) => mchAdmStatsSet(box, k, '—'));
+      box.dataset.mchStatsErr = String(why || 'err').slice(0, 40);
+      box.setAttribute('aria-label', '관리 통계를 불러오지 못했어요 — 탭하면 다시 시도');
+    };
+    if (!auth || typeof auth.api !== 'function') { fail('no_auth'); return; }
+    Promise.resolve(auth.api('/admin/stats', { method: 'GET' })).then((d) => {
+      const s0 = (d && d.stats) || {};
+      const n = (v) => (typeof v === 'number' && isFinite(v)) ? v : null;
+      const a = n(s0.activeNow), nt = n(s0.newToday), u = n(s0.users), dt = n(s0.diagToday), dopen = n(s0.diagOpen) || 0;
+      mchAdmStatsSet(box, 'activeNow', a == null ? '—' : a + '명');
+      mchAdmStatsSet(box, 'newToday', nt == null ? '—' : nt + '명');
+      mchAdmStatsSet(box, 'users', u == null ? '—' : u + '명');
+      mchAdmStatsSet(box, 'diagToday', dt == null ? '—' : dt + '건');
+      const io = box.querySelector('[data-mch-stat="diagOpen"]');
+      if (io) { io.hidden = !(dopen > 0); io.textContent = '미처리 ' + dopen; }
+      const chip = box.querySelector('[data-mch-stat-chip="diag"]');
+      if (chip) { if (dopen > 0) chip.classList.add('mch-adm-warn'); else chip.classList.remove('mch-adm-warn'); }
+      box.dataset.mchStatsBusy = '0';
+      box.dataset.mchStatsErr = '';
+      box.setAttribute('aria-label', '관리 통계 — 지금 접속 ' + (a == null ? '알 수 없음' : a + '명') + ' · 오늘 가입 ' + (nt == null ? '알 수 없음' : nt + '명') + ' · 누적 회원 ' + (u == null ? '알 수 없음' : u + '명') + ' · 오늘 오류·신고 ' + (dt == null ? '알 수 없음' : dt + '건') + (dopen > 0 ? ' · 미처리 ' + dopen : ''));
+    }).catch((e) => { fail((e && (e.code || e.message)) || 'err'); });
+  } catch (e) { try { box.dataset.mchStatsBusy = '0'; } catch (e2) {} }
+}
+function mchAdmStatsMount(wrap) {
+  try {
+    if (!wrap || wrap.querySelector('#mch-adm-stats')) return;
+    mchAdmStatsStyle();
+    const box = document.createElement('div');
+    box.id = 'mch-adm-stats';
+    box.className = 'mch-adm-stats';
+    box.setAttribute('role', 'status');
+    box.setAttribute('aria-live', 'polite');
+    box.title = '탭하면 새로고침 · /api/admin/stats (최근 15분 내 앱 하트비트 기준)';
+    box.innerHTML = '<div class="mch-adm-chip"><small>지금 접속</small><b data-mch-stat="activeNow">…</b></div>'
+      + '<div class="mch-adm-chip"><small>오늘 가입</small><b data-mch-stat="newToday">…</b></div>'
+      + '<div class="mch-adm-chip"><small>누적 회원</small><b data-mch-stat="users">…</b></div>'
+      + '<div class="mch-adm-chip" data-mch-stat-chip="diag"><small>오늘 오류·신고</small><b data-mch-stat="diagToday">…</b><i data-mch-stat="diagOpen" hidden></i></div>';
+    box.addEventListener('click', () => { try { mchAdmStatsLoad(box, true); } catch (e0) {} });
+    const tn = wrap.querySelector('.admq-topnote');
+    if (tn && tn.parentNode === wrap) wrap.insertBefore(box, tn);
+    else wrap.insertBefore(box, wrap.firstChild);
+    mchAdmStatsLoad(box, false);
+  } catch (e) {}
+}
+function mchAdminEnhanceSheet() {
+  try {
+    const wrap = document.querySelector('#modal-root #admq-wrap');
+    if (!wrap || wrap.dataset.mchMerged === '1') return;
+    wrap.dataset.mchMerged = '1';
+    const sheet = wrap.closest('.sheet');
+    if (sheet) {
+      const h = sheet.querySelector('.sheet-head h2');
+      if (h && h.textContent !== '관리') h.textContent = '관리';
+      if (sheet.getAttribute('aria-label') === '관리자 도구') sheet.setAttribute('aria-label', '관리');
+    }
+    const grid = wrap.querySelector('.admq-grid');
+    if (grid && !wrap.querySelector('#admq-err-rep')) {
+      const btn = document.createElement('button');
+      btn.className = 'admq-btn';
+      btn.type = 'button';
+      btn.id = 'admq-err-rep';
+      btn.innerHTML = '<b>오류 제보 · 로그 제출</b><small>오류 신고 작성 — 접수·조회는 아래 「받은 제보」에서</small>';
+      btn.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        try { window.__rider.closeSheet(); } catch (e0) {}
+        setTimeout(() => {
+          try { const lb = document.getElementById('map-log-btn'); if (lb) lb.click(); } catch (e1) {}
+        }, 60);
+      });
+      grid.insertBefore(btn, grid.firstChild);
+    }
+    mchAdmStatsMount(wrap);
+  } catch (e) {}
+}
+function mchAdminObserve() {
+  try {
+    mchAdminLabel();
+    const b = document.getElementById('map-admin-btn');
+    if (b && typeof MutationObserver !== 'undefined' && !b._mchObs) {
+      b._mchObs = new MutationObserver(() => { try { mchAdminLabel(); } catch (e) {} });
+      b._mchObs.observe(b, { attributes: true, attributeFilter: ['class', 'hidden', 'aria-hidden'] });
+    }
+    const mr = document.getElementById('modal-root');
+    if (mr && typeof MutationObserver !== 'undefined' && !mchAdminObserve._mo) {
+      mchAdminObserve._mo = new MutationObserver(() => { try { mchAdminEnhanceSheet(); } catch (e) {} });
+      mchAdminObserve._mo.observe(mr, { childList: true, subtree: true });
+    }
+    mchAdminEnhanceSheet();
   } catch (e) {}
 }
 
@@ -909,6 +1171,7 @@ function mchBoot() {
     pill: mchHud.querySelector('#mch-quick-write'),
   };
   mchBind();
+  try { mchAdminObserve(); } catch (e) {}
   try {
     window.__mapChatHudBridge.notify = (reason) => {
       try { mchRender(reason || 'notify'); } catch (e) {}

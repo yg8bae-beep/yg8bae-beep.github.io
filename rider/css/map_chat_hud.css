@@ -26,7 +26,7 @@
   --mch-pop-bg: rgba(12,14,19,.97);
   --mch-bottom: 86px;
   --mch-left: 8px;
-  --mch-right: 74px;
+  --mch-right: 8px;
 
   position: absolute;
   left: var(--mch-left);
@@ -34,7 +34,8 @@
   bottom: var(--mch-bottom);
   top: auto;
   z-index: 1400;
-  max-width: 420px;
+  /* v4.3.112 #1 (05:44:49) — 좌우 풀폭: 420px 상한 제거 · 좌우 8px 대칭 (예전엔 우측 세로 버튼 열을 피해 right:74px) */
+  max-width: none;
   pointer-events: none;
   display: block;
   font-family: inherit;

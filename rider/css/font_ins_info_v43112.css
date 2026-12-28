@@ -1,0 +1,915 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * font_ins_info_v43112.css — v4.3.112 #7 전역 최소 글씨 바닥선 · #8 보험 설명문 느낌표 버튼 (드롭인)
+ *   · #7 바닥선: work/pages-repo/rider/ CSS 전수 스캔에서 font-size < 11px 선언 712건을
+ *        같은 셀렉터로 덮어 font-size:max(11px|11.5px, calc(Npx * var(--font-scale,1))) !important
+ *        (<10px → 11px 바닥 · 10~10.99px → 11.5px 바닥 · --font-scale 로 확대하면 그만큼 커짐)
+ *   · #8 보험: 긴 설명문·각주·법령·카드별 보장/조건/출처는 기본 숨김 → 원형 ! / i 버튼 → 바텀시트
+ *   · index.html: <link> 맨 끝(polish_v43111.css 뒤) + </body> 직전 <script> 맨 끝에 1줄씩 추가
+ *   · 원본 파일 무수정 · localStorage/네트워크 쓰기 0
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── #7 최소 글씨 바닥선 — 전수 스캔 자동 생성 (712개 셀렉터 · gen_css.py) ───────────── */
+#screen-map .mt-card .map-live-badge .lb-plat{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#screen-map .mt-fit{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#screen-map .fab-map-btn .fab-lbl,#screen-map .fl-btn .fab-lbl{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#screen-map .map-quick-left .ql-btn.ql-drive .ql-lbl{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#screen-map .map-bottom .map-member-card .avatar{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mcb-av{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#screen-map .map-chat-bar .av-st-more{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.cr-mode-btn .cr-cv{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.msg-report{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#screen-map .fab-map-btn .fab-lbl,#screen-map .fl-btn .fab-lbl{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#screen-map .map-quick-left .ql-btn.ql-drive .ql-lbl{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.mk-friend-wrap .mk-name{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mk-me-wrap .mk-me-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#screen-map .mt-row2 .ms-biz{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.av-st-more{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui .map-ctl .mc-sub{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #cam-big-alert .cba-dist small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #cam-big-alert .cba-speed small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.rc2-k{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mk-acc-lbl{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.rc2-pin-cd{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mk-place-rank{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#intro-splash .is-sig{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.rc2-pin-wrap .rc2-k{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.rc2-pin-wrap .rc2-pin-cd{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.rc2-pin-next{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.rc2-pin-wrap .rc2-k{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.rc2-pin-wrap .rc2-pin-cd{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.rc2-pin-next{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui .map-fabs>.map-ctl .mc-sub{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.rc2-pin-wrap .rc2-k{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.rc2-pin-wrap .rc2-pin-cd{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.rc2-pin-next{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mt-chk .mt-ranges .badge{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mk-me-wrap .mk-me-help{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.rc2-pin-wrap .rc2-pin-next{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.rc2-pin-wrap .rc2-k{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.rc2-pin-wrap .rc2-pin-cd{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.rk-me-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#perm-gate .pg-badge{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#perm-gate .pg-steps{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mk-ct{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mk-ct-partner{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.center-rec .crec-k{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mt-due-chip i{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.msb-goal-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.msb-avg{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.live-dot{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.ledger-slim .mini-stats .ms .l{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.ledger-slim .entry-item .en-meta{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.ledger-slim .mypoints-card .mp-bal small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mk-place-rank.lowest{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.msg-my-name{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.chat-policy-line{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.rg-row .rg-free{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#map-sum-bar .msb-dot{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.hl-ad-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-feat-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-mine-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-event-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-rv-meta{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-receipt-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-report-btn{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.qdp-priv{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.lg-stage-bar .lg-rej{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.map-stage-bar .msb2.s-reject .msb2-rej{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.entry-stage{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui .map-ctl#q-drive.q-drive-pill.on .qdp-live{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui .map-ctl#q-drive.q-drive-pill.on .qdp-priv{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.steps-chip .sc-pts{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.steps-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#map-sum-bar{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#map-sum-bar .msb-dot{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.rs-photo-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.map-iocard .map-sum-bar .msb-dot{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.cnb-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cnb-arrow{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.cmp-me{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mst-cohost-badge{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.rc2-cohost{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.odo-cell small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-benefit-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-kwtop-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-kwtop-item{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-kwtop-item em{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-rv-kw{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.es-bubble{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.es-rar{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.es-price{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.es-prog-txt{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-tlab{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-badgechip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-status-lbl{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-status-hint{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-equip-line{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-badge{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-ach-label{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-fine{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.points-econ .pe-fine{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-gtag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-gcat-tile i{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.rw-badge{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.hl-sub-reward{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.map-iocard .map-stage-bar{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.map-econ-chip{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.map-econ-dot{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.econ-lg-amt em{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.econ-lg-at{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-timetag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-cs small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#onboarding.kb-open .ob-field>label{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#onboarding .ob-ref-auto{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cc-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cc-time{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cc-create-wrap .ccr-count{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.sa-lbl small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.sgr-badge{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.steps-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.center-tab-card .ct-partner-badge{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.notilog-row .nl-verdict{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.notilog-row .nl-key{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#screen-map .leaflet-control-attribution{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui .map-fabs.open>.map-ctl .mc-sub{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui .map-fabs .map-ctl.fab-menu-toggle .fab-menu-badge{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.lg-acc-txt em{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.rpm-pop{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar.has-reject{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar.has-reject .msb2 .msb2-rej{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.lg-acc-txt em{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.sq-btn .sq-sub{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.lg-promo-app{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#lg-platform-split .lgs-day{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#lg-platform-split .lgs-sub{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#lg-platform-split .lgs-l{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#lg-platform-split .lgs-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#lg-platform-split .lgs-note .lgs-tag{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#lg-platform-split .lgs-foot-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#lg-platform-split .lgs-foot-line{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.lgs-reset-btn{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#lg-platform-split .lgs-subnote{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#lg-platform-split .lgs-foot-note{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #topbar .steps-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #topbar .steps-chip #hdr-steps-val{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #topbar .steps-chip .sc-pts{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #topbar .steps-chip #hdr-steps-val{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #topbar .steps-chip .sc-pts{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.map-iocard .map-stage-fix{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui .map-fabs.open>.map-ctl .mc-sub{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.lgm-title small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.ic-cell .ic-amt{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.ic-cell .ic-cnt{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.lgm-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fab-cam-pop .fcp-btn small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mk-me-title{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.msg-title{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.map-econ-chip.shop{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #topbar .steps-chip #hdr-steps-val{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.map-room-chip .mrc-loc{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.rn-pill{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.rr-top{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fr-st{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.nrb-title em{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.nrb-prev-lbl{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-visits{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-bk small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-bub-lbl{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-today-lbl{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-td small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.cy-gb-title em{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-gb-row small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app .mk-rider-me .mk-me-title{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui .map-mid>.map-fabs.open>.map-ctl .mc-sub{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-econ-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.es-chip-season{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.es-cd{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-cheer-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-title-badge-friend{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.season-chip small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map #heat-legend .hl-row{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map #heat-legend .hl-rbtn{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map #heat-legend .hl-step{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map #heat-legend .hl-total{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.rn-pill{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mk-place-wrap.fuel .mk-place-lowpill{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .fab-cam-pop .fcp-btn small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #heat-legend .hl-top{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #heat-legend .hl-rbtn{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #heat-legend .hl-scale{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #heat-legend .hl-step{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.es-cardprev em{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.ld-swnick{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.ld-swbubble{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.es-set-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.es-orig{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.es-off{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.es-setdesc{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.ld-head .ld-rar{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.ld-cap i{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.ld-cap small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.ld-speed{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.ld-home-title{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.ld-home small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mk-friend-title{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.adm-log small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.music-mini .mm-trim .mm-skip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.map-econ-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.map-econ-chip.shop{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.map-stage-bar{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.map-stage-bar .msb2{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.map-goal-row{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-econ-chip, #app #screen-map .map-ui #map-iocard .map-io-foot .map-econ-chip.shop{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .mg-txt{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl .mc-sub{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt em{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar .msb2{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar .msb2-amt em{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.season-roll .sr-k{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#econ-shop-host .es-wallet em{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.lg-receipt-hub-card .rh-main small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.lg-receipt-hub-card .rh-disc{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tax-guide .tg-disc{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.chat-news-ticker .cnt-kicker{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.nw-card .nw-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#econ-shop-host .es-card .es-meta{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#econ-shop-host .es-card .es-rar{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#econ-shop-host .es-card .es-price{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#econ-shop-host .es-card .es-setdesc,#econ-shop-host .es-card .es-prog{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-io-top .map-sum-bar{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2-sep{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar.has-reject .msb2grp .msb2{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-econ-chip{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-goal-row .mg-txt{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fc-roulette small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.dn-brand{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fp-speed small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fp-alert{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fp-mini-btn{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fp-clock{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fp-hud-large .fp-l3{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fp-meta{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.sq-more-btn small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl .mc-sub{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.mw-pop-src{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cc-online{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cc-avstack .cc-mini-av{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.cc-mini-more{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl .mc-sub{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.font-scale-seg button small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.rk-window-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-photo-clear{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.cy-edit-pop .cy-status-hint{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-dex-row small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#econ-shop-host .es-card .es-off{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fg-eq-txt small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fg-rarchip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fg-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fg-meta{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fgd-pv-cap{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-hero .cy-visits{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-tier-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#cy-card .cy-badgechip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#cy-card .cy-timetag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#cy-card .cy-xp{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#cy-card .cy-mood-show{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#cy-card .cy-fine{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.shop-sortbtn .ssb-caret{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fg-limitchip{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fgd-part i{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fgd-part small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mk-place-wrap.fuel.rank1 .mk-place-lowpill{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.dh-split .lgs-day{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.dh-split .lgs-sub{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.dh-split .lgs-l{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.dh-split .lgs-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.dh-split .lgs-note .lgs-tag{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.dh-split .lgs-foot-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.dh-split .lgs-foot-line{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.dh-split .lgs-subnote{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.dh-split .lgs-foot-note{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.mm-grip-bar{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.vp-sav.more{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.voicetalk-pill .vtp-av.more{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.es-honor-lbl{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.diag-box pre{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cal-cell .cal-net{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.ic-cell .ic-amt{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.cal-cell .cal-net[data-len="6"],.cal-cell .cal-net[data-len="7"],.ic-cell .ic-amt[data-len="6"],.ic-cell .ic-amt[data-len="7"]{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.cal-cell .cal-net[data-len="8"],.cal-cell .cal-net[data-len="9"],.ic-cell .ic-amt[data-len="8"],.ic-cell .ic-amt[data-len="9"]{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.cal-cell .cal-cnt{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.ic-cell .ic-cnt{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.hl-vip-sec .ct-vip-badge,.hl-vip-sec .hl-ad-tag.vip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fr-upd-head small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-safe-banner{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-kw-open{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-kw-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-kw-banner .btn{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-sort-info{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-dist-line{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-report-cnt{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-seller-sum{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hl-ext-link{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tc-fee{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tc-card-cat{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tc-status{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tc-warn{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tc-time{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.tc-sys{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tc-offer-state{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tc-safe-main small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.rshare-cur{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fg-packchip{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.dr-slot small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.dr-opt-meta{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.dr-opt-grade{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.cc-sort-toggle{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.st-imp-sub{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.st-imp-fmt{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.st-imp-cell small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.st-imp-line{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.lgs-surge{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2-sep{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar .msb2grp .msb2{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.du-sec-count{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.du-tile-rar{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.du-tile-price{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.du-tile-on{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.du-item small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.dr2-slotjump{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.dr2-badge{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.dr2-box-lbl{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.dr2-box-name{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.dr2-box-lock{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.dr2-btn{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.dr2-save.dirty::after{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.dr2-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.dr2-cell-tier{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.dr2-cell-on{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.dr2-cell-price{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.dr2-title-name{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.dr2-detail-meta{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.dr2-detail-desc{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.dr2-hint{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cap-hint{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.dr2-box-lbl{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.mr-pl-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.radio-dom-row .rr-main small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tgc-main small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tsh-badge small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tsh-main>span{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cm-board-tab i{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cm-badge{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cm-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cm-verified{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mxc.small .mxc-speed span{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.mxc.small .mxc-amount span{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.mxc.medium .mxc-speed span{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.mxc.medium .mxc-count span{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.mxc.medium .mxc-amount span{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mxc.large .mxc-speed span{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mxc.large .mxc-count small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.mxc.large .mxc-cam small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.mxc.large .mxc-amount small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mxc.large .mxc-goal small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tsc-grade{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.tsc-main small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mxc.large .mxc-goal small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.mk-me-wrap .mk-me-tag{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app .mk-rider-me .mk-me-title,#app #screen-map .mk-me-wrap .mk-me-title,#app #screen-map .mk-rider-me .mk-me-title{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.mw-pop .mw-pop-src{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mw-pop .mw-air .mw-air-unit{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#map-weather .mw-dust{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.v77-title small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.v77-wallet .coin{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.v77-wallet .k{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.v77-wallet i{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.v77-rar{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.v77-stageinfo small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.v77-cmeta{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.v77-price i{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.v77-lobby-kick{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.v77-plate small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.v77-slot-txt small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.v77-slot-txt b{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.v77-lobby-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.role-badge{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.v77-ck small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.apk-upd-banner span{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl .mc-sub{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.st-float-card .seg.stf-launch button small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-io-foot .map-econ-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html[data-board-size="large"] #app #screen-map .map-ui #map-iocard .map-stage-bar.has-reject .msb2grp .msb2{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#econ-shop-host .es-card .es-btn[data-es-action="locked"]{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fp-eq-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#music-mini .mm-btns .mm-btn{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#music-mini .mm-btns .mm-btn .mm-lb{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#music-mini .mm-btns .mm-btn .mm-lb{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fs-eyebrow{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fs-wunit{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.msb2-est{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fs-modinfo{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .mio-hero .mio-amt-btn .msb2-est{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-gross-gap{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar .mio-cell small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar .mio-cell small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-io-top #map-promo-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-io-top .map-weather{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .mio-row2 .mio-amt-btn .msb2-est{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-gross-gap{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .mio-row2 .map-goal-row .mg-txt{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .mio-row2 .map-io-foot .map-econ-chip.max,#app #screen-map .map-ui #map-iocard .mio-row2 .map-io-foot .map-econ-chip.rpm{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar .mio-cell small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-stage-bar .mio-cell small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fp-hud-large .fp-limit{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fp-hud-large .fp-counts{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fp-hud-large .fp-work{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fp-goal{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fp-hint{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.media-ext-lbl{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fs-card .fs-rar{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fs-root .fs-modinfo{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fs-grid > .fs-reprice-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fx-where .fx-w-chip{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fx-pkg .fx-parts{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fx-attend span{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.st-float-card .fp-eq-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#topbar .hdr-km-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.map-rpm-today{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.map-rpm-today{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.hl-hu-preview small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .mio-row2 .map-econ-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-rpm-today{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .map-goal-full .mg-txt{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .fs-wallet.fs-cap .fs-wunit,html[data-theme="light"] .fs-wallet.fs-cap .fs-wunit{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .fs-wallet.fs-cap .fs-wunit,html[data-theme="light"] .fs-wallet.fs-cap .fs-wunit{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-goal-full .mg-txt{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-econ-chip, #app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-rpm-today{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-econ-chip,#app #screen-map .map-ui #map-iocard .mio-row3 .map-econ > .map-rpm-today{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .map-io-top .map-sum-bar .msb-dot{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .map-io-top .map-weather .mw-dust{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .mio-amt-btn .msb2-est{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-goal-row .mg-txt{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-econ-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-rpm-today{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .map-stage-bar .mio-cell small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-econ-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-econ-chip b{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .mio-shop-btn{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .map-stage-bar .mio-cell small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-econ-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-econ-chip b{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-rpm-today{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-econ-chip{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-econ-chip b{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 #map-econ-shop{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-rpm-today{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-econ-chip{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-econ-chip b{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-rpm-today{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 #map-econ-shop{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-econ-chip{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-econ-chip b{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 #map-econ-shop{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-rpm-today{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .mk-me-wrap .mk-me-title, html #app #screen-map .mk-me-wrap[data-fx-tier] .mk-me-title{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html[data-theme="dark"] #app #screen-map .mk-me-wrap[data-fx-tier] .avatar-nameplate-layer .mk-me-title{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html[data-theme="light"] #app #screen-map .mk-me-wrap[data-fx-tier] .avatar-nameplate-layer .mk-me-title, html[data-theme="light"] #app #screen-map .mk-me-wrap .avatar-nameplate-layer .mk-me-title{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-econ-chip{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-econ-chip b{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-rpm-today{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .mio-shop-btn{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-econ-chip{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-econ-chip b{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-rpm-today{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .mio-shop-btn{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.es-gfprev .es-gf-tag{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.tb-hero-k{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tb-hero-pct small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tb-rep-k{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tb-rep-meta{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tb-rar{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tb-rpm{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tb-flag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#cy-card .cy-earned-chip .cy-earned-crown{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hv-hero-teaser{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hv-share-btn em{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hv-sec-head span:last-child{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hv-rar-secret{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.hv-slock{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.hv-inv-head span:last-child{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hv-inv-badge{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hv-inv-count small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.hv-rneed{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.hv-rprog em{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hv-rbadge{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.hv-rstate{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.hv-rlockline{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.hv-pv-namecard{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.hv-pv-bubble{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.hv-unlock-k{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hv-share-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hv-sec-head span:last-child{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-weather .mw-dust, html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-weather .mw-dust{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-amt-btn .msb2-est{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-econ-chip{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-econ-chip b{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-rpm-today{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-shop-btn{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-work,html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-km{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-econ-chip{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-econ-chip b{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-rpm-today{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-shop-btn{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-mid>#map-fabs>#fab-menu-toggle .fab-menu-badge{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .msb-dot-km{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) > #map-promo-chip.map-promo-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .map-sum-bar .msb-work,   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .map-sum-bar .msb-km{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) > #map-promo-chip.map-promo-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-dot{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-weather .mw-dust{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .hl-card .ct-vip-badge,html .hl-card .hl-ad-tag.vip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .fs-root .fs-flbl{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .dv-chip small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .boot-eyebrow{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .boot-veh{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .ins-veh-badge{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .ins-step>label small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .ins-box small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .ins-box em{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .ins-disc{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .ac-day{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .ac-tag{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html .ac-float{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui #map-iocard .map-io-top .map-veh-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .ct-repair{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .cal-card-v106 .cal-cell .cal-d{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .cal-card-v106 .cal-cell .cal-net[data-len="5"]{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .cal-card-v106 .cal-cell .cal-net[data-len="6"]{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html .cal-card-v106 .cal-cell .cal-cnt{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top #map-veh-wrap .map-veh-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) > #map-promo-chip.map-promo-chip b{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-date,   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-work,   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-km{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-date, html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-work, html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-km{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-date,   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-work,   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-km{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fp-hud-xsmall .fp-speed small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fp-hud-large64{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fp-hud-large64 .fp-speed small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fp-hud-large64 .fp-limit{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fp-hud-large64 .fp-clock{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fp-hud-large64 .fp-alert{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fp-hud-large64 .fp-goal{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fp-hud-large64 .fp-counts{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fp-hud-large64 .fp-work{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fpd-occ-k{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fpd-occ-s{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fpd-occ-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fpd-demo b{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fpd-sndlbl{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fpd-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.am-batt{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.am-label{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.am-card-top span{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.am-ord-main small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.am-ord-side small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.am-chips span{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.am-nav div{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fpd-switch-top{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fpd-switch-top em{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fpd-switch-sub{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html[data-board-size="xsmall"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html[data-board-size="small"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.admq-btn small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.admq-lbl small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.admq-rep-top{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.admq-rep-meta{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.mk-rest-pin-cnt{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-sum-bar .msb-lbl{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-sum-bar .msb-work,   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-sum-bar .msb-km{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-sum-bar .msb-lbl{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-lbl{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-lbl{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.cal-cell .cal-rev{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-dot:not(.msb-dot-km){font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top #map-veh-wrap .map-veh-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-dot:not(.msb-dot-km){font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-lbl{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #ledger-calendar .cal-card-v106 .cal-dows span{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #ledger-calendar .cal-card-v106 .cal-cell .cal-d{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #ledger-calendar .cal-card-v106 .cal-cell .cal-net[data-len="5"]{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #ledger-calendar .cal-card-v106 .cal-cell .cal-net[data-len="6"]{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #ledger-calendar .cal-card-v106 .cal-cell .cal-net[data-len="7"]{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #ledger-calendar .cal-card-v106 .cal-cell .cal-cnt{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html .insv-kicker{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-law p{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-vnote{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-sec span{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-tag{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html .insv-price em{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-cap small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html .insv-cap b{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-chip{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html .insv-line{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-foot{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html .insv-step{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-row>label small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-result-main small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-result-main em{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-result-side{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-capnote{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-be small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-be em{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-hint{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-sources li{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-sources .chk{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html .insv-disc{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-loading small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.ch-kind-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.msg-gu{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.mt-tag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.host-stat small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.host-step em{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cc-host-btn small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.host-center .tour-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.hc-code-k{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.tk-stat em{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.map-feature-tips .mft-ico{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.map-feature-tips .mft-text{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.pin-scope-prev .psp-k{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#map-chat-hud .mch-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#map-chat-hud .mch-chip .mch-ct{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#map-chat-hud .mch-fold .mch-fold-tx{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#map-chat-hud .mch-pill-badge{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#map-chat-hud .mch-pop-lb{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#map-chat-hud .mch-alpha-btn{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#map-chat-hud .mch-hide-btn{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#map-chat-hud .mch-log{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#map-chat-hud .mch-empty{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#map-chat-hud .mch-new{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#map-chat-hud .mch-tk-tag{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#map-chat-hud .mch-tk-text{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#map-chat-hud .mch-tk-new{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#map-chat-hud-reopen{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.cy-bp-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.v77-bpchip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fpp-on{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fpp-off{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fpp-opt-desc{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fpa-cap small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fpa-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html #modal-root .sheet.sheet-profile #cy-card .cy-hero .cy-visits{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+html #modal-root .sheet.sheet-profile #cy-card > .cy-hero-foot .cy-tier-badge{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.rqu-row-sub{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.om-odo-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.om-calc-k{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.om-odo-foot{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.om-trust{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.om-who{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.om-temp-lv{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.om-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#econ-profile-host .om-prof-k{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#econ-profile-host .om-prof-stats span{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#econ-profile-host .om-pt-chip{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#econ-profile-host .om-prof-revtags{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#econ-profile-host .om-prof-note{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.qlb-hero-k{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.qlb-hero-side small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.qlb-hero-side span{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.qlb-q-t span{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.qlb-q-meta{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.qlb-all-t small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.qlb-all-r small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.qlb-goal-t span{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.qlb-goal-sub{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.qlb-empty small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.qlb-step small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.qlb-stat small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.qlb-badge{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.qlb-wx-mid small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.qlb-foot{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.ql-gate-head small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.ql-gcard-r small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#hl-center-list .mmc-beta-k{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+html .insv-sum-k{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.fse-txt small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.fse-mini-txt{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.sl-lv{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.sl-sec-head small{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+#econ-shop-host .fx-pkg .fx-demo-hint{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+#econ-shop-host .es-card.es-partcard .sd-rolepill{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.sd-tier{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.sd-rar{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.sd-fxtag{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.sd-loc{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.sd-loc span{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.sd-loc em{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.sd-map-pinbox > i{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.sd-map-speed{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.sd-map-here{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.sd-chat-av > i{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.sd-profile-who small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.sd-namecard > small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.sd-rank-no{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.sd-rank-av > i{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.sd-rank-reg{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.sd-rank-cnt{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.sd-namecard-css > small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.sd-parts-cap small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.sd-parttxt small{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+.sd-partprice{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.sd-partbtn{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
+.sd-footnote{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * #8 시간제 보험 비교 — 긴 설명문·법령·각주·카드별 보장/조건/출처는 기본 숨김
+ *    → 제목·항목 옆 원형 ! (또는 i) 버튼(터치 44px · 원 30px) → 깔끔한 바텀시트
+ *    DOM 은 font_ins_info_v43112.js 가 #ins-card 에 .fii-on · .fii-trow ·
+ *    .fii-cw(카드 래퍼) + [data-fii-open] / [data-fii-prod] 버튼을 붙인다.
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 기본 숨김 (설명문·법령·운송수단 안내·과금 기준·유의사항·출처 할인문구·카드별 상세) ── */
+html #ins-card.fii-on .insv-desc,
+html #ins-card.fii-on .insv-law,
+html #ins-card.fii-on .insv-vnote,
+html #ins-card.fii-on .insv-hint,
+html #ins-card.fii-on .insv-disc,
+html #ins-card.fii-on .insv-capnote,
+html #ins-card.fii-on .insv-line,
+html #ins-card.fii-on .insv-foot{
+  display:none !important;
+}
+
+/* ── 원형 정보 버튼 — 레이아웃 상자 36×36, 보이는 원 30px, 터치 영역 44×44(::after) ── */
+html .fii-info{
+  position:relative;
+  flex:0 0 auto;
+  width:36px;height:36px;min-width:36px;
+  padding:0;margin:0;border:0;border-radius:50%;
+  background:transparent;
+  display:inline-grid;place-items:center;
+  color:var(--gold-ink);
+  cursor:pointer;
+  z-index:2;
+  -webkit-tap-highlight-color:transparent;
+  font-family:inherit;
+}
+/* 터치 영역 44×44 (보이는 원 30px 밖으로 4px 씩 여유) */
+html .fii-info::after{
+  content:"";
+  position:absolute;inset:-4px;border-radius:50%;
+}
+html .fii-info::before{
+  content:"";
+  position:absolute;left:50%;top:50%;
+  width:30px;height:30px;margin:-15px 0 0 -15px;
+  border-radius:50%;
+  box-sizing:border-box;
+  background:var(--gold-soft);
+  border:1.5px solid rgba(180,140,30,.5);
+  transition:transform .12s ease, background .12s ease;
+}
+html[data-theme="dark"] .fii-info::before{border-color:rgba(229,185,53,.5);}
+html .fii-info > b{
+  position:relative;z-index:1;
+  font-size:calc(16px * var(--font-scale,1));
+  font-weight:900;line-height:1;font-style:normal;letter-spacing:0;
+}
+html .fii-info:active::before{transform:scale(.9);background:var(--gold);}
+html .fii-info:focus-visible{outline:2px solid var(--gold);outline-offset:-5px;}
+
+/* ── 제목 줄에 ! 버튼 ────────────────────────────────────────────────────── */
+html .fii-trow{
+  display:flex;align-items:center;justify-content:space-between;gap:4px;
+  min-width:0;margin-top:8px;margin-right:-6px;
+}
+html .fii-trow > .insv-title{flex:1 1 auto;min-width:0;margin-top:0 !important;}
+html #ins-card.insv-polished:not(.insv-open) .fii-trow{margin-top:6px;}
+html #ins-card.insv-polished:not(.insv-open) .fii-trow > .insv-title{margin-top:0 !important;}
+
+/* ── 보험사 카드 래퍼 + 우상단 i 버튼 ──────────────────────────────────────── */
+html .fii-cw{position:relative;display:block;min-width:0;}
+html .fii-cw > .insv-card{width:100%;}
+html .fii-cw > .insv-card .insv-card-top{padding-right:34px;}
+
+/* 카드 i 버튼은 40px 상자 + 2px 여유 = 44×44 터치 영역 */
+html .fii-cw > .fii-prod{position:absolute;width:40px;height:40px;min-width:40px;top:2px;right:2px;}
+html .fii-cw > .fii-prod::after{inset:-2px;}
+
+/* ── 바텀시트 ──────────────────────────────────────────────────────────────── */
+html .fii-root{position:fixed;inset:0;z-index:9300;display:none;}
+html .fii-root.fii-show{display:block;}
+html .fii-scrim{
+  position:absolute;inset:0;
+  background:rgba(8,10,13,.62);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  animation:fiiFade .18s ease both;
+  touch-action:none;
+}
+html .fii-panel{
+  position:absolute;left:50%;bottom:0;
+  width:100%;max-width:520px;max-height:82dvh;
+  display:flex;flex-direction:column;
+  background:var(--surface);color:var(--text);
+  border-radius:24px 24px 0 0;
+  border:1px solid var(--line);border-bottom:0;
+  box-shadow:0 -14px 44px rgba(0,0,0,.42);
+  animation:fiiUp .22s cubic-bezier(.2,.8,.2,1) both;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  overflow:hidden;
+}
+@keyframes fiiFade{from{opacity:0;}to{opacity:1;}}
+@keyframes fiiUp{from{transform:translate(-50%,26px);opacity:.5;}to{transform:translate(-50%,0);opacity:1;}}
+html .fii-grip{
+  flex:0 0 auto;width:40px;height:4px;border-radius:2px;
+  background:var(--line-2);margin:8px auto 2px;
+}
+html .fii-head{
+  flex:0 0 auto;display:flex;align-items:flex-start;gap:10px;
+  padding:6px 16px 11px;border-bottom:1px solid var(--line);
+}
+html .fii-headic{
+  flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;margin-top:1px;
+  background:var(--gold-soft);border:1.5px solid rgba(180,140,30,.5);
+  color:var(--gold-ink);font-size:16px;font-weight:900;line-height:1;
+}
+html[data-theme="dark"] .fii-headic{border-color:rgba(229,185,53,.5);color:#FFE7A6;}
+html .fii-htxt{flex:1 1 auto;min-width:0;}
+html .fii-title{
+  margin:0;font-size:calc(17px * var(--font-scale,1));font-weight:900;
+  letter-spacing:-.02em;line-height:1.3;color:var(--text);word-break:keep-all;
+}
+html .fii-sub{
+  margin-top:2px;font-size:calc(12.5px * var(--font-scale,1));font-weight:700;
+  color:var(--muted);line-height:1.4;word-break:keep-all;
+}
+html .fii-close{
+  flex:0 0 auto;width:44px;height:44px;margin:-6px -10px 0 0;border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--surface-2);color:var(--muted);
+  font-size:17px;font-weight:800;line-height:1;
+  -webkit-tap-highlight-color:transparent;
+}
+html .fii-close:active{background:var(--surface-3);}
+html .fii-body{
+  flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  padding:12px 16px 18px;
+  display:flex;flex-direction:column;gap:10px;
+}
+html .fii-sec{
+  padding:11px 12px;border-radius:16px;
+  background:var(--surface-2);border:1px solid var(--line);
+}
+html .fii-sec-t{
+  font-size:calc(12.5px * var(--font-scale,1));font-weight:900;
+  color:var(--gold-ink);letter-spacing:-.01em;line-height:1.4;margin-bottom:5px;
+  word-break:keep-all;
+}
+html[data-theme="dark"] .fii-sec-t{color:#FFE7A6;}
+html .fii-p{
+  margin:0;font-size:calc(13.5px * var(--font-scale,1));font-weight:600;
+  line-height:1.62;color:var(--text);word-break:keep-all;
+}
+html .fii-p + .fii-p{margin-top:6px;}
+html .fii-p.muted{color:var(--muted);}
+html .fii-kv{
+  display:grid;grid-template-columns:62px 1fr;gap:4px 10px;align-items:start;margin:0;
+}
+html .fii-kv dt{
+  font-size:calc(12.5px * var(--font-scale,1));font-weight:800;color:var(--muted);line-height:1.55;
+}
+html .fii-kv dd{
+  margin:0;font-size:calc(13.5px * var(--font-scale,1));font-weight:700;color:var(--text);
+  line-height:1.55;word-break:keep-all;
+}
+html .fii-foot{
+  padding:2px 4px 0;font-size:calc(11.5px * var(--font-scale,1));font-weight:600;
+  color:var(--dim);line-height:1.5;word-break:keep-all;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * #73904 롱프레스 텍스트 선택·네이티브 메뉴(복사 / 모두 선택 / 공유 / 웹 검색) 차단
+ *   · 전역 UI(버튼·바텀시트·지도 HUD·카드)는 선택 불가
+ *   · 입력칸·복사 허용 영역은 그대로 선택 가능 (직식·메모·복사 전용 블록)
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+html, body,
+body *:not(input):not(textarea):not([contenteditable="true"]):not([contenteditable=""]):not(.allow-select):not(pre.copyable):not(code.copyable){
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+input, textarea, [contenteditable="true"], [contenteditable=""], .allow-select, pre.copyable, code.copyable{
+  -webkit-user-select:text !important;
+  user-select:text !important;
+  -webkit-touch-callout:default !important;
+}
+[contenteditable="true"] *, [contenteditable=""] *, .allow-select *, pre.copyable *, code.copyable *{
+  -webkit-user-select:text !important;
+  user-select:text !important;
+  -webkit-touch-callout:default !important;
+}
+

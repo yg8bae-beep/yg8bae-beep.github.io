@@ -382,3 +382,66 @@ html #modal-root .sheet.sheet-profile #cy-card .cy-ground.gfx {
   .gfx, .gfx *, .gfx *::before, .gfx *::after, .ga-front, .ga-front * { animation: none !important; }
   .ga-front .ga-em { opacity: 0; }
 }
+
+/* ════════════════════════════════════════════════════════════════════════════════
+ * 11. v4.3.112 #3 (실기기 05:36:33 "맵에 맥시미 오오라 개판 … 오오라 특수효과
+ *     아이템샵에서 구매하는 거 아니면 없는 거로 노멀 설정")
+ *   · 오오라 특수효과(바닥 불꽃 = fx_ground_* · 아이템샵 구매·장착)가 아닌
+ *     기본 상태(미구매·미장착)에서는 오오라를 전부 none(0px)으로 — 기본으로 깔리던
+ *     등급 오오라(.gfx.gf-tier)와 그 아트 위 오버레이(접지 그림자 · 반사광 · 불씨)를 숨긴다.
+ *   · 구매·장착한 fx_ground_* 는 클래스가 gf-<색> gf-lv<1~4> (gf-tier 아님) → 그대로 표시.
+ *   · 지도 아바타의 테마 티어 바닥 링(avatar-fx-slot ::before/::after)도 오오라 특수효과가
+ *     아니므로 표시하지 않는다. (테마 색은 칭호·이름표 색[data-fx-tier]으로만 유지)
+ * ════════════════════════════════════════════════════════════════════════════════ */
+.cy-ground.gfx.gf-tier,
+.cy-hero .cy-ground.gfx.gf-tier,
+.gf-demo .cy-ground.gfx.gf-tier,
+html #modal-root .sheet.sheet-profile #cy-card .cy-ground.gfx.gf-tier,
+html body .cy-card .cy-ground.gfx.gf-tier {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  height: 0 !important;
+  animation: none !important;
+}
+.cy-hero:has(.cy-ground.gfx.gf-tier) .ga-occl,
+.cy-hero:has(.cy-ground.gfx.gf-tier) .ga-bounce,
+.cy-hero:has(.cy-ground.gfx.gf-tier) .ga-front,
+.gf-demo:has(.cy-ground.gfx.gf-tier) .ga-occl,
+.gf-demo:has(.cy-ground.gfx.gf-tier) .ga-bounce,
+.gf-demo:has(.cy-ground.gfx.gf-tier) .ga-front,
+.cy-hero:has(.cy-ground.gfx.gf-tier) .cy-hero-aura,
+.cy-hero:has(.cy-ground.gfx.gf-tier) .cy-hero-floor {
+  display: none !important;
+}
+
+/* 지도 아바타(나 · 친구) — 테마 티어 [data-fx-tier] 바닥 링/오오라 제거 */
+html #app #screen-map .mk-me-wrap[data-fx-tier] .avatar-fx-slot,
+html #app #screen-map .mk-friend-wrap[data-fx-tier] .avatar-fx-slot,
+html #app #screen-map .mk-me-wrap[data-fx-tier] .avatar-ground-shadow,
+html #app #screen-map .mk-friend-wrap[data-fx-tier] .avatar-ground-shadow,
+html #app #screen-map .mk-me-wrap .avatar-fx-slot,
+html #app #screen-map .mk-friend-wrap .avatar-fx-slot {
+  display: none !important;
+  content: none !important;
+}
+html #app #screen-map .mk-me-wrap[data-fx-tier] .avatar-fx-slot::before,
+html #app #screen-map .mk-me-wrap[data-fx-tier] .avatar-fx-slot::after,
+html #app #screen-map .mk-friend-wrap[data-fx-tier] .avatar-fx-slot::before,
+html #app #screen-map .mk-friend-wrap[data-fx-tier] .avatar-fx-slot::after {
+  content: none !important;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  animation: none !important;
+}
+html #app #screen-map .mk-me-wrap[data-fx-tier] .avatar-layer::before,
+html #app #screen-map .mk-friend-wrap[data-fx-tier] .avatar-layer::before,
+html #app #screen-map .mk-me-wrap[data-fx-tier] .mk-ava-halo,
+html #app #screen-map .mk-friend-wrap[data-fx-tier] .mk-ava-halo {
+  display: none !important;
+  content: none !important;
+  opacity: 0 !important;
+  box-shadow: none !important;
+}
