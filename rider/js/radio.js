@@ -7,7 +7,8 @@
  *    를 syncNativeState 가 받아 현재 선택 필터/장르 큐 안에서 순환 재생(skip). 브라우저 폴백은 MediaSession
  *    previoustrack/nexttrack + artwork 로 동일 동작.
  *  · 같은 크루방 멤버가 같은 채널을 동시에 듣도록 {t:"radio"} 릴레이 신호를 주고받는다.
- *  · 음악(YouTube)과 완전히 독립된 볼륨(0~100%, 기기별 저장) — 자동 덕킹 없음(일정 출력).
+ *  · 음악(YouTube)과 완전히 독립된 볼륨(0~100%, 기기별 저장).
+ *  · v4.3.110: 자동 덕킹(setDuck 0~1) — 단속 경고음·배달 콜 알림 재생 시 출력만 일시 축소, st.vol 은 유지.
  */
 import { RADIO_CHANNELS, RADIO_TOP_IDS, RADIO_GENRE_ORDER, RADIO_VERIFIED_AT } from "./radio-data.js";
 
@@ -54,6 +55,7 @@ export class RadioStation {
     this._errRetry = 0;
     this._queueProvider = null; // v4.3.96: 현재 화면 필터(장르/즐겨찾기/추천) 큐 제공자
     this._lastNavSeq = 0;       // v4.3.96: 네이티브 nav 중복 처리 방지
+    this.duck = 1;              // v4.3.110: 자동 볼륨 덕킹 배율(0~1) — 사용자 볼륨 st.vol 과 분리(저장 안 함)
     this.st = {
       channelId: null,
       name: "",
@@ -71,7 +73,25 @@ export class RadioStation {
   }
 
   get state() {
-    return { ...this.st };
+    return { ...this.st, duck: this.duck };
+  }
+
+  /* v4.3.110: 실제 출력 볼륨(%) = 사용자 볼륨 × 덕킹 배율 */
+  _outVol() {
+    return Math.max(0, Math.min(100, this.st.vol * this.duck));
+  }
+
+  /* v4.3.110: 자동 볼륨 덕킹 — st.vol(사용자 설정)은 그대로 두고 출력만 배율로 낮춘다(저장 안 함) */
+  setDuck(f) {
+    const n = Number(f);
+    this.duck = Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 1;
+    try { if (this.st.engine === "native" && this._hasNative()) this.native.radioSetVolume(Math.round(this._outVol())); } catch (e) {}
+    if (this.audio) { try { this.audio.volume = this._outVol() / 100; } catch (e) {} }
+    return this.duck;
+  }
+
+  getDuck() {
+    return this.duck;
   }
 
   setNative(n) {
@@ -123,7 +143,7 @@ export class RadioStation {
           this.st.engine = "native";
           this.st.status = "playing";
           this.st.playing = true;
-          try { this.native.radioSetVolume(this.st.vol); } catch (e) {}
+          try { this.native.radioSetVolume(Math.round(this._outVol())); } catch (e) {}
         } else {
           this._webPlay(ch);
         }
@@ -154,7 +174,7 @@ export class RadioStation {
       a.crossOrigin = "anonymous";
       a.preload = "none";
       a.src = ch.streamUrl;
-      a.volume = this.st.vol / 100;
+      a.volume = this._outVol() / 100;
       this.audio = a;
       this.st.engine = "web";
       this.st.status = "loading";
@@ -241,10 +261,12 @@ export class RadioStation {
     if (!this.st.channelId) return this.state;
     if (this.st.engine === "native" && this._hasNative()) {
       try { this.native.radioResume(); } catch (e) {}
+      try { this.native.radioSetVolume(Math.round(this._outVol())); } catch (e) {}
       this.st.playing = true;
       this.st.status = "playing";
     } else if (this.audio) {
       try {
+        this.audio.volume = this._outVol() / 100;
         const p = this.audio.play();
         if (p && typeof p.catch === "function") p.catch(() => {});
       } catch (e) {}
@@ -282,10 +304,10 @@ export class RadioStation {
   setVolume(v) {
     this.st.vol = clampVol(v);
     if (this.st.engine === "native" && this._hasNative()) {
-      try { this.native.radioSetVolume(this.st.vol); } catch (e) {}
+      try { this.native.radioSetVolume(Math.round(this._outVol())); } catch (e) {}
     }
     if (this.audio) {
-      try { this.audio.volume = this.st.vol / 100; } catch (e) {}
+      try { this.audio.volume = this._outVol() / 100; } catch (e) {}
     }
     this._persist();
     this._emit();

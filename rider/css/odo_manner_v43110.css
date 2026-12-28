@@ -1,0 +1,102 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.110 — 계기판 OCR 촬영 UI + 맥시멈 장터 매너 레벨·활동 칭호
+ *  · 시트·장터 카드 = 앱 테마 변수(다크/라이트 자동) · 프로필(.cy-card, 항상 다크) = 전용 색
+ *  · 360×640 · 360×780 가로 넘침 0 · 장갑 터치 44px 이상
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ODO 촬영 버튼 (시작/종료 km 입력 시트 안) ── */
+.om-odo-cam { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
+.om-odo-shot { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 10px 12px; border-radius: 15px; text-align: left;
+  border: 1px solid rgba(245, 184, 46, .42); background: linear-gradient(135deg, rgba(245, 184, 46, .16), rgba(245, 184, 46, .04)); color: var(--text); }
+.om-odo-shot:active { transform: scale(.992); }
+.om-odo-shot-ico { flex: 0 0 auto; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; color: var(--on-gold); background: linear-gradient(135deg, var(--gold), var(--gold-2)); }
+.om-odo-shot-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.om-odo-shot-tx b { font-size: calc(14.5px * var(--font-scale, 1)); font-weight: 900; letter-spacing: -.02em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.om-odo-shot-tx small { font-size: calc(11px * var(--font-scale, 1)); font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.om-odo-shot-go { flex: 0 0 auto; font-size: 20px; font-weight: 900; color: var(--gold); line-height: 1; }
+.om-odo-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+.om-odo-note { font-size: calc(10.5px * var(--font-scale, 1)); line-height: 1.45; font-weight: 600; color: var(--muted); padding: 0 2px; }
+
+/* ── 인식 결과 확인·수정 시트 ── */
+.om-odo-sheet .sheet-body { padding-top: 2px; }
+.om-odo-confirm { display: flex; flex-direction: column; gap: 9px; padding-bottom: 8px; }
+.om-odo-prev { display: block; width: 100%; max-height: 180px; object-fit: contain; border-radius: 13px; border: 1px solid var(--line-2); background: #05070a; }
+.om-odo-read { display: flex; flex-direction: column; gap: 7px; padding: 10px 11px 11px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); }
+.om-odo-read-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.om-odo-read-top small { font-size: calc(11px * var(--font-scale, 1)); font-weight: 900; letter-spacing: .03em; color: var(--muted); }
+.om-odo-conf { font-style: normal; font-size: calc(11px * var(--font-scale, 1)); font-weight: 900; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.om-odo-conf.hi { color: #0e3b27; background: #5fe0a0; }
+.om-odo-conf.mid { color: #4a3800; background: var(--gold); }
+.om-odo-conf.lo { color: #fff; background: var(--red); }
+.om-odo-digits { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-height: 36px; }
+.om-odo-dg { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 38px; padding: 0 6px; border-radius: 10px; font-size: calc(22px * var(--font-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: .01em;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--text); }
+.om-odo-dg.hi { border-color: rgba(63, 191, 143, .6); color: #3fbf8f; }
+.om-odo-dg.mid { border-color: rgba(245, 184, 46, .6); color: var(--gold); }
+.om-odo-dg.lo { border-color: rgba(239, 68, 68, .55); color: var(--red); }
+.om-odo-fail { font-size: calc(12.5px * var(--font-scale, 1)); font-weight: 800; color: var(--red); }
+.om-odo-cands { display: flex; flex-wrap: wrap; gap: 5px; }
+.om-odo-cand { min-height: 34px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font-size: calc(12.5px * var(--font-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums; }
+.om-odo-cand.on { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-ink); }
+.om-odo-guard { padding: 9px 11px; border-radius: 12px; border: 1px solid rgba(239, 68, 68, .5); background: var(--red-soft); color: var(--red); font-size: calc(12px * var(--font-scale, 1)); font-weight: 800; line-height: 1.45; word-break: keep-all; }
+.om-odo-guard.hidden { display: none; }
+.om-odo-calc, .om-odo-formcalc { display: flex; flex-direction: column; gap: 3px; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); }
+.om-odo-calc:empty, .om-odo-formcalc:empty { display: none; }
+.om-calc-k { font-size: calc(10.5px * var(--font-scale, 1)); font-weight: 900; letter-spacing: .02em; color: var(--muted); }
+.om-calc-ok { font-size: calc(13px * var(--font-scale, 1)); font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; word-break: keep-all; }
+.om-calc-ok em { font-style: normal; color: var(--gold); }
+.om-calc-bad { font-size: calc(12.5px * var(--font-scale, 1)); font-weight: 900; color: var(--red); font-variant-numeric: tabular-nums; word-break: keep-all; }
+.om-calc-muted { font-size: calc(12px * var(--font-scale, 1)); font-weight: 700; color: var(--muted); }
+.om-odo-foot { margin: 0; font-size: calc(10.5px * var(--font-scale, 1)); line-height: 1.5; font-weight: 600; color: var(--muted); word-break: keep-all; }
+.om-odo-apply { min-height: 50px; }
+
+/* ── 장터 신뢰 배지 (판매글 카드 · 거래 채팅방) ── */
+.om-trust { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; min-width: 0; margin: 7px 0 2px; padding: 6px 8px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--surface-2); font-size: calc(10.5px * var(--font-scale, 1)); color: var(--text); line-height: 1.2; }
+.om-who { flex: 0 0 auto; font-size: calc(10px * var(--font-scale, 1)); font-weight: 900; color: var(--muted); padding-right: 2px; }
+.om-temp { display: inline-flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
+.om-temp-bar { display: inline-block; width: 30px; height: 6px; border-radius: 3px; background: rgba(148, 163, 184, .28); overflow: hidden; }
+.om-temp-bar i { display: block; height: 100%; width: var(--om-pct, 36%); max-width: 100%; border-radius: 3px; background: var(--om-col, #8aa0b8); }
+.om-temp-val { font-size: calc(12.5px * var(--font-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums; color: var(--om-col, #8aa0b8); }
+.om-temp-lv { font-style: normal; font-size: calc(10px * var(--font-scale, 1)); font-weight: 900; padding: 1px 5px; border-radius: 999px; color: var(--om-col, #8aa0b8); border: 1px solid currentColor; }
+.om-chip { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 999px; background: var(--surface-3); color: var(--text); font-size: calc(10px * var(--font-scale, 1)); font-weight: 800; white-space: nowrap; }
+.om-chip b { font-weight: 900; font-variant-numeric: tabular-nums; }
+.om-title-chip { color: var(--gold-ink); background: var(--gold-soft); border: 1px solid rgba(245, 184, 46, .38); font-weight: 900; }
+.om-cert { color: var(--muted); }
+.om-cert.on { color: var(--green); background: var(--green-soft); }
+.om-trust-chat { margin: 6px 10px 4px; }
+.om-trust-card { width: 100%; box-sizing: border-box; }
+
+/* ── 프로필 신뢰도 카드 (#cy-card = 항상 다크) ── */
+#econ-profile-host .om-prof-card { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 4px; padding: 12px 12px 11px; border-radius: 16px;
+  border: 1px solid rgba(245, 184, 46, .32); background: linear-gradient(155deg, rgba(245, 184, 46, .12), rgba(255, 255, 255, .03) 55%, rgba(255, 255, 255, .02)); color: #F5F3EC; }
+#econ-profile-host .om-prof-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#econ-profile-host .om-prof-k { font-size: calc(10.5px * var(--font-scale, 1)); font-weight: 900; letter-spacing: .05em; color: #A8ABB2; }
+#econ-profile-host .om-prof-lv { flex: 0 0 auto; font-size: calc(11px * var(--font-scale, 1)); font-weight: 900; padding: 2px 8px; border-radius: 999px; color: var(--om-col, #8aa0b8); border: 1px solid var(--om-col, #8aa0b8); background: rgba(255, 255, 255, .05); white-space: nowrap; }
+#econ-profile-host .om-prof-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#econ-profile-host .om-prof-tempbox { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; min-width: 88px; }
+#econ-profile-host .om-prof-temp { font-size: calc(30px * var(--font-scale, 1)); font-weight: 900; line-height: 1; letter-spacing: -.03em; color: #F5F3EC; font-variant-numeric: tabular-nums; }
+#econ-profile-host .om-prof-temp small { font-size: .55em; font-weight: 900; margin-left: 1px; color: #A8ABB2; }
+#econ-profile-host .om-prof-tempg { display: block; height: 6px; border-radius: 3px; background: rgba(148, 163, 184, .25); overflow: hidden; }
+#econ-profile-host .om-prof-tempg i { display: block; height: 100%; border-radius: 3px; }
+#econ-profile-host .om-prof-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+#econ-profile-host .om-prof-ttl { font-size: calc(15px * var(--font-scale, 1)); font-weight: 900; color: #F5B82E; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#econ-profile-host .om-prof-side small { font-size: calc(11px * var(--font-scale, 1)); font-weight: 800; color: #A8ABB2; }
+#econ-profile-host .om-prof-side small b { color: #F5F3EC; font-variant-numeric: tabular-nums; }
+#econ-profile-host .om-prof-stats { display: flex; flex-wrap: wrap; gap: 4px 5px; }
+#econ-profile-host .om-prof-stats span { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; background: rgba(255, 255, 255, .07); font-size: calc(10.5px * var(--font-scale, 1)); font-weight: 800; color: #C9CDD3; white-space: nowrap; }
+#econ-profile-host .om-prof-stats b { color: #F5F3EC; font-weight: 900; font-variant-numeric: tabular-nums; }
+#econ-profile-host .om-prof-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+#econ-profile-host .om-pt-chip { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); font-size: calc(10.5px * var(--font-scale, 1)); font-weight: 800; color: #C9CDD3; white-space: nowrap; }
+#econ-profile-host .om-pt-chip.rep { color: #F3DB8F; background: rgba(245, 184, 46, .16); border-color: rgba(245, 184, 46, .45); font-weight: 900; }
+#econ-profile-host .om-prof-next { display: flex; flex-direction: column; gap: 4px; padding: 8px 9px; border-radius: 11px; background: rgba(255, 255, 255, .045); border: 1px solid rgba(255, 255, 255, .08); }
+#econ-profile-host .om-prof-next .om-prof-k b { color: #F5B82E; }
+#econ-profile-host .om-prof-next-d { font-size: calc(11px * var(--font-scale, 1)); font-weight: 700; color: #A8ABB2; line-height: 1.4; }
+#econ-profile-host .om-prof-next-d em { font-style: normal; font-weight: 900; color: #F5F3EC; font-variant-numeric: tabular-nums; }
+#econ-profile-host .om-prof-next-bar { display: block; height: 5px; border-radius: 3px; background: rgba(148, 163, 184, .25); overflow: hidden; }
+#econ-profile-host .om-prof-next-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #F5B82E, #FFD166); }
+#econ-profile-host .om-prof-revs { display: flex; flex-direction: column; gap: 4px; }
+#econ-profile-host .om-prof-rev { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#econ-profile-host .om-prof-stars { flex: 0 0 auto; font-size: calc(11px * var(--font-scale, 1)); letter-spacing: .02em; color: #FFD166; }
+#econ-profile-host .om-prof-revtags { font-size: calc(10.5px * var(--font-scale, 1)); font-weight: 700; color: #A8ABB2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#econ-profile-host .om-prof-note { font-size: calc(10px * var(--font-scale, 1)); line-height: 1.45; font-weight: 600; color: #8E95A2; word-break: keep-all; }

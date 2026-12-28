@@ -6,6 +6,7 @@
  *  · 타인: 그 사람이 보유한 칭호만 보유 표시(대표 칭호 강조), 진행도는 비공개.
  * ═══════════════════════════════════════════════════════════════════════════ */
 import{esc,fmtInt}from"./util.js";
+import{hvHeroTeaserHTML,hvSecretSectionHTML,hvInviteSectionHTML,hvShareRowHTML}from"./hidden_viral_v43110.js";
 
 export const TB_RAR_LABEL={common:"일반",advanced:"고급",rare:"레어",epic:"에픽",unique:"유니크",legend:"레전드",mythic:"신화",master:"마스터",grand:"그랜드",imperial:"임페리얼",eternal:"이터널",maximum_black:"맥시멈 블랙"};
 export function tbRarLabel(r){const k=String(r==null?"":r).toLowerCase();return TB_RAR_LABEL[k]||"일반";}
@@ -97,6 +98,7 @@ export function tbTitleBookHTML(vm){
       <div class="tb-hero-k">${isMe?"MAXIMUM RIDER · MY TITLES":esc(vm.ownerName||"라이더")+" · TITLE BOOK"}</div>
       <div class="tb-hero-n"><b>${fmtInt(ownedCount)}</b><span>/ ${fmtInt(total)} 칭호 보유</span></div>
       <div class="tb-hero-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      ${hvHeroTeaserHTML()}
     </div>
     <div class="tb-hero-pct"><b>${pct}%</b><small>수집률</small></div>
   </div>
@@ -152,6 +154,9 @@ export function tbTitleBookHTML(vm){
   }
   const ownedN=ownedCount,lockedN=Math.max(0,total-ownedN);
   return `<div class="tb-host tb-titlehost" data-tb-tabview="title">${head}
+    ${hvShareRowHTML(isMe)}
+    ${hvSecretSectionHTML({isMe,ownerName:vm.ownerName})}
+    ${hvInviteSectionHTML({isMe})}
     <div class="tb-filrow"><span class="tb-fillbl">보유</span><div class="tb-chips tb-chips-scroll" role="group" aria-label="보유 상태">
       ${tbChip("data-tb-status","all",`전체 ${fmtInt(total)}`,status==="all")}
       ${tbChip("data-tb-status","owned",`보유 ${fmtInt(ownedN)}`,status==="owned")}

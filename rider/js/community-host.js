@@ -4,7 +4,7 @@
  *
  *  흐름 (사용자 지시 2026-12-28 17:3x~17:4x 음성 반영)
  *   ① 앱: 구글 로그인 후 요청서식 작성 → 1회용 코드 발급 (HOST-XXXX-XXXX · 24h · 1회 제출)
- *   ② 회장 본인이 **카페 관리자 계정으로** 우리 지정 메일(yg8bae@gmail.com)로
+ *   ② 회장 본인이 **카페 관리자 계정으로** 우리 지정 메일(maximumsystemscs@gmail.com)로
  *      [코드 + 카페 URL + 관리자 닉네임] 3종 발송 (또는 카페 관리자 쪽지 회신 → 운영자가 대조 입력)
  *      ※ 카페 공지·소개글에 코드를 "혼자" 올리는 방식은 2차 확인용일 뿐, 단독 통과 불가
  *   ③ 자동 대조: 코드 일치 필수 + (관리자 닉네임 일치 · 카페 URL/이름 일치 · 지정 채널(관리자 메일/쪽지) 일치) 중 2개 이상
@@ -18,7 +18,7 @@
  * ═══════════════════════════════════════════════════════════════════════════════ */
 
 /* 회장 인증 수신 메일 — 실제 수신 가능한 주소 (구 도메인은 DNS 미등록으로 폐기) */
-export const HOST_CERT_EMAIL = "yg8bae@gmail.com";
+export const HOST_CERT_EMAIL = "maximumsystemscs@gmail.com";
 export const HOST_CODE_TTL_MS = 24 * 3600 * 1000;
 export const HOST_VERIFY_STATUS = Object.freeze({
   draft: "요청서 작성",
