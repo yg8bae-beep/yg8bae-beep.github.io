@@ -30,7 +30,9 @@
     invite: null, note: '',
     openDetails: {},
     imp: null,
-    insDraft: {}, insSel: {}
+    insDraft: {}, insSel: {},
+    sid: '',
+    audit: { tab: 'all', q: '', from: '', to: '', who: 'all', vehicleId: 'all', sessions: [], loadedAt: 0, loading: false, err: '' }
   };
 
   /* ---------------- 유틸 ---------------- */
@@ -127,6 +129,330 @@
   }
 
   /* ============================================================
+     접속 세션 기록 (마스터 전용 '접속·기록' 탭)
+     - 로그인/하트비트(60초)/화면 이탈/종료를 서버 action=session으로 기록
+     - 세션은 서버의 별도 시트('접속기록')에 보관, state 버전은 건드리지 않음
+     ============================================================ */
+  var SESSION_HB_MS = 60000;
+  function uaSummary() {
+    var s = (navigator && navigator.userAgent) || '';
+    var os = /Android/i.test(s) ? 'Android' : (/iPhone|iPad|iPod/i.test(s) ? 'iOS' : (/Windows/i.test(s) ? 'Windows' : (/Mac OS X|Macintosh/i.test(s) ? 'Mac' : (/Linux/i.test(s) ? 'Linux' : '기타'))));
+    var br = /Edg\//.test(s) ? 'Edge' : (/SamsungBrowser/.test(s) ? 'Samsung' : (/KAKAOTALK/i.test(s) ? '카카오톡' : (/Whale/.test(s) ? 'Whale' : (/Chrome\//.test(s) ? 'Chrome' : (/Firefox\//.test(s) ? 'Firefox' : (/Safari\//.test(s) ? 'Safari' : '기타'))))));
+    return os + ' · ' + br;
+  }
+  function sessionSend(op) {
+    if (!S.token) return Promise.resolve(null);
+    return api('session', { op: op, sid: S.sid || '', ua: uaSummary() }).then(function (res) {
+      if (res && res.ok && res.sid) { S.sid = res.sid; try { sessionStorage.setItem('mm_sid', res.sid); } catch (e) { } }
+      return res;
+    }).catch(function () { return null; });
+  }
+  function sessionBeacon(op) {
+    if (!S.token || !S.sid) return;
+    var body = JSON.stringify({ action: 'session', op: op, sid: S.sid, token: S.token, ua: uaSummary() });
+    try {
+      if (navigator.sendBeacon) { navigator.sendBeacon(CFG.API_URL, new Blob([body], { type: 'text/plain;charset=utf-8' })); return; }
+    } catch (e) { }
+    try { fetch(CFG.API_URL, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }); } catch (e2) { }
+  }
+  function startSession(fresh) {
+    if (!S.token) return;
+    if (fresh) { S.sid = ''; S.audit.loadedAt = 0; try { sessionStorage.removeItem('mm_sid'); } catch (e) { } }
+    if (!S.sid) { try { S.sid = sessionStorage.getItem('mm_sid') || ''; } catch (e2) { } }
+    sessionSend(S.sid ? 'resume' : 'login');
+    if (!window.__mmSessTimer) window.__mmSessTimer = setInterval(function () {
+      if (!document.hidden && S.token) sessionSend('heartbeat');
+    }, SESSION_HB_MS);
+  }
+  function endSession() {
+    sessionBeacon('logout');
+    S.sid = '';
+    try { sessionStorage.removeItem('mm_sid'); } catch (e) { }
+  }
+
+  /* ============================================================
+     변경 이력(필드 단위 before → after) — 모든 저장(commit op)에서
+     기존 값과 비교해 실제로 달라진 필드만 기록한다.
+     - 값이 비어 있으면 '(빈칸)' · 원래 → 바뀜 방향
+     - 추가: (빈칸) → 값 / 삭제: 값 → (빈칸) (삭제 전 값 보존)
+     - 비밀값(문자 API 키·시크릿)은 값 대신 (설정됨)/(빈칸)만 남긴다
+     ============================================================ */
+  var LOG_CAP = 2000;
+  var FLD_VEHICLE = {
+    vehicleNo: '차량번호', model: '차종', year: '연식', cc: '배기량', vin: '차대번호', customer: '임차인', phone: '연락처',
+    birth: '생년월일', licenseNo: '면허번호', emergency: '비상연락처', address: '주소', planType: '계약방식', status: '운영 상태',
+    startDate: '계약 시작일', dailyRate: '일요금', payExempt: '입금 예외', depositOverride: '계약금 약정액', coverageOverride: '커버리지 종료일 지정',
+    endOverride: '계약 만기일(약정 종료일)', payType: '납부 방식', payDueDate: '다음 입금일·선불 만기일', depositAmount: '보증금 실수령액',
+    settleDate: '정산 기준일', carryOver: '이월 잔액', inspectionDue: '환경검사 만기일', regCertNo: '사용신고필증 번호',
+    mileageIn: '인수 주행거리', mileageOut: '반납 주행거리', notes: '차량 메모', memo: '메모(구)', purchaseCost: '매입·할부 원가',
+    srcRow: '원본 행', createdAt: '등록일시'
+  };
+  var VEH_KEYS = ['vehicleNo', 'model', 'year', 'cc', 'vin', 'customer', 'phone', 'birth', 'licenseNo', 'emergency', 'address', 'planType', 'status', 'startDate', 'dailyRate', 'payExempt', 'depositOverride', 'coverageOverride', 'endOverride', 'payType', 'payDueDate', 'depositAmount', 'settleDate', 'carryOver', 'inspectionDue', 'regCertNo', 'mileageIn', 'mileageOut', 'notes', 'memo', 'purchaseCost'];
+  var FLD_INS = {
+    company: '보험사', type: '담보·상품', term: '가입기간', startDate: '보험 시작일', expireDate: '보험 만기일',
+    premium: '보험료', payDate: '보험료 결제일', payMethod: '납입 방식', payMethodDetail: '결제 수단',
+    ageLimit: '연령한정', daeIn: '대인 한도', daeMul: '대물 한도', memo: '보험 메모'
+  };
+  var INS_KEYS = ['company', 'type', 'term', 'startDate', 'expireDate', 'premium', 'payDate', 'payMethod', 'payMethodDetail', 'ageLimit', 'daeIn', 'daeMul', 'memo'];
+  var FLD_LEDGER = { no: '원장번호', date: '입금일자', payer: '입금자명', vehicleNo: '차량번호', kind: '입금구분', amount: '입금액', memo: '비고', source: '출처' };
+  var LEDGER_KEYS = ['date', 'payer', 'vehicleNo', 'kind', 'amount', 'memo', 'source', 'no'];
+  var FLD_FINE = { violationAt: '위반일시', amount: '금액', description: '위반내용', location: '장소', dueDate: '납부기한', noticeNo: '고지서 번호', serialNo: '전자납부번호', matchedName: '매칭 임차인', matchedPhone: '매칭 연락처', deductDeposit: '보증금 차감', status: '처리 상태', memo: '메모' };
+  var FINE_KEYS = ['violationAt', 'amount', 'description', 'location', 'dueDate', 'noticeNo', 'serialNo', 'matchedName', 'matchedPhone', 'deductDeposit', 'status', 'memo'];
+  var FLD_EXPENSE = { date: '날짜', type: '구분', description: '내용', amount: '금액', memo: '메모', vehicleNo: '차량번호' };
+  var EXPENSE_KEYS = ['date', 'type', 'description', 'amount', 'memo', 'vehicleNo'];
+  var FLD_SETTLEMENT = { deposit: '보증금', unpaid: '미수 공제', repair: '수리비 공제', fine: '과태료 공제', etc: '기타 공제', deduct: '공제 합계', result: '정산 결과(환급액)' };
+  var SETTLE_KEYS = ['vehicleNo', 'customer', 'deposit', 'unpaid', 'repair', 'fine', 'etc', 'deduct', 'result'];
+  var FLD_CONTRACT = { customer: '임차인', phone: '연락처', start: '계약 시작일', end: '계약 종료일' };
+  var FLD_SETTINGS = { monthDays: '월 요금 기준일수', depositWeeks: '선납 기본주수', leaseDays: '리스 표준일수', dueWarnDays: '계약만기 경고 D-일', rentalRenewWarnDays: '렌탈 월갱신 경고 D-일', insuranceWarnDays: '보험만기 경고 D-일', inspectionWarnDays: '환경검사 경고 D-일', settleRate: '내 정산 비율(%)', companyName: '회사명', companyPhone: '대표전화', companyAddress: '주소' };
+  var FLD_SMS = { provider: '문자 발송 서비스', apiKey: '문자 API 키', apiSecret: '문자 API 시크릿', sender: '발신번호', userId: '알리고 아이디' };
+  var WON_VEHICLE = { dailyRate: 1, depositOverride: 1, depositAmount: 1, carryOver: 1, purchaseCost: 1, mileageIn: 1, mileageOut: 1, cc: 1 };
+  var WON_INS = { premium: 1, daeMul: 1 };
+  var WON_LEDGER = { amount: 1 };
+  var WON_FINE = { amount: 1 };
+  var WON_EXPENSE = { amount: 1 };
+  var WON_SETTLEMENT = { deposit: 1, unpaid: 1, repair: 1, fine: 1, etc: 1, deduct: 1, result: 1 };
+  var LOG_ACT = {
+    'vehicle.add': '차량 등록', 'vehicle.update': '차량 정보 수정', 'vehicle.remove': '차량 삭제',
+    'contracts.set': '계약 이력 변경', 'photo.add': '사진 등록', 'photo.remove': '사진 삭제',
+    'ledger.add': '입금 등록', 'ledger.update': '입금 수정', 'ledger.remove': '입금 삭제',
+    'fine.add': '범칙금·과태료 등록', 'fine.update': '범칙금·과태료 수정', 'fine.remove': '범칙금·과태료 삭제',
+    'expense.add': '정비·수리 등록', 'expense.update': '정비·수리 수정', 'expense.remove': '정비·수리 삭제',
+    'settlement.add': '반납 정산 등록', 'settings.update': '운영 설정 변경', 'data.reset': '전체 데이터 초기화'
+  };
+
+  function logCmp(v) { if (v === null || v === undefined) return ''; if (typeof v === 'boolean') return v ? 'true' : 'false'; return String(v); }
+  function logFmtVal(v, fmtWon) {
+    if (v === null || v === undefined || v === '') return '(빈칸)';
+    if (typeof v === 'boolean') return v ? '예' : '아니오';
+    if (fmtWon && String(v).trim() !== '' && !isNaN(Number(v))) return won(Number(v)) + '원';
+    var s = String(v);
+    if (s.length > 200) s = s.slice(0, 200) + '…';
+    return s;
+  }
+  function mkLog(action, target, field, before, after, fmtWon, kind, vid) {
+    var b = logFmtVal(before, fmtWon), a = logFmtVal(after, fmtWon);
+    var o = { id: uid('lg'), ts: DT.nowISO(), by: S.name || '-', role: S.role || '-', action: action, target: target, field: field || '', before: b, after: a, kind: kind || 'update', detail: b + ' → ' + a };
+    if (vid) o.vid = vid;
+    return o;
+  }
+  function vehLabel(v) { return v ? (String(v.vehicleNo || '(차량번호 없음)') + (v.customer ? ' · ' + v.customer : '')) : '(차량)'; }
+  function ledgerLabel(r) { r = r || {}; return (r.payer || '(입금자 없음)') + ' ' + won(r.amount) + '원' + (r.vehicleNo ? ' · ' + r.vehicleNo : ''); }
+  function fineLabel(f) { f = f || {}; return [f.vehicleNo, f.matchedName, f.description].filter(Boolean).join(' · ') || '과태료'; }
+  function expenseLabel(x) { x = x || {}; return [x.vehicleNo, x.type, x.description].filter(Boolean).join(' · ') || '정비'; }
+  function settleLabel(s) { s = s || {}; return [s.vehicleNo, s.customer].filter(Boolean).join(' · ') || '정산'; }
+  function photoTxt(ph) { ph = ph || {}; return (ph.cat || '사진') + ' · ' + (ph.name || '사진') + (ph.uploadedBy ? ' (' + ph.uploadedBy + ')' : ''); }
+  function findVeh(data, id) { return ((data && data.vehicles) || []).filter(function (x) { return x.id === id; })[0] || null; }
+
+  function logDiffKeys(logs, action, label, oldObj, newObj, labels, wonSet, keys, vid) {
+    var o = oldObj || {}, n = newObj || {};
+    (keys || Object.keys(n)).forEach(function (k) {
+      if (logCmp(o[k]) === logCmp(n[k])) return;
+      var lab = labels[k] || k;
+      logs.push(mkLog(action, label + ' · ' + lab, lab, o[k], n[k], !!(wonSet && wonSet[k]), 'update', vid));
+    });
+  }
+  function logAddKeys(logs, action, label, obj, labels, wonSet, keys, vid) {
+    var o = obj || {};
+    (keys || Object.keys(o)).forEach(function (k) {
+      if (logCmp(o[k]) === '') return;
+      var lab = labels[k] || k;
+      logs.push(mkLog(action, label + ' · ' + lab, lab, '', o[k], !!(wonSet && wonSet[k]), 'add', vid));
+    });
+  }
+  function logDelKeys(logs, action, label, obj, labels, wonSet, keys, vid) {
+    var o = obj || {};
+    (keys || Object.keys(o)).forEach(function (k) {
+      if (logCmp(o[k]) === '') return;
+      var lab = labels[k] || k;
+      logs.push(mkLog(action, label + ' · ' + lab, lab, o[k], '', !!(wonSet && wonSet[k]), 'delete', vid));
+    });
+  }
+
+  function buildLeafLogs(data, op) {
+    var logs = [];
+    if (!op || !op.type) return logs;
+    var action = LOG_ACT[op.type] || op.type;
+    var v, el, p, k, lab;
+    switch (op.type) {
+      case 'vehicle.add': {
+        v = op.vehicle || {};
+        el = vehLabel(v);
+        logAddKeys(logs, action, el, v, FLD_VEHICLE, WON_VEHICLE, VEH_KEYS, v.id);
+        logAddKeys(logs, action, el, v.insurance || {}, FLD_INS, WON_INS, INS_KEYS, v.id);
+        (v.contracts || []).forEach(function (c, i) {
+          ['customer', 'phone', 'start', 'end'].forEach(function (ck) {
+            if (logCmp(c[ck]) === '') return;
+            var cl = FLD_CONTRACT[ck] || ck;
+            logs.push(mkLog(action, el + ' · 계약 이력 ' + (i + 1) + ' ' + cl, '계약 이력 ' + (i + 1) + ' · ' + cl, '', c[ck], false, 'add', v.id));
+          });
+        });
+        (v.photos || []).forEach(function (ph) { logs.push(mkLog('사진 등록', el + ' · 사진', ph.cat || '사진', '', photoTxt(ph), false, 'add', v.id)); });
+        break;
+      }
+      case 'vehicle.update': {
+        var oldV = findVeh(data, op.id) || {};
+        el = vehLabel(oldV);
+        p = op.patch || {};
+        Object.keys(p).forEach(function (kk) {
+          if (kk === 'insurance') {
+            var oi = oldV.insurance || {}, ni = p.insurance || {};
+            Object.keys(ni).forEach(function (ik) {
+              if (logCmp(oi[ik]) === logCmp(ni[ik])) return;
+              var ilab = FLD_INS[ik] || ik;
+              logs.push(mkLog(action, el + ' · ' + ilab, ilab, oi[ik], ni[ik], !!WON_INS[ik], 'update', op.id));
+            });
+            return;
+          }
+          lab = FLD_VEHICLE[kk] || kk;
+          if (logCmp(oldV[kk]) === logCmp(p[kk])) return;
+          logs.push(mkLog(action, el + ' · ' + lab, lab, oldV[kk], p[kk], !!WON_VEHICLE[kk], 'update', op.id));
+        });
+        break;
+      }
+      case 'vehicle.remove': {
+        var remV = findVeh(data, op.id);
+        if (remV) {
+          el = vehLabel(remV);
+          logDelKeys(logs, action, el, remV, FLD_VEHICLE, WON_VEHICLE, VEH_KEYS, remV.id);
+          logDelKeys(logs, action, el, remV.insurance || {}, FLD_INS, WON_INS, INS_KEYS, remV.id);
+        }
+        break;
+      }
+      case 'contracts.set': {
+        var cv = findVeh(data, op.vehicleId) || {};
+        el = vehLabel(cv);
+        var oldC = cv.contracts || [], newC = op.contracts || [];
+        var oldById = {}, newById = {};
+        oldC.forEach(function (c, i) { oldById[c.id || ('#' + i)] = c; });
+        newC.forEach(function (c, i) { newById[c.id || ('#' + i)] = c; });
+        newC.forEach(function (c, i) {
+          var key = c.id || ('#' + i), oc = oldById[key], tagName = '계약 이력 ' + (i + 1);
+          ['customer', 'phone', 'start', 'end'].forEach(function (ck) {
+            var cl = FLD_CONTRACT[ck] || ck;
+            if (!oc) {
+              if (logCmp(c[ck]) === '') return;
+              logs.push(mkLog(action, el + ' · ' + tagName + ' ' + cl, tagName + ' · ' + cl, '', c[ck], false, 'add', op.vehicleId));
+            } else if (logCmp(oc[ck]) !== logCmp(c[ck])) {
+              logs.push(mkLog(action, el + ' · ' + tagName + ' ' + cl, tagName + ' · ' + cl, oc[ck], c[ck], false, 'update', op.vehicleId));
+            }
+          });
+        });
+        oldC.forEach(function (c, i) {
+          var key = c.id || ('#' + i);
+          if (newById[key]) return;
+          ['customer', 'phone', 'start', 'end'].forEach(function (ck) {
+            if (logCmp(c[ck]) === '') return;
+            var cl2 = FLD_CONTRACT[ck] || ck;
+            logs.push(mkLog(action, el + ' · 계약 이력 ' + cl2, '계약 이력 · ' + cl2, c[ck], '', false, 'delete', op.vehicleId));
+          });
+        });
+        break;
+      }
+      case 'photo.add': {
+        var pv = findVeh(data, op.vehicleId) || {};
+        var ph = op.photo || {};
+        logs.push(mkLog(action, vehLabel(pv) + ' · 사진', ph.cat || '사진', '', photoTxt(ph), false, 'add', op.vehicleId));
+        break;
+      }
+      case 'photo.remove': {
+        var pv2 = findVeh(data, op.vehicleId) || {};
+        var ph2 = (pv2.photos || []).filter(function (x) { return x.id === op.photoId; })[0] || {};
+        logs.push(mkLog(action, vehLabel(pv2) + ' · 사진', ph2.cat || '사진', photoTxt(ph2), '', false, 'delete', op.vehicleId));
+        break;
+      }
+      case 'ledger.add': {
+        (op.rows || []).forEach(function (r) { logAddKeys(logs, action, ledgerLabel(r), r, FLD_LEDGER, WON_LEDGER, LEDGER_KEYS, r.vehicleId); });
+        break;
+      }
+      case 'ledger.update': {
+        var ol = ((data && data.ledger) || []).filter(function (x) { return x.id === op.id; })[0] || {};
+        logDiffKeys(logs, action, ledgerLabel(ol), ol, op.patch || {}, FLD_LEDGER, WON_LEDGER, Object.keys(op.patch || {}), ol.vehicleId);
+        break;
+      }
+      case 'ledger.remove': {
+        var ol2 = ((data && data.ledger) || []).filter(function (x) { return x.id === op.id; })[0];
+        if (ol2) logDelKeys(logs, action, ledgerLabel(ol2), ol2, FLD_LEDGER, WON_LEDGER, LEDGER_KEYS, ol2.vehicleId);
+        break;
+      }
+      case 'fine.add': {
+        var fa = op.fine || {};
+        logAddKeys(logs, action, fineLabel(fa), fa, FLD_FINE, WON_FINE, FINE_KEYS, fa.vehicleId);
+        if ((fa.photoNames || []).length) logs.push(mkLog(action, fineLabel(fa) + ' · 고지서 원본', '고지서 원본', '', (fa.photoNames || []).join(', '), false, 'add', fa.vehicleId));
+        break;
+      }
+      case 'fine.update': {
+        var of = ((data && data.fines) || []).filter(function (x) { return x.id === op.id; })[0] || {};
+        logDiffKeys(logs, action, fineLabel(of), of, op.patch || {}, FLD_FINE, WON_FINE, Object.keys(op.patch || {}), of.vehicleId);
+        break;
+      }
+      case 'fine.remove': {
+        var of2 = ((data && data.fines) || []).filter(function (x) { return x.id === op.id; })[0];
+        if (of2) {
+          logDelKeys(logs, action, fineLabel(of2), of2, FLD_FINE, WON_FINE, FINE_KEYS, of2.vehicleId);
+          if ((of2.photoNames || []).length) logs.push(mkLog(action, fineLabel(of2) + ' · 고지서 원본', '고지서 원본', (of2.photoNames || []).join(', '), '', false, 'delete', of2.vehicleId));
+        }
+        break;
+      }
+      case 'expense.add': {
+        var xa = op.expense || {};
+        logAddKeys(logs, action, expenseLabel(xa), xa, FLD_EXPENSE, WON_EXPENSE, EXPENSE_KEYS, xa.vehicleId);
+        break;
+      }
+      case 'expense.update': {
+        var ox = ((data && data.expenses) || []).filter(function (x) { return x.id === op.id; })[0] || {};
+        logDiffKeys(logs, action, expenseLabel(ox), ox, op.patch || {}, FLD_EXPENSE, WON_EXPENSE, Object.keys(op.patch || {}), ox.vehicleId);
+        break;
+      }
+      case 'expense.remove': {
+        var ox2 = ((data && data.expenses) || []).filter(function (x) { return x.id === op.id; })[0];
+        if (ox2) logDelKeys(logs, action, expenseLabel(ox2), ox2, FLD_EXPENSE, WON_EXPENSE, EXPENSE_KEYS, ox2.vehicleId);
+        break;
+      }
+      case 'settlement.add': {
+        var sa = op.settlement || {};
+        logAddKeys(logs, action, settleLabel(sa), sa, FLD_SETTLEMENT, WON_SETTLEMENT, SETTLE_KEYS, sa.vehicleId);
+        break;
+      }
+      case 'settings.update': {
+        var os = (data && data.settings) || {}, ns = op.patch || {};
+        Object.keys(FLD_SETTINGS).forEach(function (sk) {
+          if (!Object.prototype.hasOwnProperty.call(ns, sk)) return;
+          if (logCmp(os[sk]) === logCmp(ns[sk])) return;
+          var sl = FLD_SETTINGS[sk];
+          logs.push(mkLog(action, '운영 설정 · ' + sl, sl, os[sk], ns[sk], false, 'update'));
+        });
+        if (ns.sms) {
+          var osm = os.sms || {}, nsm = ns.sms || {};
+          Object.keys(nsm).forEach(function (mk) {
+            if (logCmp(osm[mk]) === logCmp(nsm[mk])) return;
+            var ml = FLD_SMS[mk] || mk, secret = (mk === 'apiKey' || mk === 'apiSecret');
+            var bv = secret ? (osm[mk] ? '(설정됨)' : '') : osm[mk];
+            var av = secret ? (nsm[mk] ? '(설정됨)' : '') : nsm[mk];
+            logs.push(mkLog(action, '문자 설정 · ' + ml, ml, bv, av, false, 'update'));
+          });
+        }
+        break;
+      }
+      case 'data.reset': {
+        var cnt = '삭제 전 값: 차량 ' + ((data.vehicles || []).length) + '대 · 입금 ' + ((data.ledger || []).length) + '건 · 과태료 ' + ((data.fines || []).length) + '건 · 정비 ' + ((data.expenses || []).length) + '건 · 정산 ' + ((data.settlements || []).length) + '건';
+        logs.push(mkLog(action, '전체 데이터', '삭제 전 값', cnt, '', false, 'delete'));
+        break;
+      }
+      default: break;
+    }
+    return logs;
+  }
+  function buildOpLogs(data, op) {
+    var logs = [];
+    if (!op) return logs;
+    if (op.type === 'batch') {
+      (op.ops || []).forEach(function (o) { logs = logs.concat(buildLeafLogs(data, o)); });
+      return logs;
+    }
+    return buildLeafLogs(data, op);
+  }
+
+  /* ============================================================
      동기화 엔진 (낙관적 잠금 + op 재적용)
      ============================================================ */
   function applyOp(data, op) {
@@ -156,11 +482,15 @@
         case 'data.reset': d.vehicles = []; d.ledger = []; d.fines = []; d.expenses = []; d.settlements = []; break;
       }
     }
+    if (op._logs && op._logs.length) {
+      d.logs = d.logs || [];
+      for (var li = 0; li < op._logs.length; li++) d.logs.push(Object.assign({}, op._logs[li]));
+    }
     if (op.log) {
       d.logs = d.logs || [];
       d.logs.push({ id: uid('lg'), ts: DT.nowISO(), by: S.name || '-', role: S.role || '-', action: op.log.action || op.type, target: op.log.target || '', detail: op.log.detail || '' });
-      if (d.logs.length > 400) d.logs = d.logs.slice(-400);
     }
+    if (d.logs && d.logs.length > LOG_CAP) d.logs = d.logs.slice(d.logs.length - LOG_CAP);
     return d;
   }
 
@@ -188,6 +518,7 @@
   function commit(op) {
     if (!S.data) return;
     if (!isMaster() && !staffAllowed(op)) { toast('입력 담당자는 이 작업을 할 수 없습니다'); return; }
+    try { op._logs = buildOpLogs(S.data, op); } catch (e) { op._logs = []; }
     S.pending.push(op);
     S.data = applyOp(S.data, op);
     render();
@@ -231,6 +562,7 @@
 
   function poll() {
     if (!S.token || !S.data || document.hidden || flushing || S.pending.length || S.syncing) return;
+    if (S.view === 'audit' && isMaster()) ensureSessionsLoaded();
     api('getState', { since: S.version }).then(function (res) {
       if (!res.ok) { if (res.code === 'AUTH' || res.code === 'REVOKED') kicked(res.error || '권한이 해제되었습니다'); return; }
       S.conn = 'ok'; S.lastSync = new Date(); S.lastErr = '';
@@ -293,6 +625,7 @@
 
   function kicked(msg) {
     S.kickedMsg = msg || '권한이 해제되었습니다';
+    try { endSession(); } catch (e) { }
     S.token = ''; S.data = null; S.server = null; S.pending = []; S.detailId = null; S.modal = null;
     try { localStorage.removeItem('mm_token'); } catch (e) { }
     renderGate();
@@ -306,6 +639,7 @@
       S.token = key; S.role = res.role; S.name = res.name; S.memberId = res.memberId;
       try { localStorage.setItem('mm_token', key); } catch (e) { }
       loadState();
+      startSession(true);
     }).catch(function (e) { S.gateBusy = false; S.gateErr = '네트워크 오류: ' + (e.message || e); renderGate(); });
   }
 
@@ -318,6 +652,7 @@
       try { localStorage.setItem('mm_token', res.memberToken); } catch (e) { }
       try { history.replaceState(null, '', location.pathname); } catch (e) { }
       loadState();
+      startSession(true);
     }).catch(function (e) { S.gateBusy = false; S.gateErr = '네트워크 오류: ' + (e.message || e); renderGate(); });
   }
 
@@ -359,6 +694,7 @@
       { id: 'ins', label: '보험·만기', short: '보험' }
     ];
     if (isMaster()) a.push({ id: 'master', label: '정산·초대', short: '정산' });
+    if (isMaster()) a.push({ id: 'audit', label: '접속·기록', short: '기록' });
     return a;
   }
   function tabCount(id) {
@@ -393,6 +729,7 @@
       case 'input': return viewInput();
       case 'ins': return viewIns();
       case 'master': return viewMaster();
+      case 'audit': return viewAudit();
       default: return viewFleet();
     }
   }
@@ -410,6 +747,7 @@
   function render() {
     if (!S.token || !S.data) { renderGate(); return; }
     if (S.view === 'master' && !isMaster()) S.view = 'fleet';
+    if (S.view === 'audit' && !isMaster()) S.view = 'fleet';
     if (!isMaster() && S.view === 'input' && S.inputMode === 'reset') S.inputMode = null;
     var bn = $('banner'); if (bn) bn.classList.add('hidden');
     S.today = DT.today();
@@ -423,6 +761,7 @@
     renderDetail();
     renderModal();
     afterRender();
+    if (S.view === 'audit' && isMaster()) ensureSessionsLoaded();
   }
 
   function afterRender() {
@@ -1607,11 +1946,201 @@
 
   function logsHTML() {
     var logs = (S.data.logs || []).slice(-80).reverse();
-    return '<details class="panel" data-dk="logs"><summary><h2 class="sec-h">작업 로그 <span class="sub">최근 ' + logs.length + '건</span></h2></summary>' +
-      '<div class="table-wrap mt12"><table class="t" style="min-width:640px"><thead><tr><th>시각</th><th>작성자</th><th>작업</th><th>대상</th><th>내용</th></tr></thead><tbody>' +
+    return '<details class="panel" data-dk="logs"><summary><h2 class="sec-h">작업 로그 <span class="sub">최근 ' + logs.length + '건 · 필드별 원래 → 바뀜 포함</span></h2></summary>' +
+      '<div class="hint mt8">접속 기록(들어온·나간 시각)과 전체 변경 이력은 <button class="btn sm" data-act="tab" data-id="audit">접속·기록 탭</button> 에서 봅니다.</div>' +
+      '<div class="table-wrap mt12"><table class="t" style="min-width:820px"><thead><tr><th>시각</th><th>작성자</th><th>작업</th><th>대상</th><th>원래 → 바뀜</th><th>구분</th></tr></thead><tbody>' +
       (logs.map(function (g) {
-        return '<tr><td>' + esc(String(g.ts || '').slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(g.by) + (g.role === 'master' ? ' ' + tag('마스터', 'solid') : '') + '</td><td>' + esc(g.action) + '</td><td>' + esc(g.target || '') + '</td><td class="wrap">' + esc(g.detail || '') + '</td></tr>';
-      }).join('') || '<tr><td colspan="5" class="empty">아직 기록이 없습니다.</td></tr>') + '</tbody></table></div></details>';
+        var cell = (g.before !== undefined && g.after !== undefined && g.field)
+          ? '<span class="chg-b">' + esc(g.before) + '</span><span class="chg-arr">→</span><span class="chg-a">' + esc(g.after) + '</span>'
+          : esc(g.detail || '');
+        return '<tr><td>' + esc(kstFull(g.ts)) + '</td><td>' + esc(g.by) + (g.role === 'master' ? ' ' + tag('마스터', 'solid') : (g.role === 'sub' ? ' ' + tag('입력 담당자') : '')) + '</td><td>' + esc(g.action) + '</td><td class="wrap">' + esc(g.target || '') + '</td><td class="wrap change-cell">' + cell + '</td><td>' + kindTag(g.kind) + '</td></tr>';
+      }).join('') || '<tr><td colspan="6" class="empty">아직 기록이 없습니다.</td></tr>') + '</tbody></table></div></details>';
+  }
+
+  /* ============================================================
+     마스터 전용 '접속·기록' 탭 — 접속 세션 + 필드 단위 작업·변경 이력
+     ============================================================ */
+  function kstShift(iso) { var t = new Date(iso); return isNaN(t.getTime()) ? null : new Date(t.getTime() + 9 * 3600000); }
+  function kstDate(iso) { var d = kstShift(iso); return d ? d.toISOString().slice(0, 10) : ''; }
+  function kstFull(iso) {
+    if (!iso) return '-';
+    var d = kstShift(iso); if (!d) return String(iso).slice(0, 16).replace('T', ' ');
+    var s = d.toISOString(); return s.slice(0, 10).replace(/-/g, '.') + ' ' + s.slice(11, 19);
+  }
+  function agoShort(iso) {
+    var t = new Date(iso).getTime(); if (!t) return '';
+    var m = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (m < 1) return '방금'; if (m < 60) return m + '분 전';
+    var h = Math.floor(m / 60); if (h < 24) return h + '시간 전';
+    return Math.floor(h / 24) + '일 전';
+  }
+  function durTxt(a, b) {
+    var ms = new Date(b).getTime() - new Date(a).getTime(); if (!(ms > 0)) return '-';
+    var m = Math.round(ms / 60000); if (m < 1) return '1분 미만'; if (m < 60) return m + '분';
+    return Math.floor(m / 60) + '시간 ' + (m % 60) + '분';
+  }
+  function sessionStatus(s) {
+    if (s.logoutAt) return { label: '나감', cls: '' };
+    var last = new Date(s.lastSeen || s.loginAt).getTime();
+    if (Date.now() - last <= 150000) {
+      if (s.awayAt && s.awayAt === s.lastSeen) return { label: '화면 전환', cls: '' };
+      return { label: '접속 중', cls: 'ok' };
+    }
+    return { label: '종료(기록 없음)', cls: '' };
+  }
+  function kindTag(k) {
+    if (k === 'add') return '<span class="tag ok">추가</span>';
+    if (k === 'delete') return '<span class="tag danger">삭제</span>';
+    if (k === 'update') return '<span class="tag">수정</span>';
+    return '';
+  }
+  function auditFilterLogs() {
+    var a = S.audit, q = String(a.q || '').trim().toLowerCase();
+    var out = [], logs = (S.data.logs || []);
+    for (var i = logs.length - 1; i >= 0; i--) {
+      var g = logs[i];
+      if (a.who && a.who !== 'all' && (g.by || '') !== a.who) continue;
+      if (a.vehicleId && a.vehicleId !== 'all' && (g.vid || '') !== a.vehicleId) continue;
+      var d = kstDate(g.ts);
+      if (a.from && d && d < a.from) continue;
+      if (a.to && d && d > a.to) continue;
+      if (q) {
+        var hay = [g.by, g.action, g.target, g.field, g.before, g.after, g.detail].join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) continue;
+      }
+      out.push(g);
+    }
+    return out;
+  }
+  function auditFilterSessions() {
+    var a = S.audit, q = String(a.q || '').trim().toLowerCase();
+    return (a.sessions || []).filter(function (s) {
+      if (a.who && a.who !== 'all' && (s.name || '') !== a.who) return false;
+      var d = kstDate(s.loginAt);
+      if (a.from && d && d < a.from) return false;
+      if (a.to && d && d > a.to) return false;
+      if (q) {
+        var hay = [s.name, s.role === 'master' ? '마스터' : '입력 담당자', s.ua].join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+  function auditChip(id, label, n) {
+    return '<button class="fchip' + (S.audit.tab === id ? ' on' : '') + '" data-act="audit-tab" data-id="' + id + '">' + esc(label) + ' <span class="n">' + n + '</span></button>';
+  }
+  function auditSessionsHTML(sessions) {
+    var rows = sessions.map(function (s) {
+      var st = sessionStatus(s);
+      return '<tr class="as-row"><td>' + esc(kstFull(s.loginAt)) + '</td>' +
+        '<td><b>' + esc(s.name || '-') + '</b></td>' +
+        '<td>' + (s.role === 'master' ? tag('마스터', 'solid') : tag('입력 담당자')) + '</td>' +
+        '<td>' + esc(kstFull(s.lastSeen)) + ' <span class="hint">' + esc(agoShort(s.lastSeen)) + '</span></td>' +
+        '<td>' + (s.logoutAt ? esc(kstFull(s.logoutAt)) : '<span class="muted">—</span>') + '</td>' +
+        '<td><span class="tag ' + st.cls + '">' + esc(st.label) + '</span></td>' +
+        '<td>' + esc(durTxt(s.loginAt, s.logoutAt || s.lastSeen)) + '</td>' +
+        '<td class="wrap">' + esc(s.ua || '-') + '</td></tr>';
+    }).join('');
+    return '<div class="psec"><div class="psec-h"><h3>접속 기록</h3><span class="cnt">' + sessions.length + '건 · 들어온 순 최신순 · ‘접속 중’은 최근 2분 내 활동</span></div>' +
+      '<div class="table-wrap"><table class="t audit-tbl" id="auditSessionsTable" style="min-width:900px"><thead><tr><th>들어온 시각</th><th>이름</th><th>역할</th><th>마지막 활동</th><th>나간 시각</th><th>상태</th><th>이용 시간</th><th>기기</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="8" class="empty">아직 접속 기록이 없습니다.</td></tr>') + '</tbody></table></div></div>';
+  }
+  function auditChangesHTML(logs) {
+    var max = 300, list = logs.slice(0, max);
+    var rows = list.map(function (g) {
+      var cell = (g.before !== undefined && g.after !== undefined && g.field)
+        ? '<span class="chg-b">' + esc(g.before) + '</span><span class="chg-arr">→</span><span class="chg-a">' + esc(g.after) + '</span>'
+        : esc(g.detail || '');
+      return '<tr class="lg-row lg-' + esc(g.kind || 'log') + '"><td>' + esc(kstFull(g.ts)) + '</td>' +
+        '<td><b>' + esc(g.by || '-') + '</b>' + (g.role === 'master' ? ' ' + tag('마스터', 'solid') : (g.role === 'sub' ? ' ' + tag('입력 담당자') : '')) + '</td>' +
+        '<td>' + esc(g.action || '') + '</td>' +
+        '<td class="wrap">' + esc(g.target || '') + '</td>' +
+        '<td class="wrap change-cell">' + cell + '</td>' +
+        '<td>' + kindTag(g.kind) + '</td></tr>';
+    }).join('');
+    return '<div class="psec"><div class="psec-h"><h3>작업 · 변경 이력</h3><span class="cnt">' + logs.length + '건' + (logs.length > max ? ' · 최신 ' + max + '건 표시 (CSV로 전체)' : '') + ' · 원래 값 → 바뀐 값</span></div>' +
+      '<div class="table-wrap"><table class="t audit-tbl" id="auditLogTable" style="min-width:900px"><thead><tr><th>시각</th><th>작성자</th><th>작업</th><th>대상 (차량 · 필드)</th><th>원래 → 바뀜</th><th>구분</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="6" class="empty">조건에 맞는 기록이 없습니다.</td></tr>') + '</tbody></table></div>' +
+      '<div class="hint mt8">값이 비어 있으면 (빈칸)으로 표시됩니다. 차량을 고르면 위에 현재 계약 정보가 나와 종이 계약서와 대조할 수 있습니다.</div></div>';
+  }
+  function auditVehicleCard() {
+    if (!S.audit.vehicleId || S.audit.vehicleId === 'all') return '';
+    var v = (S.data.vehicles || []).filter(function (x) { return x.id === S.audit.vehicleId; })[0];
+    if (!v) return '';
+    var ins = v.insurance || {};
+    return '<div class="psec audit-compare"><div class="psec-h"><h3>계약서 대조 — ' + esc(vehLabel(v)) + '</h3><span class="cnt">지금 저장된 계약 값 (종이 계약서와 대조)</span>' +
+      '<span class="sp"><button class="btn sm" data-act="open-vehicle" data-id="' + esc(v.id) + '">차량 상세 열기</button></span></div>' +
+      '<div class="kv-grid">' + kvI('차량번호', esc(v.vehicleNo)) + kvI('임차인', esc(v.customer || '')) + kvI('연락처', esc(v.phone || '')) +
+      kvI('계약방식', esc(v.planType || '')) + kvI('계약 시작일', esc(v.startDate || '')) + kvI('계약 만기일', esc(v.endOverride || '미지정')) +
+      kvI('일요금', v.dailyRate ? won(v.dailyRate) + '원' : '') + kvI('보증금', v.depositAmount ? won(v.depositAmount) + '원' : '') +
+      kvI('보험사', esc(ins.company || '')) + kvI('보험 만기일', esc(ins.expireDate || '')) + kvI('차대번호', esc(v.vin || '')) + kvI('면허번호', esc(v.licenseNo || '')) + '</div>' +
+      '<div class="hint mt8">계약 이력: ' + ((v.contracts || []).map(function (c) { return esc((c.customer || '') + ' ' + (c.start || '') + ' ~ ' + (c.end || '진행')); }).join(' / ') || '-') + '</div></div>';
+  }
+  function auditBodyHTML() {
+    var a = S.audit;
+    var logs = auditFilterLogs(), sessions = auditFilterSessions();
+    var html = '<div class="toolbar" style="border-top:0"><div class="fchips">' +
+      auditChip('all', '전체', logs.length + sessions.length) +
+      auditChip('sessions', '접속 기록', sessions.length) +
+      auditChip('changes', '작업 · 변경 이력', logs.length) + '</div></div>';
+    if (a.err) html += '<div class="psec red" style="font-weight:700">' + esc(a.err) + '</div>';
+    if (!a.sessions.length && !a.loadedAt && !a.err) html += '<div class="psec hint">접속 기록을 불러오는 중…</div>';
+    if (a.tab !== 'changes') html += auditSessionsHTML(sessions);
+    if (a.tab !== 'sessions') { html += auditVehicleCard(); html += auditChangesHTML(logs); }
+    return html;
+  }
+  function refreshAudit() { var el = $('auditBody'); if (el) el.innerHTML = auditBodyHTML(); }
+  function ensureSessionsLoaded(force) {
+    if (!isMaster() || S.view !== 'audit') return;
+    var a = S.audit;
+    if (a.loading) return;
+    if (!force && a.loadedAt && Date.now() - a.loadedAt < 20000) return;
+    a.loading = true;
+    api('getSessions').then(function (res) {
+      a.loading = false; a.loadedAt = Date.now();
+      if (res && res.ok) { a.sessions = res.sessions || []; a.err = ''; } else a.err = (res && res.error) || '접속 기록을 불러오지 못했습니다';
+      refreshAudit();
+    }).catch(function (e) {
+      a.loading = false; a.loadedAt = Date.now(); a.err = '접속 기록 오류: ' + (e.message || e);
+      refreshAudit();
+    });
+  }
+  function viewAudit() {
+    if (!isMaster()) return viewFleet();
+    var a = S.audit;
+    var whoOpts = ['<option value="all"' + (a.who === 'all' ? ' selected' : '') + '>전체 이름</option>'];
+    var names = {};
+    (S.data.logs || []).forEach(function (g) { if (g.by) names[g.by] = 1; });
+    (a.sessions || []).forEach(function (s) { if (s.name) names[s.name] = 1; });
+    (S.data.members || []).forEach(function (m) { if (m.name) names[m.name] = 1; });
+    Object.keys(names).sort().forEach(function (n) { whoOpts.push('<option value="' + esc(n) + '"' + (a.who === n ? ' selected' : '') + '>' + esc(n) + '</option>'); });
+    var vehOpts = ['<option value="all"' + (a.vehicleId === 'all' ? ' selected' : '') + '>전체 차량</option>'];
+    (S.data.vehicles || []).forEach(function (v) { vehOpts.push('<option value="' + esc(v.id) + '"' + (a.vehicleId === v.id ? ' selected' : '') + '>' + esc(v.vehicleNo + ' · ' + (v.customer || '')) + '</option>'); });
+    return '<section class="board audit-board"><div class="toolbar">' +
+      '<div class="tbar-row"><b class="sec-h">접속 · 작업 기록</b><span class="hint">마스터 전용 · 누가 언제 들어와 나갔고, 어떤 값을 무엇에서 무엇으로 바꿨는지 전체 기록</span>' +
+      '<span class="sp" style="margin-left:auto;display:flex;gap:6px"><button class="btn sm" data-act="audit-refresh">새로고침</button><button class="btn sm" data-act="audit-export">CSV 받기</button></span></div>' +
+      '<div class="tbar-row audit-filters">' +
+      '<input class="inp" type="date" id="auditFrom" data-act="audit-from" value="' + esc(a.from) + '" aria-label="시작일">' +
+      '<span class="hint">~</span>' +
+      '<input class="inp" type="date" id="auditTo" data-act="audit-to" value="' + esc(a.to) + '" aria-label="종료일">' +
+      '<select class="inp" id="auditWho" data-act="audit-who" style="max-width:170px">' + whoOpts.join('') + '</select>' +
+      '<select class="inp" id="auditVeh" data-act="audit-veh" style="max-width:210px">' + vehOpts.join('') + '</select>' +
+      '<input class="inp grow" id="auditQ" data-act="audit-q" placeholder="이름 · 작업 · 필드 · 값 검색" value="' + esc(a.q) + '" autocomplete="off" style="min-width:160px">' +
+      '</div></div>' +
+      '<div id="auditBody">' + auditBodyHTML() + '</div></section>';
+  }
+  function exportAuditCSV() {
+    var logs = auditFilterLogs(), sessions = auditFilterSessions();
+    var rows = [['구분', '시각', '이름', '역할', '작업', '대상', '필드', '원래 값', '바뀐 값', '내용', '기기/기타']];
+    sessions.forEach(function (s) {
+      var st = sessionStatus(s);
+      rows.push(['접속', kstFull(s.loginAt), s.name || '', s.role === 'master' ? '마스터' : '입력 담당자', '로그인', '', '', '', '', '마지막 활동 ' + kstFull(s.lastSeen) + (s.logoutAt ? ' · 나감 ' + kstFull(s.logoutAt) : '') + ' · 상태 ' + st.label, s.ua || '']);
+    });
+    logs.forEach(function (g) {
+      rows.push(['작업', kstFull(g.ts), g.by || '', g.role === 'master' ? '마스터' : (g.role === 'sub' ? '입력 담당자' : ''), g.action || '', g.target || '', g.field || '', g.before || '', g.after || '', g.detail || '', g.kind || '']);
+    });
+    download('맥시멈모빌리티_접속_작업기록_' + S.today + '.csv', toCSV(rows), 'text/csv;charset=utf-8');
+    toast('접속·작업 기록 CSV를 저장했습니다 (' + logs.length + '건 · 접속 ' + sessions.length + '건)');
   }
 
   /* ============================================================
@@ -2420,7 +2949,7 @@
       case 'modal-close': closeModal(); break;
       case 'drawer-close': if (e.target === t || t.classList.contains('x')) closeDetail(); break;
       case 'tab': S.view = id; S.inputMode = null; S.modal = null; closeModal(); S.detailId = null; render(); window.scrollTo(0, 0); break;
-      case 'logout': S.token = ''; S.data = null; S.server = null; S.pending = []; S.kickedMsg = ''; S.detailId = null; S.modal = null; S.insDraft = {}; S.insSel = {}; try { localStorage.removeItem('mm_token'); } catch (err) { } renderGate(); break;
+      case 'logout': endSession(); S.token = ''; S.data = null; S.server = null; S.pending = []; S.kickedMsg = ''; S.detailId = null; S.modal = null; S.insDraft = {}; S.insSel = {}; try { localStorage.removeItem('mm_token'); } catch (err) { } renderGate(); break;
       case 'fleet-filter': S.fleetFilter = id; render(); break;
       case 'paydue-quick': { if (!isMaster()) break; var pq = String(id || '').split('|'); var pvid = pq[0], pdays = Number(pq[1]) || 7; var inp = $('payDueDate_' + pvid); if (inp) { inp.value = DT.addDays(S.today, pdays); toast('날짜를 채웠습니다 — [저장]을 눌러 반영하세요'); } break; }
       case 'paydue-auto': { if (!isMaster()) break; var av = S.data.vehicles.filter(function (x) { return x.id === id; })[0]; if (av) { commit({ type: 'vehicle.update', id: id, patch: { payDueDate: null }, log: { action: '납부 기준일 자동복귀', target: av.vehicleNo + ' ' + (av.customer || ''), detail: '원장 입금 내역 자동 계산' } }); toast('원장 자동 계산으로 되돌렸습니다'); } break; }
@@ -2486,6 +3015,9 @@
       case 'copy-invite-url': copyText(S.invite.url, '초대 링크를 복사했습니다'); break;
       case 'copy-invite-kakao': copyText('[맥시멈모빌리티 통합관리] 초대 링크입니다. 열고 이름만 입력하면 바로 합류됩니다.\n' + S.invite.url + '\n(1회용 · 7일 유효)', '카톡용 문구를 복사했습니다 — 카톡에 그대로 붙여넣으세요'); break;
       case 'copy-invite-old': copyText(CFG.SITE_URL + '?invite=' + id, '초대 링크를 복사했습니다'); break;
+      case 'audit-tab': if (!isMaster()) break; S.audit.tab = id; render(); break;
+      case 'audit-refresh': if (!isMaster()) break; S.audit.loadedAt = 0; ensureSessionsLoaded(true); render(); toast('기록을 새로 불러옵니다'); break;
+      case 'audit-export': if (!isMaster()) break; exportAuditCSV(); break;
       case 'revoke': if (!isMaster()) break;
         if (confirm(t.getAttribute('data-name') + ' 님의 관리자 권한을 해제할까요? 즉시 접속이 차단됩니다.')) {
           api('revokeMember', { memberId: id }).then(function (res) {
@@ -2604,6 +3136,10 @@
     if (act === 'ins-sel') { insSelToggle(t); return; }
     if (act === 'ins-sel-all') { insSelAll(t); return; }
     if (act === 'dep-field') { onDepField(t); return; }
+    if (act === 'audit-from') { if (!isMaster()) return; S.audit.from = t.value || ''; refreshAudit(); return; }
+    if (act === 'audit-to') { if (!isMaster()) return; S.audit.to = t.value || ''; refreshAudit(); return; }
+    if (act === 'audit-who') { if (!isMaster()) return; S.audit.who = t.value || 'all'; refreshAudit(); return; }
+    if (act === 'audit-veh') { if (!isMaster()) return; S.audit.vehicleId = t.value || 'all'; refreshAudit(); return; }
   }
   function onDepField(t) {
     if (t.tagName !== 'SELECT' && t.tagName !== 'INPUT') return;
@@ -2624,6 +3160,7 @@
     if (t.id === 'ctMonthly') { var dd = $('ctDaily'); if (dd) dd.value = Math.round((Number(t.value) || 0) / ((S.calc.cfg && S.calc.cfg.monthDays) || 30)); return; }
     if (act === 'ins-field') { insFieldChanged(t); return; }
     if (act === 'dep-field' && t.tagName !== 'SELECT') { onDepField(t); return; }
+    if (act === 'audit-q') { if (!isMaster()) return; S.audit.q = t.value; refreshAudit(); return; }
   }
 
   function onSubmit(e) {
@@ -2806,7 +3343,11 @@
     onChange(e);
   });
   document.addEventListener('input', onInput);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (S.token) sessionBeacon('away'); }
+    else { if (S.token) { sessionSend('heartbeat'); poll(); } }
+  });
+  window.addEventListener('pagehide', function () { if (S.token) sessionBeacon('logout'); });
   window.addEventListener('focus', function () { poll(); });
   document.addEventListener('toggle', function (e) {
     var d = e.target;
@@ -2897,7 +3438,7 @@
     if (t) {
       S.token = t;
       api('auth', { token: t }).then(function (res) {
-        if (res.ok) { S.role = res.role; S.name = res.name; S.memberId = res.memberId; loadState(); }
+        if (res.ok) { S.role = res.role; S.name = res.name; S.memberId = res.memberId; loadState(); startSession(); }
         else { kicked(res.error || '로그인이 필요합니다'); }
       }).catch(function () { loadState(); });
     } else renderGate();

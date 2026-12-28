@@ -409,3 +409,21 @@ table.itable th{padding:8px 8px}
 #insBulkCompany{width:190px}
 #insBulkStart,#insBulkExpire,#insBulkInspection{width:142px}
 #insBulkPremium{width:140px}
+
+/* ---------- v3.3.0 접속·작업 기록(마스터 전용) ---------- */
+.audit-filters .inp{width:auto;flex:0 0 auto}
+.audit-filters #auditQ{flex:1 1 180px;width:auto}
+.audit-board .toolbar+.toolbar{border-top:0;padding-top:0}
+.audit-tbl td{font-variant-numeric:tabular-nums}
+.change-cell{min-width:200px;max-width:420px;white-space:normal!important}
+.chg-b,.chg-a{display:inline;font-weight:700;word-break:break-word}
+.chg-b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-2)}
+.chg-arr{display:inline-block;margin:0 6px;color:var(--muted-2);font-weight:800}
+.chg-a{color:var(--txt);background:var(--surface-3);padding:1px 5px;border-radius:4px}
+.lg-delete .chg-a{color:var(--red);background:var(--red-bg)}
+.lg-add .chg-b{text-decoration:none}
+.audit-compare .kv-grid{margin-top:10px}
+@media (max-width:760px){
+  .audit-filters .inp{flex:1 1 120px;width:auto}
+  .audit-filters #auditQ{flex:1 1 100%}
+}
