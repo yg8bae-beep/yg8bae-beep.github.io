@@ -1009,3 +1009,203 @@ html #chat-room-info .ch-act.ch-menu{width:44px !important;min-width:44px !impor
 html .chat-compose #btn-chat-more.compose-ico{width:44px !important;min-width:44px !important;height:44px !important;min-height:44px !important;}
 html .chat-compose #btn-chat-send.send-btn{height:44px !important;min-height:44px !important;min-width:44px !important;}
 html #screen-chat .chat-compose #btn-chat-more,html #screen-chat .chat-compose #btn-chat-send{flex:0 0 44px !important;width:44px !important;min-width:44px !important;height:44px !important;min-height:44px !important;}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * §10. v4.3.105 — ① 동네 업장명 강조(대기업 바이브) ② 맥시미샵 2줄 통합 필터 · 10등급 시그니처 배지 · 정렬 칩 · 카드명 2줄
+ *    ③ 지도 롱프레스 핀 저장 피드백 ④ 배달 운송수단 6종 ⑤ 부팅 모드 선택 ⑥ 기록 시간제 보험 비교
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 동네(맛집·정비센터) 업장명 — 17.5px 900 · 고대비 · 배지 정돈 (라이트/다크 WCAG 4.5:1+) ── */
+html .hl-card .hl-store-name{font-size:calc(17.5px * var(--font-scale,1)) !important;font-weight:900 !important;letter-spacing:-.03em !important;line-height:1.25 !important;color:var(--tx-title) !important;display:block;}
+html .hl-card .ct-name{flex:1 1 auto !important;min-width:0;font-size:calc(17.5px * var(--font-scale,1)) !important;font-weight:900 !important;letter-spacing:-.03em !important;line-height:1.25 !important;color:var(--tx-title) !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;}
+html[data-theme="light"] .hl-card .hl-store-name,html[data-theme="light"] .hl-card .ct-name{color:#0B0F14 !important;}
+html[data-theme="dark"] .hl-card .hl-store-name,html[data-theme="dark"] .hl-card .ct-name{color:#FFFFFF !important;}
+html .hl-card .hl-card-head{align-items:center !important;gap:8px !important;}
+html .hl-card .hl-title-row{gap:6px !important;row-gap:4px !important;}
+html .hl-card .ct-card-head{gap:8px !important;align-items:center !important;}
+html .hl-card .hl-cat{display:inline-flex !important;align-items:center;height:22px;padding:0 8px !important;border-radius:7px !important;font-size:calc(11px * var(--font-scale,1)) !important;font-weight:800 !important;letter-spacing:-.01em;background:#E8EBF0 !important;color:#323A46 !important;border:1px solid #C9D1DC !important;line-height:1 !important;}
+html[data-theme="dark"] .hl-card .hl-cat{background:#222933 !important;color:#CBD5E1 !important;border-color:#3A4452 !important;}
+html .hl-card .hl-dist,html .hl-card .ct-dist{font-size:calc(12.5px * var(--font-scale,1)) !important;font-weight:900 !important;letter-spacing:-.01em !important;font-variant-numeric:tabular-nums;}
+html[data-theme="light"] .hl-card .hl-dist,html[data-theme="light"] .hl-card .ct-dist{color:#6B4A00 !important;}
+html[data-theme="dark"] .hl-card .hl-dist,html[data-theme="dark"] .hl-card .ct-dist{color:#FFD166 !important;}
+html .hl-card .ct-vip-badge,html .hl-card .hl-ad-tag.vip{display:inline-flex !important;align-items:center;height:22px;padding:0 8px !important;border-radius:7px !important;font-size:calc(10.5px * var(--font-scale,1)) !important;font-weight:900 !important;line-height:1 !important;letter-spacing:-.02em !important;}
+html .hl-card .ct-meta{font-weight:700 !important;}
+html[data-theme="light"] .hl-card .ct-meta,html[data-theme="light"] .hl-card .hl-addr,html[data-theme="light"] .hl-card .hl-meta{color:#3F4754 !important;}
+/* 지도 위 업장(정비센터) 마커 이름 · 가장 가까운 정비센터 칩 */
+html .mk-center-wrap .mk-ct{font-size:calc(12px * var(--font-scale,1)) !important;font-weight:800 !important;border-color:rgba(229,185,53,.78) !important;padding:4px 9px 4px 7px !important;}
+html .mk-center-wrap .mk-ct-name{max-width:110px !important;font-weight:900 !important;letter-spacing:-.03em !important;color:#FFFFFF !important;}
+html .mk-center-wrap .mk-ct-ico svg{width:13px !important;height:13px !important;}
+html .center-rec .crec-name{font-size:calc(14.5px * var(--font-scale,1)) !important;font-weight:900 !important;letter-spacing:-.03em !important;}
+html[data-theme="light"] .center-rec .crec-name{color:#0B0F14 !important;}
+html[data-theme="dark"] .center-rec .crec-name{color:#FFFFFF !important;}
+html[data-theme="light"] .center-rec .crec-k{color:#6B4A00 !important;}
+html[data-theme="dark"] .center-rec .crec-k{color:#FFD166 !important;}
+html[data-theme="light"] .center-rec .crec-meta{color:#3F4754 !important;}
+html[data-theme="dark"] .center-rec .crec-meta{color:#CBD5E1 !important;}
+html[data-theme="light"] .center-rec .crec-go{color:#6B4A00 !important;}
+html[data-theme="dark"] .center-rec .crec-go{color:#FFD166 !important;}
+
+/* ── ② 맥시미샵: 상단 필터 4줄 → 2줄 (1줄 핵심 모드 · 2줄 통합 가로 스크롤 필터/서브탭/성별/정렬) ── */
+html .fs-root .fs-filterbar{flex:0 0 auto;display:flex;align-items:center;height:44px;margin:2px 0 2px;min-width:0;width:100%;}
+html .fs-root .fs-fscroll{display:flex;align-items:center;gap:6px;width:100%;height:44px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 2px 0 0;}
+html .fs-root .fs-fscroll::-webkit-scrollbar{display:none;}
+html .fs-root .fs-filterbar .fs-chips{height:44px !important;flex:0 0 auto;overflow:visible !important;gap:6px;}
+html .fs-root .fs-filterbar .fs-tabs{height:44px !important;flex:0 0 auto;display:flex;align-items:center !important;gap:4px;}
+html .fs-root .fs-filterbar .fs-tab{height:44px !important;min-height:44px !important;min-width:44px !important;padding:0 7px 2px !important;display:inline-flex !important;align-items:center !important;justify-content:center;flex:0 0 auto;}
+html .fs-root .fs-filterbar .fs-tab.on::after{bottom:2px;height:3px;}
+html .fs-root .fs-filterbar .fs-gfilter{display:inline-flex !important;align-items:center !important;height:44px !important;margin:0 !important;padding:0 !important;border-radius:0 !important;background:transparent !important;flex:0 0 auto;gap:4px;}
+html .fs-root .fs-filterbar .fs-gf{height:44px !important;min-height:44px !important;min-width:44px !important;padding:0 11px !important;border-radius:12px !important;font-size:12px !important;}
+html .fs-root .fs-fsep{flex:0 0 1px;width:1px;height:20px;background:var(--fs-line-2);margin:0 3px;}
+html .fs-root .fs-flbl{flex:0 0 auto;font-size:10.5px;font-weight:800;letter-spacing:.02em;color:var(--fs-muted);padding:0 1px 0 3px;white-space:nowrap;}
+/* 정렬 칩 — 기본 / 가격 낮은순 / 가격 높은순 / 등급순 / 보유만 */
+html .fs-root .fs-sorts{display:flex;align-items:center;gap:6px;flex:0 0 auto;height:44px;}
+html .fs-root .fs-sort{flex:0 0 auto;height:44px;min-height:44px;min-width:44px;padding:0 12px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;letter-spacing:-.015em;white-space:nowrap;background:var(--fs-chip);color:var(--fs-chip-ink);border:1px solid var(--fs-line-2);}
+html .fs-root .fs-sort.on{background:linear-gradient(180deg,#FFD866 0%,#F8B31E 100%);color:var(--fs-on-gold);font-weight:900;border-color:transparent;box-shadow:0 4px 10px rgba(245,170,20,.26),inset 0 1px 0 rgba(255,255,255,.5);}
+html .fs-root .fs-modinfo{margin-top:2px;}
+html .fs-root .fs-reprice-note .fs-rpn-ic{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:16px;height:16px;font-size:0;}
+
+/* ── ② 10등급 시그니처 색상 배지 (라이트/다크 4.5:1+ · 과한 네온/헤일로 0) ── */
+html .fs-root .fs-card .fs-rar[data-tier],
+html #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier],
+html #econ-shop-host #econ-shop-host .es-rar[data-tier],
+html .id-rar[data-tier],html .fgd-rar[data-tier]{
+  --tbg:#232A33;--tink:#D7DEE8;--tline:#3E4A5A;
+  background:var(--tbg) !important;background-image:none !important;color:var(--tink) !important;border:1px solid var(--tline) !important;border-color:var(--tline) !important;
+  box-shadow:none !important;text-shadow:none !important;font-weight:900 !important;letter-spacing:-.01em !important;border-radius:7px !important;
+}
+html .fs-root .fs-card .fs-rar[data-tier="common"],html #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="common"],html #econ-shop-host #econ-shop-host .es-rar[data-tier="common"],html .id-rar[data-tier="common"],html .fgd-rar[data-tier="common"]{--tbg:#232A33;--tink:#D7DEE8;--tline:#3E4A5A;}
+html[data-theme="light"] .fs-root .fs-card .fs-rar[data-tier="common"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="common"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-rar[data-tier="common"],html[data-theme="light"] .id-rar[data-tier="common"],html[data-theme="light"] .fgd-rar[data-tier="common"]{--tbg:#ECEFF3;--tink:#333C49;--tline:#B9C3CF;}
+html .fs-root .fs-card .fs-rar[data-tier="advanced"],html #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="advanced"],html #econ-shop-host #econ-shop-host .es-rar[data-tier="advanced"],html .id-rar[data-tier="advanced"],html .fgd-rar[data-tier="advanced"]{--tbg:#103029;--tink:#8CE2C8;--tline:#1E5E4E;}
+html[data-theme="light"] .fs-root .fs-card .fs-rar[data-tier="advanced"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="advanced"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-rar[data-tier="advanced"],html[data-theme="light"] .id-rar[data-tier="advanced"],html[data-theme="light"] .fgd-rar[data-tier="advanced"]{--tbg:#E0F4EC;--tink:#0E5A46;--tline:#8DD3BB;}
+html .fs-root .fs-card .fs-rar[data-tier="rare"],html #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="rare"],html #econ-shop-host #econ-shop-host .es-rar[data-tier="rare"],html .id-rar[data-tier="rare"],html .fgd-rar[data-tier="rare"]{--tbg:#122746;--tink:#9FC8FF;--tline:#2C5596;}
+html[data-theme="light"] .fs-root .fs-card .fs-rar[data-tier="rare"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="rare"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-rar[data-tier="rare"],html[data-theme="light"] .id-rar[data-tier="rare"],html[data-theme="light"] .fgd-rar[data-tier="rare"]{--tbg:#E1EDFF;--tink:#103F8C;--tline:#9CBEFF;}
+html .fs-root .fs-card .fs-rar[data-tier="epic"],html #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="epic"],html #econ-shop-host #econ-shop-host .es-rar[data-tier="epic"],html .id-rar[data-tier="epic"],html .fgd-rar[data-tier="epic"]{--tbg:#281C4A;--tink:#C9B2FF;--tline:#573F9E;}
+html[data-theme="light"] .fs-root .fs-card .fs-rar[data-tier="epic"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="epic"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-rar[data-tier="epic"],html[data-theme="light"] .id-rar[data-tier="epic"],html[data-theme="light"] .fgd-rar[data-tier="epic"]{--tbg:#ECE4FF;--tink:#43268F;--tline:#B9A4F0;}
+html .fs-root .fs-card .fs-rar[data-tier="unique"],html #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="unique"],html #econ-shop-host #econ-shop-host .es-rar[data-tier="unique"],html .id-rar[data-tier="unique"],html .fgd-rar[data-tier="unique"]{--tbg:#391434;--tink:#F4A6DF;--tline:#7A2C68;}
+html[data-theme="light"] .fs-root .fs-card .fs-rar[data-tier="unique"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="unique"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-rar[data-tier="unique"],html[data-theme="light"] .id-rar[data-tier="unique"],html[data-theme="light"] .fgd-rar[data-tier="unique"]{--tbg:#FBE2F4;--tink:#70155C;--tline:#E2A2CF;}
+html .fs-root .fs-card .fs-rar[data-tier="legend"],html #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="legend"],html #econ-shop-host #econ-shop-host .es-rar[data-tier="legend"],html .id-rar[data-tier="legend"],html .fgd-rar[data-tier="legend"]{--tbg:#3B2C06;--tink:#FFD76E;--tline:#8A6A1A;}
+html[data-theme="light"] .fs-root .fs-card .fs-rar[data-tier="legend"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="legend"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-rar[data-tier="legend"],html[data-theme="light"] .id-rar[data-tier="legend"],html[data-theme="light"] .fgd-rar[data-tier="legend"]{--tbg:#FFF1C9;--tink:#6E4900;--tline:#D9B85A;}
+html .fs-root .fs-card .fs-rar[data-tier="mythic"],html #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="mythic"],html #econ-shop-host #econ-shop-host .es-rar[data-tier="mythic"],html .id-rar[data-tier="mythic"],html .fgd-rar[data-tier="mythic"]{--tbg:#3E1E0A;--tink:#FFB075;--tline:#8A4A1E;}
+html[data-theme="light"] .fs-root .fs-card .fs-rar[data-tier="mythic"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="mythic"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-rar[data-tier="mythic"],html[data-theme="light"] .id-rar[data-tier="mythic"],html[data-theme="light"] .fgd-rar[data-tier="mythic"]{--tbg:#FFE5D2;--tink:#7E3300;--tline:#E0A77A;}
+html .fs-root .fs-card .fs-rar[data-tier="master"],html #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="master"],html #econ-shop-host #econ-shop-host .es-rar[data-tier="master"],html .id-rar[data-tier="master"],html .fgd-rar[data-tier="master"]{--tbg:#0D2C32;--tink:#8EE8F4;--tline:#1E5A66;}
+html[data-theme="light"] .fs-root .fs-card .fs-rar[data-tier="master"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="master"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-rar[data-tier="master"],html[data-theme="light"] .id-rar[data-tier="master"],html[data-theme="light"] .fgd-rar[data-tier="master"]{--tbg:#D9F2F5;--tink:#0B515C;--tline:#7CC2CC;}
+html .fs-root .fs-card .fs-rar[data-tier="grand"],html #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="grand"],html #econ-shop-host #econ-shop-host .es-rar[data-tier="grand"],html .id-rar[data-tier="grand"],html .fgd-rar[data-tier="grand"]{--tbg:#0C3020;--tink:#8FE9B4;--tline:#1E6144;}
+html[data-theme="light"] .fs-root .fs-card .fs-rar[data-tier="grand"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="grand"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-rar[data-tier="grand"],html[data-theme="light"] .id-rar[data-tier="grand"],html[data-theme="light"] .fgd-rar[data-tier="grand"]{--tbg:#DBF4E3;--tink:#0F5632;--tline:#7FC9A0;}
+html .fs-root .fs-card .fs-rar[data-tier="imperial"],html #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="imperial"],html #econ-shop-host #econ-shop-host .es-rar[data-tier="imperial"],html .id-rar[data-tier="imperial"],html .fgd-rar[data-tier="imperial"]{--tbg:#3A1019;--tink:#FFA6B5;--tline:#8A2A3C;}
+html[data-theme="light"] .fs-root .fs-card .fs-rar[data-tier="imperial"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="imperial"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-rar[data-tier="imperial"],html[data-theme="light"] .id-rar[data-tier="imperial"],html[data-theme="light"] .fgd-rar[data-tier="imperial"]{--tbg:#FCDEE3;--tink:#7E172B;--tline:#DE9AA6;}
+html .fs-root .fs-card .fs-rar[data-tier="eternal"],html #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="eternal"],html #econ-shop-host #econ-shop-host .es-rar[data-tier="eternal"],html .id-rar[data-tier="eternal"],html .fgd-rar[data-tier="eternal"]{--tbg:#17303F;--tink:#D9F1FF;--tline:#2E5870;}
+html[data-theme="light"] .fs-root .fs-card .fs-rar[data-tier="eternal"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="eternal"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-rar[data-tier="eternal"],html[data-theme="light"] .id-rar[data-tier="eternal"],html[data-theme="light"] .fgd-rar[data-tier="eternal"]{--tbg:#E6F3FF;--tink:#1D4A66;--tline:#93B8D0;}
+html .fs-root .fs-card .fs-rar[data-tier="maximum_black"],html #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="maximum_black"],html #econ-shop-host #econ-shop-host .es-rar[data-tier="maximum_black"],html .id-rar[data-tier="maximum_black"],html .fgd-rar[data-tier="maximum_black"]{--tbg:#0A0A0D;--tink:#F5E6A8;--tline:#C9A227;}
+html[data-theme="light"] .fs-root .fs-card .fs-rar[data-tier="maximum_black"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="maximum_black"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-rar[data-tier="maximum_black"],html[data-theme="light"] .id-rar[data-tier="maximum_black"],html[data-theme="light"] .fgd-rar[data-tier="maximum_black"]{--tbg:#17171C;--tink:#F5E6A8;--tline:#C9A227;}
+
+/* ── ② 카드 이름 2줄 허용 · 상태 배지(장착 중/보유/구매 가능) · 테두리 계층 ── */
+html .fs-root .fs-card .fs-nm{white-space:normal !important;display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;overflow:hidden !important;text-overflow:ellipsis !important;min-height:36px;height:auto !important;line-height:18px !important;font-size:calc(13px * var(--font-scale,1)) !important;font-weight:800 !important;letter-spacing:-.02em !important;word-break:keep-all;overflow-wrap:anywhere;}
+html #econ-shop-host .es-card .es-name{white-space:normal !important;display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;overflow:hidden !important;text-overflow:ellipsis !important;min-height:36px;line-height:18px !important;font-size:calc(13px * var(--font-scale,1)) !important;font-weight:800 !important;word-break:keep-all;overflow-wrap:anywhere;}
+html .fs-root .fs-card .fs-ln{margin-top:5px !important;height:24px !important;padding:0 8px !important;width:fit-content;max-width:100%;border-radius:8px !important;border:1px solid transparent;background:transparent;font-size:calc(12px * var(--font-scale,1)) !important;font-weight:900 !important;letter-spacing:-.01em !important;display:inline-flex !important;align-items:center;gap:4px;box-sizing:border-box;line-height:1 !important;}
+html .fs-root .fs-card .fs-ln svg{width:12px;height:12px;flex:0 0 auto;}
+html[data-theme="dark"] .fs-root .fs-card .fs-ln.price{color:#FFD76E !important;background:rgba(245,184,46,.14) !important;border-color:rgba(245,184,46,.48) !important;}
+html[data-theme="light"] .fs-root .fs-card .fs-ln.price{color:#6B4800 !important;background:#FFF3CF !important;border-color:#DBB445 !important;}
+html[data-theme="dark"] .fs-root .fs-card .fs-ln.owned{color:#D7DEE8 !important;background:rgba(148,163,184,.16) !important;border-color:rgba(148,163,184,.48) !important;}
+html[data-theme="light"] .fs-root .fs-card .fs-ln.owned{color:#333C49 !important;background:#ECEFF3 !important;border-color:#C3CBD5 !important;}
+html[data-theme="dark"] .fs-root .fs-card .fs-ln.equipped-on{color:#7DF0A5 !important;background:rgba(63,191,110,.18) !important;border-color:rgba(63,191,110,.62) !important;}
+html[data-theme="light"] .fs-root .fs-card .fs-ln.equipped-on{color:#0E6B3C !important;background:#DFF5E7 !important;border-color:#4FAE79 !important;}
+html .fs-root .fs-card.owned:not(.sel):not(.equipped){border-color:rgba(63,191,110,.42) !important;}
+html .fs-root .fs-card.equipped:not(.sel){border-color:rgba(63,191,110,.82) !important;box-shadow:inset 0 0 0 1.5px rgba(63,191,110,.45) !important;}
+html .fs-root .fs-card.sel{border-color:var(--fs-gold) !important;box-shadow:0 0 0 1.5px var(--fs-gold),0 12px 24px var(--rar-glow) !important;}
+html #econ-shop-host .es-card.owned:not(.equipped):not(.locked){border-color:rgba(63,191,110,.50) !important;}
+html #econ-shop-host .es-card.equipped{border-color:#2F9E62 !important;box-shadow:0 0 0 1.5px #2F9E62 inset !important;}
+html #econ-shop-host .es-card.rar-common .es-rar{border-radius:7px !important;}
+
+/* ── ③ 지도 롱프레스(내 맥시미 꾸욱 · 빈 곳 꾸욱) 피드백 ── */
+html #map .map-lp-ping{position:absolute;z-index:650;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2.5px solid #FFC53D;box-shadow:0 0 0 4px rgba(255,197,61,.22);pointer-events:none;box-sizing:border-box;animation:mapLpPing .85s ease-out forwards;}
+html #map .map-lp-ping::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#FFC53D;}
+@keyframes mapLpPing{0%{transform:scale(.45);opacity:.95}60%{transform:scale(1.06);opacity:.85}100%{transform:scale(1.5);opacity:0}}
+html #map .mk-me-wrap.lp-fire .mk-me-pulse{box-shadow:0 0 0 3px rgba(255,197,61,.92),0 0 22px 6px rgba(255,197,61,.68) !important;transform:scale(1.12);}
+html #map .mk-me-wrap.lp-fire .mk-me{box-shadow:0 0 0 3px #FFC53D !important;}
+html #map,html #map .leaflet-marker-icon{-webkit-touch-callout:none !important;-webkit-user-select:none !important;user-select:none !important;}
+
+/* ── ④ 배달 운송수단 6종 선택(설정 · 운행 시작 시트) + 헤더 현재 운송수단 배지 ── */
+html .dv-block{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);}
+html .dv-block.hidden{display:none !important;}
+html .dv-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+html .dv-head b{font-size:calc(13px * var(--font-scale,1));font-weight:800;color:var(--text);letter-spacing:-.01em;}
+html .dv-cur{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:var(--gold-soft);color:var(--gold-ink);border:1px solid rgba(180,140,30,.45);font-size:calc(11px * var(--font-scale,1));font-weight:900;white-space:nowrap;}
+html[data-theme="dark"] .dv-cur{background:rgba(229,185,53,.16);color:#FFD76E;border-color:rgba(229,185,53,.45);}
+html .dv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+html .dv-chip{min-height:50px;height:auto;padding:6px 10px;border-radius:13px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--text);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;text-align:left;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html .dv-chip b{font-size:calc(13px * var(--font-scale,1));font-weight:800;letter-spacing:-.02em;line-height:1.25;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+html .dv-chip small{font-size:calc(10.5px * var(--font-scale,1));font-weight:600;color:var(--muted);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+html .dv-chip svg{width:16px;height:16px;flex:0 0 auto;}
+html .dv-chip.on{border-color:#D99A14;background:var(--gold-soft);box-shadow:inset 0 0 0 1px rgba(245,184,46,.55);}
+html[data-theme="dark"] .dv-chip.on{background:rgba(229,185,53,.16);border-color:#E5B935;}
+html .dv-chip.on small{color:var(--gold-ink);}
+html[data-theme="dark"] .dv-chip.on small{color:#FFE7A6;}
+html .dv-hint{margin-top:8px;font-size:calc(11.5px * var(--font-scale,1));font-weight:600;color:var(--muted);line-height:1.5;word-break:keep-all;}
+html .map-veh-wrap{display:flex;justify-content:flex-start;margin-top:6px !important;padding:0 6px;pointer-events:none;}
+html .map-veh-wrap.hidden{display:none !important;}
+html .map-veh-chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px 0 7px;border-radius:999px;background:rgba(13,15,18,.90);border:1px solid rgba(229,185,53,.55);color:#FFE7A6;font-size:calc(11px * var(--font-scale,1));font-weight:900;letter-spacing:-.01em;white-space:nowrap;backdrop-filter:blur(10px) saturate(1.15);-webkit-backdrop-filter:blur(10px) saturate(1.15);box-shadow:0 4px 12px rgba(0,0,0,.22);}
+html .map-veh-chip svg{width:14px;height:14px;flex:0 0 auto;}
+html[data-theme="light"] .map-veh-chip{background:rgba(255,255,255,.94);border-color:rgba(180,140,30,.5);color:#5C4400;box-shadow:0 4px 12px rgba(80,60,15,.12);}
+
+/* ── ⑤ 부팅 모드 선택(콜드 스타트 1회) — 일반 라이더 / 배달(전업) 라이더 2카드 ── */
+html #boot-mode-picker{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;justify-content:center;padding:calc(22px + env(safe-area-inset-top,0px)) 18px calc(22px + env(safe-area-inset-bottom,0px));background:radial-gradient(125% 72% at 50% 0%,#1D2433 0%,#0B0D12 62%,#07080B 100%);color:#F7F5EF;overflow-y:auto;box-sizing:border-box;}
+html[data-theme="light"] #boot-mode-picker{background:linear-gradient(180deg,#FFFFFF 0%,#F1EEE3 100%);color:#0F1114;}
+html .boot-in{width:100%;max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:16px;}
+html .boot-brand{display:flex;flex-direction:column;gap:4px;padding:0 2px;}
+html .boot-eyebrow{font-size:10.5px;font-weight:900;letter-spacing:.2em;color:#FFD166;}
+html[data-theme="light"] .boot-eyebrow{color:#7A5200;}
+html .boot-title{margin:0;font-size:calc(23px * var(--font-scale,1));font-weight:900;letter-spacing:-.03em;line-height:1.2;color:inherit;}
+html .boot-sub{margin:2px 0 0;font-size:calc(12px * var(--font-scale,1));font-weight:600;color:#A8B0BE;line-height:1.5;}
+html[data-theme="light"] .boot-sub{color:#4A5260;}
+html .boot-cards{display:flex;flex-direction:column;gap:10px;}
+html .boot-card{position:relative;width:100%;min-height:104px;display:flex;align-items:center;gap:12px;text-align:left;padding:15px 13px;border-radius:20px;border:1.5px solid rgba(255,255,255,.14);background:#141922;color:#F7F5EF;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box;}
+html[data-theme="light"] .boot-card{background:#FFFFFF;color:#0F1114;border-color:#DCD6C6;}
+html .boot-card.boot-card-delivery{border-color:rgba(229,185,53,.62);background:linear-gradient(160deg,rgba(229,185,53,.16) 0%,#151A22 62%);}
+html[data-theme="light"] .boot-card.boot-card-delivery{background:linear-gradient(160deg,#FFF6DA 0%,#FFFFFF 62%);border-color:#D9A400;}
+html .boot-card:active{transform:scale(.99);}
+html .boot-ico{flex:0 0 46px;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#D7DEE8;}
+html[data-theme="light"] .boot-ico{background:#F1EDE1;color:#3B4453;}
+html .boot-card-delivery .boot-ico{background:linear-gradient(180deg,#FFD866 0%,#F8B31E 100%);color:#1B1300;}
+html .boot-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+html .boot-txt b{font-size:calc(17.5px * var(--font-scale,1));font-weight:900;letter-spacing:-.03em;line-height:1.2;color:inherit;}
+html .boot-txt small{font-size:calc(12px * var(--font-scale,1));font-weight:700;color:#C9D1DC;line-height:1.35;}
+html[data-theme="light"] .boot-txt small{color:#3F4754;}
+html .boot-txt em{font-style:normal;font-size:calc(11px * var(--font-scale,1));font-weight:600;color:#9AA3B2;line-height:1.4;}
+html[data-theme="light"] .boot-txt em{color:#5B5F66;}
+html .boot-veh{display:inline-flex;align-items:center;align-self:flex-start;height:22px;padding:0 8px;margin-top:3px;border-radius:999px;background:rgba(229,185,53,.18);border:1px solid rgba(229,185,53,.55);color:#FFE7A6;font-size:calc(10.5px * var(--font-scale,1));font-weight:900;letter-spacing:-.01em;white-space:nowrap;}
+html[data-theme="light"] .boot-veh{background:#FBF2D5;border-color:#D9B04A;color:#5C4400;}
+html .boot-go{flex:0 0 auto;font-size:22px;font-weight:900;color:rgba(255,255,255,.5);line-height:1;}
+html[data-theme="light"] .boot-go{color:#7A808A;}
+html .boot-note{margin:0;padding:0 2px;font-size:calc(11px * var(--font-scale,1));font-weight:600;color:#8E96A4;line-height:1.55;word-break:keep-all;}
+html[data-theme="light"] .boot-note{color:#4A5260;}
+
+/* ── ⑥ 기록/장부 — 시간제 보험료 추정 & 유상종합 비교 카드 ── */
+html .ins-card{padding:12px 12px 10px;}
+html .ins-card .card-head{margin-bottom:8px;align-items:center;}
+html .ins-veh-badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;background:var(--gold-soft);color:var(--gold-ink);border:1px solid rgba(180,140,30,.45);font-size:calc(10.5px * var(--font-scale,1));font-weight:900;white-space:nowrap;}
+html[data-theme="dark"] .ins-veh-badge{background:rgba(229,185,53,.16);color:#FFE7A6;border-color:rgba(229,185,53,.45);}
+html .ins-step{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:6px 8px 6px 11px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);}
+html .ins-step>label{flex:1 1 auto;min-width:0;font-size:calc(12px * var(--font-scale,1));font-weight:800;color:var(--text);line-height:1.35;}
+html .ins-step>label small{display:block;font-size:calc(10px * var(--font-scale,1));font-weight:600;color:var(--muted);line-height:1.35;word-break:keep-all;}
+html .ins-field{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;}
+html .ins-num{width:86px;height:44px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font-family:inherit;font-size:calc(14px * var(--font-scale,1));font-weight:900;text-align:right;padding:0 9px;font-variant-numeric:tabular-nums;box-sizing:border-box;}
+html .ins-num.ins-num-wide{width:104px;}
+html .ins-unit{font-size:calc(11px * var(--font-scale,1));font-weight:800;color:var(--muted);white-space:nowrap;}
+html .ins-range{width:100%;height:44px;margin:2px 0 0;accent-color:#D99A14;display:block;}
+html[data-theme="dark"] .ins-range{accent-color:#E5B935;}
+html .ins-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+html .ins-preset{height:44px;min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:calc(12px * var(--font-scale,1));font-weight:800;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html .ins-preset.on{border-color:#D99A14;background:var(--gold-soft);color:var(--gold-ink);font-weight:900;}
+html[data-theme="dark"] .ins-preset.on{background:rgba(229,185,53,.18);color:#FFE7A6;border-color:#E5B935;}
+html .ins-summary{margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+html .ins-box{padding:9px 10px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);min-width:0;}
+html .ins-box small{display:block;font-size:calc(10.5px * var(--font-scale,1));font-weight:800;color:var(--muted);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html .ins-box b{display:block;font-size:calc(16px * var(--font-scale,1));font-weight:900;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html .ins-box em{display:block;font-style:normal;font-size:calc(10px * var(--font-scale,1));font-weight:700;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html .ins-verdict{margin-top:8px;padding:9px 11px;border-radius:12px;font-size:calc(12.5px * var(--font-scale,1));font-weight:900;line-height:1.4;word-break:keep-all;border:1px solid transparent;}
+html .ins-verdict.good{background:#E3F6EA;color:#0E6B3C;border-color:#8FD4AE;}
+html[data-theme="dark"] .ins-verdict.good{background:rgba(63,191,110,.16);color:#8CE9B4;border-color:rgba(63,191,110,.50);}
+html .ins-verdict.warn{background:#FBF2D5;color:#6B4800;border-color:#E0C26A;}
+html[data-theme="dark"] .ins-verdict.warn{background:rgba(245,184,46,.14);color:#FFE7A6;border-color:rgba(229,185,53,.45);}
+html .ins-note{margin-top:8px;font-size:calc(11px * var(--font-scale,1));font-weight:600;color:var(--muted);line-height:1.5;word-break:keep-all;}
+html .ins-disc{margin-top:5px;font-size:calc(10.5px * var(--font-scale,1));font-weight:600;color:var(--muted);line-height:1.5;word-break:keep-all;}
