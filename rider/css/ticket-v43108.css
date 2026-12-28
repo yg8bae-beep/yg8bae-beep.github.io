@@ -1,0 +1,49 @@
+/* v4.3.108 — 행운 복권 선물(친구) 카드·시트 (스크래치 v43108_ticket_gift DESIGN) · 다크/라이트 · 44px+ */
+.tk-card{margin:10px 0 4px;padding:14px;border:1px solid var(--line,#26303a);border-radius:18px;background:var(--surface,#15181D);color:var(--text,#F5F3EC);display:flex;flex-direction:column;gap:10px}
+.tk-head{display:flex;align-items:center;gap:8px}
+.tk-head b{font-size:16px;font-weight:900;letter-spacing:-.02em}
+.tk-grade{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(245,184,46,.14);color:#F5B82E;border:1px solid rgba(245,184,46,.35)}
+.tk-link{margin-left:auto;min-height:44px;padding:0 10px;border:0;background:transparent;color:#F5B82E;font-size:12.5px;font-weight:800;cursor:pointer}
+.tk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tk-stat{padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.04);text-align:center}
+.tk-stat small{display:block;font-size:11px;opacity:.72;margin-bottom:3px}
+.tk-stat b{font-size:15px;font-weight:900}
+.tk-stat em{font-style:normal;font-size:10.5px;color:#3FBF6E;font-weight:800}
+.tk-sub{font-size:12px;opacity:.78;line-height:1.45}
+.tk-actions{display:flex;gap:8px;flex-wrap:wrap}
+.tk-btn{flex:1;min-height:46px;padding:0 14px;border-radius:14px;border:1px solid transparent;font-size:14px;font-weight:900;cursor:pointer}
+.tk-btn-primary{background:#F5B82E;color:#111417}
+.tk-btn-ghost{background:transparent;border-color:var(--line,#2c3640);color:inherit;font-size:12.5px}
+.tk-btn:disabled{opacity:.5}
+.tk-next{font-size:12px;padding-top:8px;border-top:1px dashed var(--line,#2c3640);opacity:.85}
+.tk-locked .tk-lock-txt{font-size:14px;font-weight:800}
+.tk-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.tk-bar i{display:block;height:100%;background:#F5B82E}
+.tk-sheet{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}
+.tk-tkrow,.tk-frow{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;border-radius:14px;border:1px solid var(--line,#2c3640);background:var(--surface,#15181D);color:inherit;text-align:left}
+.tk-tkrow{cursor:pointer;width:100%}
+.tk-tkico{font-size:22px}
+.tk-tkmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tk-tkmain b{font-size:14px;font-weight:900}
+.tk-tkmain small{font-size:11.5px;opacity:.75}
+.tk-tkgo{font-size:12.5px;font-weight:900;color:#F5B82E}
+.tk-frow .tk-btn{flex:0 0 auto;min-width:84px}
+.tk-empty{padding:18px 8px;text-align:center;font-size:13px;opacity:.75}
+.tk-note{font-size:11.5px;opacity:.72;line-height:1.45}
+.tk-htable{display:flex;flex-direction:column;gap:4px}
+.tk-htable b{font-size:13px;font-weight:900;margin-bottom:2px}
+.tk-htable table{width:100%;border-collapse:collapse;font-size:12.5px}
+.tk-htable th,.tk-htable td{padding:5px 6px;text-align:left;border-bottom:1px solid var(--line,#2c3640)}
+.tk-hrow{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:5px 2px;border-bottom:1px solid var(--line,#2c3640)}
+.tk-result{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0}
+.tk-rew{font-size:32px;font-weight:900;color:#F5B82E;letter-spacing:-.02em}
+.fr-tk-btn{width:44px;min-width:44px;height:44px;min-height:44px;border-radius:12px;border:1px solid var(--line,#2c3640);background:rgba(245,184,46,.12);font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.fr-fav-btn{width:44px;min-width:44px;height:44px;min-height:44px;border-radius:12px;border:0;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:.5}
+.fr-fav-btn.on{opacity:1;color:#F5B82E}
+.fr-fav-btn .ic{width:20px;height:20px}
+html[data-theme="light"] .tk-card,html[data-theme="light"] .tk-tkrow,html[data-theme="light"] .tk-frow{background:#fff;border-color:#E3DED2;color:#14171B}
+html[data-theme="light"] .tk-stat{background:rgba(0,0,0,.04)}
+html[data-theme="light"] .tk-grade{background:rgba(217,154,11,.14);color:#8a5d00;border-color:rgba(217,154,11,.4)}
+html[data-theme="light"] .tk-link,html[data-theme="light"] .tk-tkgo,html[data-theme="light"] .tk-rew{color:#9a6a00}
+html[data-theme="light"] .tk-btn-primary{background:#D99A0B;color:#fff}
+html[data-theme="light"] .fr-tk-btn{border-color:#E3DED2;background:rgba(217,154,11,.12)}

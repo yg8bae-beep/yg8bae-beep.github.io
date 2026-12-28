@@ -42,6 +42,7 @@
   function lget(k, d) { try { var raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : d; } catch (e) { return d; } }
   function lset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function mode() { try { return (window.__riderTour && window.__riderTour.getMode()) || "casual"; } catch (e) { return "casual"; } }
+  function isDeliveryRole() { try { var m = (window.DualMode77 && window.DualMode77.mode) ? window.DualMode77.mode() : "casual"; return m === "delivery"; } catch (e) { return false; } }
   function myNick() {
     try {
       var s = R().getState();
@@ -123,6 +124,7 @@
     return host;
   }
   function visiblePosts() {
+    if (isDeliveryRole()) return [];
     var hid = hiddenSet(), blk = blockedSet();
     var q = state.q.trim().toLowerCase();
     var keys = boardKeys();
@@ -175,6 +177,7 @@
   }
   function render() {
     var host = ensureHost(); if (!host) return;
+    if (isDeliveryRole()) { host.classList.add("hidden"); host.innerHTML = ""; return; }
     var isBoard = false;
     try { var s = R().getState(); isBoard = s && s.ccView === "board"; } catch (e) {}
     host.classList.toggle("hidden", !isBoard);
@@ -221,6 +224,7 @@
     var all = allPosts(); all.forEach(function (x) { if (x.id === id) x.cheers = (+x.cheers || 0) + 1; }); savePosts(all); sfx("tick"); render();
   }
   function detailSheet(id) {
+    if (isDeliveryRole()) return;
     var p = findPost(id); if (!p) return;
     var b = boardOf(p.board);
     var tags = (p.tags || []).map(function (t) { return '<span class="cm-tag">#' + esc(t) + '</span>'; }).join("");
@@ -285,6 +289,7 @@
   }
 
   function writeSheet() {
+    if (isDeliveryRole()) return;
     var bTab = boardOf(state.board);
     var body = '<div class="cm-write">' +
       '<div class="cm-write-board">' + esc(bTab.full) + '</div>' +
@@ -355,6 +360,7 @@
   }
   /* ⓘ 이용규칙 시트 — 예전 노란 경고 박스 + 운영정책 + 동호회 입구를 여기로 모았다 */
   function policySheet() {
+    if (isDeliveryRole()) return;
     var casual = mode() !== "delivery";
     var myClub = clubs().filter(function (c) { return c.joined; })[0] || null;
     var clubBlock = casual
@@ -379,6 +385,7 @@
     });
   }
   function clubsSheet(openId) {
+    if (isDeliveryRole()) return;
     var list = clubs();
     var my = list.filter(function (c) { return c.joined; });
     var find = list.filter(function (c) { return !c.joined; });
@@ -411,6 +418,7 @@
 
   /* ─────────────────────────── 이벤트 ─────────────────────────── */
   function onClick(e) {
+    if (isDeliveryRole()) return;
     var t = e.target;
     var b;
     if ((b = t.closest("[data-cm-board]"))) { state.board = b.dataset.cmBoard; if (state.board !== "meet" && state.board !== "review" && state.board !== "qa") state.board = "meet"; sfx("tick"); render(); return; }
@@ -435,6 +443,7 @@
     seg.dataset.cmBound = "1";
     seg.addEventListener("click", function (e) {
       var b = e.target.closest("[data-cc-view]"); if (!b) return;
+      if (isDeliveryRole() && b.dataset.ccView !== "chat") return;
       if (b.dataset.ccView === "board") {
         try { R().state.ccView = "board"; } catch (err) {}
         var fl = document.getElementById("friends-list"); if (fl) fl.classList.add("hidden");
@@ -466,6 +475,7 @@
   function init() {
     bindTabs(); bindInfo();
     if (inited) return; inited = true;
+    try { document.body.dataset.role = isDeliveryRole() ? "delivery" : "casual"; } catch (e) {}
     // 탭 라벨(커뮤니티) 확인 · 게시판 탭 존재 보장
     var seg = document.getElementById("cc-view-seg");
     if (seg && !seg.querySelector('[data-cc-view="board"]')) {
@@ -475,13 +485,14 @@
     }
     ensureHost();
     window.addEventListener("resize", function () { if (state.open) render(); });
-    setInterval(function () { try { var s = R().getState(); if (s.screen === "chat" && s.ccView === "board" && !state.open) { state.open = true; render(); } } catch (e) {} }, 1500);
+    var _lastRole = isDeliveryRole() ? "delivery" : "casual";
+    setInterval(function () { try { var _r = isDeliveryRole() ? "delivery" : "casual"; if (_r !== _lastRole) { _lastRole = _r; try { document.body.dataset.role = _r; } catch (e0) {} if (_r === "delivery") { try { R().state.ccView = "chat"; } catch (e1) {} var h = document.getElementById("community-home"); if (h) { h.classList.add("hidden"); h.innerHTML = ""; } } render(); } var s = R().getState(); if (s.screen === "chat" && s.ccView === "board" && _lastRole !== "delivery" && !state.open) { state.open = true; render(); } } catch (e) {} }, 1500);
   }
   window.__mxmCommunity = {
     init: init, render: render, state: function () { return state; },
-    setBoard: function (k) { state.board = k; render(); },
-    setFilter: function (f) { state.filter = f; render(); },
-    setQuery: function (q) { state.q = q; render(); },
+    setBoard: function (k) { if (isDeliveryRole()) return; state.board = k; render(); },
+    setFilter: function (f) { if (isDeliveryRole()) return; state.filter = f; render(); },
+    setQuery: function (q) { if (isDeliveryRole()) return; state.q = q; render(); },
     allPosts: allPosts, savePosts: savePosts, visiblePosts: visiblePosts,
     boards: function () { return BOARDS.map(function (b) { return { key: b.key, label: b.label, full: b.full }; }); },
     detailSheet: detailSheet, gotoMarket: gotoMarket, toggleJoin: toggleJoin,
