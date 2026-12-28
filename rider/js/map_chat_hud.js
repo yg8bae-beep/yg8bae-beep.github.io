@@ -39,6 +39,7 @@ const MCH_ICON = {
   crew: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 19v-1.4a3.4 3.4 0 0 0-3.4-3.4H6.4A3.4 3.4 0 0 0 3 17.6V19"/><circle cx="9.5" cy="8.2" r="3"/><path d="M21 19v-1.4a3.4 3.4 0 0 0-2.6-3.3"/><path d="M15.4 5.4a3 3 0 0 1 0 5.6"/></svg>',
   more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>',
   fold: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',
+  foldDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-8.5L2 8.5z"/></svg>',
   write: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="M13.5 6.5l3 3"/></svg>',
   chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.7-.8L3 21l1.3-4.8A8.5 8.5 0 1 1 21 12Z"/></svg>',
@@ -49,7 +50,7 @@ const MCH_TEMPLATE = `
     <div class="mch-head">
       <div class="mch-chips" id="mch-chips" role="tablist" aria-label="지도 채팅방 — 전국 · 내 지역 · 내 크루"></div>
       <button type="button" class="mch-ico mch-more" id="mch-more" aria-label="채팅 HUD 설정 — 투명도 · 지도에서 숨기기" aria-expanded="false">${MCH_ICON.more}</button>
-      <button type="button" class="mch-ico mch-fold" id="mch-fold" aria-label="채팅 접기" aria-expanded="true">${MCH_ICON.fold}<span class="mch-new hidden" id="mch-new">0</span></button>
+      <button type="button" class="mch-ico mch-fold" id="mch-fold" aria-label="채팅 접기 — 지도만 보기" aria-expanded="true">${MCH_ICON.foldDown}<span class="mch-fold-tx">접기</span><span class="mch-new hidden" id="mch-new">0</span></button>
     </div>
     <div class="mch-pop hidden" id="mch-pop" role="dialog" aria-label="채팅 HUD 투명도 · 지도에서 숨기기">
       <div class="mch-pop-row">
@@ -70,11 +71,13 @@ const MCH_TEMPLATE = `
       <button type="button" class="mch-send" id="mch-send" aria-label="채팅 보내기" disabled>${MCH_ICON.send}</button>
     </div>
     <div class="mch-ticker" id="mch-ticker">
+      <button type="button" class="mch-pill" id="mch-quick-write" aria-label="채팅 펼치기 — 최근 글 보기">
+        ${MCH_ICON.chat}<span class="mch-pill-tx">채팅</span><span class="mch-pill-badge hidden" id="mch-new-pill">0</span>
+      </button>
       <span class="mch-tk-dot" aria-hidden="true"></span>
       <span class="mch-tk-tag" id="mch-tk-tag">전국</span>
       <span class="mch-tk-text empty" id="mch-tk-text">아직 글이 없어요 — 첫 글을 써 보세요</span>
       <span class="mch-tk-new hidden" id="mch-tk-new">새 글</span>
-      <button type="button" class="mch-ico" id="mch-quick-write" aria-label="펼쳐서 글 쓰기">${MCH_ICON.write}</button>
     </div>
   </div>`;
 
@@ -91,6 +94,57 @@ let mchPopOpen = false;
 let mchSending = false;
 let mchPosCache = { box: '', logMax: -1, tight: false };
 let mchBound = false;
+let mchTyping = false;
+let mchBlurT = 0;
+let mchCompactOn = false;
+let mchCompactHidden = [];
+let mchCompactMO = null;
+const MCH_COMPACT_HIDE = ['#map-top', '#map-feature-tips', '#map-quick-left', '#map-fabs', '#map-bottom', '#map-fit-chip', '#map-media-fab', '#map-track-chip', '#center-rec', '#ql-hud'];
+
+/* v4.3.111 P0 — 입력 중(키보드 열림) 잠시 지도 UI 를 비운다. app.css 의 display:…!important 들을 이기려고
+   인라인 !important 로 숨기고, 끝나면 원래 인라인 값으로 그대로 복원한다.
+   · #map-fit-chip·#map-media-fab 은 app.js(mapSideColLayout)가 리사이즈마다 display:inline-flex !important 로
+     되돌리므로, compact 인 동안 style 변경을 감시해 다시 숨긴다. */
+function mchRehideCompact() {
+  if (!mchCompactOn) return;
+  for (const item of mchCompactHidden) {
+    const el = item[0];
+    if (!el || !el.isConnected) continue;
+    if (el.style.getPropertyValue('display') !== 'none' || el.style.getPropertyPriority('display') !== 'important') {
+      el.style.setProperty('display', 'none', 'important');
+    }
+  }
+}
+function mchApplyCompact(on) {
+  const v = !!on;
+  if (mchCompactOn === v) { if (v) mchRehideCompact(); return; }
+  mchCompactOn = v;
+  if (v) {
+    mchCompactHidden = [];
+    for (const sel of MCH_COMPACT_HIDE) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      mchCompactHidden.push([el, el.style.getPropertyValue('display'), el.style.getPropertyPriority('display')]);
+      el.style.setProperty('display', 'none', 'important');
+    }
+    if (typeof MutationObserver !== 'undefined' && !mchCompactMO) {
+      mchCompactMO = new MutationObserver(() => { try { mchRehideCompact(); } catch (e) {} });
+      for (const sel of ['#map-fit-chip', '#map-media-fab']) {
+        const el = document.querySelector(sel);
+        if (el) mchCompactMO.observe(el, { attributes: true, attributeFilter: ['style'] });
+      }
+    }
+  } else {
+    if (mchCompactMO) { try { mchCompactMO.disconnect(); } catch (e) {} mchCompactMO = null; }
+    for (const item of mchCompactHidden) {
+      const el = item[0];
+      if (!el || !el.isConnected) continue;
+      if (item[1]) el.style.setProperty('display', item[1], item[2] || '');
+      else el.style.removeProperty('display');
+    }
+    mchCompactHidden = [];
+  }
+}
 
 const mchSt = () => (window.__rider && window.__rider.state) || null;
 const mchBr = () => window.__mapChatHudBridge || null;
@@ -263,6 +317,12 @@ function mchUpdateBadges() {
     mchEls.tkNew.classList.toggle('hidden', !on);
     mchEls.tkNew.textContent = `+${mchNewCount}`;
   }
+  /* v4.3.111 #72933 — 접힌 알약 버튼의 골드 새 글 배지 */
+  if (mchEls.newPill) {
+    mchEls.newPill.classList.toggle('hidden', !on);
+    mchEls.newPill.textContent = String(mchNewCount);
+    mchEls.newPill.setAttribute('aria-label', `새 글 ${mchNewCount}건`);
+  }
 }
 
 function mchTrackNew(selKey, msgs, activeMatch) {
@@ -330,6 +390,16 @@ function mchPosition() {
   if (!mchHud || !screenEl) return;
   const sr = screenEl.getBoundingClientRect();
   if (sr.width < 10 || sr.height < 10 || sr.bottom <= 0) return;
+  /* v4.3.111 P0 — 입력창에 포커스가 가면(Android adjustResize 로 키보드가 열려 화면이 줄어도) HUD 를 숨기지 않는다.
+     키보드로 화면이 좁아지면(innerHeight<480 또는 지도 높이<400) 지도 UI 를 잠시 비우고(mch-typing-compact)
+     HUD 를 탭바 바로 위에 도킹한다. 포커스·키보드는 그대로 유지된다. */
+  const typing = mchTyping || !!(mchEls.input && document.activeElement === mchEls.input);
+  const compact = typing && ((window.innerHeight || 0) < 480 || sr.height < 400);
+  try {
+    document.documentElement.classList.toggle('mch-typing', typing);
+    document.documentElement.classList.toggle('mch-typing-compact', compact);
+  } catch (e) {}
+  try { mchApplyCompact(compact); } catch (e) {}
   const gap = 6;
   const TAB_GAP = 8; /* 일반 유저: 하단 탭바 상단 바로 위 8px */
   const ctrls = [];
@@ -388,8 +458,11 @@ function mchPosition() {
   rightEdge = Math.max(left + 120, rightEdge);
   const bottomCss = Math.max(0, Math.round(sr.height - bottomEdge));
   const rightCss = Math.max(0, Math.round(sr.width - rightEdge));
-  /* 정말 공간이 0에 가까우면(극단적 큰 글씨 등) 가림 없이 잠시 숨긴다 */
-  const squeezed = (bottomEdge - topLimit) < 44;
+  /* 정말 공간이 없을 때만 숨긴다 — 입력 중(키보드 열림)에는 절대 숨기지 않는다(포커스·키보드 유지).
+     접힘(티커)은 34px, 펼침은 로그를 접은 최소 높이 56px. */
+  const foldedNow = mchHud.classList.contains('collapsed');
+  const needMin = foldedNow ? 42 : 56;
+  const squeezed = !typing && (bottomEdge - topLimit) < needMin;
   mchHud.classList.toggle('mch-squeezed', squeezed);
   if (squeezed && mchHud.classList.contains('mch-tight')) mchHud.classList.remove('mch-tight');
   const boxSig = left + '|' + rightCss + '|' + bottomCss;
@@ -502,7 +575,12 @@ function mchRender(reason) {
   mchHud.dataset.mchAlpha = mchAlpha();
   mchHud.classList.toggle('hidden', !show);
   if (mchReopen) mchReopen.classList.toggle('hidden', !(!on && onMap && !menuOpen));
-  if (!show) { try { mchPosition(); } catch (e) {} return; }
+  if (!show) {
+    try { document.documentElement.classList.remove('mch-typing', 'mch-typing-compact'); } catch (e) {}
+    try { mchApplyCompact(false); } catch (e) {}
+    try { mchPosition(); } catch (e) {}
+    return;
+  }
 
   const folded = mchIsFolded();
   mchHud.classList.toggle('collapsed', folded);
@@ -601,6 +679,17 @@ function mchSetFolded(fold) {
   }
 }
 
+function mchSetTyping(on) {
+  const v = !!on;
+  if (mchTyping === v) { try { mchPosition(); } catch (e) {} return; }
+  mchTyping = v;
+  mchPosCache.box = '';
+  mchPosCache.logMax = -1;
+  try { mchPosition(); } catch (e) {}
+  clearTimeout(mchSetTyping._t);
+  mchSetTyping._t = setTimeout(() => { try { mchPosition(); } catch (e) {} }, 90);
+}
+
 function mchClosePop() {
   if (!mchPopOpen) return;
   mchPopOpen = false;
@@ -635,13 +724,25 @@ async function mchDoSend() {
   mchSending = true;
   mchUpdateSendState();
   try {
-    const res = await mchBr().send(sel.kind, sel.code || '', text);
+    /* v4.3.111: 전송이 영원히 끝나지 않아 버튼이 잠기는 일이 없게 10초 상한을 둔다 */
+    const res = await Promise.race([
+      Promise.resolve(mchBr().send(sel.kind, sel.code || '', text)),
+      new Promise((resolve) => setTimeout(() => resolve({ ok: false, reason: 'timeout' }), 10000)),
+    ]);
     if (res && res.ok) {
       inp.value = '';
       mchNewCount = 0;
       mchLogSig = '';
       mchRender('sent');
       try { inp.focus({ preventScroll: true }); } catch (e) {}
+    } else if (!res || res.reason === 'timeout') {
+      /* 차단·오프라인·스팸 등은 sendChatCore 가 이미 토스트로 알린다 — 여기서는 지연/무응답만 알린다 */
+      try {
+        mchBr().toast && mchBr().toast(res && res.reason === 'timeout'
+          ? '전송이 지연되고 있어요 — 잠시 후 다시 시도해 주세요'
+          : '메시지를 보내지 못했어요 — 잠시 후 다시 시도해 주세요', 'err');
+      } catch (_e) {}
+      mchRender('sendfail');
     }
   } catch (e) {
     try { mchBr().toast && mchBr().toast('메시지를 보내지 못했어요 — 잠시 후 다시 시도해 주세요', 'err'); } catch (_e) {}
@@ -721,12 +822,27 @@ function mchBind() {
 
   if (mchEls.input) {
     mchEls.input.addEventListener('input', mchUpdateSendState);
-    mchEls.input.addEventListener('focus', () => { if (mchNewCount > 0) { mchNewCount = 0; mchUpdateBadges(); } });
+    mchEls.input.addEventListener('focus', () => {
+      clearTimeout(mchBlurT);
+      if (mchNewCount > 0) { mchNewCount = 0; mchUpdateBadges(); }
+      mchSetTyping(true);
+    });
+    mchEls.input.addEventListener('blur', () => {
+      clearTimeout(mchBlurT);
+      mchBlurT = setTimeout(() => {
+        if (document.activeElement !== mchEls.input) mchSetTyping(false);
+      }, 220);
+    });
     mchEls.input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); mchDoSend(); }
+      if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); mchDoSend(); }
     });
   }
-  if (mchEls.send) mchEls.send.addEventListener('click', (e) => { e.preventDefault(); mchDoSend(); });
+  if (mchEls.send) {
+    /* 전송 버튼을 눌러도 입력창 포커스(키보드)를 잃지 않게 — 포커스 이동 기본동작 차단 */
+    mchEls.send.addEventListener('pointerdown', (e) => { try { e.preventDefault(); } catch (_e) {} });
+    mchEls.send.addEventListener('mousedown', (e) => { try { e.preventDefault(); } catch (_e) {} });
+    mchEls.send.addEventListener('click', (e) => { e.preventDefault(); mchDoSend(); });
+  }
 
   document.addEventListener('click', (e) => {
     if (!mchPopOpen) return;
@@ -789,6 +905,8 @@ function mchBoot() {
     tkTag: mchHud.querySelector('#mch-tk-tag'),
     tkText: mchHud.querySelector('#mch-tk-text'),
     tkNew: mchHud.querySelector('#mch-tk-new'),
+    newPill: mchHud.querySelector('#mch-new-pill'),
+    pill: mchHud.querySelector('#mch-quick-write'),
   };
   mchBind();
   try {

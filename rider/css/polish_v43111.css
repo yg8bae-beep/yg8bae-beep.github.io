@@ -1,0 +1,254 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * polish_v43111.css — v4.3.111 여백·스크롤 압축 · P1/P2 패치팩 (드롭인)
+ *   · index.html 의 마지막 <link> (css/maxime_shop_v431112.css) 뒤에 1줄 추가해서 로드
+ *   · 기존 CSS/JS 원본은 수정하지 않는다 — 전부 뒤에서 덮어쓰는 규칙만 둔다
+ *   · 짝: js/polish_v43111.js (보험 아코디언 요약·토글, 장착창 라벨, 채팅 헤더, 24px 축약 라벨)
+ *   · 기준: work/pages-repo/rider HEAD 71a4e57 (v4.3.110) + v4.3.111/112 작업트리 (2026-12-29 04:37)
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 1) P1-1 · 기록(일반) — 상단 "전업 모드로 전환" 카드가 혼자 좌우 12px 안쪽
+ *    원인: app.css .v77-casual-km{margin:8px 12px 10px}  (#screen-drive 패딩 14 + margin 12 = 26px)
+ *    수정: 좌우 margin 0 → 다른 카드와 동일 14 / 332
+ * ───────────────────────────────────────────────────────────────────────────── */
+html #screen-drive #v77-casual-km{
+  margin:8px 0 10px !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 2) P1-2 · 장부(배달) — 달력 카드 #lg-cal-card 우측만 1.52px 좁음
+ *    원인: #ledger-calendar(flex) 안 단일 flex item 이 flex:0 1 auto · width:auto 라
+ *          max-content 330.48px 로 줄어듦 → flex-grow 로 332px 꽉 채움
+ * ───────────────────────────────────────────────────────────────────────────── */
+html #ledger-calendar > .cal-card-v106,
+html #ledger-calendar > #lg-cal-card{
+  flex:1 1 100% !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 3) P1-3 · 동네 > 장터 — 빈 상태 카드 위에 '+ 글쓰기' FAB 이 12px 겹침 + CTA 중복
+ *    수정: 빈 상태(.hl-empty-clean)일 때는 카드 안 '+ 글쓰기' 버튼이 있으므로
+ *          플로팅 FAB 를 숨긴다 (물건이 있으면 FAB 그대로 노출).
+ *    :has() 미지원 WebView 보강: polish_v43111.js 가 #hl-panel-used.hl-fab-off 를 붙인다
+ * ───────────────────────────────────────────────────────────────────────────── */
+html #hl-panel-used:has(.hl-empty-clean) .hl-mkt-fab,
+html #hl-panel-used.hl-fab-off .hl-mkt-fab{
+  display:none !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 4) P1-4 · 커뮤니티 > 채팅방 목록 — .cc-row 가 L0/R0 풀블리드인데 radius 16px → 모서리 잘림
+ *    수정: 다른 카드와 같은 좌우 14px 여백 + 카드형 행(테두리·표면색)으로 통일
+ *    · 위 검색창/칩/호스트버튼/섹션헤더는 이미 margin 0 14px (x=14 · w=332) → list 패딩은 건드리지 않음
+ * ───────────────────────────────────────────────────────────────────────────── */
+html #screen-chat #cc-list .cc-sec > .cc-row{
+  width:calc(100% - 28px) !important;
+  margin:0 14px 8px !important;
+  border:1px solid var(--line) !important;
+  border-radius:16px !important;
+  background:var(--surface) !important;
+}
+html #screen-chat #cc-list .cc-sec > .cc-row:active{
+  background:var(--surface-2) !important;
+}
+/* 모임방 나가기 1탭 행(.cc-row-v = .cc-row + [나가기])도 같은 좌우 여백으로 */
+html #screen-chat #cc-list .cc-sec > .cc-row-v{
+  width:calc(100% - 28px) !important;
+  margin:0 14px 8px !important;
+  border-radius:16px !important;
+  overflow:hidden;
+}
+html #screen-chat #cc-list .cc-sec > .cc-row-v > .cc-row{
+  width:auto !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 5) P2-1 · 지도 접힘 현황판 "12/280원" — 날짜·금액 구분점(.msb-dot)이 접힘에서 숨겨져 있음
+ *    수정: 접힘에서도 가운데 점을 보여 "12/28 · 0원" 으로 읽히게
+ *    (숨김 규칙: .map-iocard#map-iocard#map-iocard.io-folded ...msb-dot — id 3개 → 4개로 이김)
+ * ───────────────────────────────────────────────────────────────────────────── */
+html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard.io-folded .map-io-top .map-sum-bar .msb-dot{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex:0 0 auto !important;
+  margin:0 4px !important;
+  opacity:.6 !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 6) 스크롤 압축 (#73098 "쓸데없는 스크롤링을 만들지마") — 장부(배달) 시간제 보험 비교 아코디언
+ *    기본 = 접힘: 제목 + 요약 1카드(최저가 · 내 보험료·손익분기) + [N개 보험사 전체 비교 펼치기]
+ *    펼침(.insv-open) = 기존 전체(설명·법령·9개 상품·계산기·출처·안내)
+ *    DOM 은 polish_v43111.js 가 만든다 (#ins-card 안 .insv-sum / .insv-toggle 삽입)
+ * ───────────────────────────────────────────────────────────────────────────── */
+html #ins-card.insv-polished:not(.insv-open) .insv-desc,
+html #ins-card.insv-polished:not(.insv-open) .insv-law,
+html #ins-card.insv-polished:not(.insv-open) .insv-vnote,
+html #ins-card.insv-polished:not(.insv-open) .insv-sec,
+html #ins-card.insv-polished:not(.insv-open) .insv-list,
+html #ins-card.insv-polished:not(.insv-open) .insv-calc,
+html #ins-card.insv-polished:not(.insv-open) .insv-sources,
+html #ins-card.insv-polished:not(.insv-open) .insv-disc{
+  display:none !important;
+}
+html #ins-card.insv-polished:not(.insv-open) .insv-title{
+  margin-top:6px !important;
+  font-size:calc(19px * var(--font-scale,1)) !important;
+}
+html #ins-card.insv-polished.insv-open .insv-sum{
+  display:none !important;
+}
+html #ins-card.insv-polished .insv-wrap{
+  padding-top:12px !important;
+}
+
+/* 요약 카드 */
+html .insv-sum{
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  margin-top:10px;
+  padding:11px 12px;
+  border-radius:16px;
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  min-width:0;
+}
+html .insv-sum-r{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  min-width:0;
+}
+html .insv-sum-k{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  height:20px;
+  padding:0 7px;
+  border-radius:999px;
+  background:var(--gold-soft);
+  color:var(--gold-ink);
+  font-size:calc(10px * var(--font-scale,1));
+  font-weight:900;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+}
+html[data-theme="dark"] .insv-sum-k{color:#FFE7A6;}
+html .insv-sum-b{
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+}
+html .insv-sum-main{
+  font-size:calc(13.5px * var(--font-scale,1));
+  font-weight:900;
+  letter-spacing:-.02em;
+  line-height:1.35;
+  color:var(--text);
+  word-break:keep-all;
+}
+html .insv-sum-main b{
+  font-weight:900;
+  color:var(--text);
+  font-variant-numeric:tabular-nums;
+}
+html .insv-sum-main b.insv-sum-amt{
+  color:var(--gold-ink);
+}
+html[data-theme="dark"] .insv-sum-main b.insv-sum-amt{color:#FFD166;}
+html .insv-sum-sub{
+  font-size:calc(11px * var(--font-scale,1));
+  font-weight:700;
+  color:var(--muted);
+  line-height:1.45;
+  word-break:keep-all;
+}
+
+/* 펼치기/접기 토글 — 장갑 터치 46px */
+html .insv-toggle{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  width:100%;
+  min-height:46px;
+  margin-top:10px;
+  padding:0 12px;
+  border-radius:14px;
+  border:1.5px solid var(--line-2);
+  background:var(--surface);
+  color:var(--text);
+  font-family:inherit;
+  font-size:calc(13px * var(--font-scale,1));
+  font-weight:900;
+  letter-spacing:-.01em;
+  -webkit-tap-highlight-color:transparent;
+}
+html .insv-toggle:active{background:var(--surface-2);}
+html .insv-toggle-ic{
+  font-style:normal;
+  font-size:11px;
+  line-height:1;
+  display:inline-block;
+  transition:transform .18s ease;
+}
+html #ins-card.insv-open .insv-toggle-ic{transform:rotate(180deg);}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 7) P2-6 · 맥시미샵 장착창 진입 버튼의 24×24 1글자 축약 라벨("프 말 핀 네")
+ *    polish_v43111.js 가 .fse-minis 에 data-polish-mini="1" · data-count="3부위 착용" 부여
+ *    → 1글자 상자 4개를 숨기고 읽히는 칩 1개로
+ * ───────────────────────────────────────────────────────────────────────────── */
+html .fse-minis[data-polish-mini="1"]{gap:0 !important;}
+html .fse-minis[data-polish-mini="1"] > .fse-mini{display:none !important;}
+html .fse-minis[data-polish-mini="1"]::after{
+  content:attr(data-count);
+  display:inline-flex;
+  align-items:center;
+  height:24px;
+  padding:0 9px;
+  border-radius:12px;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.16);
+  color:var(--fs-text,#F5F3EC);
+  font-family:inherit;
+  font-size:calc(11px * var(--font-scale,1));
+  font-weight:800;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 8) 여백·스크롤 압축 (#73093 "쓸데없는 여백은 진짜 줄여야된다 전체적으로")
+ *    · #screen-drive / #screen-neighborhood 하단 104px 은 탭바가 #screens 밖 flex 아이템이라
+ *      완전한 죽은 여백 → 24px. (음성통화 필 vt-pill-on 활성 시엔 기존 규칙 유지)
+ *    · 채팅 목록: .cc-list padding-bottom 104 → 16, .cc-wrap padding-bottom 56 → 10
+ *      → 360×640 에서 방 2개가 스크롤 없이 한 화면에 들어옴
+ *    · 터치 타깃 높이는 건드리지 않음 (버튼 min-height 그대로)
+ * ───────────────────────────────────────────────────────────────────────────── */
+html:not(.vt-pill-on) #screen-drive,
+html:not(.vt-pill-on) #screen-neighborhood{
+  padding-bottom:24px !important;
+}
+html:not(.vt-pill-on) #screen-chat .cc-list{
+  padding-bottom:16px !important;
+}
+html #screen-chat .cc-wrap{
+  padding-bottom:10px !important;
+}
+
+/* 장부(배달) 카드 사이 불필요한 이중 여백 — 마지막 카드 아래만 24px */
+html:not(.vt-pill-on) #ledger-panel > #lg-receipt-hub{
+  margin-bottom:0 !important;
+}

@@ -1,0 +1,384 @@
+/* ════════════════════════════════════════════════════════════════════════════════
+ * aura_blend_v43111.css — v4.3.112 「수평 0° · 게임 스타일」 바닥 오오라 (드롭인 CSS)
+ *
+ *   사용자 피드백(#72466·#72474):
+ *     · "오오라가 각도가 비틀어짐 수평 맞춰야지"  → 기울기(-3°~-4.6°) 전면 폐기, --ga-tilt = 0deg 고정
+ *     · "누끼 바이크 옆에 진짜 게임 캐릭터들 … 이미지 무너뜨리지 말고"
+ *        → 바이크·캐릭터 아트는 손대지 않고(추가 필터·블렌드 추가 없음),
+ *          오오라 링·궤도·빛 웅덩이는 전부 아트 아래(z1) 에만 깐다.
+ *          아트 위(z3)에는 ① 묵직한 수평 접지 그림자 ② 은은한 하부 반사광 ③ 미세 상승 불씨만.
+ *
+ *   v4.3.111 대비 변경점
+ *     1) --ga-tilt 를 0 으로 고정 → 타원 장축이 카드 하단선과 0.0° 평행.
+ *     2) 아레나 타원을 원판보다 약 16% 크게(최대 88%) → 비스듬한 원판 위에 얹지 않고
+ *        원판을 감싸는 수평 "지면 마법진" 으로 분리(각도 어긋남이 보이지 않음).
+ *     3) 링을 굵은 젤리 밴드(반지름 8%) → 얇고 선명한 헤어라인 동심원 궤도(1.4~2%) 로 교체.
+ *        · .gfx-orbit  고정 헤어라인 (앞쪽 밝고 뒤쪽 흐린 conic 페이드)
+ *        · .gfx-ring-1/2/3  궤도 위를 도는 얇은 아크(서로 역회전)
+ *        · .gfx-ticks  나침반 눈금 밴드(느린 회전)
+ *     4) 아트 위 전경 호(.gfx-rimf) 삭제 — 바퀴·차체를 가로지르는 선 0.
+ *     5) 앞쪽 오버레이: 상승 불씨 6점(낮은 opacity) + 하부 반사광 + 수평 접지 그림자.
+ *
+ *   레이어(z):  z1 .gfx(아트 아래) — glow·pool·ticks·ring1~3·orbit·core·sparks
+ *               z2 .cy-hero-art (기존 lighten 합성 그대로)
+ *               z3 .ga-occl(multiply) · .ga-bounce(screen) · .ga-front(불씨, screen)
+ *
+ *   좌표: 접지 프레임 상자 = 아레나 장축 지름 × 같은 길이의 정사각형(투영 전 원).
+ *         transform: translate(-50%,-50%) rotate(0deg) translateY(W·dyk) perspective(2W) rotateX(rx)
+ *         cqw 미지원 구형 WebView 는 rotate(0deg) scaleY(ratio) 아핀 타원으로 자동 폴백.
+ *   적용: index.html 의 profile_v43109.css 뒤(맨 끝)에 <link rel="stylesheet" href="css/aura_blend_v43111.css">.
+ * ════════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. 이미지 좌표 → 컨테이너 좌표 매핑 (object-fit: cover 기준) ────────────── */
+.cy-hero, .gf-demo { --ga-p: 1; --ga-qy: 0; }
+html #modal-root .sheet.sheet-profile #cy-card .cy-hero { --ga-p: 1.111111; --ga-qy: 1; }   /* 5:6 · 하단 정렬 크롭 */
+.gf-demo { --ga-p: 1; --ga-qy: 0; }                                                             /* 1:1 · contain */
+.gf-demo .cy-hero-fig { object-fit: contain; object-position: 50% 100%; }                       /* 바닥 원판이 잘리지 않게 */
+.es-gfprev { --ga-p: 1; --ga-qy: 0; }                                                          /* 썸네일(이미지 없음) */
+
+/* 피규어 기본값 = 실측 54종 중앙값 기반 수평 아레나 (JS가 피규어별 값으로 덮어쓴다) */
+.cy-hero, .gf-demo, .es-gfprev {
+  --ga-cx: 51.3;      /* 아레나 중심 x, 이미지 가로 % */
+  --ga-cy: 84.92;     /* 아레나 중심 y, 이미지 세로 % (원판 중심 +0.52%) */
+  --ga-w: 86.77;      /* 아레나 장축 지름, 이미지 가로 % (투영 확대 보정 완료) */
+  --ga-tilt: 0;       /* ★ 0 고정 — 수평. (v4.3.111 의 -3~-4.6° 폐기) */
+  --ga-ratio: .155;   /* 단축/장축 비 (b/a) — 폴백 scaleY 값 */
+  --ga-rx: 81.39;     /* 3D rotateX deg — ratio 대응 값 */
+  --ga-dyk: -.0198;   /* 원근 투영 중심 보정(×W) */
+  --ga-wk: 1;         /* 레이어별 폭 배율 */
+  /* 아트 위(z3) 레이어용 기본 색 토큰 — 실제 색은 :has(.gfx.gf-*) 규칙이 덮어쓴다 */
+  --gf0: #1A1D24; --gf1: #9AA3AF; --gf2: #C9CDD4; --gf3: #FFFFFF; --gfg: rgba(154, 163, 175, .5);
+  --gfp0: rgba(170,180,196,0.60); --gfp1: rgba(150,160,176,0.29); --gfp2: rgba(140,150,166,0.00);
+  --gfb0: rgba(190, 200, 220, .26); --gfb1: rgba(180, 190, 210, .08); --gfb2: rgba(170, 180, 200, 0);
+}
+
+/* ── 2. 기존(v4.3.109) 히어로 헤일로 제거 — 새 시스템이 바닥 빛을 전담 ── */
+.cy-hero-aura, .cy-hero-floor { display: none !important; }
+
+/* ── 3. 컨테이너 ── */
+.cy-hero { isolation: isolate; }
+@supports (width: 1cqw) {
+  .cy-hero, .gf-demo { container-type: inline-size; }
+}
+
+/* ── 4. 수평 지면 프레임 (.gfx — 아트 아래 지면 레이어 전체) ─────────────────────
+ *   rotate(0deg) 고정. 지면 눕힘은 rotateX(rx) 하나로만 만든다(장축은 항상 가로).
+ *   .ga-front(불씨) · .ga-occl(그림자)은 아래 7번에서 화면 평면(수평) 전용 상자로 따로 정의. */
+.cy-hero .cy-ground.gfx,
+.gf-demo .cy-ground.gfx,
+.es-gfprev .gfx {
+  position: absolute;
+  inset: auto;
+  left: calc(var(--ga-cx, 51.3) * 1%);
+  top: calc((var(--ga-p, 1) * var(--ga-cy, 84.92) - (var(--ga-p, 1) - 1) * var(--ga-qy, 0) * 100) * 1%);
+  width: calc(var(--ga-w, 86.77) * 1.032 * var(--ga-wk, 1) * 1%);   /* cqw 미지원 폴백 보정 */
+  aspect-ratio: 1 / 1;
+  height: auto;
+  bottom: auto;
+  transform-origin: 50% 50%;
+  transform: translate(-50%, -50%) rotate(calc(var(--ga-tilt, 0) * 1deg)) scaleY(var(--ga-ratio, .155));
+  pointer-events: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  filter: none;
+  opacity: 1;
+}
+@supports (width: 1cqw) {
+  .cy-hero .cy-ground.gfx,
+  .gf-demo .cy-ground.gfx {
+    width: calc(var(--ga-w, 86.77) * var(--ga-wk, 1) * 1%);
+    transform:
+      translate(-50%, -50%)
+      rotate(calc(var(--ga-tilt, 0) * 1deg))
+      translateY(calc(var(--ga-w, 86.77) * var(--ga-wk, 1) * var(--ga-dyk, -.0198) * 1cqw))
+      perspective(calc(var(--ga-w, 86.77) * var(--ga-wk, 1) * 2 * 1cqw))
+      rotateX(calc(var(--ga-rx, 81.39) * 1deg));
+  }
+}
+/* 프로필 시트(v4.3.109 profile_v43109.css)의 width/bottom !important 덮어쓰기 */
+html #modal-root .sheet.sheet-profile #cy-card .cy-ground.gfx {
+  width: calc(var(--ga-w, 86.77) * var(--ga-wk, 1) * 1%) !important;
+  bottom: auto !important;
+  top: calc((var(--ga-p, 1.111111) * var(--ga-cy, 84.92) - (var(--ga-p, 1.111111) - 1) * var(--ga-qy, 1) * 100) * 1%) !important;
+}
+
+/* .gfx 본체(z1, 아트 z2 아래) */
+.gfx { z-index: 1; }
+.gfx > i { position: absolute; display: block; pointer-events: none; font-style: normal; }
+
+/* ── 5. 색 토큰 (깊이감 팔레트) ───────────────────────────────────────────────
+ *   --gf0 암부(외곽) · --gf1 원색 · --gf2 밝은 중간 · --gf3 뜨거운 코어
+ *   --gfg 글로우 · --gfp* 바닥 빛 웅덩이 · --gfb* 바이크 하부 반사광
+ *   .gfx 내부 레이어용 토큰 + .cy-hero:has(.gfx.gf-*) 로 아트 위(z3) 레이어에도 같은 색 토큰 상속. */
+.gfx {
+  --gf0: #1A1D24; --gf1: #9AA3AF; --gf2: #C9CDD4; --gf3: #FFFFFF;
+  --gfg: rgba(154, 163, 175, .5);
+  --gfp0: rgba(170,180,196,0.60); --gfp1: rgba(150,160,176,0.29); --gfp2: rgba(140,150,166,0.00);
+  --gfb0: rgba(190, 200, 220, .26); --gfb1: rgba(180, 190, 210, .08); --gfb2: rgba(170, 180, 200, 0);
+  --ga-ao: .58;
+}
+.gfx.gf-tier, .cy-hero:has(.gfx.gf-tier), .gf-demo:has(.gfx.gf-tier) { --gf0: #10141C; --gf1: var(--tier-c, #9AA3AF); --gf2: var(--tier-c2, #C9CDD4); --gf3: #FFFFFF; --gfg: var(--tier-g, rgba(154, 163, 175, .45));
+  --gfp0: rgba(170,180,196,0.54); --gfp1: rgba(150,160,176,0.25); --gfp2: rgba(140,150,166,0.00);
+  --gfb0: rgba(200, 210, 225, .26); --gfb1: rgba(190, 200, 215, .08); --gfb2: rgba(180, 190, 205, 0); }
+.gfx.gf-red, .cy-hero:has(.gfx.gf-red), .gf-demo:has(.gfx.gf-red) { --gf0: #4A0804; --gf1: #FF2D1C; --gf2: #FF7B2E; --gf3: #FFE7B0; --gfg: rgba(255, 74, 26, .5);
+  --gfp0: rgba(255,64,22,0.65); --gfp1: rgba(255,70,24,0.30); --gfp2: rgba(255,70,24,0.00);
+  --gfb0: rgba(255, 112, 60, .28); --gfb1: rgba(255, 100, 40, .08); --gfb2: rgba(255, 90, 30, 0); }
+.gfx.gf-blue, .cy-hero:has(.gfx.gf-blue), .gf-demo:has(.gfx.gf-blue) { --gf0: #061B4F; --gf1: #1F6BFF; --gf2: #4FC5FF; --gf3: #E0F6FF; --gfg: rgba(40, 130, 255, .5);
+  --gfp0: rgba(30,110,255,0.62); --gfp1: rgba(40,130,255,0.30); --gfp2: rgba(46,155,255,0.00);
+  --gfb0: rgba(84, 160, 255, .32); --gfb1: rgba(70, 150, 255, .09); --gfb2: rgba(60, 140, 255, 0); }
+.gfx.gf-violet, .cy-hero:has(.gfx.gf-violet), .gf-demo:has(.gfx.gf-violet) { --gf0: #210A4F; --gf1: #8A3DFF; --gf2: #CF6EFF; --gf3: #FBE7FF; --gfg: rgba(150, 70, 255, .5);
+  --gfp0: rgba(130,60,255,0.62); --gfp1: rgba(150,70,255,0.30); --gfp2: rgba(155,77,255,0.00);
+  --gfb0: rgba(176, 110, 255, .32); --gfb1: rgba(165, 95, 255, .09); --gfb2: rgba(155, 85, 255, 0); }
+.gfx.gf-gold, .cy-hero:has(.gfx.gf-gold), .gf-demo:has(.gfx.gf-gold) { --gf0: #3F2000; --gf1: #FFA800; --gf2: #FFD24A; --gf3: #FFF4C8; --gfg: rgba(255, 168, 0, .48);
+  --gfp0: rgba(255,160,30,0.62); --gfp1: rgba(255,176,40,0.29); --gfp2: rgba(255,176,40,0.00);
+  --gfb0: rgba(255, 196, 88, .32); --gfb1: rgba(255, 190, 76, .09); --gfb2: rgba(255, 185, 70, 0); }
+.gfx.gf-emerald, .cy-hero:has(.gfx.gf-emerald), .gf-demo:has(.gfx.gf-emerald) { --gf0: #03342A; --gf1: #0BB583; --gf2: #3FE0BC; --gf3: #DEFFF6; --gfg: rgba(16, 185, 129, .45);
+  --gfp0: rgba(20,170,130,0.60); --gfp1: rgba(30,185,145,0.29); --gfp2: rgba(16,185,129,0.00);
+  --gfb0: rgba(72, 220, 180, .30); --gfb1: rgba(60, 210, 170, .08); --gfb2: rgba(50, 200, 160, 0); }
+.gfx.gf-white, .cy-hero:has(.gfx.gf-white), .gf-demo:has(.gfx.gf-white) { --gf0: #1E2C45; --gf1: #9CC4FF; --gf2: #DCEFFF; --gf3: #FFFFFF; --gfg: rgba(180, 220, 255, .5);
+  --gfp0: rgba(170,210,255,0.60); --gfp1: rgba(190,220,255,0.29); --gfp2: rgba(199,233,255,0.00);
+  --gfb0: rgba(210, 235, 255, .34); --gfb1: rgba(200, 228, 255, .10); --gfb2: rgba(190, 220, 255, 0); }
+
+/* ── 6. 아트 아래(z1) 레이어 ────────────────────────────────────────────────── */
+/*   ★ 각도 페이드(conic): 0°=위(뒤) · 90°=오른쪽 · 180°=아래(앞) · 270°=왼쪽.
+ *     실측(fig_01): 앞바퀴(왼쪽·좌상단) = polar 215°~345°, 뒷바퀴 = 10°~30°,
+ *     차체 하부 = 345°~10° → 이 구간(245°→30°)을 '차체 뒤로 가려진' 구간으로 보고
+ *     알파 ~0.03 으로 소멸시킨다. 그래서 빛 웅덩이·링·눈금이 타이어·차체를 타고 흐르지 않는다.
+ *     보이는 구간은 30°~215°(오른쪽 → 앞(아래) → 왼쪽 아래) = 무대 조명이 앞에서 비치는 방향. */
+.gfx {
+  --ga-fade: conic-gradient(from 0deg at 50% 50%,
+    rgba(0,0,0,.03) 0deg, rgba(0,0,0,.03) 30deg, rgba(0,0,0,.55) 60deg, rgba(0,0,0,.95) 90deg,
+    #000 118deg, #000 204deg, rgba(0,0,0,.92) 220deg, rgba(0,0,0,.42) 236deg,
+    rgba(0,0,0,.03) 252deg, rgba(0,0,0,.03) 360deg);
+  --ga-fade-soft: conic-gradient(from 0deg at 50% 50%,
+    rgba(0,0,0,.03) 0deg, rgba(0,0,0,.03) 30deg, rgba(0,0,0,.42) 62deg, rgba(0,0,0,.85) 92deg,
+    #000 122deg, #000 200deg, rgba(0,0,0,.82) 218deg, rgba(0,0,0,.34) 236deg,
+    rgba(0,0,0,.03) 254deg, rgba(0,0,0,.03) 360deg);
+}
+
+/* 6-1. 바닥 확산 글로우 — 아레나 밖으로 번지는 부드러운 빛 (숨쉬기) */
+.gfx-glow {
+  inset: -34% !important; left: -34%; right: -34%; top: -34%; bottom: -34%;
+  border-radius: 50%; z-index: 0;
+  background: radial-gradient(closest-side,
+    var(--gfp0) 0%, var(--gfp1) 34%, var(--gfp1) 58%, var(--gfp1) 72%, var(--gfp2) 92%);
+  -webkit-mask-image: var(--ga-fade-soft); mask-image: var(--ga-fade-soft);
+  filter: blur(9px);
+  opacity: .8;
+  animation: gaPoolBreath 4.2s ease-in-out infinite;
+}
+@keyframes gaPoolBreath { 0%, 100% { opacity: .64; transform: scale(.985); } 50% { opacity: 1; transform: scale(1.02); } }
+
+/* 6-2. 단단한 수평 빛 웅덩이 — 아레나 전체를 채우는 지면광.
+ *      가장자리(56~74%)가 가장 밝고 중심은 살짝 비워 접지 그림자가 살게. */
+.gfx-pool {
+  inset: 0 !important; border-radius: 50%; z-index: 0;
+  background: radial-gradient(closest-side,
+    rgba(0,0,0,0.00) 0%, var(--gfp1) 30%, var(--gfp0) 56%, var(--gfp0) 74%, var(--gfp1) 86%, var(--gfp2) 97%, rgba(0,0,0,0.00) 100%);
+  -webkit-mask-image: var(--ga-fade-soft); mask-image: var(--ga-fade-soft);
+  filter: blur(1.2px);
+  opacity: 1;
+}
+
+/* 6-3. 중심 코어 — 가장 안쪽 동심원 하나(앗은 선) + 숨쉬기. 마법진의 3번째 원. */
+.gfx-core {
+  inset: 0 !important; border-radius: 50%; z-index: 0;
+  background: radial-gradient(closest-side, rgba(0,0,0,0) 56%, var(--gf1) 60%, var(--gf2) 62%, var(--gf1) 64.5%, rgba(0,0,0,0) 69%);
+  -webkit-mask-image: var(--ga-fade-soft); mask-image: var(--ga-fade-soft);
+  filter: blur(.4px) drop-shadow(0 0 4px var(--gfg));
+  opacity: .48;
+  animation: gaCorePulse 3.4s ease-in-out infinite;
+}
+@keyframes gaCorePulse { 0%, 100% { opacity: .32; } 50% { opacity: .62; } }
+
+/* 6-4. 동심원 궤도 공통 — 부모에 각도 페이드, ::before 가 얇은 밴드 마스크 + 회전 아크. */
+.gfx-ring, .gfx-orbit, .gfx-ticks {
+  inset: 0 !important; border-radius: 50%; z-index: 1;
+  -webkit-mask-image: var(--ga-fade); mask-image: var(--ga-fade);
+}
+.gfx-ring::before, .gfx-orbit::before, .gfx-ticks::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  -webkit-mask-image: radial-gradient(closest-side, transparent calc(var(--r0, 97%) - .35%), #000 var(--r0, 97%), #000 var(--r1, 99.3%), transparent calc(var(--r1, 99.3%) + .35%));
+  mask-image: radial-gradient(closest-side, transparent calc(var(--r0, 97%) - .35%), #000 var(--r0, 97%), #000 var(--r1, 99.3%), transparent calc(var(--r1, 99.3%) + .35%));
+}
+
+/* 6-4a. 고정 헤어라인 궤도(가장 바깥) — 게임 마법진의 또렷한 원 선 + 주위 소프트 헤일로 */
+.gfx-orbit { z-index: 2; }
+.gfx-orbit::before {
+  --r0: 97.3%; --r1: 100%;
+  background: linear-gradient(180deg, var(--gf1) 0%, var(--gf2) 30%, var(--gf3) 66%, #FFFFFF 86%, var(--gf2) 100%);
+  filter: blur(.3px) drop-shadow(0 0 4px var(--gfg)) drop-shadow(0 0 9px var(--gfg));
+  opacity: 1;
+}
+.gfx-orbit::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0,0,0,0) 85%, var(--gfg) 93%, var(--gf2) 98.4%, var(--gfg) 100%, rgba(0,0,0,0) 104%);
+  filter: blur(3.4px);
+  opacity: .8;
+}
+
+/* 6-4b. 궤도 아크 3겹 — 얇은 밴드 위를 도는 밝은 아크(1→2→3 안쪽) */
+.gfx-ring::before {
+  animation: gfxSpin var(--sp, 9s) linear infinite;
+  will-change: transform; filter: blur(.45px) drop-shadow(0 0 3px var(--gfg));
+}
+/* ring-1 : 바깥 궤도(97.4~99.2%) — 긴 아크 2개 + 짧은 혜성 1개 */
+.gfx-ring-1::before {
+  --r0: 97.4%; --r1: 99.2%;
+  background: conic-gradient(from 0deg,
+    rgba(0,0,0,0) 0deg, var(--gf1) 8deg, var(--gf2) 20deg, var(--gf3) 30deg, var(--gf2) 40deg, var(--gf1) 52deg, rgba(0,0,0,0) 66deg,
+    rgba(0,0,0,0) 150deg, var(--gf1) 160deg, var(--gf2) 172deg, var(--gf3) 182deg, var(--gf2) 192deg, var(--gf1) 204deg, rgba(0,0,0,0) 220deg,
+    rgba(0,0,0,0) 292deg, var(--gf2) 300deg, var(--gf3) 306deg, var(--gf1) 314deg, rgba(0,0,0,0) 324deg,
+    rgba(0,0,0,0) 360deg);
+  opacity: .95;
+}
+/* ring-2 : 중간 궤도(85.4~86.6%) — 역회전, 짧은 아크 3개 */
+.gfx-ring-2::before {
+  --r0: 85.4%; --r1: 86.6%; --sp: 6.5s; animation-direction: reverse;
+  background: conic-gradient(from 40deg,
+    rgba(0,0,0,0) 0deg, var(--gf1) 8deg, var(--gf2) 20deg, var(--gf3) 28deg, var(--gf2) 36deg, var(--gf1) 48deg, rgba(0,0,0,0) 60deg,
+    rgba(0,0,0,0) 124deg, var(--gf1) 134deg, var(--gf3) 146deg, var(--gf1) 158deg, rgba(0,0,0,0) 170deg,
+    rgba(0,0,0,0) 246deg, var(--gf2) 256deg, var(--gf3) 266deg, var(--gf2) 276deg, rgba(0,0,0,0) 290deg,
+    rgba(0,0,0,0) 360deg);
+  opacity: .82;
+}
+/* ring-3 : 안쪽 궤도(71.2~72.2%) — 완속, 단일 아크 */
+.gfx-ring-3::before {
+  --r0: 71.2%; --r1: 72.2%; --sp: 13s;
+  background: conic-gradient(from 150deg,
+    rgba(0,0,0,0) 0deg, var(--gf1) 34deg, var(--gf2) 62deg, var(--gf3) 78deg, var(--gf2) 94deg, var(--gf1) 120deg, rgba(0,0,0,0) 150deg,
+    rgba(0,0,0,0) 360deg);
+  opacity: .6;
+}
+@keyframes gfxSpin { to { transform: rotate(360deg); } }
+
+/* 6-4c. 나침반 눈금 밴드 — 6° 간격 얇은 틱(정적) */
+.gfx-ticks { z-index: 1; }
+.gfx-ticks::before {
+  --r0: 91.6%; --r1: 94.2%;
+  background: repeating-conic-gradient(from 0deg, var(--gf2) 0deg 1.05deg, rgba(0,0,0,0) 1.05deg 6deg);
+  filter: blur(.3px);
+  opacity: .55;
+}
+
+/* 6-5. 미세 부유 먼지(sparks) — 궤도 바깥 밴드(100~104%)의 작은 점들, 완속 회전 */
+.gfx-sparks {
+  inset: 0 !important; border-radius: 50%; z-index: 1;
+  -webkit-mask-image: radial-gradient(closest-side, transparent 99.4%, #000 100.2%, #000 103%, transparent 105%);
+  mask-image: radial-gradient(closest-side, transparent 99.4%, #000 100.2%, #000 103%, transparent 105%);
+  opacity: .55;
+}
+.gfx-sparks::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-conic-gradient(var(--gf3) 0deg 1.1deg, rgba(0,0,0,0) 1.1deg 22deg);
+  animation: gfxSpin 22s linear infinite; filter: blur(.4px); opacity: .8;
+  will-change: transform;
+}
+
+/* ── 7. 아트 위(z3) 레이어 ─────────────────────────────────────────────────── */
+
+/* 7-1. 묵직한 수평 접지 그림자 — 바이크 바로 아래 수평 타원(0°). multiply.
+ *      아트 아래(lighten)로는 어둠을 못 올리므로 여기서 바닥 빛 웅덩이를 눌러준다. */
+.cy-hero .ga-occl, .gf-demo .ga-occl {
+  left: calc(var(--ga-cx, 51.3) * 1%) !important;
+  top: calc((var(--ga-p, 1) * (var(--ga-cy, 84.92) - 0.6) - (var(--ga-p, 1) - 1) * var(--ga-qy, 0) * 100) * 1%) !important;
+  width: calc(var(--ga-w, 86.77) * 0.60 * var(--ga-wk, 1) * 1%) !important;
+  aspect-ratio: 5.0 / 1 !important;
+  z-index: 3;
+  mix-blend-mode: multiply;
+  transform: translate(-50%, -50%) !important;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side at 50% 50%, rgba(0,0,0,.56) 0%, rgba(0,0,0,.46) 44%, rgba(0,0,0,.22) 72%, rgba(0,0,0,0) 96%);
+  filter: blur(2.6px);
+  opacity: .9;
+}
+
+/* 7-2. 하부 반사광(bounce) — 오오라 색이 바이크 하단에 은은하게 닿는 screen 그라디언트 */
+.cy-hero .ga-bounce, .gf-demo .ga-bounce {
+  position: absolute; z-index: 3; pointer-events: none;
+  left: calc(var(--ga-cx, 51.3) * 1%);
+  top: calc((var(--ga-p, 1) * (var(--ga-cy, 84.92) - 2.0) - (var(--ga-p, 1) - 1) * var(--ga-qy, 0) * 100) * 1%);
+  width: 74%; aspect-ratio: 3.4 / 1;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+  background: radial-gradient(50% 50% at 50% 52%, var(--gfb0) 0%, var(--gfb1) 44%, var(--gfb2) 78%);
+  filter: blur(4px);
+  opacity: .6;
+}
+
+/* 7-3. 전경(.ga-front) — 상승 불씨/먼지 입자만. 링·호 없음(바이크를 가로지르는 선 0)
+ *      지면 프레임과 달리 화면 평면 상자(수평 타원 크기)라서 '위로' 떠오른다. */
+.cy-hero .ga-front, .gf-demo .ga-front {
+  position: absolute; z-index: 3; pointer-events: none; mix-blend-mode: screen;
+  left: calc(var(--ga-cx, 51.3) * 1%);
+  top: calc((var(--ga-p, 1) * var(--ga-cy, 84.92) - (var(--ga-p, 1) - 1) * var(--ga-qy, 0) * 100) * 1%);
+  width: calc(var(--ga-w, 86.77) * var(--ga-wk, 1) * 1%);
+  aspect-ratio: 6.45 / 1;
+  transform: translate(-50%, -50%);
+}
+@supports (width: 1cqw) {
+  .cy-hero .ga-front, .gf-demo .ga-front {
+    aspect-ratio: auto;
+    height: calc(var(--ga-w, 86.77) * var(--ga-wk, 1) * var(--ga-ratio, .155) * 2 * 1cqw);
+  }
+}
+.ga-front > b { position: absolute; display: block; pointer-events: none; font-style: normal; }
+.ga-front .ga-em {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: radial-gradient(circle, var(--gf3) 0%, var(--gf2) 45%, rgba(0,0,0,0) 76%);
+  box-shadow: 0 0 3px var(--gfg);
+  opacity: 0;
+  animation: gaEmber 4.6s ease-out infinite;
+  --rise: 26px;
+}
+.ga-front .ga-em:nth-child(1) { left: 22%; top: 58%; width: 4px; height: 4px; --rise: 20px; animation-delay: .1s; }
+.ga-front .ga-em:nth-child(2) { left: 36%; top: 86%; width: 4px; height: 4px; --rise: 18px; animation-delay: 1.1s; }
+.ga-front .ga-em:nth-child(3) { left: 53%; top: 92%; width: 5px; height: 5px; --rise: 24px; animation-delay: 2.0s; }
+.ga-front .ga-em:nth-child(4) { left: 69%; top: 84%; width: 4px; height: 4px; --rise: 20px; animation-delay: 2.8s; }
+.ga-front .ga-em:nth-child(5) { left: 84%; top: 62%; width: 4px; height: 4px; --rise: 22px; animation-delay: 3.5s; }
+.ga-front .ga-em:nth-child(6) { left: 10%; top: 50%; width: 3px; height: 3px; --rise: 16px; animation-delay: 4.1s; }
+@keyframes gaEmber {
+  0% { transform: translate3d(0, 4px, 0) scale(.7); opacity: 0; }
+  16% { opacity: .5; }
+  60% { opacity: .3; }
+  100% { transform: translate3d(3px, calc(var(--rise, 22px) * -1), 0) scale(.35); opacity: 0; }
+}
+
+/* ── 8. 화려함 4단계 (기존 gf-lv1~4 클래스 그대로 사용) ───────────────────── */
+/* lv1 — 빛 웅덩이 + 고정 헤어라인만 (가장 차분) */
+.gfx.gf-lv1 .gfx-ring-2, .gfx.gf-lv1 .gfx-ring-3, .gfx.gf-lv1 .gfx-sparks, .gfx.gf-lv1 .gfx-ticks { display: none; }
+.gfx.gf-lv1 .gfx-ring-1::before { --sp: 14s; opacity: .7; }
+.gfx.gf-lv1 .gfx-glow { opacity: .45; }
+.gfx.gf-lv1 .gfx-orbit { opacity: .8; }
+.gfx.gf-lv1 .gfx-core { display: none; }
+.gfx.gf-lv1 ~ .ga-front .ga-em, .ga-front .ga-em { display: none; }
+
+/* lv2 — + ring-1, ring-2 */
+.gfx.gf-lv2 .gfx-ring-3, .gfx.gf-lv2 .gfx-sparks { display: none; }
+.gfx.gf-lv2 .gfx-glow { opacity: .55; }
+.gfx.gf-lv2 .gfx-ticks { opacity: .35; }
+.gfx.gf-lv2 ~ .ga-front .ga-em, .ga-front .ga-em { display: none; }
+
+/* lv3 — + ring-3, 눈금, 먼지 */
+.gfx.gf-lv3 .gfx-glow { opacity: .62; }
+.gfx.gf-lv3 ~ .ga-front .ga-em:nth-child(2), .gfx.gf-lv3 ~ .ga-front .ga-em:nth-child(4), .gfx.gf-lv3 ~ .ga-front .ga-em:nth-child(6) { display: block; opacity: 0; }
+
+/* lv4 — + 상승 불씨 6점, 가장 풍성한 빛 번짐 */
+.gfx.gf-lv4 .gfx-glow { inset: -36% !important; filter: blur(10px); opacity: .74; }
+.gfx.gf-lv4 .gfx-core { opacity: .42; }
+.gfx.gf-lv4 .gfx-ring-1::before { --sp: 7s; }
+.gfx.gf-lv4 .gfx-ring-2::before { --sp: 5s; }
+.gfx.gf-lv4 ~ .ga-bounce { opacity: .85; filter: blur(4.5px); }
+.gfx.gf-lv4 ~ .ga-front .ga-em { display: block; }
+
+/* ── 9. 아이템샵 썸네일(.es-gfprev) — 이미지 없는 작은 카드 ── */
+.es-gfprev .gfx { left: 50%; top: 54%; width: 88%; transform: translate(-50%, -50%) rotate(0deg) scaleY(var(--ga-ratio, .155)); }
+.es-gfprev .gfx-glow { inset: -22% !important; }
+.es-gfprev .gfx-ticks, .es-gfprev .gfx-sparks { display: none; }
+
+/* ── 10. 접근성: 모션 최소화 환경 정지 ── */
+@media (prefers-reduced-motion: reduce) {
+  .gfx, .gfx *, .gfx *::before, .gfx *::after, .ga-front, .ga-front * { animation: none !important; }
+  .ga-front .ga-em { opacity: 0; }
+}

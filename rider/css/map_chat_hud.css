@@ -201,7 +201,96 @@ html[data-theme="light"] #map-chat-hud[data-mch-alpha="clear"] .mch-card {
   border-color: var(--mch-line);
   color: var(--mch-gold-hi);
 }
-#map-chat-hud .mch-fold { position: relative; }
+#map-chat-hud .mch-fold {
+  position: relative;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 22px;
+  height: 24px;
+  padding: 0 6px 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+#map-chat-hud .mch-fold .mch-fold-tx {
+  font-size: calc(9.5px * var(--font-scale, 1));
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+#map-chat-hud .mch-fold svg { width: 11px; height: 11px; }
+#map-chat-hud .mch-fold::after { inset: -10px -4px; }
+#map-chat-hud .mch-head { min-height: 24px; }
+
+/* ── v4.3.111 #72933: 접힘 = 탭바 위 8px 슬림 알약 버튼(💬 채팅 + 새 글 골드 배지) ── */
+#map-chat-hud.collapsed { right: auto; max-width: none; }
+#map-chat-hud.collapsed .mch-card {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0;
+  min-width: 0;
+}
+#map-chat-hud.has-new.collapsed .mch-card {
+  border-color: rgba(229,185,53,.68);
+  box-shadow: 0 0 0 1px rgba(229,185,53,.18), 0 4px 14px rgba(0,0,0,.36);
+}
+#map-chat-hud .mch-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 12px 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mch-ink);
+  font: inherit;
+  font-size: calc(11.5px * var(--font-scale, 1));
+  font-weight: 900;
+  letter-spacing: -.01em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#map-chat-hud .mch-pill::after { content: ""; position: absolute; inset: -4px -3px; }
+#map-chat-hud .mch-pill:active { opacity: .8; }
+#map-chat-hud .mch-pill svg { width: 15px; height: 15px; color: var(--mch-gold-hi); flex: 0 0 auto; }
+#map-chat-hud .mch-pill-tx { display: inline-block; }
+#map-chat-hud .mch-pill-badge {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFD166 0%, #E5B935 100%);
+  color: #14110A;
+  font-size: calc(9px * var(--font-scale, 1));
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+  display: inline-grid;
+  place-items: center;
+  box-shadow: 0 0 0 2px rgba(229,185,53,.22);
+}
+#map-chat-hud .mch-pill-badge.hidden { display: none !important; }
+#map-chat-hud.collapsed.has-new .mch-pill::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mch-gold);
+  box-shadow: 0 0 0 3px rgba(229,185,53,.22);
+  animation: mchPulse 1.4s ease-in-out infinite;
+  flex: 0 0 auto;
+}
+html[data-theme="light"] #map-chat-hud.has-new.collapsed .mch-card {
+  border-color: rgba(184,135,12,.70);
+  box-shadow: 0 0 0 1px rgba(184,135,12,.16), 0 4px 14px rgba(15,17,20,.16);
+}
 
 /* ── ⋯ 설정 팝오버 (위쪽으로 열림 — 하단 버튼 가림 0) ───────────────── */
 #map-chat-hud .mch-pop {
@@ -460,14 +549,19 @@ html[data-theme="light"] #map-chat-hud .mch-new { box-shadow: 0 0 0 1.5px rgba(2
   display: none;
   align-items: center;
   gap: 4px;
-  min-height: 24px;
-  padding: 0 2px 0 6px;
+  min-height: 38px;
+  padding: 0;
 }
 #map-chat-hud.collapsed .mch-head,
 #map-chat-hud.collapsed .mch-body,
 #map-chat-hud.collapsed .mch-compose,
 #map-chat-hud.collapsed .mch-pop { display: none; }
-#map-chat-hud.collapsed .mch-ticker { display: flex; }
+#map-chat-hud.collapsed .mch-ticker { display: inline-flex; }
+/* 접힘 알약에는 아이콘+채팅+badge 만 — 티커 글·방 태그·보조 배지는 숨김(지도 100% 노출) */
+#map-chat-hud.collapsed .mch-tk-dot,
+#map-chat-hud.collapsed .mch-tk-tag,
+#map-chat-hud.collapsed .mch-tk-text,
+#map-chat-hud.collapsed .mch-tk-new { display: none !important; }
 #map-chat-hud .mch-tk-dot {
   flex: 0 0 5px;
   width: 5px;
@@ -559,5 +653,37 @@ html[data-theme="light"] #map-chat-hud-reopen {
   100% { transform: scale(1); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #map-chat-hud .mch-tk-dot, #map-chat-hud .mch-new { animation: none; }
+  #map-chat-hud .mch-tk-dot, #map-chat-hud .mch-new, #map-chat-hud.collapsed.has-new .mch-pill::before { animation: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * v4.3.111 P0 — 입력 중(모바일 키보드 열림 · Android adjustResize) 도킹 모드
+ *  · 키보드가 열려 지도 화면이 줄어도 HUD 를 숨기지 않는다(포커스·키보드 유지).
+ *  · html.mch-typing-compact 동안만 지도 상단·하단 버튼을 잠시 비우고
+ *    채팅 HUD 가 탭바 바로 위에서 입력창·최근 글을 그대로 보여 준다.
+ *  · 키보드가 닫히면(blur) 곧바로 원래 지도 배치로 복귀한다.
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+/* 지도 UI 숨김은 JS(mchApplyCompact)가 인라인 !important 로 처리한다 — app.css 의 display:…!important 들을 이기기 위해.
+   여기서는 HTML 클래스는 표시용(테마 보강)으로만 쓴다. */
+
+/* 입력 중에는 컴포저가 또렷한 주인공 — 카드를 진하게, 입력창·전송 버튼을 장갑 터치 크기로 */
+html.mch-typing-compact #map-chat-hud .mch-card {
+  background: linear-gradient(164deg, rgba(18,21,27,.94) 0%, rgba(9,11,15,.92) 100%);
+  box-shadow: 0 8px 24px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.08);
+}
+html[data-theme="light"].mch-typing-compact #map-chat-hud .mch-card {
+  background: linear-gradient(164deg, rgba(255,255,255,.97) 0%, rgba(248,249,251,.95) 100%);
+}
+html.mch-typing-compact #map-chat-hud .mch-input {
+  height: 38px;
+  font-size: calc(14px * var(--font-scale, 1));
+  border-color: var(--mch-gold);
+  box-shadow: 0 0 0 2px rgba(229,185,53,.20);
+}
+html.mch-typing-compact #map-chat-hud .mch-send {
+  height: 38px;
+  flex: 0 0 44px;
+  width: 44px;
+}
+html.mch-typing-compact #map-chat-hud .mch-send svg { width: 16px; height: 16px; }
+html.mch-typing-compact #map-chat-hud .mch-compose { padding: 2px 4px 5px; }

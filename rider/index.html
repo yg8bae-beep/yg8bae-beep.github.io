@@ -51,6 +51,10 @@
   <link rel="stylesheet" href="css/odo_manner_v43110.css"> <!-- v4.3.110: 계기판 OCR · 장터 매너 레벨·활동 칭호 -->
   <link rel="stylesheet" href="css/quest_loop_v43110.css"> <!-- v4.3.110: 퀘스트 보드 · 게임 루프 3종(무사고 콤보 · 동네 도장 · 악천후 버프) -->
   <link rel="stylesheet" href="css/partner_v43110.css"> <!-- v4.3.110 #36: 동네→정비센터 상단 맥시멈 모빌리티 공식 제휴 파트너 카드 + 1차 베타 모집 배너 -->
+  <link rel="stylesheet" href="css/aura_blend_v43111.css"> <!-- v4.3.112: 수평 0° 게임 스타일 바닥 오오라 (aura_blend_v43111) -->
+  <link rel="stylesheet" href="css/maxime_shop_v43112.css"> <!-- v4.3.112 #39-B: 지도 1탭 상시 [맥시미 샵] 버튼 -->
+  <link rel="stylesheet" href="css/boot_picker_v43111.css"> <!-- v4.3.111: 부팅 모드 선택 화면 대기업 리디자인 + 2.5D 맥시미 썸네일 -->
+  <link rel="stylesheet" href="css/polish_v43111.css"> <!-- v4.3.111 여백·스크롤 압축 · P1/P2 폴리시 팩 -->
 </head>
 <body>
   <div id="alert-flash" class="alert-flash" aria-hidden="true"></div>
@@ -141,9 +145,12 @@
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 6v5.6c0 4.4-3.1 8-7.5 9.2-4.4-1.2-7.5-4.8-7.5-9.2V6z"/><path d="M12 8.4v4.2"/><circle cx="12" cy="15.6" r=".9" fill="currentColor" stroke="none"/></svg>
                   <span class="mc-lbl fab-lbl">안전제보</span>
                 </button>
-                <!-- v4.3.96: LOG(관리자 전용) → 오류 신고 버튼 (전 라이더 노출 · 토스·카카오 톤 시트) -->
-                <button class="map-log-btn" id="map-log-btn" type="button" aria-label="오류 신고 — 불편한 점 알려 주기">오류</button>
-                <button class="map-log-btn map-admin-btn hidden" id="map-admin-btn" type="button" aria-label="관리자 도구 — 지급·진단 로그·최근 제보" hidden>관리자</button>
+                <!-- v4.3.112 #39-B (#72748 "맥시미 어디감?"): 지도 1탭 상시 [맥시미 샵] — 현황판 접힘·일반 라이더 모드와 무관하게 항상 노출 -->
+                <button class="map-shop-hub" id="map-shop-hub" type="button" data-action="open-econ-shop" aria-label="맥시미 샵 열기 — 내 맥시미 · 아이템샵">
+                  <svg class="msh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 8h13l1 12.5a1.5 1.5 0 0 1-1.5 1.6h-12a1.5 1.5 0 0 1-1.5-1.6z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/></svg>
+                  <span class="msh-lbl">맥시미 샵</span>
+                  <span class="msh-go" aria-hidden="true">›</span>
+                </button>
               </div>
               <div class="map-feature-tips" id="map-feature-tips" data-tip-idx="0">
                 <button class="mft-pill" id="mft-pill" type="button" aria-label="기능 팁">
@@ -196,6 +203,15 @@
                 <button class="map-ctl fab map-toggle" id="fab-mapopts" data-layer="opts" type="button" aria-label="지도 · 운행 옵션 열기 — 차종·과속 · 플로팅 세부 옵션">
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.54V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.54 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.54-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.96 4.6h.08A1.7 1.7 0 0 0 10 3.06V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.54 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.54 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
                   <span class="mc-lbl fab-lbl">옵션</span>
+                </button>
+                <!-- v4.3.112 (#72919/#72921 "내꺼에 오류랑 관리자 버튼 메뉴쪽으로") — 지도 화면에서 빼서 메뉴 안으로 이동 · 관리자(마스터) 계정에서만 노출 -->
+                <button class="map-ctl fab map-toggle menu-admin-only hidden" id="map-log-btn" type="button" aria-label="오류 신고 — 불편한 점 알려 주기" hidden aria-hidden="true">
+                  <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v11h-8l-5 4v-4H4z"/><path d="M12 8.4v4.2"/><circle cx="12" cy="14.6" r=".9" fill="currentColor" stroke="none"/></svg>
+                  <span class="mc-lbl fab-lbl">오류 신고</span>
+                </button>
+                <button class="map-ctl fab map-toggle menu-admin-only hidden" id="map-admin-btn" type="button" aria-label="관리자 도구 — 지급·진단 로그·최근 제보" hidden aria-hidden="true">
+                  <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 6v5.6c0 4.4-3.1 8-7.5 9.2-4.4-1.2-7.5-4.8-7.5-9.2V6z"/><path d="M9 12l2.2 2.2L15 10.5"/></svg>
+                  <span class="mc-lbl fab-lbl">관리자</span>
                 </button>
                 <button class="map-ctl fab fab-map-btn fab-menu-toggle" id="fab-menu-toggle" type="button" aria-label="지도 메뉴 펼치기" aria-expanded="false" aria-controls="map-fabs">
                   <svg class="mc-svg fmi-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
@@ -780,9 +796,12 @@
   <script src="js/community-ui.js"></script>
   <script src="js/map_feature_tips.js"></script>
   <script src="js/quest_loop_v43110.js"></script>
+  <script src="js/aura_geom_map.js"></script>
+  <script src="js/aura_blend_v43111.js"></script>
   <script type="module" src="js/app.js"></script>
   <script type="module" src="js/map_chat_hud.js"></script>
   <script type="module" src="js/radio_ux_v43110.js"></script> <!-- v4.3.110 #28: 라디오 미니 바 · 5칩 · 덕킹 · EQ 동기화 -->
   <script type="module" src="js/odo_manner_v43110.js"></script> <!-- v4.3.110: 계기판 OCR + 장터 매너 레벨·활동 칭호 -->
+  <script src="js/polish_v43111.js"></script> <!-- v4.3.111 폴리시 팩: 보험 접힘 아코디언 · 라벨 후처리 -->
 </body>
 </html>

@@ -1,0 +1,99 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * maxime_shop_v43112.css — v4.3.112 (#72748 "맥시미 어디감?")
+ *   지도 화면 1탭 상시 [맥시미 샵] 버튼
+ *     · 현황판 접힘/펼침 · 일반 라이더(casual)/배달 라이더 모드와 무관하게 항상 노출
+ *     · 기존 #map-econ-shop([샵])은 현황판 row2 안에 있어 접힘·일반 모드에서 숨겨졌다
+ *       → 지도 [안전제보] 버튼 바로 오른쪽 줄에 44px+ 골드 pill 로 상시 고정
+ *     · 위치: #map-quick-left(position:static) 의 자식 → 가장 가까운 positioned 조상
+ *       #map-mid 기준. [안전제보] 는 두 상태 모두 map-mid +(0, 42px) 에 고정 →
+ *       left:64px(=56+8) · top:48px(=42+6, 56px 행에 44px pill 세로 중앙)
+ *     · 오른손 모드(html[data-hand-side="right"]) 대칭: right:64px / left:auto
+ *     · radio 미니바 · 지도 채팅 HUD 장애물 목록(#map-quick-left > *)에 자동 포함
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+#map-shop-hub.map-shop-hub{
+  position:absolute !important;
+  left:64px; right:auto; top:48px; bottom:auto;
+  z-index:1300;
+  display:inline-flex !important;
+  align-items:center; justify-content:center;
+  gap:5px;
+  height:44px; min-height:44px; max-height:44px;
+  padding:0 10px 0 11px;
+  margin:0;
+  box-sizing:border-box;
+  width:auto; min-width:0;
+  border-radius:14px;
+  font-family:inherit;
+  font-size:calc(12.5px * var(--font-scale,1));
+  font-weight:900;
+  letter-spacing:-.02em;
+  line-height:1;
+  white-space:nowrap;
+  color:#FFD166 !important;
+  background:linear-gradient(180deg,#2A2410,#14120A) !important;
+  border:1px solid rgba(245,184,46,.82) !important;
+  box-shadow:0 6px 16px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,231,166,.18) !important;
+  text-shadow:none;
+  cursor:pointer;
+  pointer-events:auto;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+#map-shop-hub.map-shop-hub .msh-ico{
+  width:18px; height:18px; min-width:18px; flex:0 0 18px;
+  color:currentColor; display:block;
+}
+#map-shop-hub.map-shop-hub .msh-lbl{
+  display:inline-block; line-height:1; color:inherit;
+}
+#map-shop-hub.map-shop-hub .msh-go{
+  display:inline-block; margin-left:-1px;
+  font-size:calc(15px * var(--font-scale,1)); line-height:1; opacity:.75;
+  color:inherit;
+}
+#map-shop-hub.map-shop-hub:active{transform:scale(.97);}
+#map-shop-hub.map-shop-hub:focus-visible{outline:2px solid #FFE08A; outline-offset:2px;}
+
+html[data-theme="light"] #map-shop-hub.map-shop-hub{
+  color:#6B4A00 !important;
+  background:#FFFFFF !important;
+  border:1px solid #C29A20 !important;
+  box-shadow:0 6px 16px rgba(15,17,20,.18),inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+
+html[data-hand-side="right"] #map-shop-hub.map-shop-hub{
+  left:auto; right:64px;
+}
+
+/* 설정 [라이더 유형] 카드 — [모드 바꾸기] 버튼 (부팅 모드 선택 화면 다시 열기) */
+#st-role-card .st-role-change{
+  margin-top:8px;
+  min-height:40px;
+  height:40px;
+  border-radius:12px;
+  font-weight:800;
+  letter-spacing:-.01em;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * v4.3.112 (#72919/#72921 "내꺼에 오류랑 관리자 버튼 메뉴쪽으로") — 메뉴 안 관리자 전용 항목
+ *   지도 화면에 있던 [오류] · [관리자] 버튼을 #map-fabs(메뉴) 안으로 옮겼다.
+ *   관리자(마스터 계정)에서만 메뉴에 노출 — 일반 라이더는 버튼 자체가 없음
+ *   (지도 하단 중앙 버튼이 사라져 채팅 HUD 가 하단 탭바 위 8px 에 밀착).
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+#map-fabs .menu-admin-only.hidden,
+#map-fabs .menu-admin-only[hidden],
+#app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl.menu-admin-only.hidden,
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl.menu-admin-only.hidden{display:none !important;}
+
+/* 메뉴(더보기) 펼침 — 관리자 항목 2개(오류 신고 · 관리자) 추가로 목록이 길어져도
+ * ① [닫기] 행은 스크롤과 무관하게 목록 바닥에 고정(sticky) ② 짧은 화면(≤700px)에선 행 높이를 줄여 한 화면에 다 보이게 */
+html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.fab-menu-toggle.map-ctl.fab-map-btn{
+  position:sticky !important; bottom:0 !important; z-index:3 !important;
+}
+@media (max-height:700px){
+  html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl,
+  html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.fab-menu-toggle.map-ctl.fab-map-btn{
+    height:34px !important; min-height:34px !important; max-height:34px !important; flex:0 0 34px !important;
+  }
+}

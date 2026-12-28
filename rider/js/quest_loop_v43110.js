@@ -640,7 +640,7 @@
   var moveTrack = { lat: null, lng: null, at: 0 };
   function trackMove(S, now, distDelta) {
     try {
-      if (Number(distDelta) > 0) moveTrack.at = now;
+      if (Number(distDelta) >= MOVE_MIN_KM) moveTrack.at = now; /* v4.3.111 P2-03: 10m 미만 GPS 지터는 이동으로 치지 않음 */
       var pos = S && S.myPos;
       if (!pos || !isFinite(pos.lat) || !isFinite(pos.lng)) return;
       if (moveTrack.lat == null) { moveTrack.lat = pos.lat; moveTrack.lng = pos.lng; return; }

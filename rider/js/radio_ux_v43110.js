@@ -1,16 +1,21 @@
 /* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.110 — 라디오 UX 독립 모듈
- *  1) 지도(메인) 1탭 미니 오디오 바 — [이전 · 재생/정지 · 다음] 44~48px+ + 현재 채널명 + 접기
- *     · 하단 채팅 HUD · 탭바 · 오류 버튼 · 우측 FAB 실측 회피(겹침 0) · 자리가 좁으면 자동 접힘
- *  2) 라디오 시트 5칩 분류 — [인기 FM | 가요/트로트 | 힙합/팝 | 심야 토크 | 즐겨찾기] (기존 102채널 전부 활용)
+ * MAXIMUM RIDER v4.3.111 — 라디오 UX 독립 모듈 (EQ 버튼 단일화)
+ *  0) 지도 위 큰 라디오 미니바 카드 제거 — 채팅 HUD 위 2층 적재 0.
+ *     대신 **상단 헤더 고정 바(#topbar)의 [● 대기 / ● 운행 중] 배지 바로 옆**에
+ *     작은 이퀄라이저(EQ) 아이콘 버튼 하나(44×44 장갑 터치)만 둔다.
+ *     · 재생 중: EQ 막대 애니메이션 + 골드 보더 · 미재생/백그라운드: 정지(짧은 막대)
+ *     · 자동 볼륨 덕킹 중: 주황 보더(자동 볼륨↓)
+ *     · 탭하면 그때만 라디오 컨트롤 시트(재생/이전/다음 · 볼륨 · 5칩 · 102채널)가 열린다.
+ *  1) 라디오 시트 5칩 분류 — [인기 FM | 가요/트로트 | 힙합/팝 | 심야 토크 | 즐겨찾기]
  *     · 채널별 즐겨찾기 토글(rider_radio_favs_v1) · 마지막 재생 채널(rider_radio_last_v1) 기억
- *  3) 자동 볼륨 덕킹 — sound.js 의 mxm:soundplay 이벤트(단속 경고음·알림/벨) 수신 → radio.js setDuck(0.27) → 부드럽게 복귀
- *  4) 이퀄라이저 실제 재생 상태 동기화 — rs_playing / ms_playing / extM + visibilitychange
+ *  2) 자동 볼륨 덕킹 — sound.js 의 mxm:soundplay 이벤트(단속 경고음·알림/벨) 수신 → radio.js setDuck(0.27) → 부드럽게 복귀
+ *  3) 이퀄라이저 실제 재생 상태 동기화 — rs_playing / ms_playing / extM + visibilitychange
  *     · 미재생·백그라운드에서는 .rqu-eq / #map-media-fab .mmf-eq 애니메이션 완전 정지
  *  · 기존 app.js 는 건드리지 않는다 — window.__rider 공개 API + 캡처 클릭 가로채기만 사용
  * ═══════════════════════════════════════════════════════════════════════════════ */
 import { RADIO_CHANNELS, RADIO_TOP_IDS } from "./radio-data.js";
 
+const MODULE_VERSION = "4.3.111";
 const LS_FAVS = "rider_radio_favs_v1";
 const LS_LAST = "rider_radio_last_v1";
 const LS_UX = "rider_radio_ux_v43110";
@@ -76,15 +81,12 @@ function toggleFav(id) {
 }
 function lastSavedId() { try { return localStorage.getItem(LS_LAST) || ""; } catch (e) { return ""; } }
 
-const ui = { chip: "popular", folded: false };
+const ui = { chip: "popular" };
 (function loadUi() {
   const saved = readJson(LS_UX, null);
-  if (saved && typeof saved === "object") {
-    if (CHIPS.some((c) => c.id === saved.chip)) ui.chip = saved.chip;
-    ui.folded = !!saved.folded;
-  }
+  if (saved && typeof saved === "object" && CHIPS.some((c) => c.id === saved.chip)) ui.chip = saved.chip;
 })();
-function persistUi() { writeJson(LS_UX, { chip: ui.chip, folded: !!ui.folded }); }
+function persistUi() { writeJson(LS_UX, { chip: ui.chip }); }
 
 /* ── 상태 접근 (app.js 내부를 건드리지 않고 공개 API만) ───────── */
 function riderState() { try { return (window.__rider && window.__rider.state) || null; } catch (e) { return null; } }
@@ -126,92 +128,76 @@ function openExternal(ch) {
   try { location.href = url; return true; } catch (e) {}
   return false;
 }
+/* 지역 채팅방(글 전용)에서는 라디오를 열 수 없다 — 기존 app.js openRadioSheet 규칙 유지 */
+function regionTextOnlyNow() {
+  const S = riderState();
+  if (!S || !S.room) return false;
+  if (S.room.community) return S.room.category === "region" || S.room.topic === "region";
+  return !(S.chatMode === "group" && !S.room.regionId);
+}
 
 /* ── 아이콘 ──────────────────────────────────────────────────── */
 const SVG_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.22.68l10.4-6.8a.8.8 0 0 0 0-1.36L9.22 4.52A.8.8 0 0 0 8 5.2Z"/></svg>';
 const SVG_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4.2" height="14" rx="1.3"/><rect x="13.3" y="5" width="4.2" height="14" rx="1.3"/></svg>';
 const SVG_PREV = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.6 5h2.2v14H5.6z"/><path d="M19.4 5.6v12.8a.7.7 0 0 1-1.1.6l-8.3-6.4a.7.7 0 0 1 0-1.2l8.3-6.4a.7.7 0 0 1 1.1.6Z"/></svg>';
 const SVG_NEXT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.2 5h2.2v14h-2.2z"/><path d="M4.6 5.6v12.8a.7.7 0 0 0 1.1.6l8.3-6.4a.7.7 0 0 0 0-1.2L5.7 5a.7.7 0 0 0-1.1.6Z"/></svg>';
-const SVG_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14.5 12 8.5l6 6"/></svg>';
 const SVG_EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"/><path d="M9 8h7v7"/></svg>';
 function eqHTML(small) {
   return `<span class="rqu-eq${small ? " rqu-eq-sm" : ""}" aria-hidden="true"><i></i><i></i><i></i>${small ? "" : "<i></i>"}</span>`;
 }
 
-/* ═══════════════════════ 1) 1탭 미니 오디오 바 ═══════════════════════ */
-let elBar = null;
-let lastBarSig = "";
-function buildBar() {
-  if (elBar || !document.body) return;
-  elBar = document.createElement("div");
-  elBar.id = "rqu-bar";
-  elBar.className = "rqu-bar hidden";
-  elBar.setAttribute("role", "region");
-  elBar.setAttribute("aria-label", "라디오 미니 컨트롤 — 이전 · 재생/정지 · 다음");
-  elBar.innerHTML = `
-    <div class="rqu-bar-top">
-      <span class="rqu-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <button class="rqu-name-btn" type="button" data-rqu-act="open" aria-label="라디오 목록 열기">
-        <b class="rqu-name">라디오</b><small class="rqu-sub">한 번 눌러 듣기 · 인기 FM</small>
-      </button>
-      <button class="rqu-fold" type="button" data-rqu-act="fold" aria-label="라디오 바 접기" aria-expanded="true">${SVG_CHEV}</button>
-    </div>
-    <div class="rqu-bar-main">
-      <button class="rqu-skip rqu-prev" type="button" data-rqu-act="prev" aria-label="이전 채널">${SVG_PREV}<span>이전</span></button>
-      <button class="rqu-play" type="button" data-rqu-act="toggle" aria-label="라디오 재생" aria-pressed="false">${SVG_PLAY}<span>재생</span></button>
-      <button class="rqu-skip rqu-next" type="button" data-rqu-act="next" aria-label="다음 채널"><span>다음</span>${SVG_NEXT}</button>
-    </div>`;
-  document.body.appendChild(elBar);
-  elBar.addEventListener("click", onBarClick);
-  renderBar();
+/* ═══════════════════════ 0) 상단 헤더 EQ 버튼 단일화 ═══════════════════════ */
+let elEq = null;
+let lastEqSig = "";
+let eqBuildTries = 0;
+
+function buildEqButton() {
+  if (elEq && elEq.isConnected) return true;
+  const row = document.querySelector("#topbar .tb-row");
+  if (!row) return false;
+  elEq = document.createElement("button");
+  elEq.id = "rqu-eq-btn";
+  elEq.className = "rqu-eqbtn";
+  elEq.type = "button";
+  elEq.setAttribute("aria-haspopup", "dialog");
+  elEq.setAttribute("aria-label", "라디오 · 음악 컨트롤 열기");
+  elEq.setAttribute("aria-pressed", "false");
+  elEq.innerHTML = `<span class="rqu-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
+  /* 자리: [로고 · 이름 · ● 대기/운행 중] 바로 오른쪽, [테마 · 설정] 왼쪽 */
+  const brand = row.querySelector(".brand");
+  if (brand && brand.parentNode === row) row.insertBefore(elEq, brand.nextSibling);
+  else row.insertBefore(elEq, row.firstChild);
+  elEq.addEventListener("click", (e) => {
+    try { e.preventDefault(); e.stopPropagation(); } catch (err) {}
+    snd("tick");
+    openRquSheet();
+  });
+  renderEqBtn();
+  return true;
 }
 
-function renderBar() {
-  if (!elBar) return;
+function renderEqBtn() {
+  if (!elEq) return;
+  if (!elEq.isConnected) { elEq = null; buildEqButton(); }
+  if (!elEq) return;
   const s = nowState();
-  const id = currentId();
-  const ch = byId.get(id);
-  const playing = isPlaying();
+  const hidden = !!document.hidden;
+  const playing = isPlaying();                 /* 라디오 실제 재생 중 */
+  const live = playing && !hidden;             /* 백그라운드에서는 막대 정지 */
   const ducked = duckLevel < 0.92;
-  elBar.classList.toggle("rqu-playing", playing);
-  elBar.classList.toggle("rqu-folded", !!ui.folded);
-  elBar.classList.toggle("rqu-ducked", ducked);
-  const nm = elBar.querySelector(".rqu-name");
-  if (nm) nm.textContent = ch ? ch.name : "라디오";
-  const sb = elBar.querySelector(".rqu-sub");
-  if (sb) {
-    if (ducked) sb.textContent = "자동 볼륨↓ · 곧 복귀";
-    else if (ch) sb.textContent = (!s.channelId && !playing ? "탭해서 듣기 · " : (statusLabel(s) + " · ")) + genreShort(ch.genre);
-    else sb.textContent = "한 번 눌러 듣기 · 인기 FM";
-  }
-  const eq = elBar.querySelector(".rqu-eq");
-  if (eq) eq.classList.toggle("rqu-eq-on", playing);
-  const pb = elBar.querySelector(".rqu-play");
-  if (pb) {
-    pb.innerHTML = (playing ? SVG_PAUSE : SVG_PLAY) + `<span>${playing ? "정지" : "재생"}</span>`;
-    pb.setAttribute("aria-label", playing ? "라디오 일시정지" : "라디오 재생");
-    pb.setAttribute("aria-pressed", playing ? "true" : "false");
-  }
-  const fb = elBar.querySelector(".rqu-fold");
-  if (fb) { fb.setAttribute("aria-label", ui.folded ? "라디오 바 펼치기" : "라디오 바 접기"); fb.setAttribute("aria-expanded", ui.folded ? "false" : "true"); }
-  const nb = elBar.querySelector(".rqu-name-btn");
-  if (nb) nb.setAttribute("aria-label", `${ch ? ch.name : "라디오"} — 라디오 목록 열기`);
+  const ch = byId.get(currentId());
+  const eq = elEq.querySelector(".rqu-eq");
+  if (eq) eq.classList.toggle("rqu-eq-on", live);
+  elEq.classList.toggle("rqu-playing", playing);
+  elEq.classList.toggle("rqu-ducked", ducked);
+  elEq.classList.toggle("rqu-loading", !playing && s.status === "loading");
+  elEq.setAttribute("aria-pressed", playing ? "true" : "false");
+  const nm = ch ? ch.name : "라디오";
+  elEq.setAttribute("aria-label", ducked
+    ? `라디오 자동 볼륨 낮춤 — ${nm} · 컨트롤 열기`
+    : (playing ? `라디오 재생 중 — ${nm} · 컨트롤 열기` : `라디오 · 음악 컨트롤 열기 (${nm})`));
+  elEq.title = playing ? `${nm} — 재생 중` : "라디오 · 음악 컨트롤";
   applyEq(true);
-}
-
-function onBarClick(e) {
-  const b = e.target && e.target.closest ? e.target.closest("[data-rqu-act]") : null;
-  if (!b || !elBar || !elBar.contains(b)) return;
-  e.preventDefault(); e.stopPropagation();
-  const a = b.dataset.rquAct;
-  if (a === "prev") { snd("tick"); doSkip(-1); }
-  else if (a === "next") { snd("tick"); doSkip(1); }
-  else if (a === "toggle") { snd("tick"); doToggle(); }
-  else if (a === "fold") { ui.folded = !ui.folded; persistUi(); snd("tick"); renderBar(); scheduleLayout(); }
-  else if (a === "open") { snd("tick"); openRquSheet(); }
-  lastBarSig = "";
-  renderBar();
-  if (sheetOpen && !volBusy()) renderSheet(true);
 }
 
 /* ── 재생 제어 ─────────────────────────────────────────────── */
@@ -222,12 +208,12 @@ function doPlay(id) {
   let r = null;
   try { r = a.play(id); } catch (e) { r = null; }
   if (r && r.ok === false) { toast(r.error || "재생할 수 없어요"); return false; }
-  renderBar(); if (sheetOpen && !volBusy()) renderSheet(true);
+  renderEqBtn(); if (sheetOpen && !volBusy()) renderSheet(true);
   setTimeout(() => {
     try {
       const s = nowState();
       if (s && s.status === "error" && s.error) toast(s.error);
-      renderBar(); if (sheetOpen && !volBusy()) renderSheet(true);
+      renderEqBtn(); if (sheetOpen && !volBusy()) renderSheet(true);
     } catch (e) {}
   }, 90);
   return true;
@@ -235,10 +221,10 @@ function doPlay(id) {
 function doToggle() {
   const a = radioApi(); if (!a) return;
   const s = nowState(); const id = currentId();
-  if (s && s.playing === true) { try { a.pause(); } catch (e) {} renderBar(); if (sheetOpen && !volBusy()) renderSheet(true); return; }
+  if (s && s.playing === true) { try { a.pause(); } catch (e) {} renderEqBtn(); if (sheetOpen && !volBusy()) renderSheet(true); return; }
   if (s && s.channelId === id && s.status === "paused" && s.engine && s.engine !== "none") {
     try { a.resume(); } catch (e) {}
-    renderBar(); if (sheetOpen && !volBusy()) renderSheet(true); return;
+    renderEqBtn(); if (sheetOpen && !volBusy()) renderSheet(true); return;
   }
   doPlay(id);
 }
@@ -254,7 +240,7 @@ function doSkip(dir) {
   doPlay(nextId);
 }
 
-/* ═══════════════════════ 2) 5칩 분류 목록 ═══════════════════════ */
+/* ═══════════════════════ 1) 5칩 분류 목록 ═══════════════════════ */
 function chipInAppIds(chip) {
   if (chip === "fav") return favs().map((id) => byId.get(id)).filter((c) => c && c.playMode !== "external_link" && c.streamUrl).map((c) => c.id);
   if (chip === "popular") return IN_APP.filter((c) => c.top).sort((a, b) => a.top - b.top).map((c) => c.id);
@@ -339,9 +325,15 @@ function volBusy() {
 }
 function openRquSheet() {
   tryInitApi();
+  const S = riderState();
+  if (S && S.screen === "chat" && regionTextOnlyNow()) {
+    toast("지역 채팅방에서는 라디오를 열 수 없어요 — 크루방에서만");
+    return false;
+  }
   if (sheetOpen) return true;
   const r = window.__rider;
   if (!r || typeof r.openSheet !== "function") return false;
+  if (!S || !S.profile) return false;
   r.openSheet({
     title: "라디오", desc: "", sheetClass: "sheet-radio sheet-media sheet-rqu",
     body: `<div id="rqu-sheet" class="rqu-sheet"></div>`,
@@ -394,7 +386,7 @@ function onSheetClick(e) {
       if (typeof origOpenRadioSheet === "function") origOpenRadioSheet();
       return;
     }
-    renderSheet(true); renderBar();
+    renderSheet(true); renderEqBtn();
     return;
   }
   const row = t.closest("[data-rqu-id]");
@@ -406,7 +398,7 @@ function onSheetClick(e) {
     const cur = nowState();
     if (cur && cur.channelId === id && cur.playing) { const a = radioApi(); if (a) a.pause(); }
     else doPlay(id);
-    renderSheet(true); renderBar();
+    renderSheet(true); renderEqBtn();
   }
 }
 
@@ -422,7 +414,7 @@ function renderSheet(force) {
   applyEq(true);
 }
 
-/* ═══════════════════════ 3) 자동 볼륨 덕킹 ═══════════════════════ */
+/* ═══════════════════════ 2) 자동 볼륨 덕킹 ═══════════════════════ */
 let duckLevel = 1, lastDuckAt = 0, lastDuckKind = "";
 const duckTimers = { hold: 0, raf: 0 };
 function setDuckLevel(level) {
@@ -433,8 +425,8 @@ function setDuckLevel(level) {
   const st = station();
   if (st && typeof st.setDuck === "function") { try { st.setDuck(duckLevel); } catch (e) {} }
   const isD = duckLevel < 0.92;
-  if (elBar) elBar.classList.toggle("rqu-ducked", isD);
-  if (wasDucked !== isD) renderBar();
+  if (wasDucked !== isD) renderEqBtn();
+  else if (elEq) elEq.classList.toggle("rqu-ducked", isD);
 }
 function cancelRamp() { if (duckTimers.raf) { try { cancelAnimationFrame(duckTimers.raf); } catch (e) {} duckTimers.raf = 0; } }
 function startRamp(to, ms) {
@@ -477,7 +469,7 @@ try {
   });
 } catch (e) {}
 
-/* ═══════════════════════ 4) EQ 실제 재생 상태 동기화 ═══════════════════════ */
+/* ═══════════════════════ 3) EQ 실제 재생 상태 동기화 ═══════════════════════ */
 function eqState() {
   const S = riderState() || {};
   const rs = !!(S.radioStation && S.radioStation.state && S.radioStation.state.playing === true);
@@ -517,106 +509,7 @@ function applyEq(force) {
   return s;
 }
 
-/* ═══════════════════════ 5) 배치 — 겹침 0 실측 ═══════════════════════ */
-let layoutRaf = 0;
-function scheduleLayout() {
-  if (layoutRaf) return;
-  layoutRaf = requestAnimationFrame(() => { layoutRaf = 0; layoutBar(); });
-}
-function fabsOpen() {
-  const f = document.getElementById("map-fabs");
-  return !!(f && f.classList.contains("open"));
-}
-function visibleRect(el) {
-  if (!el || !el.isConnected) return null;
-  try {
-    if (el.classList && el.classList.contains("hidden")) return null;
-    const cs = getComputedStyle(el);
-    if (cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse") return null;
-    if (parseFloat(cs.opacity) === 0) return null;
-    const r = el.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2) return null;
-    return r;
-  } catch (e) { return null; }
-}
-/* v4.3.110 통합 검수: #mch-pop(HUD 투명도·숨기기 팝오버)이 HUD 위로 열리면 미니바가 그 위를 덮어 클릭을 가로챘다 → 팝오버도 장애물로 회피 */
-const OBS_IDS = ["map-chat-hud", "map-chat-hud-reopen", "mch-pop", "map-log-btn", "tabbar", "map-media-fab", "tour-navi-hub", "map-rank-btn", "map-fit-chip", "map-feature-tips", "map-top", "map-quick-left", "map-bottom", "map-fabs"];
-function collectObstacles() {
-  const out = []; const seen = new Set();
-  const add = (el) => {
-    if (!el || seen.has(el) || (elBar && elBar.contains(el))) return;
-    seen.add(el);
-    const r = visibleRect(el);
-    if (r) out.push(r);
-  };
-  for (const id of OBS_IDS) add(document.getElementById(id));
-  document.querySelectorAll("#map-quick-left > *, #map-bottom button, #map-bottom-tools > *, #map-fabs > button, #map-bottom-row > *").forEach(add);
-  return out;
-}
-function layoutBar() {
-  if (!elBar) return;
-  const S = riderState();
-  const openNow = document.body.classList.contains("sheet-open") || !!document.querySelector("#modal-root .sheet-backdrop");
-  const canShow = !!S && S.screen === "map" && !!(S.profile || S.authUser) && !openNow && !fabsOpen();
-  if (!canShow) {
-    if (!elBar.classList.contains("hidden")) elBar.classList.add("hidden");
-    elBar.dataset.pos = "";
-    return;
-  }
-  const vw = window.innerWidth || document.documentElement.clientWidth || 360;
-  const vh = window.innerHeight || document.documentElement.clientHeight || 640;
-  const obs = collectObstacles();
-  const M = 8, GAP = 8, MINW = 200;
-  const tryLayout = (folded) => {
-    elBar.classList.remove("hidden");
-    elBar.classList.toggle("rqu-folded", !!folded);
-    elBar.classList.toggle("rqu-autofold", !!folded && !ui.folded);
-    const H = elBar.offsetHeight || (folded ? 55 : 104);
-    let left = M, right = vw - M, bottom = vh - M;
-    for (const r of obs) {
-      if (r.bottom <= vh * 0.45) continue;
-      if (!(r.right > left + 4 && r.left < right - 4)) continue;
-      const sideCol = (r.width < vw * 0.42 && r.height >= 44 && (r.left > vw * 0.55 || r.right < vw * 0.45));
-      if (sideCol) continue;
-      if (r.top - GAP < bottom) bottom = r.top - GAP;
-    }
-    for (let i = 0; i < 8; i++) {
-      const top = bottom - H; let changed = false;
-      for (const r of obs) {
-        if (!(r.left < right - 0.5 && r.right > left + 0.5 && r.top < bottom - 0.5 && r.bottom > top + 0.5)) continue;
-        const cx = (r.left + r.right) / 2;
-        if (cx > vw / 2) {
-          const nr = r.left - GAP;
-          if (nr < right - 0.5) { right = nr; changed = true; if (right - left < MINW) return null; }
-        } else {
-          const nl = r.right + GAP;
-          if (nl > left + 0.5) { left = nl; changed = true; if (right - left < MINW) return null; }
-        }
-      }
-      if (!changed) break;
-    }
-    const top = bottom - H;
-    let topLimit = 0;
-    for (const id of ["map-top", "map-feature-tips"]) { const rr = visibleRect(document.getElementById(id)); if (rr) topLimit = Math.max(topLimit, rr.bottom); }
-    if (top < topLimit + 2) return null;
-    if (right - left < MINW) return null;
-    for (const r of obs) {
-      if (r.left < right - 0.5 && r.right > left + 0.5 && r.top < bottom - 0.5 && r.bottom > top + 0.5) return null;
-    }
-    return { left: Math.round(left), top: Math.round(top), width: Math.round(right - left), height: H };
-  };
-  let res = tryLayout(!!ui.folded);
-  if (!res && !ui.folded) res = tryLayout(true);
-  if (!res) { elBar.classList.add("hidden"); elBar.dataset.pos = ""; return; }
-  elBar.classList.remove("hidden");
-  elBar.style.left = res.left + "px";
-  elBar.style.top = res.top + "px";
-  elBar.style.width = res.width + "px";
-  elBar.style.bottom = "auto";
-  elBar.dataset.pos = `${res.left},${res.top},${res.width},${res.height}`;
-}
-
-/* ═══════════════════════ 6) 진입점 가로채기 + 루프 ═══════════════════════ */
+/* ═══════════════════════ 4) 진입점 가로채기 + 루프 ═══════════════════════ */
 let origOpenRadioSheet = null;
 function wrapNativeNoti() {
   try {
@@ -664,56 +557,45 @@ function tick() {
   try { tryInitApi(); } catch (e) {}
   try {
     applyEq(false);
+    if (!elEq || !elEq.isConnected) { if (eqBuildTries < 40) { eqBuildTries++; buildEqButton(); } }
     const s = nowState();
     const id = currentId();
-    const sig = [id, s.playing ? 1 : 0, s.status || "", s.error || "", s.vol, ui.folded ? 1 : 0, duckLevel < 0.92 ? 1 : 0].join("|");
-    if (sig !== lastBarSig) { lastBarSig = sig; renderBar(); }
+    const sig = [id, s.playing ? 1 : 0, s.status || "", s.error || "", s.vol, duckLevel < 0.92 ? 1 : 0, document.hidden ? 1 : 0].join("|");
+    if (sig !== lastEqSig) { lastEqSig = sig; renderEqBtn(); }
     if (sheetOpen && !volBusy()) renderSheet(false);
     if (!isPlaying() && duckLevel < 1) duckReset();
     tickN++;
-    if (tickN % 2 === 0) scheduleLayout();
   } catch (e) {}
 }
 
-let observersReady = false;
-function setupObservers() {
-  if (observersReady) return;
-  const ids = ["map-chat-hud", "map-chat-hud-reopen", "map-fabs", "map-media-fab", "map-log-btn", "tabbar", "map-feature-tips", "map-quick-left", "map-bottom"];
-  const els = ids.map((id) => document.getElementById(id)).filter(Boolean);
-  if (!els.length) return;
-  observersReady = true;
-  try {
-    const mo = new MutationObserver(() => scheduleLayout());
-    els.forEach((el) => mo.observe(el, { attributes: true, attributeFilter: ["class", "style"] }));
-    /* 자식(버튼) 노출 변화도 감지 */
-    const mo2 = new MutationObserver(() => scheduleLayout());
-    for (const id of ["map-quick-left", "map-bottom", "map-fabs", "map-chat-hud"]) { const el = document.getElementById(id); if (el) mo2.observe(el, { attributes: true, subtree: true, attributeFilter: ["class", "style"] }); }
-  } catch (e) {}
-}
-
-function onVisibility() { applyEq(true); scheduleLayout(); tick(); }
+function onVisibility() { applyEq(true); renderEqBtn(); tick(); }
 
 let booted = false;
 function boot() {
   if (booted) return; booted = true;
-  buildBar();
+  buildEqButton();
   bindCapture();
-  setupObservers();
   tryInitApi();
-  window.addEventListener("resize", scheduleLayout);
-  window.addEventListener("orientationchange", () => setTimeout(scheduleLayout, 120));
   document.addEventListener("visibilitychange", onVisibility);
-  renderBar();
+  renderEqBtn();
   applyEq(true);
-  scheduleLayout();
   setInterval(tick, 250);
+  /* 헤더가 늦게 그려지는 경우(재마운트 등) 대비 — 버튼이 사라지면 다시 붙인다 */
+  try {
+    if (typeof MutationObserver !== "undefined" && document.body) {
+      const mo = new MutationObserver(() => {
+        if (!elEq || !elEq.isConnected) { eqBuildTries = 0; try { buildEqButton(); } catch (e) {} }
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    }
+  } catch (e) {}
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
 /* ── 공개 진단/검증 API ───────────────────────────────────────── */
 try {
   window.__riderRadioUx = {
-    version: "4.3.110",
+    version: MODULE_VERSION,
     chips: CHIPS,
     setChip(chip) { if (CHIPS.some((c) => c.id === chip)) { ui.chip = chip; persistUi(); renderSheet(true); return true; } return false; },
     chip: () => ui.chip,
@@ -729,14 +611,30 @@ try {
     duck: (kind, durMs) => duckTrigger(kind || "camera", durMs),
     duckLevel: () => duckLevel,
     duckKinds: Object.keys(DUCK_KINDS),
-    layout: scheduleLayout,
-    barRect: () => { if (!elBar) return null; const r = elBar.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, hidden: elBar.classList.contains("hidden"), folded: elBar.classList.contains("rqu-folded"), autofold: elBar.classList.contains("rqu-autofold"), pos: elBar.dataset.pos || "" }; },
+    layout: () => { try { renderEqBtn(); } catch (e) {} },
+    eqRect: () => {
+      if (!elEq) return null;
+      const r = elEq.getBoundingClientRect();
+      const cs = getComputedStyle(elEq);
+      return {
+        x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height),
+        hidden: cs.display === "none" || cs.visibility === "hidden" || r.width < 1,
+        playing: elEq.classList.contains("rqu-playing"),
+        ducked: elEq.classList.contains("rqu-ducked"),
+        eqOn: !!(elEq.querySelector(".rqu-eq.rqu-eq-on")),
+        aria: elEq.getAttribute("aria-label") || "",
+        prevSibling: elEq.previousElementSibling ? (elEq.previousElementSibling.id || elEq.previousElementSibling.className) : "",
+        nextSibling: elEq.nextElementSibling ? (elEq.nextElementSibling.className || elEq.nextElementSibling.id) : "",
+      };
+    },
+    /* v4.3.111: 지도 미니바 제거 — 하위 호환용(항상 null/removed) */
+    barRect: () => null,
     ui: () => ({ ...ui }),
     totalChannels: RADIO_CHANNELS.length,
     inAppChannels: IN_APP.length,
     inAppIds: () => IN_APP.map((c) => c.id),
     extIds: () => EXT.map((c) => c.id),
     buckets: () => { const m = {}; for (const c of IN_APP) { const b = bucketOf(c); m[b] = (m[b] || 0) + 1; } return m; },
-    _folded: (v) => { ui.folded = !!v; persistUi(); renderBar(); scheduleLayout(); },
+    _folded: () => {},
   };
 } catch (e) {}

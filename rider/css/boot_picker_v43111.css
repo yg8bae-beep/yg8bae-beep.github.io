@@ -1,0 +1,274 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   MAXIMUM RIDER · v4.3.111 — 부팅 모드 선택 화면 리디자인 (대기업 바이브)
+   부팅 모드 선택(#boot-mode-picker) 전용 드롭인 CSS.
+
+   · 적용: index.html 의 polish_v43100.css 뒤(맨 마지막 <link>)에 이 파일을 추가.
+   · 모든 규칙을 `html #boot-mode-picker ...` 로 스코프해 polish_v43100.css
+     (html .boot-*) 규칙을 특이성으로 덮어쓴다. 다른 화면에는 영향 없음.
+   · DOM ID/클래스/이벤트 훅(boot-card · data-boot-role · boot-last-casual ·
+     boot-vehicle-summary · boot-go → ::before 셰브론)은 그대로 유지.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 0. 화면 캔버스 ─────────────────────────────────────────────────────── */
+html #boot-mode-picker{
+  position:fixed; inset:0; z-index:9000;
+  display:flex; flex-direction:column; justify-content:flex-start;
+  padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(32px + env(safe-area-inset-bottom,0px));
+  background:
+    radial-gradient(74% 34% at 50% 24%, rgba(229,185,53,.11) 0%, rgba(229,185,53,0) 70%),
+    radial-gradient(140% 78% at 50% -12%, #19212F 0%, #0B0E13 56%, #07080B 100%);
+  color:#F5F6F8;
+  font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  overflow-y:auto; overflow-x:hidden; box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+html[data-theme="light"] #boot-mode-picker{
+  background:
+    radial-gradient(74% 34% at 50% 24%, rgba(245,184,46,.17) 0%, rgba(245,184,46,0) 70%),
+    linear-gradient(180deg,#FBFAF6 0%,#F2EFE6 100%);
+  color:#111318;
+}
+
+/* ── 1. 세로 정중앙 정렬 컨테이너 ────────────────────────────────────────── */
+/* auto 마진 = 남는 공간이 있으면 세로·가로 정중앙, 모자라면 0 → 스크롤 안전 */
+html #boot-mode-picker .boot-in{
+  width:100%; max-width:400px; margin:auto;
+  display:flex; flex-direction:column; gap:28px;
+  box-sizing:border-box;
+}
+
+/* ── 2. 히어로 — 공식 로고 + 타이틀 (상단 공백 제거) ─────────────────────── */
+html #boot-mode-picker .boot-hero{
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+}
+html #boot-mode-picker .boot-logo{
+  flex:0 0 auto; width:84px; height:84px; margin:0 0 22px;
+  border-radius:26px; display:grid; place-items:center;
+  background:radial-gradient(120% 120% at 50% 0%, #222B3B 0%, #0D1016 72%);
+  border:1px solid rgba(229,185,53,.30);
+  box-shadow:
+    0 0 0 6px rgba(229,185,53,.055),
+    0 20px 44px rgba(0,0,0,.55),
+    inset 0 1px 0 rgba(255,255,255,.10);
+  box-sizing:border-box;
+}
+html[data-theme="light"] #boot-mode-picker .boot-logo{
+  background:radial-gradient(120% 120% at 50% 0%, #232B39 0%, #0C0F14 72%);
+  border-color:rgba(229,185,53,.42);
+  box-shadow:
+    0 0 0 6px rgba(229,185,53,.10),
+    0 14px 30px rgba(15,17,20,.18),
+    inset 0 1px 0 rgba(255,255,255,.12);
+}
+html #boot-mode-picker .boot-logo img{
+  display:block; width:60px; height:60px; object-fit:contain;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));
+}
+html #boot-mode-picker .boot-brand{
+  display:flex; flex-direction:column; align-items:center; gap:0; padding:0;
+}
+/* 로고에 MAXIMUM RIDER 워드마크가 내장돼 있어 eyebrow 는 시각적으로 제거(중복) */
+html #boot-mode-picker .boot-eyebrow{display:none;}
+html #boot-mode-picker .boot-title{
+  margin:0;
+  font-size:calc(25px * var(--font-scale,1)); font-weight:800;
+  letter-spacing:-.04em; line-height:1.25; color:#F6F7F9;
+  word-break:keep-all; text-wrap:balance;
+}
+html[data-theme="light"] #boot-mode-picker .boot-title{color:#111318;}
+html #boot-mode-picker .boot-sub{
+  margin:8px 0 0;
+  font-size:calc(13.5px * var(--font-scale,1)); font-weight:600;
+  letter-spacing:-.01em; line-height:1.45; color:#98A1B0;
+  word-break:keep-all;
+}
+html[data-theme="light"] #boot-mode-picker .boot-sub{color:#6A7280;}
+
+/* ── 3. 카드 2장 — 동일 높이·동일 패딩 (grid-auto-rows:1fr 로 균형) ─────── */
+html #boot-mode-picker .boot-cards{
+  display:grid; grid-template-columns:minmax(0,1fr); grid-auto-rows:1fr;
+  gap:12px;
+}
+html #boot-mode-picker .boot-card{
+  position:relative; width:100%; min-height:92px;
+  display:flex; align-items:center; gap:14px;
+  padding:16px 14px 16px 16px;
+  border-radius:22px;
+  border:1px solid rgba(255,255,255,.10);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.065) 0%, rgba(255,255,255,.022) 100%),
+    #0E1117;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.06),
+    0 10px 26px rgba(0,0,0,.32);
+  color:#F5F6F8; text-align:left; font-family:inherit; font-size:inherit;
+  cursor:pointer; box-sizing:border-box; overflow:hidden;
+  transition:transform .12s ease, border-color .18s ease, box-shadow .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+html #boot-mode-picker .boot-card.boot-card-delivery{
+  border-color:rgba(229,185,53,.44);
+  background:
+    radial-gradient(130% 150% at 0% 0%, rgba(229,185,53,.16) 0%, rgba(229,185,53,.035) 40%, rgba(229,185,53,0) 72%),
+    linear-gradient(180deg, rgba(255,255,255,.055) 0%, rgba(255,255,255,.02) 100%),
+    #0E1117;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.08),
+    0 12px 30px rgba(0,0,0,.40),
+    0 0 0 3px rgba(229,185,53,.05);
+}
+html[data-theme="light"] #boot-mode-picker .boot-card{
+  border-color:#E4DFD2;
+  background:linear-gradient(180deg,#FFFFFF 0%,#FDFCF9 100%);
+  box-shadow:0 1px 2px rgba(15,17,20,.04), 0 10px 26px rgba(15,17,20,.06);
+  color:#111318;
+}
+html[data-theme="light"] #boot-mode-picker .boot-card.boot-card-delivery{
+  border-color:#E3BF5A;
+  background:linear-gradient(120deg,#FFF8E3 0%,#FFFFFF 46%,#FFFFFF 100%);
+  box-shadow:0 1px 2px rgba(15,17,20,.04), 0 12px 28px rgba(180,140,20,.14);
+}
+html #boot-mode-picker .boot-card:active{transform:scale(.985);}
+html #boot-mode-picker .boot-card:focus-visible{
+  outline:2px solid #FFD166; outline-offset:2px;
+}
+@media (hover:hover){
+  html #boot-mode-picker .boot-card:hover{border-color:rgba(255,255,255,.20);}
+  html #boot-mode-picker .boot-card.boot-card-delivery:hover{border-color:rgba(229,185,53,.68);}
+  html[data-theme="light"] #boot-mode-picker .boot-card:hover{border-color:#CFC8B6;}
+  html[data-theme="light"] #boot-mode-picker .boot-card.boot-card-delivery:hover{border-color:#D2A72C;}
+}
+
+/* 3-1. 아이콘 — 노란 정사각 박스 제거, 균일 46px 라운드 + 얇은 선형 아이콘 */
+html #boot-mode-picker .boot-ico{
+  flex:0 0 46px; width:46px; height:46px; border-radius:15px;
+  display:grid; place-items:center;
+  background:rgba(255,255,255,.055);
+  border:1px solid rgba(255,255,255,.12);
+  color:#E4E8EE; box-sizing:border-box;
+}
+html #boot-mode-picker .boot-ico svg{
+  width:22px; height:22px; display:block; stroke-width:1.7;
+}
+html #boot-mode-picker .boot-card-delivery .boot-ico{
+  background:rgba(229,185,53,.10);
+  border-color:rgba(229,185,53,.38);
+  color:#FFD166;
+}
+html[data-theme="light"] #boot-mode-picker .boot-ico{
+  background:#F5F2EA; border-color:#E6E1D3; color:#2C323C;
+}
+html[data-theme="light"] #boot-mode-picker .boot-card-delivery .boot-ico{
+  background:#FFF5D8; border-color:#E7C362; color:#8A5C00;
+}
+
+/* 3-2. 텍스트 — 제목 + 핵심 1줄 (구 em 설명줄은 CSS 로도 숨김) */
+html #boot-mode-picker .boot-txt{
+  flex:1 1 auto; min-width:0;
+  display:flex; flex-direction:column; align-items:flex-start; gap:4px;
+}
+html #boot-mode-picker .boot-txt b{
+  font-size:calc(17.5px * var(--font-scale,1)); font-weight:800;
+  letter-spacing:-.03em; line-height:1.25; color:inherit;
+}
+html #boot-mode-picker .boot-txt small{
+  font-size:calc(12.5px * var(--font-scale,1)); font-weight:600;
+  letter-spacing:-.01em; line-height:1.4; color:#9DA6B5;
+  word-break:keep-all;
+}
+html[data-theme="light"] #boot-mode-picker .boot-txt small{color:#5E6673;}
+html #boot-mode-picker .boot-txt em{display:none;}
+
+/* 3-3. 인라인 태그 — "지난 선택 · 오토바이" 1줄 1태그 */
+html #boot-mode-picker .boot-veh{
+  display:inline-flex; align-items:center; align-self:flex-start;
+  height:22px; padding:0 8px; margin-top:2px;
+  max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  border-radius:7px;
+  background:rgba(229,185,53,.14);
+  border:1px solid rgba(229,185,53,.42);
+  color:#FFE7A6;
+  font-size:calc(11px * var(--font-scale,1)); font-weight:700;
+  letter-spacing:-.01em; line-height:1;
+  box-sizing:border-box;
+}
+html #boot-mode-picker .boot-card:not(.boot-card-delivery) .boot-veh{
+  background:rgba(255,255,255,.07);
+  border-color:rgba(255,255,255,.15);
+  color:#C7CED9;
+}
+html[data-theme="light"] #boot-mode-picker .boot-veh{
+  background:#FBF2D5; border-color:#E2C36A; color:#5C4400;
+}
+html[data-theme="light"] #boot-mode-picker .boot-card:not(.boot-card-delivery) .boot-veh{
+  background:#F3F1EA; border-color:#DFDACA; color:#4B5260;
+}
+
+/* 3-4. 우측 셰브론 — 글자(›) 대신 CSS 셰브론으로 수직 정중앙 광학 정렬 */
+html #boot-mode-picker .boot-go{
+  flex:0 0 22px; width:22px; height:22px; display:grid; place-items:center;
+  font-size:0; line-height:0; color:rgba(255,255,255,.34);
+}
+html #boot-mode-picker .boot-go::before{
+  content:""; width:8px; height:8px; margin-left:-2px;
+  border-top:1.8px solid currentColor; border-right:1.8px solid currentColor;
+  transform:rotate(45deg); border-radius:1px;
+}
+html #boot-mode-picker .boot-card-delivery .boot-go{color:rgba(255,209,102,.75);}
+html[data-theme="light"] #boot-mode-picker .boot-go{color:#B4B9C1;}
+html[data-theme="light"] #boot-mode-picker .boot-card-delivery .boot-go{color:#C8961A;}
+
+/* ── 4. 하단 안내 — 1줄 12px muted ──────────────────────────────────────── */
+html #boot-mode-picker .boot-note{
+  margin:-10px 0 0; padding:0 2px; text-align:center;
+  font-size:calc(12px * var(--font-scale,1)); font-weight:600;
+  letter-spacing:-.01em; line-height:1.5; color:#6E7788;
+  word-break:keep-all;
+}
+html[data-theme="light"] #boot-mode-picker .boot-note{color:#8A9099;}
+
+/* ── 5. 작은 화면(360×640 등) — 살짝 조밀하게 ──────────────────────────── */
+@media (max-height:660px){
+  html #boot-mode-picker .boot-in{gap:22px;}
+  html #boot-mode-picker .boot-logo{width:66px; height:66px; border-radius:20px; margin-bottom:16px;}
+  html #boot-mode-picker .boot-logo img{width:46px; height:46px;}
+  html #boot-mode-picker .boot-title{font-size:calc(23px * var(--font-scale,1));}
+  html #boot-mode-picker .boot-note{margin-top:-6px;}
+}
+
+/* ── 6. 진입 모션 (모션 최소화 설정 존중) ──────────────────────────────── */
+@media (prefers-reduced-motion: no-preference){
+  html #boot-mode-picker .boot-logo{animation:bpRise .42s cubic-bezier(.2,.7,.2,1) both;}
+  html #boot-mode-picker .boot-brand{animation:bpRise .42s .04s cubic-bezier(.2,.7,.2,1) both;}
+  html #boot-mode-picker .boot-cards{animation:bpRise .46s .10s cubic-bezier(.2,.7,.2,1) both;}
+  html #boot-mode-picker .boot-note{animation:bpFade .4s .18s ease both;}
+  @keyframes bpRise{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+  @keyframes bpFade{from{opacity:0;} to{opacity:1;}}
+}
+@media (prefers-reduced-motion: reduce){
+  html #boot-mode-picker .boot-card{transition:none;}
+}
+
+/* ── 7. v4.3.111 — 실제 2.5D 맥시미 썸네일 (선형 SVG 대신 · sleek rounded plate) ── */
+html #boot-mode-picker .boot-ico.boot-ico-maxi{
+  flex:0 0 68px; width:68px; height:68px; border-radius:16px; padding:2px;
+  overflow:hidden;
+  background:radial-gradient(circle at 50% 62%, rgba(255,255,255,.07), rgba(255,255,255,.02) 68%);
+}
+html #boot-mode-picker .boot-card-delivery .boot-ico.boot-ico-maxi{
+  background:radial-gradient(circle at 50% 62%, rgba(245,197,66,.16), rgba(245,197,66,.03) 70%);
+  border-color:rgba(245,197,66,.26);
+}
+html #boot-mode-picker .boot-ico.boot-ico-maxi img{
+  width:100%; height:100%; object-fit:contain; display:block;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));
+}
+html[data-theme="light"] #boot-mode-picker .boot-ico.boot-ico-maxi{
+  background:radial-gradient(circle at 50% 62%, #FFFFFF, #F3EFE4 72%);
+}
+html[data-theme="light"] #boot-mode-picker .boot-card-delivery .boot-ico.boot-ico-maxi{
+  background:radial-gradient(circle at 50% 62%, #FFFAE8, #FFF1CC 72%);
+  border-color:#E7C362;
+}
+html[data-theme="light"] #boot-mode-picker .boot-ico.boot-ico-maxi img{filter:drop-shadow(0 3px 6px rgba(15,17,20,.18));}

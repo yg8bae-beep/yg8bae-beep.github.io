@@ -197,6 +197,7 @@
   function partsMap() { try { return (window.__RIDER_PARTS_159__ && window.__RIDER_PARTS_159__.parts) || {}; } catch (e) { return {}; } }
   function itemNameOf(id) {
     if (!id) return "기본";
+    if (id === "kit_touring_gt") id = "bike_touring_gt"; /* v4.3.111: 일반 프리셋 기본 별칭 → 투어링 GT */
     var t = touringItem(id); if (t) return t.label;
     var d = deliveryItem(id); if (d) return d.label;
     var pm = partsMap(); if (pm[id]) return pm[id].l || pm[id].name || id;
