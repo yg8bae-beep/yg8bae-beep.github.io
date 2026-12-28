@@ -11,7 +11,8 @@
   var MAP_SIZE = 184; /* 92px @2x */
   var MAP_ANCHOR = { x: 46, y: 83.375 }; /* .mk-ava 92px 박스의 핀 점(앵커) */
   /* v4.3.96: 12부위 z순서 (shadow → box → bike → mount → cupholder → base → pants → shoes → jacket → gloves → helmet) */
-  var LAYER_ORDER = ["box", "bike", "mount", "cupholder", "base", "pants", "shoes", "jacket", "gloves", "helmet"];
+  /* v4.3.106: bluetooth(z=51) 추가 — 헬멧 위 인터콤 */
+  var LAYER_ORDER = ["box", "bike", "mount", "cupholder", "base", "pants", "shoes", "jacket", "gloves", "helmet", "bluetooth"];
   var layerRecs = {}; /* src -> {img, ok, err, waiters[]} */
   var urlLRU = new Map(); /* key -> {url, at} */
   var pending = {}; /* key -> [resolve...] */
@@ -31,6 +32,15 @@
     var c = C();
     if (!c) return "";
     return small ? (c.shadow.layer256 || c.shadow.layer) : (c.shadow.layer || c.shadow.layer256);
+  }
+  function hasHandlebar(bikeId) { try { var c = C(); return !(c && c.hasHandlebar && c.hasHandlebar[bikeId] === false); } catch (e) { return true; } }
+  /* v4.3.106: 핸들바 없는 탈것(경차·세단·SUV)은 mount·cupholder 레이어 비노출 */
+  function effLoadout(l) {
+    l = l || {};
+    if (hasHandlebar(l.bike)) return l;
+    var o = {};
+    for (var i = 0; i < LAYER_ORDER.length; i += 1) { var k = LAYER_ORDER[i]; if (k !== "mount" && k !== "cupholder") o[k] = l[k]; }
+    return o;
   }
   function boxDy(bikeId) {
     var c = C();
@@ -73,7 +83,7 @@
     } catch (e) { return 44.9; }
   }
   function keyOf(l, size) {
-    l = l || {};
+    l = effLoadout(l);
     var out = [];
     for (var i = 0; i < LAYER_ORDER.length; i += 1) out.push(l[LAYER_ORDER[i]] || "");
     return out.join("|") + "@" + (size || MAP_SIZE);
@@ -102,7 +112,7 @@
   }
   /* 현재 조합에 필요한 레이어(그림자+5) 로드 완료 콜백 */
   function whenLayers(loadout, small, cb) {
-    var l = loadout || {};
+    var l = effLoadout(loadout);
     var srcs = [shadowOf(small)];
     for (var i = 0; i < LAYER_ORDER.length; i += 1) {
       if (l[LAYER_ORDER[i]]) srcs.push(layerOf(l[LAYER_ORDER[i]], small));
@@ -127,6 +137,7 @@
     }
   }
   function drawMap(ctx, loadout) {
+    loadout = effLoadout(loadout);
     var c = C();
     var k = MAP_SIZE / 1024;
     var full = 1024 * k;
@@ -155,6 +166,7 @@
     if (loadout.jacket) put(loadout.jacket, 0, 0);
     if (loadout.gloves) put(loadout.gloves, 0, 0);
     if (loadout.helmet) put(loadout.helmet, 0, 0);
+    if (loadout.bluetooth) put(loadout.bluetooth, 0, 0);
   }
   function touch(key) {
     var r = urlLRU.get(key);
@@ -237,7 +249,7 @@
   }
   /* 무대 스테이지 <img> 6장 스택 HTML (1024 WebP · CSS .fs-mod-l 이 280px 로 확대 배치) */
   function stackHTML(loadout) {
-    var l = loadout || {};
+    var l = effLoadout(loadout);
     var k = 280 / 1024;
     var dy = boxDy(l.bike) * k;
     var g = gripOff(l.bike);
@@ -261,6 +273,7 @@
     if (l.jacket) out += img("jacket", l.jacket);
     if (l.gloves) out += img("gloves", l.gloves);
     if (l.helmet) out += img("helmet", l.helmet);
+    if (l.bluetooth) out += img("bluetooth", l.bluetooth);
     return out;
   }
   function preload(ids, small) {
@@ -269,6 +282,7 @@
   }
   /* 합성 PNG(dataURL) — 1024 원본 레이어로 1회 합성(수동 저장용 · 서버 생성 0) */
   function composePNG(loadout) {
+    loadout = effLoadout(loadout);
     return new Promise(function (resolve) {
       whenLayers(loadout, false, function (ok) {
         if (!ok || typeof document === "undefined") { resolve(""); return; }
@@ -294,6 +308,7 @@
           if (loadout.jacket) put(loadout.jacket, 0, 0);
           if (loadout.gloves) put(loadout.gloves, 0, 0);
           if (loadout.helmet) put(loadout.helmet, 0, 0);
+          if (loadout.bluetooth) put(loadout.bluetooth, 0, 0);
           st.png += 1;
           resolve(cv.toDataURL("image/png"));
         } catch (e) { resolve(""); }
@@ -318,6 +333,7 @@
     version: "1.2.0",
     gripOff: gripOff,
     mountOff: mountOff,
+    hasHandlebar: hasHandlebar,
     ready: function () { return !!C(); },
     catalog: C,
     keyOf: keyOf,

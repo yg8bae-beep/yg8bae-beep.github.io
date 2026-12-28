@@ -538,7 +538,7 @@
       var eq = (st && st.equipped) || {};
       if (String(eq.avatarMode || "") !== "modular") return null;
       if (!window.ModularAvatar || !window.ModularAvatar.ready()) return null;
-      return { base: eq.base || "mk_base_m01", bike: eq.bike || "mk_bike_pulse_white", box: eq.box || "mk_box_black_hard", jacket: eq.jacket || "mk_jacket_black_leather", helmet: eq.helmet || "mk_helmet_black_openface", gloves: eq.gloves || "mk_gloves_black_knit", pants: eq.pants || "mk_pants_cotton_cargo", shoes: eq.shoes || "mk_shoes_black_sneakers", mount: eq.mount || "mk_mount_silver_clamp", cupholder: eq.cupholder || "mk_cup_black_cage" };
+      return { base: eq.base || "mk_base_m01", bike: eq.bike || "mk_bike_pulse_white", box: eq.box || "mk_box_black_hard", jacket: eq.jacket || "mk_jacket_black_leather", helmet: eq.helmet || "mk_helmet_black_openface", gloves: eq.gloves || "mk_gloves_black_knit", pants: eq.pants || "mk_pants_cotton_cargo", shoes: eq.shoes || "mk_shoes_black_sneakers", mount: eq.mount || "mk_mount_silver_clamp", cupholder: eq.cupholder || "mk_cup_black_cage", bluetooth: eq.bluetooth || "" };
     } catch (e) { return null; }
   }
   function spriteBaseFor(mode) {

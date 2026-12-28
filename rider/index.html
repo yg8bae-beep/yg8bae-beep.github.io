@@ -506,7 +506,15 @@
         <div id="hl-panel-center" class="hl-panel hidden">
           <div class="hl-hero">
             <div class="hl-hero-row"><div class="hl-hero-title">가까운 정비센터</div><button class="info-btn sm" type="button" data-info="hl-center-info" aria-label="정비센터 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button></div>
-            <div class="hl-hero-sub info-box" id="hl-center-info">전국 이륜차 정비·수리점 5,880곳 — 내 위치 가까운 순 20곳 · 상호·거리·주소·영업시간 확인 상태·전화·네이버지도 · <b>제휴(광고)</b> 표시는 유료 제휴 센터에만 붙어요. <b>VIP 추천 제휴 (광고)</b> 센터는 맨 위 전용 섹션에 먼저 보여요.</div>
+            <div class="hl-hero-sub info-box" id="hl-center-info">전국 이륜차 정비·수리점 5,880곳 + 전기자전거·자전거 수리점 — 내 위치 가까운 순 20곳 · 상호·거리·주소·영업시간 확인 상태·전화·네이버지도 · <b>제휴(광고)</b> 표시는 유료 제휴 센터에만 붙어요. 전기자전거 수리점은 <b>공식 A/S 안내 기준(제휴 아님)</b>.</div>
+          </div>
+          <!-- v4.3.106: 정비 유형 칩 (전체 · 전기자전거 수리 · 이륜차 정비) -->
+          <div class="hl-fcat-row">
+            <div class="chip-wrap hl-fcats-scroll" id="hl-center-kinds" role="tablist" aria-label="정비 유형">
+              <button class="chip sm on" type="button" role="tab" aria-selected="true" data-hl-ckind="all">전체</button>
+              <button class="chip sm" type="button" role="tab" aria-selected="false" data-hl-ckind="ebike">전기자전거 수리</button>
+              <button class="chip sm" type="button" role="tab" aria-selected="false" data-hl-ckind="moto">이륜차 정비</button>
+            </div>
           </div>
           <div class="hl-list" id="hl-center-list"></div>
         </div>
