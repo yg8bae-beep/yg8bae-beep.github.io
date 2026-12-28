@@ -13,13 +13,13 @@
   /* v4.3.102: 단독 아이템 썸네일(착용 샷 아님 — 파츠 자체만 크롭) */
   var THUMB_ITEM = "assets/modular/v1/thumbs_item/";
   /* v4.3.92: 모듈형 2차 확장 플래그 ON (economy.js ECON_MODULAR_FLAGS 와 같은 시점 · Worker v1.0.28 534종과 일치) */
-  var MOD_EXTRA_FLAGS = { season1: true, wave1a: true, wave1b: true, wave2: true, wave2a: true, wave2b: true, wave3a: true };
+  var MOD_EXTRA_FLAGS = { season1: true, wave1a: true, wave1b: true, wave2: true, wave2a: true, wave2b: true, wave3a: true, wave3b: true };
   function it(id, slot, bbox) {
     return { slot: slot, layer: SIDE + slot + "/" + id + ".webp", layer256: SIDE256 + slot + "/" + id + ".webp", thumb: THUMB + id + ".webp", thumbItem: THUMB_ITEM + id + ".webp", bbox: bbox };
   }
   window.MODULAR_V1 = {
     schema: "maximum-rider.modular.v1",
-    version: "4.3.103",
+    version: "4.3.104",
     comboCount: 1296,
     view: "side",
     canvas: [1024, 1024],
@@ -63,7 +63,8 @@
       mk_bike_step_blue: [0, 0], mk_bike_cargo_yellow: [27, 5], mk_bike_s1_obsidian_gold: [2, -4],
       mk_bike_sport_crimson: [21, -1], mk_bike_cruiser_matte: [23, 8], mk_bike_electric_lime: [0, 0], mk_bike_tourer_cobalt: [2, 11],
       mk_bike_scrambler_bronze: [20, -2], mk_bike_bobber_cream: [20, -2], mk_bike_trike_silver: [1, 0],
-      mk_bike_underbone_mint: [27, 5], mk_bike_supermoto_orange: [18, 2], mk_bike_longtail_ev_teal: [0, 0]
+      mk_bike_underbone_mint: [27, 5], mk_bike_supermoto_orange: [18, 2], mk_bike_longtail_ev_teal: [0, 0],
+      mk_bike_plum_classic_scooter: [1, 0], mk_bike_wine_cafe_racer: [20, -2]
     },
     /* v4.3.97: 거치대(mount) 차종별 실차 앵커 오프셋 [dx,dy] px — 16종 바이크 전수 실측·보정 (mount 전용 · cupholder 는 gripOffsetByBike 유지) */
     mountOffsetByBike: {
@@ -72,7 +73,8 @@
       mk_bike_metro_pearl: [0, 0], mk_bike_cub_cream: [2, 21], mk_bike_eco_swap_white: [0, 0], mk_bike_s1_obsidian_gold: [-3, 26],
       mk_bike_sport_crimson: [0, 43], mk_bike_cruiser_matte: [4, 59], mk_bike_electric_lime: [0, 0], mk_bike_tourer_cobalt: [-6, 34],
       mk_bike_scrambler_bronze: [2, 48], mk_bike_bobber_cream: [2, 48], mk_bike_trike_silver: [0, 0],
-      mk_bike_underbone_mint: [0, 21], mk_bike_supermoto_orange: [-4, 39], mk_bike_longtail_ev_teal: [0, 0]
+      mk_bike_underbone_mint: [0, 21], mk_bike_supermoto_orange: [-4, 39], mk_bike_longtail_ev_teal: [0, 0],
+      mk_bike_plum_classic_scooter: [1, 0], mk_bike_wine_cafe_racer: [2, 48]
     },
     mapAnchor92: { x: 46, y: 83.375 },
     items: {
@@ -287,6 +289,22 @@
     { id: "mk_shoes_touring_hicut_waterproof", slot: "shoes", bbox: [494, 649, 620, 808] }
   ];
   if (MOD_EXTRA_FLAGS.wave3a) modExtraApply(window.MODULAR_V1, WAVE3A_EXTRA);
+  /* v4.3.104: Wave 3B 신규 12종 (바이크2·배달통2·헬멧2·재킷2·바지1·장갑1·신발1·거치대1) — manifest_wave3b.json 실측 bbox · 112→124종 */
+  var WAVE3B_EXTRA = [
+    { id: "mk_bike_plum_classic_scooter", slot: "bike", bbox: [174, 439, 836, 891], boxDy: 2, ground: { x: 530, y: 887 } },
+    { id: "mk_bike_wine_cafe_racer", slot: "bike", bbox: [176, 487, 846, 893], boxDy: 0, ground: { x: 529, y: 889 } },
+    { id: "mk_box_rattan_cream_basket", slot: "box", bbox: [111, 500, 343, 645] },
+    { id: "mk_box_drybag_charcoal_lime", slot: "box", bbox: [177, 472, 421, 645] },
+    { id: "mk_helmet_mx_white_cobalt", slot: "helmet", bbox: [330, 153, 685, 455] },
+    { id: "mk_helmet_vintage_plum_cream", slot: "helmet", bbox: [334, 147, 611, 430] },
+    { id: "mk_jacket_flannel_red_check", slot: "jacket", bbox: [372, 371, 590, 611] },
+    { id: "mk_jacket_retro_track_plum", slot: "jacket", bbox: [372, 373, 587, 597] },
+    { id: "mk_pants_camo_cargo_riding", slot: "pants", bbox: [381, 574, 585, 755] },
+    { id: "mk_gloves_retro_leather_plum", slot: "gloves", bbox: [535, 497, 629, 560] },
+    { id: "mk_shoes_canvas_hightop_red", slot: "shoes", bbox: [496, 726, 618, 809] },
+    { id: "mk_mount_red_4arm_lock", slot: "mount", bbox: [520, 435, 622, 544] }
+  ];
+  if (MOD_EXTRA_FLAGS.wave3b) modExtraApply(window.MODULAR_V1, WAVE3B_EXTRA);
   /* 4슬롯(바이크·배달통·재킷·헬멧) 조합 20,280 · 12부위 전체 조합 수백만(105,131,520) */
   (function () {
     var M = window.MODULAR_V1;
