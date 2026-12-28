@@ -24,6 +24,8 @@
   var FRIEND_UNLOCK_LEVEL = 2, SEND_UNLOCK_LEVEL = 3;
   var RECEIVED_TTL_MS = 7 * 24 * 3600 * 1000;
   var state = null, timer = null, bound = false;
+  /* v4.3.109: /api/ticket/state 404(Worker 미배포) 반복 폴링 차단 — 이 세션에서 즉시 중단하고 로컬 모드로 폴백 */
+  var pollStopped = false, pollStoppedReason = "", pollCount = 0;
 
   function S() { try { return (window.__rider && window.__rider.state) || null; } catch (e) { return null; } }
   function ECON() { try { return window.ECON || null; } catch (e) { return null; } }
@@ -127,9 +129,32 @@
   }
 
   /* ── 동기화 ── */
-  function refresh() {
+  function isNotFoundError(e) {
+    try {
+      if (!e) return false;
+      if (+e.status === 404) return true;
+      var c = String(e.code || "").toLowerCase();
+      if (c === "http_404" || c === "not_found" || c === "route_not_found") return true;
+      return /\b404\b|not found/i.test(String(e.message || ""));
+    } catch (_) { return false; }
+  }
+  function stopStatePolling(err) {
+    try {
+      if (pollStopped) return;
+      pollStopped = true;
+      pollStoppedReason = String((err && (err.code || err.message)) || "http_404");
+      if (timer) { clearInterval(timer); timer = null; }
+      try { console.info("[TicketGift] /api/ticket/state 404 — 이 세션 폴링 중단(로컬 모드)"); } catch (_) {}
+    } catch (_) {}
+  }
+  function refresh(force) {
+    if (pollStopped && force !== true) { state = localState(); state.pollStopped = true; return Promise.resolve(state); }
     if (signedIn()) {
-      return api("/ticket/state", { method: "GET" }).then(function (r) { if (r && r.state) { state = r.state; state.server = true; notifyNew(); } return state; }).catch(function () { state = localState(); return state; });
+      pollCount += 1;
+      return api("/ticket/state", { method: "GET" }).then(function (r) { if (r && r.state) { state = r.state; state.server = true; notifyNew(); } return state; }).catch(function (e) {
+        if (isNotFoundError(e)) stopStatePolling(e);
+        state = localState(); if (pollStopped) state.pollStopped = true; return state;
+      });
     }
     state = localState(); return Promise.resolve(state);
   }
@@ -142,15 +167,15 @@
     } catch (e) {}
   }
   function grant() {
-    if (signedIn()) return api("/ticket/grant", { method: "POST", body: {} }).then(function (r) { if (r && r.state) state = r.state; return r; }).catch(function (e) { return { ok: false, msg: "복권 발급을 확인하지 못했어요" }; });
+    if (signedIn()) return api("/ticket/grant", { method: "POST", body: {} }).then(function (r) { if (r && r.state) state = r.state; return r; }).catch(function (e) { if (isNotFoundError(e)) stopStatePolling(e); return { ok: false, msg: "복권 발급을 확인하지 못했어요" }; });
     return Promise.resolve(localGrant());
   }
   function send(toRef, toNick) {
-    if (signedIn()) return api("/ticket/send", { method: "POST", body: { toRef: toRef } }).then(function (r) { if (r && r.state) state = r.state; return r; }).catch(function (e) { return { ok: false, msg: (e && e.message) || "보내지 못했어요" }; });
+    if (signedIn()) return api("/ticket/send", { method: "POST", body: { toRef: toRef } }).then(function (r) { if (r && r.state) state = r.state; return r; }).catch(function (e) { if (isNotFoundError(e)) stopStatePolling(e); return { ok: false, msg: (e && e.message) || "보내지 못했어요" }; });
     return Promise.resolve(localSend(toRef, toNick));
   }
   function open(id) {
-    if (signedIn()) return api("/ticket/open", { method: "POST", body: { ticketId: id } }).then(function (r) { if (r && r.state) state = r.state; return r; }).catch(function (e) { return { ok: false, msg: (e && e.message) || "열지 못했어요" }; });
+    if (signedIn()) return api("/ticket/open", { method: "POST", body: { ticketId: id } }).then(function (r) { if (r && r.state) state = r.state; return r; }).catch(function (e) { if (isNotFoundError(e)) stopStatePolling(e); return { ok: false, msg: (e && e.message) || "열지 못했어요" }; });
     return Promise.resolve(localOpen(id));
   }
 
@@ -252,14 +277,15 @@
     if (bound) return; bound = true;
     document.addEventListener("click", function (e) { try { if (onClick(e)) { e.preventDefault(); e.stopPropagation(); } } catch (err) {} }, true);
     refresh().then(render);
-    timer = setInterval(function () { try { if (document.visibilityState === "visible") { refresh().then(render); } } catch (e) {} }, 30000);
+    timer = setInterval(function () { try { if (pollStopped) { if (timer) { clearInterval(timer); timer = null; } return; } if (document.visibilityState === "visible") { refresh().then(render); } } catch (e) {} }, 30000);
   }
   window.TicketGift = {
     VERSION: VERSION, TIER: TIER, levelOfXp: levelOfXp, tierOfXp: tierOfXp, tierOfLevel: tierOfLevel, lowerGrade: lowerGrade, slotCapOf: slotCapOf, unlockText: unlockText, nextUnlock: nextUnlock,
     rollTable: rollTable, evOfGrade: evOfGrade, maxPrizeOfGrade: maxPrizeOfGrade, cardHTML: cardHTML, friendTicketBtn: friendTicketBtn,
     refresh: refresh, grant: grant, send: send, open: open, localState: localState, localGrant: localGrant, localSend: localSend, localOpen: localOpen, localReceiveDemo: localReceiveDemo,
     ticketListSheet: ticketListSheet, sendSheet: sendSheet, historySheet: historySheet, state: function () { return state || localState(); }, init: init,
-    formatDay: kstDay, _setState: function (s) { state = s; }, TICKET_GLOBAL_DAILY_RPM_CAP: TICKET_GLOBAL_DAILY_RPM_CAP, TICKET_GLOBAL_DAILY_GRANT_CAP: TICKET_GLOBAL_DAILY_GRANT_CAP
+    formatDay: kstDay, _setState: function (s) { state = s; }, TICKET_GLOBAL_DAILY_RPM_CAP: TICKET_GLOBAL_DAILY_RPM_CAP, TICKET_GLOBAL_DAILY_GRANT_CAP: TICKET_GLOBAL_DAILY_GRANT_CAP,
+    pollStopped: function () { return pollStopped; }, pollStoppedReason: function () { return pollStoppedReason; }, pollCount: function () { return pollCount; }, stopStatePolling: stopStatePolling, isNotFoundError: isNotFoundError, _resetPollForTest: function () { pollStopped = false; pollStoppedReason = ""; pollCount = 0; }
   };
   (function wait() { if (window.__rider && window.__rider.state) { init(); return; } setTimeout(wait, 200); })();
 })();

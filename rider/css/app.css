@@ -2475,11 +2475,15 @@ html #app #map-fit-chip.mt-fit.on { background: rgba(11,13,18,.95) !important; c
 #econ-profile-host { margin: 0 -2px; }
 .cy-card { background: #0B0D12 !important; border: 1px solid rgba(255,255,255,.08) !important; border-radius: 22px !important; box-shadow: 0 22px 54px rgba(0,0,0,.55) !important; }
 .cy-hero { position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; background: #0B0D12; }
-.cy-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(180deg, transparent, rgba(11,13,18,.86) 60%, #0B0D12 100%); pointer-events: none; z-index: 3; }
-.cy-hero-aura { position: absolute; inset: -6%; width: 112%; height: 112%; border-radius: 0; background: radial-gradient(ellipse 56% 44% at 50% 42%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 34%, var(--tier-g, rgba(245,184,46,.45)) 60%, rgba(0,0,0,0) 84%); mix-blend-mode: screen; filter: blur(7px); opacity: .9; animation: cyAuraBreath 4.8s ease-in-out infinite; pointer-events: none; z-index: 2; }
-@keyframes cyAuraBreath { 0%, 100% { opacity: .58; transform: scale(.985); } 50% { opacity: 1; transform: scale(1.02); } }
-.cy-hero-floor { position: absolute; left: 50%; bottom: 38px; width: 52%; height: 12px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, var(--tier-c, #9AA3AF), transparent 72%); opacity: .35; filter: blur(6px); z-index: 2; pointer-events: none; }
-.cy-hero-art { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; padding: 0; }
+.cy-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: linear-gradient(180deg, transparent 0%, rgba(11,13,18,.58) 100%); pointer-events: none; z-index: 3; }
+/* v4.3.109: 바닥 불꽃 이펙트 레이어 — 아트(.cy-hero-art, z-index:2)보다 아래(z-index:0~1)에서 바퀴 접지선 바닥면에만 평면으로 깔린다. 몸통 헤일로 없음(바퀴를 덮지 않는다). */
+.cy-hero-aura { position: absolute; left: 50%; bottom: -8%; width: var(--hero-gf-w, 88%); height: 46%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 58%, rgba(0,0,0,0) 28%, var(--gf-glow, var(--tier-g, rgba(245,184,46,.45))) 62%, rgba(0,0,0,0) 86%); filter: blur(10px); opacity: .7; animation: cyAuraBreath 3.4s ease-in-out infinite; pointer-events: none; z-index: 0; }
+@keyframes cyAuraBreath { 0%, 100% { opacity: .48; transform: translateX(-50%) scale(.97); } 50% { opacity: .84; transform: translateX(-50%) scale(1.02); } }
+.cy-hero-floor { position: absolute; left: 50%; bottom: 1%; width: 62%; height: 9px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent 74%); filter: blur(4px); z-index: 1; pointer-events: none; }
+.cy-hero-art { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 0; }
+/* v4.3.109: 사진(맥시미 피규어)은 불투명 스튜디오 배경이라 lighten 합성 — 어두운 바닥에서만 아래 깔린 바닥 불꽃이 비쳐 보이고, 밝은 바이크 누끼는 픽셀 그대로 유지된다. */
+.cy-hero:not(.photo-mode) .cy-hero-art { mix-blend-mode: lighten; }
+.cy-hero.photo-mode .cy-ground { display: none; }
 .cy-hero-fig { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; filter: drop-shadow(0 14px 26px rgba(0,0,0,.55)); }
 .cy-hero-photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block; }
 .cy-hero .cy-visits { position: absolute; z-index: 4; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: rgba(11,13,18,.72); border: 1px solid rgba(255,255,255,.10); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-size: 10px; letter-spacing: .08em; color: #AEB3BB; font-weight: 900; }
@@ -5945,7 +5949,7 @@ html[data-econ-fx-tier="10"]{--fx-sheet:url("../assets/fxsets/items/set_10_maxim
 .mk[data-econ-bd^="set_"],.avatar[data-econ-bd^="set_"],.cy-avatar[data-econ-bd^="set_"],.cy-avatar[class*="bd-set_"]{outline:2px solid var(--tier-c,#FFD166) !important;outline-offset:2px;box-shadow:0 0 14px 3px var(--tier-g,rgba(255,209,102,.5)) !important;}
 .cy-card[data-fx-tier]{border-color:var(--tier-c,#FFD166) !important;box-shadow:0 0 0 1.5px var(--tier-g,rgba(255,209,102,.5)),0 10px 30px rgba(0,0,0,.45) !important;}
 .cy-card[data-fx-tier] .cy-avatar-wrap{box-shadow:0 0 0 2px var(--tier-g,rgba(255,209,102,.45)),0 0 22px var(--tier-g,rgba(255,209,102,.45));border-radius:50%;}
-.cy-card[data-fx-tier] .cy-hero-aura{background:radial-gradient(circle at 50% 42%,var(--tier-g,rgba(255,209,102,.5)) 0%,rgba(0,0,0,0) 68%) !important;}
+.cy-card[data-fx-tier] .cy-hero-aura{background:radial-gradient(ellipse at 50% 58%,rgba(0,0,0,0) 28%,var(--tier-g,rgba(255,209,102,.5)) 62%,rgba(0,0,0,0) 86%) !important;}
 .cy-card[data-fx-tier] .cy-tier-chip{color:var(--tier-c,#FFD166) !important;border-color:var(--tier-c,#FFD166) !important;}
 
 /* 프로필 풀테마 배경 + 네임카드 배너(우하 4분면) */
@@ -7016,3 +7020,85 @@ html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .mio-shop-btn{fon
   html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .map-rpm-today{font-size:min(calc(8.5px * var(--font-scale,1)), 9px) !important;}
   html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 .mio-shop-btn{font-size:min(calc(9.5px * var(--font-scale,1)), 10px) !important;}
 }
+
+/* ════════════════════════════════════════════════════════════════════════════════
+ * v4.3.109: 바퀴 접지면 바닥 불꽃 이펙트 (fx_ground_* 공용 컴포넌트 · 순수 CSS)
+ *  · 맥시미 프로필 카드(.cy-hero)의 아트(z-index:2) 아래(z-index:1)에 깔린다 → 바이크 누끼를 덮지 않는다.
+ *  · 사진은 어두운 스튜디오 바닥이 배경이라 .cy-hero-art 에 lighten 합성을 줘서
+ *    "어두운 바닥/타이어 접지면"에서만 아래 불꽃이 비쳐 보이게 한다.
+ *  · 아이템샵 썸네일(.es-gfprev) · 상세 데모(.gf-demo)에서도 같은 부품을 그대로 재사용.
+ *  · 이미지 파일 0 · 파일 크기 0 · transform/opacity만 애니메이션 (저사양 OK).
+ * ════════════════════════════════════════════════════════════════════════════════ */
+.gfx{position:absolute;left:50%;bottom:0;width:var(--gfx-w,84%);aspect-ratio:16/6;transform:translate(-50%,0);pointer-events:none;z-index:1;
+  --gf1:#9AA3AF;--gf2:#C9CDD4;--gf3:#FFFFFF;--gfg:rgba(154,163,175,.5);--gfx-o:1;opacity:var(--gfx-o);
+  -webkit-mask-image:radial-gradient(ellipse 32% 60% at 50% 47%,rgba(0,0,0,0) 0 88%,#000 100%);
+  mask-image:radial-gradient(ellipse 32% 60% at 50% 47%,rgba(0,0,0,0) 0 88%,#000 100%);
+  filter:saturate(1.08);}
+.cy-hero .gfx,.gf-demo .gfx{bottom:-2px;}
+.gfx i{position:absolute;display:block;pointer-events:none;font-style:normal;}
+.gfx-glow{left:1%;right:1%;top:6%;bottom:-18%;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 22%,var(--gfg) 56%,rgba(0,0,0,0) 82%);filter:blur(5px);animation:gfxBreath 2.6s ease-in-out infinite;}
+.gfx-ring{inset:0;border-radius:50%;overflow:hidden;
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,0,0,0) var(--m0,54%),#000 calc(var(--m0,54%) + 10%),#000 var(--m1,86%),rgba(0,0,0,0) var(--m1,86%));
+  mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,0,0,0) var(--m0,54%),#000 calc(var(--m0,54%) + 10%),#000 var(--m1,86%),rgba(0,0,0,0) var(--m1,86%));}
+.gfx-ring::before{content:"";position:absolute;left:50%;top:50%;width:100%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);animation:gfxSpin var(--sp,3.4s) linear infinite;}
+.gfx-ring-1::before{background:conic-gradient(from 0deg,rgba(0,0,0,0) 0deg,var(--gf2) 10deg,var(--gf3) 18deg,var(--gf1) 30deg,rgba(0,0,0,0) 46deg,rgba(0,0,0,0) 58deg,var(--gf1) 70deg,var(--gf2) 82deg,rgba(0,0,0,0) 98deg,rgba(0,0,0,0) 112deg,var(--gf3) 124deg,rgba(0,0,0,0) 144deg,rgba(0,0,0,0) 158deg,var(--gf2) 170deg,var(--gf1) 186deg,rgba(0,0,0,0) 206deg,rgba(0,0,0,0) 220deg,var(--gf1) 232deg,var(--gf3) 244deg,rgba(0,0,0,0) 262deg,rgba(0,0,0,0) 278deg,var(--gf2) 290deg,var(--gf1) 304deg,rgba(0,0,0,0) 324deg,rgba(0,0,0,0) 338deg,var(--gf1) 350deg,var(--gf3) 356deg,rgba(0,0,0,0) 360deg);filter:blur(1.1px);}
+.gfx-ring-2{--m0:60%;--m1:95%;}
+.gfx-ring-2::before{--sp:2.3s;animation-direction:reverse;background:conic-gradient(from 30deg,rgba(0,0,0,0) 0deg,var(--gf1) 16deg,var(--gf3) 24deg,rgba(0,0,0,0) 42deg,rgba(0,0,0,0) 76deg,var(--gf2) 90deg,rgba(0,0,0,0) 112deg,rgba(0,0,0,0) 140deg,var(--gf1) 154deg,var(--gf3) 162deg,rgba(0,0,0,0) 180deg,rgba(0,0,0,0) 214deg,var(--gf2) 228deg,rgba(0,0,0,0) 250deg,rgba(0,0,0,0) 284deg,var(--gf3) 298deg,rgba(0,0,0,0) 320deg,rgba(0,0,0,0) 342deg,var(--gf1) 354deg,rgba(0,0,0,0) 360deg);filter:blur(1.7px);opacity:.85;}
+.gfx-ring-3{--m0:36%;--m1:62%;opacity:.85;}
+.gfx-ring-3::before{--sp:4.2s;background:conic-gradient(from 200deg,rgba(0,0,0,0) 0deg,var(--gf1) 20deg,rgba(0,0,0,0) 46deg,rgba(0,0,0,0) 96deg,var(--gf2) 120deg,var(--gf3) 132deg,rgba(0,0,0,0) 158deg,rgba(0,0,0,0) 214deg,var(--gf1) 236deg,rgba(0,0,0,0) 262deg,rgba(0,0,0,0) 306deg,var(--gf2) 330deg,rgba(0,0,0,0) 356deg);filter:blur(2.1px);}
+.gfx-core{left:6%;right:6%;top:26%;bottom:6%;border-radius:50%;border:1.5px solid var(--gf2);box-shadow:0 0 6px var(--gfg),inset 0 0 6px var(--gfg);opacity:.6;animation:gfxPulse 1.9s ease-in-out infinite;}
+.gfx-sparks{inset:0;border-radius:50%;
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,0,0,0) 84%,#000 88%,#000 97%,rgba(0,0,0,0) 100%);
+  mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,0,0,0) 84%,#000 88%,#000 97%,rgba(0,0,0,0) 100%);}
+.gfx-sparks::before{content:"";position:absolute;left:50%;top:50%;width:100%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:repeating-conic-gradient(var(--gf3) 0deg 1.6deg,rgba(0,0,0,0) 1.6deg 34deg);animation:gfxSpin 5.6s linear infinite;filter:blur(.6px);opacity:.9;}
+@keyframes gfxSpin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+@keyframes gfxBreath{0%,100%{opacity:.5;}50%{opacity:.95;}}
+@keyframes gfxPulse{0%,100%{opacity:.32;transform:scale(.99);}50%{opacity:.72;transform:scale(1.015);}}
+/* 색 계열 (6) */
+.gfx.gf-tier{--gf1:var(--tier-c,#9AA3AF);--gf2:var(--tier-c2,#C9CDD4);--gf3:#FFFFFF;--gfg:var(--tier-g,rgba(154,163,175,.45));}
+.gfx.gf-red{--gf1:#FF3B2F;--gf2:#FF8A3D;--gf3:#FFE9A8;--gfg:rgba(255,86,34,.55);}
+.gfx.gf-blue{--gf1:#2E8BFF;--gf2:#5AD8FF;--gf3:#E6F8FF;--gfg:rgba(46,155,255,.55);}
+.gfx.gf-violet{--gf1:#9B4DFF;--gf2:#E070FF;--gf3:#FCE7FF;--gfg:rgba(155,77,255,.55);}
+.gfx.gf-gold{--gf1:#FFB000;--gf2:#FFD95A;--gf3:#FFF7CF;--gfg:rgba(255,176,0,.55);}
+.gfx.gf-emerald{--gf1:#0FB981;--gf2:#4DE8C2;--gf3:#E7FFF8;--gfg:rgba(16,185,129,.55);}
+.gfx.gf-white{--gf1:#BBD7FF;--gf2:#EAF4FF;--gf3:#FFFFFF;--gfg:rgba(199,233,255,.6);}
+/* 화려함·크기 4단계 */
+.gfx.gf-lv1{--gfx-w:72%;--gfx-o:.9;}
+.gfx.gf-lv1 .gfx-ring-2,.gfx.gf-lv1 .gfx-ring-3,.gfx.gf-lv1 .gfx-sparks{display:none;}
+.gfx.gf-lv1 .gfx-ring-1{--m0:62%;--m1:88%;--sp:4.8s;}
+.gfx.gf-lv1 .gfx-core{opacity:.42;}
+.gfx.gf-lv2{--gfx-w:82%;}
+.gfx.gf-lv2 .gfx-ring-3,.gfx.gf-lv2 .gfx-sparks{display:none;}
+.gfx.gf-lv3{--gfx-w:92%;}
+.gfx.gf-lv4{--gfx-w:104%;--gfx-o:1;}
+.gfx.gf-lv4 .gfx-glow{filter:blur(7px);left:-2%;right:-2%;top:0;bottom:-22%;}
+.gfx.gf-lv4 .gfx-core{border-width:2px;opacity:.85;}
+/* ── 아이템샵 바닥 불꽃 카드 썸네일 ── */
+#econ-shop-host .es-card[data-es-fx="1"] .es-prev{height:66px !important;min-height:66px !important;position:relative;overflow:hidden;padding:0;display:block;background:radial-gradient(70% 60% at 50% 74%,#14171D 0%,#0A0C10 70%,#08090C 100%) !important;border:1px solid rgba(255,255,255,.08);}
+html[data-theme="light"] #econ-shop-host .es-card[data-es-fx="1"] .es-prev{background:radial-gradient(70% 60% at 50% 74%,#2A2E37 0%,#14171D 70%,#0C0E12 100%) !important;}
+.es-gfprev{position:absolute;inset:0;display:block;overflow:hidden;border-radius:8px;}
+.es-gfprev .gfx{width:min(var(--gfx-w),96%);bottom:6%;transform:translate(-50%,0);-webkit-mask-image:none;mask-image:none;}
+.es-gfprev .es-gf-sky{position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0));pointer-events:none;}
+.es-gfprev .es-gf-tag{position:absolute;left:6px;top:5px;font-size:9px;font-weight:800;letter-spacing:.02em;color:rgba(255,255,255,.62);pointer-events:none;}
+/* ── 상세(상페)·라이브 미리보기 안 미니 맥시미 카드 ── */
+.gf-demo{position:relative;width:100%;max-width:230px;margin:0 auto;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#0B0D12;border:1px solid rgba(255,255,255,.10);}
+.gf-demo .cy-hero-art{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;mix-blend-mode:lighten;}
+.gf-demo .cy-hero-fig{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;}
+.gf-demo .cy-hero-aura{z-index:0;}
+.gf-demo .gfx{z-index:1;}
+/* 접근성: 모션 최소화 환경에서는 회전·깜빡임 정지 (정지된 불꽃 링은 그대로 보임) */
+@media (prefers-reduced-motion: reduce){
+  .gfx,.gfx *,.gfx *::before,.gfx *::after,.cy-hero-aura{animation:none !important;}
+}
+
+/* v4.3.109: 바닥 불꽃 상세(상페) — 4곳 공통 스테이지 대신 맥시미 카드 데모만 표시 */
+.id-live.id-live-fx{grid-template-columns:1fr !important;}
+.id-live.id-live-fx .id-stage:not(.id-stage-fx){display:none !important;}
+.id-live.id-live-fx .id-stage-fx{padding:10px 10px 12px;}
+.id-live.id-live-fx .id-stage-fx .id-cap{margin-bottom:8px;}
+/* v4.3.109: 바닥 불꽃 상세(상페) — 라이트 테마 적용 위치 칩·캡 대비 4.5:1+ */
+html[data-theme="light"] .id-chip{border-color:#8A6200;background:#FFF6DA;color:#5C3D00;}
+html[data-theme="light"] .id-cap{color:#6B4700;}
+.id-live.id-live-fx .id-stage-fx{background:transparent;}
+.gfx-ring::before,.gfx-sparks::before{will-change:transform;}
+.es-gfprev{contain:paint;}

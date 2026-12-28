@@ -1,0 +1,45 @@
+/* ════════════════════════════════════════════════════════════════════════════════
+ * v4.3.109 #21 — 내 프로필: 상단 여백 축소 + 맥시미 히어로 확대
+ *  · 대상: 프로필 시트(.sheet.sheet-profile) 안의 #cy-card 프로필 카드만.
+ *  · 바닥 불꽃 이펙트(fx_ground_*, .cy-ground/.gfx)의 레이어(z-index:0~1 < 아트 2),
+ *    회전(gfxSpin)·호흡(gfxBreath)·맥박(gfxPulse) 규칙은 건드리지 않는다.
+ *  · 시트 상단(닫기 바·제목·부제)을 컴팩트하게, 히어로는 5:6 비율 + 하단 정렬(50% 100%)로
+ *    머리 위 빈 스튜디오 배경을 잘라내고 헬멧~타이어~바퀴 접지 불꽃 링까지 한 화면에 담는다.
+ *  · ● 등급 · 피규어명 배지는 히어로 밖(바로 아래 캡션 줄)으로 옮겨 앞바퀴를 가리지 않게.
+ * ════════════════════════════════════════════════════════════════════════════════ */
+
+/* 1) 시트 상단 크롬 — 닫기 바·제목·부제 수직 여백 축소 */
+html #modal-root .sheet.sheet-profile { padding: 0 10px calc(34px + env(safe-area-inset-bottom, 0px) + var(--nl-inset, 0px)) !important; }
+html #modal-root .sheet.sheet-profile .sheet-top-close { width: calc(100% + 20px) !important; height: 44px !important; min-height: 44px !important; margin: 0 -10px 2px !important; border-radius: 26px 26px 0 0 !important; font-size: calc(13.5px * var(--font-scale, 1)) !important; }
+html #modal-root .sheet.sheet-profile .sheet-head { margin: 2px 0 0 !important; justify-content: center !important; text-align: center !important; }
+html #modal-root .sheet.sheet-profile .sheet-head h2 { padding: 0 !important; font-size: calc(16px * var(--font-scale, 1)) !important; line-height: 1.15 !important; letter-spacing: -.02em !important; text-align: center !important; }
+html #modal-root .sheet.sheet-profile .sheet-desc { margin: 1px 0 4px !important; font-size: calc(11.5px * var(--font-scale, 1)) !important; line-height: 1.25 !important; text-align: center !important; opacity: .92; }
+html #modal-root .sheet.sheet-profile .sheet-body { padding: 0 0 16px !important; }
+html #modal-root .sheet.sheet-profile #econ-profile-host { margin: 0 !important; }
+
+/* 2) 히어로 — 5:6 비율(360폭에서 가로 338 → 세로 406) · 하단 정렬 크롭으로 머리 위 빈 공간 제거 */
+html #modal-root .sheet.sheet-profile #cy-card .cy-hero { aspect-ratio: 5 / 6 !important; height: auto !important; min-height: 0 !important; max-height: none !important; }
+html #modal-root .sheet.sheet-profile #cy-card .cy-hero .cy-hero-fig { object-position: 50% 100% !important; }
+html #modal-root .sheet.sheet-profile #cy-card .cy-hero .cy-hero-photo { object-position: 50% 30% !important; }
+html #modal-root .sheet.sheet-profile #cy-card .cy-hero::after { height: 22px; background: linear-gradient(180deg, transparent 0%, rgba(11,13,18,.40) 100%); }
+html #modal-root .sheet.sheet-profile #cy-card .cy-hero .cy-visits { top: 9px !important; right: 9px !important; padding: 4px 9px !important; gap: 4px !important; font-size: calc(9.5px * var(--font-scale, 1)) !important; }
+/* 바닥 불꽃 링이 히어로 좌우·하단으로 잘리지 않게 폭 98%·하단 4px 로만 보정 (z-index·회전·색·등급 로직 그대로) */
+html #modal-root .sheet.sheet-profile #cy-card .cy-ground.gfx { width: min(var(--gfx-w, 84%), 98%) !important; bottom: 4px !important; }
+
+/* 3) 등급·피규어명 캡션 — 히어로 밖(바로 아래)으로 이동해 앞바퀴 가림 0 */
+html #modal-root .sheet.sheet-profile #cy-card > .cy-hero-foot { position: static !important; left: auto !important; right: auto !important; bottom: auto !important; display: flex !important; align-items: center !important; gap: 6px !important; padding: 7px 14px 0 !important; z-index: 3 !important; background: #0B0D12 !important; }
+html #modal-root .sheet.sheet-profile #cy-card > .cy-hero-foot .cy-tier-badge { height: 22px !important; padding: 0 8px !important; font-size: calc(10.5px * var(--font-scale, 1)) !important; box-shadow: 0 0 10px var(--tier-g, rgba(154,163,175,.35)) !important; }
+html #modal-root .sheet.sheet-profile #cy-card > .cy-hero-foot .cy-hero-name { font-size: calc(12px * var(--font-scale, 1)) !important; text-shadow: none !important; }
+
+/* 4) 아래 프로필 정보 — 카드 좌우 14px 한 기준선으로 균일 정돈 · 간격 축소 */
+html #modal-root .sheet.sheet-profile #cy-card .cy-headwrap { padding: 10px 14px 0 !important; gap: 10px !important; }
+html #modal-root .sheet.sheet-profile #cy-card .cy-avatar { width: 44px !important; height: 44px !important; }
+html #modal-root .sheet.sheet-profile #cy-card .cy-name-row { gap: 4px !important; }
+html #modal-root .sheet.sheet-profile #cy-card .cy-titleline { margin-top: 3px !important; }
+html #modal-root .sheet.sheet-profile #cy-card .cy-timetag { margin-top: 2px !important; }
+html #modal-root .sheet.sheet-profile #cy-card .cy-lvbar { margin: 8px 14px 0 !important; }
+html #modal-root .sheet.sheet-profile #cy-card .cy-xp { padding: 3px 14px 0 !important; }
+html #modal-root .sheet.sheet-profile #cy-card .cy-bubbleprev { margin: 8px 14px 0 !important; }
+html #modal-root .sheet.sheet-profile #cy-card .cy-bubble { padding: 7px 12px !important; }
+html #modal-root .sheet.sheet-profile #cy-card .cy-tabs { margin: 10px 14px 0 !important; }
+html #modal-root .sheet.sheet-profile #cy-card .cy-panel { padding: 10px 14px 2px !important; }

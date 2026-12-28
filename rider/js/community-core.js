@@ -49,18 +49,29 @@ export function ccKindLabel(r, kind) {
 /* ── ② 역할 게이트 ─────────────────────────────────────────────────────────────
  *  일반 라이더(casual) 전용 표면 — 배달(delivery) 역할에서는 목록·검색·직접 링크 전부 0.
  *  "조용히" 숨긴다: 안내 문구·잠금 표시 없이 렌더 자체를 하지 않는다.
+ *  예외 — DELIVERY_HOST_SURFACES(호스트 센터·회장 인증·초대 코드)는 배달(전업) 역할에서도 연다.
+ *  배달 카페·오픈방 회장/방장은 전업 모드로 앱을 쓰기 때문 (게시판·모임·동호회는 계속 비노출).
  *  서버도 같은 표를 갖는다(draft/worker/community-expand.js ROLE_SURFACES). */
 export const GENERAL_ONLY_SURFACES = Object.freeze([
   "board.meet", "board.review", "board.qa", "board.write", "board.search", "board.detail",
   "board.stamp", "stamp.challenge",
   "meetup.list", "meetup.detail", "meetup.create", "meetup.join",
   "club.find", "club.join", "club.create",
+]);
+/* 배달 역할에서도 허용하는 호스트 전용 표면 — 회장·방장 인증과 내 크루방 초대만 */
+export const DELIVERY_HOST_SURFACES = Object.freeze([
   "host.center", "host.verify", "host.invite",
 ]);
 const GENERAL_ONLY = new Set(GENERAL_ONLY_SURFACES);
+const DELIVERY_HOST = new Set(DELIVERY_HOST_SURFACES);
+
+export function isDeliveryHostSurface(surface) {
+  return !!surface && DELIVERY_HOST.has(surface);
+}
 
 export function isRoleAllowed(surface, role) {
   if (!surface) return true;
+  if (DELIVERY_HOST.has(surface)) return true; /* 배달 역할 포함 — 호스트 센터·회장 인증·초대 */
   if (!GENERAL_ONLY.has(surface)) return true;
   return role !== "delivery";
 }

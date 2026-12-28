@@ -311,9 +311,9 @@
           if (AGENCY_RE.test(title + " " + text)) { toast("배달 지사·협력사 모집·홍보 글은 등록할 수 없어요 — 게시물 삭제 + 계정 영구 정지 대상", "err"); sfx("err"); return; }
           if (/\d{2,4}[-\s]?\d{2,4}[-\s]?\d{3,4}/.test(title + " " + text) && /(계좌|송금|입금|이체)/.test(title + " " + text)) { toast("계좌번호·송금 유도는 등록할 수 없어요", "err"); return; }
           var masked = text.replace(/\b(01[016789])[-.\s]?(\d{3,4})[-.\s]?(\d{4})\b/g, "$1-****-$3");
-          var all = allPosts();
-          all.unshift({ id: "lp_" + Date.now().toString(36), board: state.board, title: title, body: masked, region: state.filter === "서울" || state.filter === "경기" ? state.filter : "서울", tags: state.filter !== "전체" && state.filter !== "서울" && state.filter !== "경기" ? [state.filter] : [], host: myNick(), local: true, createdAt: Date.now(), cheers: 0, answers: 0, cap: 8, going: [myNick()], place: "", kind: "모임", status: "open" });
-          savePosts(all); close(); toast("글을 등록했어요 (이 기기에 저장)", "ok"); sfx("confirm"); render();
+          var all = allPosts(); var _pid = "lp_" + Date.now().toString(36);
+          all.unshift({ id: _pid, board: state.board, title: title, body: masked, region: state.filter === "서울" || state.filter === "경기" ? state.filter : "서울", tags: state.filter !== "전체" && state.filter !== "서울" && state.filter !== "경기" ? [state.filter] : [], host: myNick(), local: true, createdAt: Date.now(), cheers: 0, answers: 0, cap: 8, going: [myNick()], place: "", kind: "모임", status: "open" });
+          savePosts(all); try { if (A().noteCommunity) A().noteCommunity("board_post", "post:" + _pid); } catch (e0) {} close(); toast("글을 등록했어요 (이 기기에 저장)", "ok"); sfx("confirm"); render();
         });
       },
     });
@@ -496,7 +496,7 @@
     allPosts: allPosts, savePosts: savePosts, visiblePosts: visiblePosts,
     boards: function () { return BOARDS.map(function (b) { return { key: b.key, label: b.label, full: b.full }; }); },
     detailSheet: detailSheet, gotoMarket: gotoMarket, toggleJoin: toggleJoin,
-    writeLocal: function (title, body, extra) { var all = allPosts(); all.unshift(Object.assign({ id: "lp_" + Date.now().toString(36), board: state.board, title: title, body: body, host: myNick(), local: true, createdAt: Date.now(), cheers: 0, answers: 0, tags: [], region: "서울" }, extra || {})); savePosts(all); render(); return all[0]; },
+    writeLocal: function (title, body, extra) { var all = allPosts(); var _pid = "lp_" + Date.now().toString(36); all.unshift(Object.assign({ id: _pid, board: state.board, title: title, body: body, host: myNick(), local: true, createdAt: Date.now(), cheers: 0, answers: 0, tags: [], region: "서울" }, extra || {})); savePosts(all); try { if (A().noteCommunity) A().noteCommunity("board_post", "post:" + _pid); } catch (e0) {} render(); return all[0]; },
     isAgencyText: function (t) { return AGENCY_RE.test(String(t || "")); },
     clubs: clubs, saveClubs: saveClubs, clubsSheet: clubsSheet, writeSheet: writeSheet, reportSheet: reportSheet, policySheet: policySheet,
     hiddenSet: hiddenSet, blockedSet: blockedSet, boardCounts: boardCounts,

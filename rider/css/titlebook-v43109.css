@@ -1,0 +1,118 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.109 — 칭호 북 · 배지 도감 · 프로필 대표 칭호 강조
+ *  · 시트(테마 변수) = 다크/라이트 자동, 프로필 카드(#cy-card, 항상 다크) = 전용 색.
+ *  · 360×640 · 360×780 가로 넘침 0 · 장갑 터치 44px 이상 탭 타깃.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 칭호 북 시트 ── */
+.sheet.sheet-titlebook{padding-left:14px;padding-right:14px;}
+.sheet.sheet-titlebook .sheet-head h2{letter-spacing:-.02em;}
+.sheet.sheet-titlebook .sheet-body{padding-top:2px;}
+.tb-host{display:flex;flex-direction:column;gap:8px;padding-bottom:10px;}
+
+/* 히어로 — 수집률 */
+.tb-hero{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:18px;border:1px solid rgba(245,184,46,.34);background:linear-gradient(135deg,rgba(245,184,46,.18),rgba(245,184,46,.04));}
+.tb-hero-main{flex:1;min-width:0;}
+.tb-hero-k{font-size:calc(10.5px * var(--font-scale,1));font-weight:900;letter-spacing:.06em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tb-hero-n{display:flex;align-items:baseline;gap:6px;margin-top:3px;line-height:1.1;}
+.tb-hero-n b{font-size:calc(27px * var(--font-scale,1));font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+.tb-hero-n span{font-size:calc(12.5px * var(--font-scale,1));font-weight:800;color:var(--muted);}
+.tb-hero-bar{display:block;height:6px;margin-top:7px;border-radius:3px;background:rgba(148,163,184,.22);overflow:hidden;}
+.tb-hero-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold-2));}
+.tb-hero-pct{flex:0 0 auto;min-width:54px;text-align:center;padding:6px 8px;border-radius:13px;background:rgba(245,184,46,.12);border:1px solid rgba(245,184,46,.3);}
+.tb-hero-pct b{display:block;font-size:calc(17px * var(--font-scale,1));font-weight:900;color:var(--gold);line-height:1.1;font-variant-numeric:tabular-nums;}
+.tb-hero-pct small{display:block;margin-top:2px;font-size:calc(10px * var(--font-scale,1));font-weight:800;color:var(--muted);}
+
+/* 대표 칭호 배너 */
+.tb-rep{display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:15px;border:1px solid rgba(245,184,46,.45);border-left:4px solid var(--gold);background:linear-gradient(135deg,rgba(245,184,46,.2),rgba(245,184,46,.05));}
+.tb-rep-k{flex:0 0 auto;font-size:calc(10.5px * var(--font-scale,1));font-weight:900;color:var(--on-gold);background:linear-gradient(135deg,var(--gold),var(--gold-2));padding:3px 8px;border-radius:999px;white-space:nowrap;}
+.tb-rep-name{flex:1;min-width:0;font-size:calc(16px * var(--font-scale,1));font-weight:900;letter-spacing:-.02em;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tb-rep-meta{flex:0 0 auto;font-size:calc(10.5px * var(--font-scale,1));font-weight:800;color:var(--muted);white-space:nowrap;}
+
+/* 탭 [칭호 북 | 배지 도감] */
+.tb-tabs{display:flex;gap:5px;padding:4px;border-radius:15px;background:var(--surface-2);border:1px solid var(--line);}
+.tb-tab{flex:1;min-width:0;height:44px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:calc(14px * var(--font-scale,1));font-weight:900;color:var(--muted);letter-spacing:-.01em;white-space:nowrap;}
+.tb-tab em{font-style:normal;font-size:calc(11px * var(--font-scale,1));font-weight:900;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,.22);color:inherit;font-variant-numeric:tabular-nums;}
+.tb-tab.on{background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--on-gold);box-shadow:0 4px 12px rgba(245,184,46,.26);}
+.tb-tab.on em{background:rgba(15,17,20,.16);}
+
+/* 필터 칩 */
+.tb-filrow{display:flex;align-items:center;gap:6px;min-width:0;}
+.tb-fillbl{flex:0 0 auto;width:26px;font-size:calc(11px * var(--font-scale,1));font-weight:900;color:var(--dim);letter-spacing:.02em;white-space:nowrap;}
+.tb-filrow .tb-chips-scroll{flex:1;min-width:0;}
+.tb-chips{display:flex;gap:6px;align-items:center;}
+.tb-chips-scroll{overflow-x:auto;scrollbar-width:none;padding:1px 1px 3px;-webkit-overflow-scrolling:touch;}
+.tb-chips-scroll::-webkit-scrollbar{display:none;}
+.tb-chip{flex:0 0 auto;height:36px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--muted);font-size:calc(13px * var(--font-scale,1));font-weight:800;white-space:nowrap;}
+.tb-chip.on{background:var(--gold);border-color:var(--gold);color:var(--on-gold);}
+.tb-cats .tb-chip{height:34px;padding:0 12px;font-size:calc(12.5px * var(--font-scale,1));}
+
+.tb-subline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:calc(12px * var(--font-scale,1));font-weight:700;color:var(--muted);padding:0 2px;}
+.tb-subline b{color:var(--gold);font-weight:900;}
+
+/* 섹션 · 카드 */
+.tb-sec{display:flex;flex-direction:column;gap:6px;}
+.tb-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:6px 2px 0;}
+.tb-sec-head b{font-size:calc(14.5px * var(--font-scale,1));font-weight:900;letter-spacing:-.02em;color:var(--text);}
+.tb-sec-head span{font-size:calc(11.5px * var(--font-scale,1));font-weight:800;color:var(--muted);white-space:nowrap;}
+.tb-list{display:flex;flex-direction:column;gap:6px;}
+.tb-card{display:flex;flex-direction:column;gap:4px;width:100%;min-height:44px;text-align:left;padding:10px 12px;border-radius:13px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-family:inherit;transition:transform .08s;}
+.tb-card:active{transform:scale(.992);}
+.tb-card.on{border-color:rgba(245,184,46,.45);background:rgba(245,184,46,.08);}
+.tb-card.rep{border-color:var(--gold);background:linear-gradient(135deg,rgba(245,184,46,.22),rgba(245,184,46,.06));box-shadow:0 0 0 2px rgba(245,184,46,.16);}
+.tb-card.tb-focus{outline:2px solid var(--gold-2);outline-offset:1px;}
+.tb-card-top{display:flex;align-items:center;gap:6px;min-width:0;}
+.tb-name{flex:1;min-width:0;font-size:calc(14px * var(--font-scale,1));font-weight:900;letter-spacing:-.01em;line-height:1.28;color:var(--text);word-break:keep-all;overflow-wrap:anywhere;}
+.tb-rar{flex:0 0 auto;font-size:calc(10px * var(--font-scale,1));font-weight:900;padding:2px 6px;border-radius:6px;border:1px solid transparent;white-space:nowrap;}
+.tb-rar[data-rar="common"]{color:#9AA3AF;background:rgba(154,163,175,.16);border-color:rgba(154,163,175,.3);}
+.tb-rar[data-rar="advanced"]{color:#2FAF8B;background:rgba(69,198,163,.14);border-color:rgba(69,198,163,.34);}
+.tb-rar[data-rar="rare"]{color:#3D9BFF;background:rgba(61,155,255,.14);border-color:rgba(61,155,255,.34);}
+.tb-rar[data-rar="epic"]{color:#9D7BFF;background:rgba(157,123,255,.14);border-color:rgba(157,123,255,.34);}
+.tb-rar[data-rar="unique"]{color:#E35BFF;background:rgba(227,91,255,.13);border-color:rgba(227,91,255,.34);}
+.tb-rar[data-rar="legend"]{color:#E0A21A;background:rgba(255,197,61,.15);border-color:rgba(255,197,61,.38);}
+.tb-rar[data-rar="mythic"]{color:#FF8A3D;background:rgba(255,138,61,.14);border-color:rgba(255,138,61,.36);}
+.tb-rar[data-rar="master"]{color:#16AFC0;background:rgba(40,208,224,.13);border-color:rgba(40,208,224,.34);}
+.tb-rar[data-rar="grand"]{color:#2BA45A;background:rgba(53,194,107,.14);border-color:rgba(53,194,107,.34);}
+.tb-rar[data-rar="imperial"]{color:#E0475F;background:rgba(239,93,117,.13);border-color:rgba(239,93,117,.34);}
+.tb-rar[data-rar="eternal"]{color:#5FA8D3;background:rgba(199,233,255,.16);border-color:rgba(120,180,220,.4);}
+.tb-rar[data-rar="maximum_black"]{color:#B8860B;background:rgba(245,230,168,.18);border-color:rgba(184,134,11,.4);}
+html[data-theme="dark"] .tb-rar[data-rar="legend"]{color:#FFC53D;}
+html[data-theme="dark"] .tb-rar[data-rar="eternal"]{color:#C7E9FF;}
+html[data-theme="dark"] .tb-rar[data-rar="maximum_black"]{color:#F5E6A8;}
+.tb-rpm{flex:0 0 auto;font-size:calc(10px * var(--font-scale,1));font-weight:900;color:var(--gold-ink);white-space:nowrap;}
+.tb-flag{flex:0 0 auto;font-size:calc(10px * var(--font-scale,1));font-weight:900;padding:2px 7px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap;}
+.tb-flag.on{border-color:rgba(63,191,110,.55);background:rgba(63,191,110,.14);color:#2E9E57;}
+html[data-theme="dark"] .tb-flag.on{color:#5BD488;}
+.tb-flag.rep{border-color:transparent;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--on-gold);}
+.tb-cond{font-size:calc(12px * var(--font-scale,1));font-weight:700;color:var(--muted);line-height:1.4;word-break:keep-all;overflow-wrap:anywhere;}
+.tb-prog{display:flex;align-items:center;gap:8px;min-width:0;}
+.tb-bar{flex:1;min-width:36px;height:6px;border-radius:3px;background:rgba(148,163,184,.24);overflow:hidden;}
+.tb-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold-2));}
+.tb-prog em{flex:0 0 auto;font-style:normal;font-size:calc(11.5px * var(--font-scale,1));font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.tb-act{font-size:calc(11.5px * var(--font-scale,1));font-weight:900;color:var(--gold-ink);}
+.tb-act-lock{color:var(--dim);}
+.tb-act-done{color:var(--green);}
+.tb-empty,.tb-note{font-size:calc(12.5px * var(--font-scale,1));font-weight:700;color:var(--muted);padding:14px 6px;text-align:center;line-height:1.5;}
+
+/* ── 프로필(#cy-card, 항상 다크) — 대표 칭호 강조 · 보유 칭호/배지 · 도감 입구 ── */
+#cy-card .cy-title-btn{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-width:0;height:30px;padding:0 9px 0 7px;border-radius:999px;border:1px solid rgba(245,184,46,.55);background:linear-gradient(135deg,rgba(245,184,46,.24),rgba(245,184,46,.07));font-size:calc(12.5px * var(--font-scale,1));font-weight:900;white-space:nowrap;cursor:pointer;}
+#cy-card .cy-title-btn .cy-rep-crown{flex:0 0 auto;color:#FFD166;font-size:calc(11px * var(--font-scale,1));line-height:1;}
+#cy-card .cy-title-btn .cy-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#cy-card .cy-title-go{flex:0 0 auto;font-style:normal;color:#FFD166;font-size:calc(12px * var(--font-scale,1));line-height:1;}
+#cy-card .cy-title-go::after{content:"›";}
+#cy-card .cy-dex-row{font-family:inherit;text-align:left;width:100%;cursor:pointer;}
+#cy-card .cy-earned-chips .cy-earned-chip.rep{background:linear-gradient(135deg,#F5B82E,#FFD166);color:#111318;border-color:transparent;display:inline-flex;align-items:center;gap:3px;}
+#cy-card .cy-earned-chips .cy-earned-chip.rep .cy-earned-crown{color:#111318;}
+#cy-card .cy-earned-chip .cy-earned-crown{font-size:calc(10px * var(--font-scale,1));line-height:1;}
+#cy-card .cy-earned-more{display:inline-flex;align-items:center;height:30px;padding:0 11px;border-radius:999px;border:1px dashed rgba(245,184,46,.55);background:transparent;color:#FFD166;font-size:calc(11.5px * var(--font-scale,1));font-weight:900;white-space:nowrap;}
+#cy-card .cy-dex-cards{display:flex;flex-direction:column;gap:8px;margin-top:6px;}
+#cy-card .cy-dex-card{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 12px;border-radius:14px;border:1px solid rgba(245,184,46,.36);background:linear-gradient(135deg,rgba(245,184,46,.14),rgba(245,184,46,.03));color:#F5F3EC;text-align:left;}
+#cy-card .cy-dex-ic{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(245,184,46,.18);color:#FFD166;font-size:calc(16px * var(--font-scale,1));font-weight:900;}
+#cy-card .cy-dex-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+#cy-card .cy-dex-tx b{font-size:calc(14px * var(--font-scale,1));font-weight:900;letter-spacing:-.01em;color:#F5F3EC;}
+#cy-card .cy-dex-tx small{font-size:calc(11.5px * var(--font-scale,1));font-weight:700;color:#A8ABB2;}
+#cy-card .cy-dex-go{flex:0 0 auto;color:#FFD166;font-size:calc(18px * var(--font-scale,1));font-weight:900;line-height:1;}
+#cy-card .cy-dex-hint{margin:8px 2px 0;font-size:calc(11.5px * var(--font-scale,1));font-weight:700;color:#8B9099;line-height:1.5;}
+#cy-card .cy-dex-goals{margin-top:10px;display:flex;flex-direction:column;gap:6px;}
+#cy-card .cy-dex-goals-t{font-size:calc(11px * var(--font-scale,1));font-weight:900;color:#FFD166;letter-spacing:.02em;}
+#cy-card .cy-dex-row .cy-dex-btn{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;width:100%;cursor:pointer;}

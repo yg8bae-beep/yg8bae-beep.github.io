@@ -1,0 +1,194 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 지도 기능 팁 롤링 띠 · 저장 핀 미니 마커 · 핀 저장 공개범위 미리보기
+ *   · 지도 화면 전용 보조 요소 — 기존 지도 버튼/현황판/다른 마커는 건드리지 않는다.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* 1) 기능 팁 롤링 띠 — 현황판 카드 바로 아래에 가로로 길게 붙는다 */
+.map-feature-tips{
+  position:absolute;
+  left:0;
+  right:0;
+  top:-4px;
+  z-index:1160;
+  display:flex;
+  justify-content:stretch;
+  pointer-events:none;
+}
+/* 띠가 현황판 바로 아래 한 줄을 차지하므로 안전제보·메뉴는 그 아래로 내린다 */
+#app #screen-map .map-ui .map-mid{padding-top:42px !important;}
+.map-feature-tips.mft-off{display:none !important;}
+.map-feature-tips .mft-pill{
+  pointer-events:auto;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  width:100%;
+  min-width:0;
+  height:38px;
+  padding:0 11px 0 9px;
+  border-radius:13px;
+  background:rgba(15,17,20,.68);
+  -webkit-backdrop-filter:blur(10px) saturate(1.15);
+  backdrop-filter:blur(10px) saturate(1.15);
+  border:1px solid rgba(229,185,53,.28);
+  box-shadow:0 4px 12px rgba(0,0,0,.20);
+  color:#F5F3EC;
+  text-align:left;
+  font-family:inherit;
+  overflow:hidden;
+  transition:transform .08s ease, background .18s ease;
+}
+.map-feature-tips .mft-pill:active{transform:scale(.985);}
+.map-feature-tips .mft-ico{
+  flex:0 0 auto;
+  width:14px;
+  height:14px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:rgba(229,185,53,.14);
+  color:#E5B935;
+  font-size:9px;
+  line-height:1;
+}
+.map-feature-tips .mft-viewport{
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  display:block;
+}
+.map-feature-tips .mft-text{
+  display:block;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:clamp(10.5px, calc(11px * var(--font-scale,1)), 11.5px);
+  font-weight:800;
+  letter-spacing:-.02em;
+  line-height:1.2;
+  color:#F5F3EC;
+  opacity:1;
+  transform:translateY(0);
+  transition:opacity .24s ease, transform .24s ease;
+  will-change:opacity, transform;
+}
+.map-feature-tips .mft-text.mft-out{opacity:0;transform:translateY(-5px);}
+.map-feature-tips .mft-text.mft-pre{transition:none;opacity:0;transform:translateY(5px);}
+
+html[data-theme="light"] .map-feature-tips .mft-pill{
+  background:rgba(255,255,255,.80);
+  border:1px solid rgba(180,134,36,.32);
+  box-shadow:0 3px 10px rgba(15,17,20,.12);
+  color:#14171C;
+}
+html[data-theme="light"] .map-feature-tips .mft-ico{
+  background:rgba(180,134,36,.12);
+  color:#8A6A00;
+}
+html[data-theme="light"] .map-feature-tips .mft-text{color:#14171C;}
+
+/* 오른손·왼손 모드 모두 현황판 아래 전체 폭을 그대로 쓴다 */
+
+/* 메뉴 펼침 · 지도 채팅 열림 상태에서는 지도 버튼과 겹치지 않게 잠시 숨김 */
+#screen-map.menu-open #map-feature-tips,
+#screen-map.map-chat-open #map-feature-tips{opacity:0;visibility:hidden;pointer-events:none;}
+#screen-map:not(.active) #map-feature-tips{display:none !important;}
+
+@media (prefers-reduced-motion: reduce){
+  .map-feature-tips .mft-text{transition:none !important;}
+  .map-feature-tips .mft-pill{transition:none !important;}
+}
+
+/* 메뉴 펼침 목록의 '핀 표시' 토글 — 장갑 터치 44px 이상 확보 */
+#app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>#fab-pins.map-ctl{
+  height:44px !important;
+  min-height:44px !important;
+  max-height:44px !important;
+  flex:0 0 44px !important;
+}
+
+/* 2) 저장 핀 미니 마커 — 지도 위에 아주 작은 원형 점 + 종류 픽토그램
+ *    · 바깥 44px 투명 탭 영역 유지(눌러서 상세), 실제 점은 15px
+ *    · 테두리·그림자·라벨 없음, 낮은 채도/불투명도로 지도에서 눈에 덜 띄게
+ */
+.mk-zero-icon .mk-spin{
+  position:absolute;
+  left:0;
+  top:0;
+  width:44px;
+  height:44px;
+  transform:translate(-50%,-50%);
+  display:grid;
+  place-items:center;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  pointer-events:auto;
+}
+.mk-zero-icon .mk-spin-hit{
+  position:absolute;
+  inset:0;
+  background:transparent;
+  pointer-events:auto;
+}
+.mk-spin-dot{
+  width:15px;
+  height:15px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:var(--sp-c,#2E9E6B);
+  opacity:.62;
+  filter:saturate(.62);
+  border:0;
+  box-shadow:none;
+  pointer-events:none;
+}
+.mk-spin-dot svg{
+  width:9px;
+  height:9px;
+  display:block;
+  color:rgba(255,255,255,.95);
+}
+.mk-spin-restroom{--sp-c:#34D399;}   /* 화장실 — 초록 */
+.mk-spin-shelter{--sp-c:#38BDF8;}    /* 쉼터 — 하늘 */
+.mk-spin-parking{--sp-c:#A78BFA;}    /* 주차 — 보라 */
+.mk-spin-etc{--sp-c:#94A3B8;}        /* 기타 — 회색 */
+
+/* 예전 위험/정비 핀(기타로 보존)도 같은 미니 점 크기 */
+.mk-zero-icon.mk-z-spin{pointer-events:auto;}
+
+/* 3) 핀 저장 시트 — 저장 위치/공개 범위 미리보기 */
+.pin-scope-prev{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:9px 11px;
+  border-radius:13px;
+  background:rgba(229,185,53,.08);
+  border:1px solid rgba(229,185,53,.30);
+  margin-bottom:2px;
+}
+.pin-scope-prev .psp-ico{
+  width:30px;
+  height:30px;
+  border-radius:10px;
+  display:grid;
+  place-items:center;
+  background:rgba(229,185,53,.16);
+  color:#E5B935;
+  flex:0 0 auto;
+}
+.pin-scope-prev .psp-ico svg{width:16px;height:16px;}
+.pin-scope-prev .psp-col{min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.25;}
+.pin-scope-prev .psp-k{font-size:calc(10.5px * var(--font-scale,1));font-weight:900;letter-spacing:.02em;color:var(--gold);}
+.pin-scope-prev .psp-v{font-size:calc(14px * var(--font-scale,1));font-weight:900;color:var(--text);}
+.pin-scope-prev .psp-d{font-size:calc(11.5px * var(--font-scale,1));font-weight:700;color:var(--muted);}
+html[data-theme="light"] .pin-scope-prev{background:rgba(180,134,36,.08);border-color:rgba(180,134,36,.28);}
+html[data-theme="light"] .pin-scope-prev .psp-ico{background:rgba(180,134,36,.14);color:#8A6A00;}
+html[data-theme="light"] .pin-scope-prev .psp-k{color:#8A6A00;}
+
+/* 4) 핀 카테고리 칩 — 작은 픽토그램 + 라벨 */
+.pin-cat-chip{display:inline-flex;align-items:center;justify-content:center;gap:5px;}
+.pin-cat-chip .pcc-ico{width:15px;height:15px;display:block;flex:0 0 auto;}
+.pin-cat-chip .pcc-ico svg{width:15px;height:15px;display:block;}

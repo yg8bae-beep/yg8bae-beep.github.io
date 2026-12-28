@@ -1,0 +1,459 @@
+{
+  "schema": 1,
+  "asOf": "2026-12-28",
+  "updatedLabel": "2026-12-28 확인",
+  "title": "이륜차 시간제 유상운송보험 비교",
+  "note": "모든 요금은 2026-12-28 공개 자료로 확인한 값입니다. 보험료는 연령·사고 이력·차량·가입 채널·사고율에 따라 달라지므로 가입 직전 배달 앱의 보험 화면과 약관을 다시 확인하세요. 특정 상품 가입을 권유하지 않습니다.",
+  "legalNotice": {
+    "title": "2026-12-03부터 이륜차 배달은 유상운송 종합보험 필수",
+    "lines": [
+      "생활물류서비스산업발전법 제19조의5(2025-12-02 신설 · 2026-06-03 시행령·시행규칙 시행): 소화물배송대행서비스 인증사업자는 라이더가 유상운송 보험·공제에 가입했는지 확인해야 하고, 미가입자는 운송 위탁·근로계약을 맺을 수 없거나 해지 대상이 돼요.",
+      "신규 라이더는 2026-06-03부터, 기존 라이더는 6개월 유예가 끝나는 2026-12-03부터 적용돼요. 보험 가입이 확인되지 않으면 배차가 제한돼요.",
+      "법정 최소 보장: 대인배상 Ⅱ 무한 + 대물배상 2,000만 원 이상(대인Ⅰ 사망 1억 5천만·부상 3천만 포함). 가정용·출퇴근용 책임보험만으로는 부족해요."
+    ],
+    "minCoverage": [
+      "대인배상 Ⅱ 무한",
+      "대물배상 2,000만 원 이상"
+    ],
+    "sourceIds": [
+      "law_19_5",
+      "law_rule_20260603",
+      "korea_policy_20260602",
+      "etoday_20261125",
+      "soheeya_20261201"
+    ]
+  },
+  "discountNote": "배달서비스공제조합 월(30일) 공제보험은 주행실습 교육·디지털 운행기록장치(DTG)·전면번호판 장착 특별약관 각 5%, 합산 최대 11% 할인(2026-09-21 이후 가입·갱신 계약부터).",
+  "sources": [
+    {
+      "id": "woowa_barogongje",
+      "kind": "공식",
+      "label": "우아한청년들 보도자료 — 바로공제보험 출시 (2026-06-25)",
+      "url": "https://www.woowayouths.com/media/press/view/1/249",
+      "checkedAt": "2026-12-28",
+      "short": "우아한청년들 보도자료"
+    },
+    {
+      "id": "yna_20260625",
+      "kind": "언론",
+      "label": "연합뉴스 — 라이더 전용 종합보험, 시간당 690원 (2026-06-25)",
+      "url": "https://www.yna.co.kr/view/AKR20260625059300030",
+      "checkedAt": "2026-12-28",
+      "short": "연합뉴스"
+    },
+    {
+      "id": "etoday_20261125",
+      "kind": "언론",
+      "label": "이투데이 — 12월 3일 보험 가입 확인 의무 전면 시행 (2026-11-25)",
+      "url": "https://www.etoday.co.kr/news/view/2652235",
+      "checkedAt": "2026-12-28",
+      "short": "이투데이"
+    },
+    {
+      "id": "woowa_insurance",
+      "kind": "공식",
+      "label": "우아한청년들 안전 — 보험 제도 안내 (2026년 10월 기준 최저 651원)",
+      "url": "https://www.woowayouths.com/social/safety/insurance",
+      "checkedAt": "2026-12-28",
+      "short": "우아한청년들 안전"
+    },
+    {
+      "id": "dsg_onoff",
+      "kind": "공식",
+      "label": "배달서비스공제조합 — 유상운송 시간제(ON-OFF) 공제보험 안내",
+      "url": "https://www.deliveryservice.or.kr/product/onOff.do",
+      "checkedAt": "2026-12-28",
+      "short": "배달서비스공제조합"
+    },
+    {
+      "id": "coupang_faq",
+      "kind": "공식",
+      "label": "쿠팡이츠 배달파트너 — 시간제보험 가입 전 자주 묻는 질문(연령·명의·정산 차감)",
+      "url": "https://join.coupangeats.com/insurance_before_2506/",
+      "checkedAt": "2026-12-28",
+      "short": "쿠팡이츠 FAQ"
+    },
+    {
+      "id": "coupang_rates_20261128",
+      "kind": "2차(FAQ 표 인용)",
+      "label": "쿠팡이츠 시간제보험 FAQ 보험료 표 정리 (2026-11-28 화면 확인)",
+      "url": "https://bestgoodluck.com/%ec%bf%a0%ed%8c%a1%ec%9d%b4%ec%b8%a0-%eb%b0%b0%eb%8b%ac%ed%8c%8c%ed%8a%b8%eb%84%88-%ec%8b%9c%ec%9e%91-%eb%b0%a9%eb%b2%95/",
+      "checkedAt": "2026-12-28",
+      "short": "쿠팡이츠 FAQ 표(2차)"
+    },
+    {
+      "id": "hitoday_20261017",
+      "kind": "2차(블로그)",
+      "label": "배달서비스공제조합 vs 롯데손해보험 시간제 보험 비교 (2026-10-17)",
+      "url": "https://h-i-today.tistory.com/895",
+      "checkedAt": "2026-12-28",
+      "short": "배달보험 비교 블로그"
+    },
+    {
+      "id": "hyundai_simginsu",
+      "kind": "가입 페이지",
+      "label": "현대해상 배민커넥트 오토바이 시간제보험 가입 안내(1분 11.84원·5시간 초과 5,200원 고정)",
+      "url": "https://connect-bike-hyundai.simginsu.net/",
+      "checkedAt": "2026-12-28",
+      "short": "현대해상 가입 안내"
+    },
+    {
+      "id": "ickeytrend_20260331",
+      "kind": "2차(블로그)",
+      "label": "키트랜드 — 오토바이 시간제보험 KB·DB·현대해상 비교 (2026-03-31)",
+      "url": "https://www.ickeytrend.com/%ec%98%a4%ed%86%a0%eb%b0%94%ec%9d%b4-%ec%8b%9c%ea%b0%84%ec%a0%9c%eb%b3%b4%ed%97%98-%ec%b6%94%ec%b2%9c%eb%b3%b4%ed%97%98%ec%82%ackb%c2%b7db%c2%b7%ed%98%84%eb%8c%80%ed%95%b4%ec%83%81-%eb%b9%84%ea%b5%90/",
+      "checkedAt": "2026-12-28",
+      "short": "키트랜드 비교"
+    },
+    {
+      "id": "woowa_kb_20250924",
+      "kind": "공식",
+      "label": "우아한청년들 보도자료 — KB손보 고보장 시간제보험 820원 (2025-09-24)",
+      "url": "https://www.woowayouths.com/media/press/view/1/199",
+      "checkedAt": "2026-12-28",
+      "short": "우아한청년들 보도자료"
+    },
+    {
+      "id": "edaily_kb_20250924",
+      "kind": "언론",
+      "label": "이데일리 — KB손보 고보장 시간제보험 11월 출시, 시간당 820원 (2025-09-24)",
+      "url": "https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=02332086642303400",
+      "checkedAt": "2026-12-28",
+      "short": "이데일리"
+    },
+    {
+      "id": "dabori_20261106",
+      "kind": "2차(블로그)",
+      "label": "다보리 — 배달오토바이 보험료 안내(60분 820원·만 21~69세, 2026-11-06)",
+      "url": "https://dabori.co.kr/delivery-quick/delivery-motorcycle/",
+      "checkedAt": "2026-12-28",
+      "short": "다보리"
+    },
+    {
+      "id": "funnny_baemin_20250812",
+      "kind": "2차(블로그)",
+      "label": "배민커넥트 시간제보험 4개사 비교(공제조합·KB·DB·현대, 하나손보 2024-11-13 신규 가입 중단) (2025-08-12)",
+      "url": "https://oh.funnny.kr/%eb%b0%b0%eb%af%bc%ec%bb%a4%eb%84%a5%ed%8a%b8-%eb%b3%b4%ed%97%98/",
+      "checkedAt": "2026-12-28",
+      "short": "배민 보험 비교(블로그)"
+    },
+    {
+      "id": "funnny_coupang_20260123",
+      "kind": "2차(블로그)",
+      "label": "쿠팡이츠 라이더 시간제 보험 비교(롯데 일반 약 660원·고보장 약 789원) (2026-01-23)",
+      "url": "https://funnny.kr/%ec%bf%a0%ed%8c%81%ec%9d%b4%ec%b8%a0-%ec%8b%9c%ea%b0%84%ec%a0%9c-%eb%b3%b4%ed%97%98/",
+      "checkedAt": "2026-12-28",
+      "short": "쿠팡 시간제보험 비교"
+    },
+    {
+      "id": "p0cket_20261109",
+      "kind": "2차(블로그)",
+      "label": "배달소식 by 포켓 — 시간제 보험 vs 1년 유상운송 보험 (2026-11-09)",
+      "url": "https://news.p0cket.dbdlab.kr/7?category=1247033",
+      "checkedAt": "2026-12-28",
+      "short": "배달소식 포켓"
+    },
+    {
+      "id": "fnnews_20240605",
+      "kind": "언론",
+      "label": "파이낸셜뉴스 — 배달서비스공제조합 시간제 보험 가격 경쟁 (2024-06-05)",
+      "url": "https://www.fnnews.com/news/202406050606165719",
+      "checkedAt": "2026-12-28",
+      "short": "파이낸셜뉴스"
+    },
+    {
+      "id": "dist_simginsu",
+      "kind": "가입 페이지",
+      "label": "디스테이션(Hicar 플랫폼배달업자) 시간제보험 가입 안내(1분 27.7원·5시간 초과 9,830원 고정)",
+      "url": "https://connect-bike-plusnsoft.simginsu.net/",
+      "checkedAt": "2026-12-28",
+      "short": "디스테이션 가입 안내"
+    },
+    {
+      "id": "law_19_5",
+      "kind": "법령",
+      "label": "국가법령정보센터 — 생활물류서비스산업발전법 제19조의5(시행 2026-12-03)",
+      "url": "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033440901",
+      "checkedAt": "2026-12-28",
+      "short": "생활물류법 제19조의5"
+    },
+    {
+      "id": "law_rule_20260603",
+      "kind": "법령",
+      "label": "국가법령정보센터 — 생활물류서비스산업발전법 시행규칙 제7조의4(2026-06-03 시행)",
+      "url": "https://www.law.go.kr/LSW/lsRvsDocListP.do?chrClsCd=010202&lsId=014132&lsRvsGubun=all",
+      "checkedAt": "2026-12-28",
+      "short": "생활물류법 시행규칙"
+    },
+    {
+      "id": "korea_policy_20260602",
+      "kind": "정부 보도자료",
+      "label": "대한민국 정책브리핑 — 배달 종사자 유상운송보험 가입 의무화 (2026-06-02)",
+      "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148965704",
+      "checkedAt": "2026-12-28",
+      "short": "정책브리핑"
+    },
+    {
+      "id": "soheeya_20261201",
+      "kind": "2차(블로그)",
+      "label": "배달 유상운송보험 12월 3일 유예 종료·월 공제보험 할인 최대 11% (2026-12-01)",
+      "url": "https://tip.soheeya.co.kr/delivery-rider-insurance-dec-3-2026/",
+      "checkedAt": "2026-12-28",
+      "short": "유예 종료·할인 정리"
+    },
+    {
+      "id": "moanote_20261130",
+      "kind": "2차(블로그)",
+      "label": "모아노트 — 시간제와 연간 보험료 비교(금감원 2025년 10월 말 유상운송 이륜차 연평균 103.1만 원) (2026-11-30)",
+      "url": "https://moanote.com/delivery-rider-commercial-insurance/",
+      "checkedAt": "2026-12-28",
+      "short": "모아노트"
+    }
+  ],
+  "insurers": [
+    {
+      "id": "dsg_onoff",
+      "insurer": "배달서비스공제조합",
+      "product": "유상운송 시간제(ON-OFF) 공제보험",
+      "status": "confirmed",
+      "statusLabel": "확인",
+      "hourly": 651,
+      "perMinute": 10.85,
+      "dailyCap": null,
+      "capAfterHours": 7,
+      "capLabel": "7시간 초과 시 정액(금액 미확인)",
+      "capNote": "일 7시간 초과 시 정액제가 운영되지만 2026-12-28 현재 정액 금액은 확인되지 않아 계산에는 시간당 요율만 반영했어요. 2024년 공개 자료에는 4,700~4,900원으로 적혀 있어요.",
+      "coverage": "대인Ⅰ 지원 1.5억/3천 · 대인Ⅱ 무한 · 대물 2,000만 원",
+      "age": "만 24~75세 미만(쿠팡이츠 기준)",
+      "platforms": [
+        "배민커넥트",
+        "쿠팡이츠",
+        "조합원 플랫폼"
+      ],
+      "condition": "가정용·비유상 책임보험에 가입된 이륜차 · 쿠팡이츠는 본인 명의만 · 최근 3개월 사고율에 따라 요율 변동",
+      "sourceIds": [
+        "dsg_onoff",
+        "woowa_insurance",
+        "coupang_faq",
+        "coupang_rates_20261128",
+        "hitoday_20261017"
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "lotte_plan3",
+      "insurer": "롯데손해보험",
+      "product": "쿠팡이츠 이륜차 시간제보험 PLAN 3(일반형)",
+      "status": "confirmed",
+      "statusLabel": "확인",
+      "hourly": 653,
+      "perMinute": 10.88,
+      "hourlyNote": "만 30~56세 653원 · 만 29세 이하 682원 · 만 57세 이상 667원(2026-11-28)",
+      "dailyCap": null,
+      "capAfterHours": null,
+      "capLabel": "일 상한 없음",
+      "coverage": "대인Ⅰ·Ⅱ 무한 · 대물 2,000만 원",
+      "age": "만 19세 이상",
+      "platforms": [
+        "쿠팡이츠"
+      ],
+      "condition": "본인·가족 명의 이륜차(가족은 가족관계 증빙) · 매주 정산 시 차감",
+      "sourceIds": [
+        "coupang_rates_20261128",
+        "funnny_coupang_20260123",
+        "coupang_faq"
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "barogongje",
+      "insurer": "배달서비스공제조합",
+      "product": "바로공제보험 (배민커넥트)",
+      "status": "confirmed",
+      "statusLabel": "확인",
+      "hourly": 690,
+      "perMinute": 11.5,
+      "dailyCap": null,
+      "capAfterHours": null,
+      "capLabel": "일 상한 없음",
+      "coverage": "대인Ⅱ 무한 · 대물 2,000만 원 이상 — 법정 적격 종합보험(대인·대물·전액 보상)",
+      "age": "사고 이력·연령 무관(배민 발표)",
+      "platforms": [
+        "배민커넥트"
+      ],
+      "condition": "배민커넥트 앱에서 5분 내 가입 · 본인 명의 + 렌탈 이륜차 · 2026-12-03부터 전체 라이더",
+      "sourceIds": [
+        "woowa_barogongje",
+        "yna_20260625",
+        "etoday_20261125"
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "hyundai_baemin",
+      "insurer": "현대해상",
+      "product": "배민커넥트 오토바이 시간제보험(일정액제)",
+      "status": "confirmed",
+      "statusLabel": "확인",
+      "hourly": 710,
+      "perMinute": 11.84,
+      "dailyCap": 5200,
+      "capAfterHours": 5,
+      "capLabel": "5시간 초과 시 5,200원 고정",
+      "coverage": "대인Ⅰ 1.5억/3천 · 대인Ⅱ 무한 · 대물 2,000만 원",
+      "age": "만 24~65세(현행 가입 페이지)",
+      "platforms": [
+        "배민커넥트"
+      ],
+      "condition": "가정용·비유상운송 책임보험 가입 이륜차 · 기명피보험자 본인/운전 가능 차량",
+      "sourceIds": [
+        "hyundai_simginsu",
+        "ickeytrend_20260331"
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "lotte_plan4",
+      "insurer": "롯데손해보험",
+      "product": "쿠팡이츠 이륜차 시간제보험 PLAN 4(고보장)",
+      "status": "confirmed",
+      "statusLabel": "확인",
+      "hourly": 802,
+      "perMinute": 13.37,
+      "hourlyNote": "만 30~56세 802원 · 만 29세 이하 840원 · 만 57세 이상 821원(2026-11-28)",
+      "dailyCap": null,
+      "capAfterHours": null,
+      "capLabel": "일 상한 없음",
+      "coverage": "대인Ⅰ·Ⅱ 무한 · 대물 1억 원",
+      "age": "만 19세 이상",
+      "platforms": [
+        "쿠팡이츠"
+      ],
+      "condition": "본인·가족 명의 이륜차(가족은 가족관계 증빙) · 매주 정산 시 차감",
+      "sourceIds": [
+        "coupang_rates_20261128",
+        "funnny_coupang_20260123",
+        "coupang_faq"
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "kb_gobojang",
+      "insurer": "KB손해보험",
+      "product": "고보장 시간제보험 (배민커넥트)",
+      "status": "confirmed",
+      "statusLabel": "확인",
+      "hourly": 820,
+      "perMinute": 13.7,
+      "dailyCap": null,
+      "capAfterHours": null,
+      "capLabel": "일 상한 없음",
+      "coverage": "대인Ⅰ·Ⅱ 무한 · 대물 1억 원 · 자기신체사고 5,000만 원 · 라이더 법률비용 3,000만 원",
+      "age": "만 21~69세",
+      "platforms": [
+        "배민커넥트"
+      ],
+      "condition": "가정용·비유상 책임보험 가입 차량 · 2025-11-01 출시 고보장형",
+      "note": "고보장형 출시(2025-11-01) 요율 820원 — 기본형 690원(구형)을 언급한 자료도 있어 가입 화면 확인 필요",
+      "sourceIds": [
+        "woowa_kb_20250924",
+        "edaily_kb_20250924",
+        "ickeytrend_20260331",
+        "dabori_20261106"
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "hana_rental",
+      "insurer": "하나손해보험",
+      "product": "원타임 이륜자동차보험(렌탈 전용)",
+      "status": "ended",
+      "statusLabel": "신규 가입 중단",
+      "hourly": 1368,
+      "perMinute": 22.8,
+      "dailyCap": 7698,
+      "capAfterHours": 5,
+      "capLabel": "5시간 초과 시 7,698원 고정",
+      "coverage": "대인Ⅰ·Ⅱ 무한 · 대물 2,000만 원",
+      "age": "미확인",
+      "platforms": [
+        "배민커넥트(렌탈 이륜차)"
+      ],
+      "condition": "법인 소유 렌탈 이륜차 전용 · 2024-11-13부로 신규 가입 중단(참고용)",
+      "note": "2026-11 자료에도 1,368원으로 표기되지만 2024-11-13 신규 가입 중단 안내가 있어 참고용으로만 표시",
+      "sourceIds": [
+        "funnny_baemin_20250812",
+        "fnnews_20240605",
+        "p0cket_20261109"
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "distation_hicar",
+      "insurer": "디스테이션(Hicar 연동)",
+      "product": "Hicar 플랫폼배달업자 시간제보험",
+      "status": "confirmed",
+      "statusLabel": "확인",
+      "hourly": 1662,
+      "perMinute": 27.7,
+      "dailyCap": 9830,
+      "capAfterHours": 5,
+      "capLabel": "5시간 초과 시 9,830원 고정",
+      "coverage": "대인Ⅰ 1.5억/3천 · 대인Ⅱ 무한 · 대물 2,000만 원",
+      "age": "만 24~65세",
+      "platforms": [
+        "Hicar 연동 배달대행 플랫폼"
+      ],
+      "condition": "가정용·비유상운송 책임보험 가입 이륜차 · 기명피보험자 본인/운전 가능 차량",
+      "sourceIds": [
+        "dist_simginsu"
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "db_baemin",
+      "insurer": "DB손해보험",
+      "product": "배민커넥트 이륜차 시간제보험",
+      "status": "unconfirmed",
+      "statusLabel": "요율 확인 필요",
+      "hourly": null,
+      "perMinute": null,
+      "hourlyNote": "공개 자료가 엇갈려요 — 678원(2024-05 자료) ↔ 870원(2026-11 자료). 확정할 수 없어 계산기에서 제외",
+      "dailyCap": null,
+      "capAfterHours": null,
+      "capLabel": "일 상한 없음(자료 기준)",
+      "coverage": "대인Ⅰ 1.5억/3천 · 대인Ⅱ 무한 · 대물 2,000만 원(2024년 자료)",
+      "age": "만 19~69세(2024년 자료)",
+      "platforms": [
+        "배민커넥트"
+      ],
+      "condition": "가정용·비유상 책임보험 가입 차량 · 요율이 확정 확인되지 않아 계산기에서 제외",
+      "sourceIds": [
+        "funnny_baemin_20250812",
+        "p0cket_20261109",
+        "ickeytrend_20260331"
+      ],
+      "checkedAt": "2026-12-28"
+    }
+  ],
+  "otherVehicles": {
+    "car": [
+      {
+        "insurer": "롯데손해보험",
+        "product": "쿠팡이츠 사륜차 PLAN 1(자차 포함)",
+        "hourlyNote": "만 30~56세 998원 · 만 29세 이하 1,040원 · 만 57세 이상 1,024원",
+        "age": "만 24~59세"
+      },
+      {
+        "insurer": "롯데손해보험",
+        "product": "쿠팡이츠 사륜차 PLAN 2",
+        "hourlyNote": "만 30~56세 834원 · 만 29세 이하 866원 · 만 57세 이상 855원",
+        "age": "만 24~59세"
+      }
+    ],
+    "note": "자전거·전기자전거·킥보드·도보는 이륜자동차 유상운송보험 법정 확인 의무 대상이 아니에요. 배민은 (전기)자전거·킥보드 자체 PM보험을 유료로 따로 운영합니다.",
+    "sourceIds": [
+      "coupang_rates_20261128"
+    ]
+  }
+}

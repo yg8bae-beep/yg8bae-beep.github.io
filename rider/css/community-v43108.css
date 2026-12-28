@@ -120,10 +120,62 @@ html[data-theme="light"] .st-hero{background:linear-gradient(135deg,#FFF7E2,#F7F
 /* ── 8. 역할 게이트 — DOM 자체를 렌더하지 않지만 방어용 ── */
 .role-hidden{display:none !important;}
 body[data-role="delivery"] #community-home,
-body[data-role="delivery"] #cc-tab-chips [data-cc-tab="crew"], /* 크루방 탭은 유지 — 아래 모임/게시판만 */
 body[data-role="delivery"] .cm-tabs,
 body[data-role="delivery"] .cm-tools-row,
 body[data-role="delivery"] .cm-fab,
 body[data-role="delivery"] .mt-slot,
 body[data-role="delivery"] .cc-row[data-kind="meet"]{display:none !important;}
 /* 게시판·모임·호스트·스탬프 시트는 isRoleAllowed() 가 연산 전에 return → 열리지 않는다 */
+
+/* ── 9. 지역 채팅(전국·시군구·community region) = 텍스트 전용 ── */
+#screen-chat.chat-textonly #chat-my-account,
+#screen-chat.chat-textonly #btn-chat-more,
+#screen-chat.chat-textonly #ptt-btn,
+#screen-chat.chat-textonly #chat-media-input,
+#screen-chat.chat-textonly #chat-camera-input,
+#screen-chat.chat-textonly #btn-chat-call,
+#screen-chat.chat-textonly .chat-head-btns,
+#screen-chat.chat-textonly #voice-bar,
+#screen-chat.chat-textonly #voice-panel,
+#screen-chat.chat-textonly #ptt-hint,
+#screen-chat.chat-textonly #chat-mention-pop,
+#screen-chat.chat-textonly #cc-invite-hub,
+#screen-chat.chat-textonly #cc-tools-btn{display:none !important;}
+#screen-chat.chat-textonly #chat-compose{grid-template-columns:minmax(0,1fr) auto !important;}
+#screen-chat.chat-textonly .msg-name-btn{cursor:default;}
+#screen-chat.chat-textonly .msg-av-btn{pointer-events:none;cursor:default;}
+
+
+/* ── 10. 방장·회장 인증 바 · 호스트 센터(배달 역할 포함) ─────────────────────
+ *  배달(전업) 역할에서도 호스트 전용 표면(host.center·host.verify·host.invite)만 연다.
+ *  게시판·모임·동호회(구인·홍보)는 기존대로 비노출 — 여기서는 깔끔한 2버튼만. */
+.cc-host-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 14px 6px;}
+.cc-host-btn{min-width:0;min-height:52px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;padding:8px 11px;border-radius:14px;border:1px solid var(--line);background:var(--surface);text-align:left;}
+.cc-host-btn:first-child{border-color:rgba(229,185,53,.45);background:linear-gradient(135deg,var(--gold-soft),var(--surface));}
+.cc-host-btn b{max-width:100%;font-size:calc(12.5px * var(--font-scale,1));font-weight:900;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cc-host-btn small{max-width:100%;font-size:calc(10.5px * var(--font-scale,1));font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cc-host-btn:active{transform:scale(.985);}
+html[data-theme="light"] .cc-host-btn:first-child{border-color:rgba(122,86,0,.35);}
+
+.host-center{display:flex;flex-direction:column;gap:9px;}
+.host-center .host-card{padding:12px 13px;border-radius:16px;background:var(--surface);border:1px solid var(--line);}
+.hc-intro-t{font-size:calc(16px * var(--font-scale,1));font-weight:900;letter-spacing:-.02em;color:var(--text);}
+.hc-intro-s{margin-top:3px;font-size:calc(11.5px * var(--font-scale,1));font-weight:700;color:var(--muted);line-height:1.4;}
+.hc-card-t{display:block;font-size:calc(13.5px * var(--font-scale,1));font-weight:900;color:var(--text);margin-bottom:5px;}
+.hc-grade{font-size:calc(18px * var(--font-scale,1));font-weight:900;color:var(--gold-ink);margin-bottom:3px;}
+.host-center .hint{font-size:calc(11.5px * var(--font-scale,1));font-weight:700;color:var(--muted);line-height:1.45;}
+.host-center .cm-w-lab{display:block;margin-top:8px;font-size:calc(11.5px * var(--font-scale,1));font-weight:800;color:var(--muted);}
+.host-center .cm-w-inp{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-size:calc(13px * var(--font-scale,1));font-weight:700;}
+.host-center .cm-w-inp::placeholder{color:var(--dim);font-weight:600;}
+.host-center .cm-w-chk{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:calc(11.5px * var(--font-scale,1));font-weight:700;color:var(--muted);line-height:1.4;}
+.host-center .cm-w-chk input{width:18px;height:18px;flex:0 0 auto;margin-top:1px;accent-color:var(--gold);}
+.host-center .cm-w-btns{margin-top:10px;}
+.host-center .cm-w-btns .btn{min-height:48px;width:100%;}
+.host-center .tour-note{margin:6px 0 0;font-size:calc(10.5px * var(--font-scale,1));font-weight:700;color:var(--dim);line-height:1.45;}
+.hc-out{margin-top:8px;font-size:calc(11.5px * var(--font-scale,1));font-weight:700;color:var(--muted);line-height:1.45;overflow-wrap:anywhere;}
+.host-center .host-code > div{flex:1 1 auto;min-width:0;}
+.hc-code-k{display:block;font-size:calc(10px * var(--font-scale,1));font-weight:800;color:var(--dim);letter-spacing:.02em;}
+.hc-mail{margin-top:8px;font-size:calc(12px * var(--font-scale,1));font-weight:700;color:var(--muted);}
+.hc-mail b{color:var(--text);font-weight:900;overflow-wrap:anywhere;}
+.hc-mailbtn{margin-top:6px;min-height:44px;}
+.host-center .host-steps .host-step{min-height:44px;}

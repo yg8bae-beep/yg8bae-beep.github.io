@@ -1,0 +1,563 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER — 메인 지도 하단 초슬림 게임형 채팅 HUD (v4.3.109 개편)
+ *  위치: work/pages-repo/rider/css/map_chat_hud.css (기존 파일 정밀 개편)
+ *  · 지도(#screen-map) 하단에 얇게 붙는다 — JS(mchPosition)가 하단 버튼(길찾기·랭킹·맞춤·오류)과
+ *    겹치지 않는 좌표를 실측해 --mch-left / --mch-right / --mch-bottom 을 넣는다.
+ *  · 글씨 작게(10~10.5px · --font-scale 연동) · 얇은 줄간격 · 최소 반투명 배경(지도가 비침)
+ *  · 최근 글 3~4줄(스크롤) + 얇은 한 줄 입력 + 작은 전송 버튼
+ *    (시각 높이는 최소화, 손가락 터치 영역은 ::after 로 넓게 확보)
+ *  · 각 줄 = [대표 칭호] Lv.OO 닉네임: 내용 — 칭호·닉네임은 장착 테마 등급 색
+ *  · 칭호/닉네임 탭 → 미니 프로필(맥시미·칭호 북)
+ *  · 글 전용(텍스트만) · 다크/라이트 · 투명도 3단(진하게·보통·맑게) · 접힘 한 줄 미니바
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+#map-chat-hud {
+  --mch-ink: #F3F1EA;
+  --mch-mut: #B7BEC9;
+  --mch-dim: #8A92A0;
+  --mch-gold: #E5B935;
+  --mch-gold-hi: #FFD166;
+  --mch-gold-ink: #F3DB8F;
+  --mch-line: rgba(229,185,53,.30);
+  --mch-line-soft: rgba(255,255,255,.11);
+  --mch-chip-bg: rgba(255,255,255,.06);
+  --mch-log-ink: #F3F1EA;
+  --mch-input-bg: rgba(8,10,14,.46);
+  --mch-pop-bg: rgba(12,14,19,.97);
+  --mch-bottom: 86px;
+  --mch-left: 8px;
+  --mch-right: 74px;
+
+  position: absolute;
+  left: var(--mch-left);
+  right: var(--mch-right);
+  bottom: var(--mch-bottom);
+  top: auto;
+  z-index: 1400;
+  max-width: 420px;
+  pointer-events: none;
+  display: block;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+#map-chat-hud.hidden { display: none !important; }
+#map-chat-hud.mch-squeezed { display: none !important; }
+
+html[data-theme="light"] #map-chat-hud {
+  --mch-ink: #0F1114;
+  --mch-mut: #4B5160;
+  --mch-dim: #6B7280;
+  --mch-gold: #B8870C;
+  --mch-gold-hi: #8A6A00;
+  --mch-gold-ink: #6E5300;
+  --mch-line: rgba(184,135,12,.42);
+  --mch-line-soft: rgba(15,17,20,.14);
+  --mch-chip-bg: rgba(15,17,20,.06);
+  --mch-log-ink: #0F1114;
+  --mch-input-bg: rgba(255,255,255,.62);
+  --mch-pop-bg: rgba(255,255,255,.98);
+}
+
+/* ── 카드(초슬림 반투명) ─────────────────────────────────────────────── */
+#map-chat-hud .mch-card {
+  position: relative;
+  pointer-events: auto;
+  border-radius: 11px;
+  border: 1px solid var(--mch-line);
+  color: var(--mch-ink);
+  background: linear-gradient(164deg, rgba(18,21,27,.64) 0%, rgba(9,11,15,.56) 100%);
+  box-shadow: 0 4px 14px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter: blur(8px) saturate(130%);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
+  overflow: visible;
+  isolation: isolate;
+}
+/* 투명도 3단 — S.settings.mapChatHudAlpha (solid · mid · clear) */
+#map-chat-hud[data-mch-alpha="solid"] .mch-card {
+  background: linear-gradient(164deg, rgba(20,23,30,.88) 0%, rgba(10,12,16,.84) 100%);
+}
+#map-chat-hud[data-mch-alpha="mid"] .mch-card {
+  background: linear-gradient(164deg, rgba(18,21,27,.64) 0%, rgba(9,11,15,.56) 100%);
+}
+#map-chat-hud[data-mch-alpha="clear"] .mch-card {
+  background: linear-gradient(164deg, rgba(16,19,25,.44) 0%, rgba(8,10,14,.36) 100%);
+}
+html[data-theme="light"] #map-chat-hud .mch-card {
+  background: linear-gradient(164deg, rgba(255,255,255,.76) 0%, rgba(248,249,251,.66) 100%);
+  box-shadow: 0 4px 12px rgba(15,17,20,.14), inset 0 1px 0 rgba(255,255,255,.85);
+}
+html[data-theme="light"] #map-chat-hud[data-mch-alpha="solid"] .mch-card {
+  background: linear-gradient(164deg, rgba(255,255,255,.93) 0%, rgba(248,249,251,.88) 100%);
+}
+html[data-theme="light"] #map-chat-hud[data-mch-alpha="mid"] .mch-card {
+  background: linear-gradient(164deg, rgba(255,255,255,.76) 0%, rgba(248,249,251,.66) 100%);
+}
+html[data-theme="light"] #map-chat-hud[data-mch-alpha="clear"] .mch-card {
+  background: linear-gradient(164deg, rgba(255,255,255,.56) 0%, rgba(248,249,251,.46) 100%);
+}
+
+/* ── 헤더: 방 칩 + 설정 + 접기 (얇은 한 줄 · 터치 영역은 ::after 로 확장) ── */
+#map-chat-hud .mch-head {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 8px 0 4px;
+  min-height: 20px;
+}
+#map-chat-hud .mch-chips {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+#map-chat-hud .mch-chips::-webkit-scrollbar { display: none; }
+
+#map-chat-hud .mch-chip {
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 19px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 5px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--mch-mut);
+  font: inherit;
+  font-size: calc(10px * var(--font-scale, 1));
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+/* 장갑 터치: 보이는 높이는 19px 이지만 탭 영역은 37px+ */
+#map-chat-hud .mch-chip::after {
+  content: "";
+  position: absolute;
+  inset: -9px 0;
+}
+#map-chat-hud .mch-chip svg { width: 10px; height: 10px; flex: 0 0 auto; }
+#map-chat-hud .mch-chip[data-kind="national"]:not(.on) { color: var(--mch-gold-ink); }
+#map-chat-hud .mch-chip[data-kind="district"]:not(.on) { color: var(--k-district-ink, #7DD3FC); }
+#map-chat-hud .mch-chip[data-kind="crew"]:not(.on) { color: var(--k-crew-ink, #7CE3A3); }
+#map-chat-hud .mch-chip .mch-ct {
+  font-size: calc(8.5px * var(--font-scale, 1));
+  font-weight: 900;
+  line-height: 1;
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: var(--mch-chip-bg);
+  opacity: .95;
+}
+#map-chat-hud .mch-chip.on {
+  color: #14110A;
+  background: linear-gradient(180deg, #F7CA4C 0%, #DBA51D 100%);
+  box-shadow: 0 1px 6px rgba(229,185,53,.30);
+}
+#map-chat-hud .mch-chip.on[data-kind="district"] {
+  color: #04202E;
+  background: linear-gradient(180deg, #6FD6FB 0%, #2CA6DA 100%);
+  box-shadow: 0 1px 6px rgba(56,189,248,.28);
+}
+#map-chat-hud .mch-chip.on[data-kind="crew"] {
+  color: #042415;
+  background: linear-gradient(180deg, #86E8AB 0%, #2EAA64 100%);
+  box-shadow: 0 1px 6px rgba(63,191,110,.26);
+}
+#map-chat-hud .mch-chip.on .mch-ct {
+  background: rgba(10,12,16,.20);
+  color: inherit;
+}
+
+#map-chat-hud .mch-ico {
+  position: relative;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  background: var(--mch-chip-bg);
+  border: 1px solid var(--mch-line-soft);
+  color: var(--mch-ink);
+  cursor: pointer;
+}
+#map-chat-hud .mch-ico::after {
+  content: "";
+  position: absolute;
+  inset: -9px -4px;
+}
+#map-chat-hud .mch-ico svg { width: 12px; height: 12px; }
+#map-chat-hud .mch-ico[aria-expanded="true"] {
+  border-color: var(--mch-line);
+  color: var(--mch-gold-hi);
+}
+#map-chat-hud .mch-fold { position: relative; }
+
+/* ── ⋯ 설정 팝오버 (위쪽으로 열림 — 하단 버튼 가림 0) ───────────────── */
+#map-chat-hud .mch-pop {
+  position: absolute;
+  right: 2px;
+  bottom: calc(100% + 4px);
+  top: auto;
+  z-index: 6;
+  width: 186px;
+  max-width: calc(100% - 4px);
+  box-sizing: border-box;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--mch-pop-bg);
+  border: 1px solid var(--mch-line);
+  box-shadow: 0 8px 20px rgba(0,0,0,.45);
+  color: var(--mch-ink);
+}
+#map-chat-hud .mch-pop.hidden { display: none !important; }
+#map-chat-hud .mch-pop-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+#map-chat-hud .mch-pop-lb {
+  font-size: calc(9.5px * var(--font-scale, 1));
+  font-weight: 800;
+  color: var(--mch-dim);
+  padding: 0 2px;
+}
+#map-chat-hud .mch-alpha-seg { display: flex; gap: 3px; }
+#map-chat-hud .mch-alpha-btn {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid var(--mch-line-soft);
+  background: transparent;
+  color: var(--mch-mut);
+  font: inherit;
+  font-size: calc(10px * var(--font-scale, 1));
+  font-weight: 800;
+  cursor: pointer;
+}
+#map-chat-hud .mch-alpha-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+#map-chat-hud .mch-alpha-btn.on {
+  color: #14110A;
+  background: linear-gradient(180deg, #F7CA4C, #DBA51D);
+  border-color: transparent;
+}
+#map-chat-hud .mch-hide-btn {
+  position: relative;
+  width: 100%;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid var(--mch-line-soft);
+  background: transparent;
+  color: var(--mch-mut);
+  font: inherit;
+  font-size: calc(10px * var(--font-scale, 1));
+  font-weight: 800;
+  cursor: pointer;
+}
+#map-chat-hud .mch-hide-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+/* ── 최근 글 로그 — 최대 4줄 보임 · 스크롤 ──────────────────────────── */
+#map-chat-hud .mch-body {
+  position: static;
+  padding: 0 3px;
+}
+#map-chat-hud .mch-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 1px 3px 2px;
+  max-height: var(--mch-log-max, calc(4 * 1.32em + 1px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  font-size: calc(10.5px * var(--font-scale, 1));
+  line-height: 1.32;
+}
+#map-chat-hud .mch-log::-webkit-scrollbar { display: none; }
+#map-chat-hud .mch-msg {
+  display: block;
+  padding: 0 1px;
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--mch-log-ink);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+/* 본인 줄 — 은은한 강조만(아이디·칭호·레벨·테마 색은 동일 노출) */
+#map-chat-hud .mch-msg.mine {
+  padding: 0 2px 0 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(229,185,53,.13), rgba(229,185,53,.02));
+  box-shadow: inset 1.5px 0 0 rgba(229,185,53,.60);
+}
+html[data-theme="light"] #map-chat-hud .mch-msg.mine {
+  background: linear-gradient(90deg, rgba(245,184,46,.18), rgba(245,184,46,.03));
+  box-shadow: inset 1.5px 0 0 rgba(184,136,14,.70);
+}
+#map-chat-hud .mch-who {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+  color: inherit;
+  vertical-align: baseline;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#map-chat-hud .mch-who:active { opacity: .7; }
+#map-chat-hud .mch-title {
+  font-weight: 900;
+  letter-spacing: -.02em;
+  color: var(--mch-tc, #9AA3AF);
+  text-shadow: 0 0 6px var(--mch-tg, transparent);
+}
+#map-chat-hud .mch-lv {
+  font-size: .86em;
+  font-weight: 900;
+  color: var(--mch-gold-ink);
+  opacity: .95;
+}
+#map-chat-hud .mch-nick {
+  font-weight: 900;
+  color: var(--mch-nc, #9AA3AF);
+  text-shadow: 0 0 6px var(--mch-ng, transparent);
+}
+/* 라이트 테마 — 밝은 배경 위에서도 등급 색이 읽히게 살짝 어둡게 */
+html[data-theme="light"] #map-chat-hud .mch-title {
+  color: color-mix(in srgb, var(--mch-tc, #6B7280) 72%, #1c1404);
+  text-shadow: none;
+}
+html[data-theme="light"] #map-chat-hud .mch-nick {
+  color: color-mix(in srgb, var(--mch-nc, #6B7280) 72%, #1c1404);
+  text-shadow: none;
+}
+#map-chat-hud .mch-colon { color: var(--mch-mut); }
+#map-chat-hud .mch-txt {
+  font-weight: 600;
+  color: var(--mch-log-ink);
+}
+#map-chat-hud .mch-empty {
+  padding: 5px 2px 6px;
+  text-align: center;
+  color: var(--mch-mut);
+  font-size: calc(10px * var(--font-scale, 1));
+  font-weight: 700;
+  line-height: 1.4;
+}
+#map-chat-hud .mch-empty b { color: var(--mch-gold-hi); }
+
+/* 세로 공간이 아주 좁을 때만(큰 글씨 + 작은 화면 등) 로그를 잠시 접는다 */
+#map-chat-hud.mch-tight .mch-body { display: none !important; }
+
+/* 새 글 배지 — 접기 버튼 모서리에 붙는 작은 카운트 */
+#map-chat-hud .mch-new {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  z-index: 8;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FF6B5B, #E23B2C);
+  color: #fff;
+  font-size: calc(8.5px * var(--font-scale, 1));
+  font-weight: 900;
+  line-height: 14px;
+  text-align: center;
+  box-shadow: 0 0 0 1.5px rgba(15,17,20,.55), 0 2px 5px rgba(226,59,44,.45);
+  pointer-events: auto;
+  cursor: pointer;
+  animation: mchPop .28s cubic-bezier(.2,1.4,.4,1);
+}
+html[data-theme="light"] #map-chat-hud .mch-new { box-shadow: 0 0 0 1.5px rgba(255,255,255,.9), 0 2px 5px rgba(226,59,44,.35); }
+#map-chat-hud .mch-new.hidden { display: none !important; }
+
+/* ── 입력줄 — 얇은 한 줄 입력 + 작은 전송 버튼(터치 영역은 ::after 확장) ── */
+#map-chat-hud .mch-compose {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 4px 4px;
+}
+#map-chat-hud .mch-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  border: 1px solid var(--mch-line-soft);
+  background: var(--mch-input-bg);
+  color: var(--mch-ink);
+  padding: 0 8px;
+  font: inherit;
+  font-size: calc(11px * var(--font-scale, 1));
+  font-weight: 700;
+  outline: none;
+}
+#map-chat-hud .mch-input::placeholder { color: var(--mch-dim); font-weight: 600; }
+#map-chat-hud .mch-input:focus {
+  border-color: var(--mch-gold);
+  box-shadow: 0 0 0 2px rgba(229,185,53,.20);
+}
+#map-chat-hud .mch-send {
+  position: relative;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #F7CA4C 0%, #D9A41E 100%);
+  color: #14110A;
+  box-shadow: 0 2px 8px rgba(229,185,53,.30);
+  cursor: pointer;
+}
+#map-chat-hud .mch-send::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+}
+#map-chat-hud .mch-send svg { width: 13px; height: 13px; }
+#map-chat-hud .mch-send:disabled {
+  opacity: .40;
+  box-shadow: none;
+  cursor: default;
+}
+#map-chat-hud .mch-send.busy { opacity: .7; }
+
+/* ── 접힘: 한 줄 미니바 ───────────────────────────────────────────────── */
+#map-chat-hud .mch-ticker {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 2px 0 6px;
+}
+#map-chat-hud.collapsed .mch-head,
+#map-chat-hud.collapsed .mch-body,
+#map-chat-hud.collapsed .mch-compose,
+#map-chat-hud.collapsed .mch-pop { display: none; }
+#map-chat-hud.collapsed .mch-ticker { display: flex; }
+#map-chat-hud .mch-tk-dot {
+  flex: 0 0 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--mch-gold);
+  box-shadow: 0 0 0 2px rgba(229,185,53,.20);
+  animation: mchPulse 1.8s ease-in-out infinite;
+}
+#map-chat-hud .mch-tk-tag {
+  flex: 0 0 auto;
+  font-size: calc(9.5px * var(--font-scale, 1));
+  font-weight: 900;
+  color: var(--mch-gold-hi);
+  max-width: 54px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#map-chat-hud .mch-tk-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: calc(10.5px * var(--font-scale, 1));
+  font-weight: 700;
+  color: var(--mch-ink);
+}
+#map-chat-hud .mch-tk-text.empty { color: var(--mch-mut); font-weight: 600; }
+#map-chat-hud .mch-tk-new {
+  flex: 0 0 auto;
+  font-size: calc(8.5px * var(--font-scale, 1));
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(180deg, #FF6B5B, #E23B2C);
+  padding: 1px 4px;
+  border-radius: 999px;
+}
+#map-chat-hud .mch-tk-new.hidden { display: none !important; }
+
+/* ── 숨김 상태에서 다시 열기 버블 (같은 하단 자리) ──────────────────── */
+#map-chat-hud-reopen {
+  --mch-bottom: 86px;
+  --mch-left: 8px;
+  position: absolute;
+  left: var(--mch-left);
+  bottom: var(--mch-bottom);
+  top: auto;
+  right: auto;
+  z-index: 1390;
+  min-height: 26px;
+  padding: 0 9px 0 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(229,185,53,.50);
+  background: linear-gradient(164deg, rgba(20,23,30,.76), rgba(9,11,15,.66));
+  backdrop-filter: blur(8px) saturate(130%);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
+  color: #F3DB8F;
+  font: inherit;
+  font-size: calc(10.5px * var(--font-scale, 1));
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.36);
+  cursor: pointer;
+}
+#map-chat-hud-reopen::after {
+  content: "";
+  position: absolute;
+  inset: -8px -5px;
+}
+#map-chat-hud-reopen.hidden { display: none !important; }
+#map-chat-hud-reopen svg { width: 12px; height: 12px; }
+html[data-theme="light"] #map-chat-hud-reopen {
+  background: linear-gradient(164deg, rgba(255,255,255,.90), rgba(248,249,251,.82));
+  color: #6E5300;
+  box-shadow: 0 4px 12px rgba(15,17,20,.16);
+}
+
+/* ── 모션 ─────────────────────────────────────────────────────────────── */
+@keyframes mchPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .55; transform: scale(.82); }
+}
+@keyframes mchPop {
+  0% { transform: scale(.65); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #map-chat-hud .mch-tk-dot, #map-chat-hud .mch-new { animation: none; }
+}

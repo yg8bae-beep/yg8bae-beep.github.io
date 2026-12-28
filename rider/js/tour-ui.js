@@ -331,6 +331,9 @@
     if (wantSet) { try { setBase = spriteSetForPreset(mode, items); } catch (eS) { setBase = ""; } }
     var hero = (wantSet && setBase) ? ("assets/map_avatars/" + setBase + "_side.webp") : ("assets/figurines/thumbs/" + fig + ".webp");
     var figName = (wantSet && setBase) ? ((itemNameOf(items.bike) || "2.5D 세트") + " 세트") : (itemNameOf(fig) || "맥시미");
+    /* v4.3.109: 장착창 히어로에도 내 바이크 도색 컬러 실시간 반영 */
+    var _bpId = "bp_stock", _bpShort = "순정", _bpF = "", _bpHex = "";
+    try { if (window.ECON && window.ECON.bikePaint) { _bpId = window.ECON.bikePaint.current(); _bpShort = window.ECON.bikePaint.shortOf(_bpId); _bpF = window.ECON.bikePaint.figFilter(_bpId); _bpHex = window.ECON.bikePaint.hexOf(_bpId); } } catch (eBP) {}
     var title = (items.deco && items.deco.title) || "tt_rookie";
     var rar = "v77-rar--legend";
     var cls = econItems().filter(function (it) { return it.id === title; })[0];
@@ -355,8 +358,8 @@
       '<div class="v77-beam"></div>' +
       '<div class="v77-slotcol left">' + left + '</div><div class="v77-slotcol right">' + right + '</div>' +
       '<div class="v77-pedestal"></div>' +
-      '<button class="v77-hero-btn" type="button" id="v77-eq-hero-btn" data-hero-kind="' + ((wantSet && setBase) ? "set" : "fig") + '" aria-label="내 맥시미 교체"><img class="v77-hero" id="v77-eq-hero" src="' + esc(hero) + '" alt="' + esc(figName) + '"></button>' +
-      '<div class="v77-plate"><div class="row"><span class="v77-rar ' + rar + '">2.5D</span><b id="v77-eq-figname">' + esc(figName) + '</b></div>' +
+      '<button class="v77-hero-btn" type="button" id="v77-eq-hero-btn" data-hero-kind="' + ((wantSet && setBase) ? "set" : "fig") + '" aria-label="내 맥시미 교체"><img class="v77-hero" id="v77-eq-hero" src="' + esc(hero) + '" alt="' + esc(figName) + '"' + (_bpF ? ' data-bike-paint="' + esc(_bpId) + '" style="filter:' + esc(_bpF) + '"' : '') + '></button>' +
+      '<div class="v77-plate"><div class="row"><span class="v77-rar ' + rar + '">2.5D</span><b id="v77-eq-figname">' + esc(figName) + '</b><button class="v77-bpchip' + (_bpId !== "bp_stock" ? " on" : "") + '" type="button" id="v77-eq-paint" data-bike-paint="' + esc(_bpId) + '" aria-label="도색 컬러 바꾸기 — ' + esc(_bpShort) + '"><i aria-hidden="true"' + (_bpId !== "bp_stock" && _bpHex ? ' style="--bp-sw:' + esc(_bpHex) + '"' : '') + '></i>' + esc(_bpShort) + '</button></div>' +
       '<small>대표 2.5D · ' + esc(itemNameOf(items.box)) + ' · ' + esc(itemNameOf(items.helmet)) + '</small></div>' +
       '<div class="v77-lobby-note">지도 맥시미는 대표 2.5D 세트로 반영 · 부위별 조합은 맥시미샵 [맥시미 조합]에서</div>' +
       '</section>' +
@@ -387,6 +390,7 @@
       });
     });
     var hb = el.querySelector("#v77-eq-hero-btn"); if (hb) hb.addEventListener("click", function () { figPickerSheet(); });
+    var pb2 = el.querySelector("#v77-eq-paint"); if (pb2) pb2.addEventListener("click", function () { paintPickerSheet(); });
     var sh = el.querySelector("#v77-eq-shop"); if (sh) sh.addEventListener("click", function () { close(); setTimeout(function () { try { window.ECON && window.ECON.openShop && window.ECON.openShop(); } catch (e) {} }, 60); });
     var dn = el.querySelector("#v77-eq-done"); if (dn) dn.addEventListener("click", function () {
       try { var D = dmDoc(); if (D && D.refresh) D.refresh(); } catch (e) {}
@@ -404,6 +408,47 @@
     });
   }
 
+  /* v4.3.109: 장착창에서 여는 도색 컬러 시트 — 맥시미샵과 같은 스와치(8색+직접 고르기) · 실시간 반영 */
+  function paintPickerSheet() {
+    if (!(window.ECON && window.ECON.bikePaint)) { try { toast("도색은 업데이트 후 사용할 수 있어요", ""); } catch (e0) {} return; }
+    openSheetSafe({
+      title: "도색 컬러", desc: "내 바이크·자전거 색상 고르기 — 탭 즉시 반영", sheetClass: "sheet-bike-paint",
+      body: '<div id="v77-paint-host"></div>',
+      onMount: function (el2, close2) {
+        var host = el2.querySelector("#v77-paint-host");
+        var draw = function () {
+          host.innerHTML = '<div class="v77-paint-sheet">' + window.ECON.bikePaint.pickerHTML()
+            + '<div class="v77-paint-hint">고른 도색은 바이크·자전거 모델 어디에나 그대로 입혀져요 — 장착창·맥시미샵·프로필 맥시미 카드·지도 아바타에 바로 반영돼요.</div>'
+            + '<button class="btn btn-primary btn-lg btn-block" type="button" id="v77-paint-ok">도색 적용 완료</button></div>';
+        };
+        var refreshHero = function () {
+          try {
+            var id = window.ECON.bikePaint.current(); var f = window.ECON.bikePaint.figFilter(id);
+            var h = document.getElementById("v77-eq-hero"); if (h) { if (f) { h.style.filter = f; h.setAttribute("data-bike-paint", id); } else { h.style.removeProperty("filter"); h.removeAttribute("data-bike-paint"); } }
+            var cp = document.getElementById("v77-eq-paint"); if (cp) { cp.setAttribute("data-bike-paint", id); cp.classList.toggle("on", id !== "bp_stock"); cp.innerHTML = '<i aria-hidden="true"' + (id !== "bp_stock" ? ' style="--bp-sw:' + window.ECON.bikePaint.hexOf(id) + '"' : '') + '></i>' + window.ECON.bikePaint.shortOf(id); }
+          } catch (eR) {}
+        };
+        draw();
+        host.addEventListener("click", function (ev) {
+          var b = ev.target && ev.target.closest ? ev.target.closest("[data-bp-id]") : null;
+          if (b) { try { window.ECON.bikePaint.set(b.dataset.bpId); } catch (eS) {} try { sfx("toggle"); } catch (eS2) {} draw(); refreshHero(); return; }
+          if (ev.target && ev.target.id === "v77-paint-ok") { close2(); setTimeout(function () { openEquipLobby(); }, 40); }
+        });
+        host.addEventListener("input", function (ev) {
+          var t = ev.target; if (!t || t.id !== "bp-color") return;
+          var hx = window.__BIKE_PAINT__ ? window.__BIKE_PAINT__.hex6(t.value) : ""; if (!hx) return;
+          try { window.ECON.bikePaint.set("bp_c_" + hx); } catch (eS3) {}
+          refreshHero();
+        });
+        host.addEventListener("change", function (ev) {
+          var t = ev.target; if (!t || t.id !== "bp-color") return;
+          var hx = window.__BIKE_PAINT__ ? window.__BIKE_PAINT__.hex6(t.value) : ""; if (!hx) return;
+          try { window.ECON.bikePaint.set("bp_c_" + hx); } catch (eS4) {}
+          draw(); refreshHero();
+        });
+      },
+    });
+  }
   function garageSheet() { return openEquipLobby(); }
   function garageSheetLegacy() {
     var mode = currentMode();
@@ -538,7 +583,7 @@
       var eq = (st && st.equipped) || {};
       if (String(eq.avatarMode || "") !== "modular") return null;
       if (!window.ModularAvatar || !window.ModularAvatar.ready()) return null;
-      return { base: eq.base || "mk_base_m01", bike: eq.bike || "mk_bike_pulse_white", box: eq.box || "mk_box_black_hard", jacket: eq.jacket || "mk_jacket_black_leather", helmet: eq.helmet || "mk_helmet_black_openface", gloves: eq.gloves || "mk_gloves_black_knit", pants: eq.pants || "mk_pants_cotton_cargo", shoes: eq.shoes || "mk_shoes_black_sneakers", mount: eq.mount || "mk_mount_silver_clamp", cupholder: eq.cupholder || "mk_cup_black_cage", bluetooth: eq.bluetooth || "" };
+      return { base: eq.base || "mk_base_m01", bike: eq.bike || "mk_bike_pulse_white", box: eq.box || "mk_box_black_hard", jacket: eq.jacket || "mk_jacket_black_leather", helmet: eq.helmet || "mk_helmet_black_openface", gloves: eq.gloves || "mk_gloves_black_knit", pants: eq.pants || "mk_pants_cotton_cargo", shoes: eq.shoes || "mk_shoes_black_sneakers", mount: eq.mount || "mk_mount_silver_clamp", cupholder: eq.cupholder || "mk_cup_black_cage", bluetooth: eq.bluetooth || "", paint: (window.__BIKE_PAINT__ && window.__BIKE_PAINT__.current) ? window.__BIKE_PAINT__.current() : "bp_stock" };
     } catch (e) { return null; }
   }
   function spriteBaseFor(mode) {

@@ -86,7 +86,7 @@
     l = effLoadout(l);
     var out = [];
     for (var i = 0; i < LAYER_ORDER.length; i += 1) out.push(l[LAYER_ORDER[i]] || "");
-    return out.join("|") + "@" + (size || MAP_SIZE);
+    return out.join("|") + "@" + (size || MAP_SIZE) + "|p:" + (l.paint || "");
   }
   function rec(src) {
     if (!src) return null;
@@ -147,17 +147,22 @@
     var oy = (MAP_ANCHOR.y * 2) - g.y * k;
     ctx.imageSmoothingEnabled = true;
     if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
-    function put(id, dx, dy) {
+    function put(id, dx, dy, paintId) {
       var src = layerOf(id, true);
       var r = src ? layerRecs[src] : null;
-      if (r && r.ok && r.img) ctx.drawImage(r.img, ox + (Number(dx) || 0) * k, oy + (Number(dy) || 0) * k, full, full);
+      if (r && r.ok && r.img) {
+        var im = r.img;
+        /* v4.3.109: 바이크 도색 컬러 — 바이크 레이어에만 듀오톤(다른 파츠·그림자 불변) */
+        if (paintId) { var pv = paintCanvasFor(im, MAP_SIZE, paintId); if (pv) im = pv; }
+        ctx.drawImage(im, ox + (Number(dx) || 0) * k, oy + (Number(dy) || 0) * k, full, full);
+      }
     }
     var sr = rec(shadowOf(true));
     if (sr && sr.ok && sr.img) ctx.drawImage(sr.img, ox, oy, full, full);
     var g = gripOff(loadout && loadout.bike);
     var mo = mountOff(loadout && loadout.bike);
     if (loadout.box) put(loadout.box, 0, boxDy(loadout.bike));
-    if (loadout.bike) put(loadout.bike, 0, 0);
+    if (loadout.bike) put(loadout.bike, 0, 0, loadout.paint);
     if (loadout.mount) put(loadout.mount, mo[0], mo[1]);
     if (loadout.cupholder) put(loadout.cupholder, g[0], g[1]);
     if (loadout.base) put(loadout.base, 0, 0);
@@ -167,6 +172,32 @@
     if (loadout.gloves) put(loadout.gloves, 0, 0);
     if (loadout.helmet) put(loadout.helmet, 0, 0);
     if (loadout.bluetooth) put(loadout.bluetooth, 0, 0);
+  }
+  /* v4.3.109: 바이크 도색 컬러 캔버스 듀오톤 — SVG 필터(bpf_*)와 같은 17단 테이블 · 알파 보존 */
+  function paintCanvasFor(img, size, paintId) {
+    try {
+      var BP = window.__BIKE_PAINT__;
+      if (!img || !paintId || !BP || !BP.table) return null;
+      var tbl = BP.table(paintId);
+      if (!tbl) return null;
+      var cv = document.createElement("canvas");
+      cv.width = size; cv.height = size;
+      var cx = cv.getContext("2d");
+      cx.drawImage(img, 0, 0, size, size);
+      var im = cx.getImageData(0, 0, size, size);
+      var d = im.data, n = tbl.r.length - 1;
+      for (var i = 0; i < d.length; i += 4) {
+        if (!d[i + 3]) continue;
+        var t = (0.213 * d[i] + 0.715 * d[i + 1] + 0.072 * d[i + 2]) / 255;
+        var pos = t * n; if (pos < 0) pos = 0; if (pos > n - 1e-6) pos = n - 1e-6;
+        var k = Math.floor(pos), f = pos - k;
+        d[i] = (tbl.r[k] + (tbl.r[k + 1] - tbl.r[k]) * f) * 255;
+        d[i + 1] = (tbl.g[k] + (tbl.g[k + 1] - tbl.g[k]) * f) * 255;
+        d[i + 2] = (tbl.b[k] + (tbl.b[k + 1] - tbl.b[k]) * f) * 255;
+      }
+      cx.putImageData(im, 0, 0);
+      return cv;
+    } catch (e) { return null; }
   }
   function touch(key) {
     var r = urlLRU.get(key);
@@ -260,7 +291,14 @@
     function img(slot, id, extra) {
       var src = slot === "shadow" ? shadowOf(true) : layerOf(id, true); /* v4.3.102: 280px 무대는 side256 사용 — 1024 레이어 11장 디코드(51MB) 절감 */
       if (!src) return "";
-      return '<img class="fs-mod-l" data-mk-layer="' + slot + '" src="' + src.replace(/"/g, "%22") + '" alt="" draggable="false" decoding="async"' + (extra || "") + ">";
+      /* v4.3.109: 바이크 도색 컬러 — 무대에서는 바이크 레이어 <img> 에만 SVG 듀오톤 필터 */
+      var paintAttr = "";
+      if (slot === "bike" && l.paint && l.paint !== "bp_stock" && window.__BIKE_PAINT__ && window.__BIKE_PAINT__.layerFilter) {
+        var pf = "";
+        try { pf = window.__BIKE_PAINT__.layerFilter(l.paint); } catch (eP) {}
+        if (pf) paintAttr = ' data-mk-paint="' + String(l.paint).replace(/"/g, "") + '" style="filter:' + pf + '"';
+      }
+      return '<img class="fs-mod-l" data-mk-layer="' + slot + '" src="' + src.replace(/"/g, "%22") + '" alt="" draggable="false" decoding="async"' + (extra || "") + paintAttr + ">";
     }
     var out = img("shadow", "ground_shadow");
     if (l.box) out += img("box", l.box, tr(0, dy));
@@ -290,16 +328,20 @@
           var cv = document.createElement("canvas");
           cv.width = 1024; cv.height = 1024;
           var ctx = cv.getContext("2d");
-          function put(id, dx, dy) {
+          function put(id, dx, dy, paintId) {
             var r = rec(layerOf(id, false));
-            if (r && r.ok && r.img) ctx.drawImage(r.img, Number(dx) || 0, Number(dy) || 0, 1024, 1024);
+            if (r && r.ok && r.img) {
+              var im = r.img;
+              if (paintId) { var pv = paintCanvasFor(im, 1024, paintId); if (pv) im = pv; }
+              ctx.drawImage(im, Number(dx) || 0, Number(dy) || 0, 1024, 1024);
+            }
           }
           var sr = rec(shadowOf(false));
           if (sr && sr.ok && sr.img) ctx.drawImage(sr.img, 0, 0, 1024, 1024);
           var g = gripOff(loadout.bike);
           var mo = mountOff(loadout.bike);
           if (loadout.box) put(loadout.box, 0, boxDy(loadout.bike));
-          if (loadout.bike) put(loadout.bike, 0, 0);
+          if (loadout.bike) put(loadout.bike, 0, 0, loadout.paint);
           if (loadout.mount) put(loadout.mount, mo[0], mo[1]);
           if (loadout.cupholder) put(loadout.cupholder, g[0], g[1]);
           if (loadout.base) put(loadout.base, 0, 0);

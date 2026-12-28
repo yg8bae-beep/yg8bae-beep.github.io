@@ -36,9 +36,16 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/titlebook-v43109.css">   <!-- v4.3.109: 칭호 북 · 배지 도감 -->
   <link rel="stylesheet" href="css/polish_v43100.css">
+  <link rel="stylesheet" href="css/insurance_v43109.css"> <!-- v4.3.109: 시간제 보험 최저가 비교 -->
   <link rel="stylesheet" href="css/community-v43108.css">   <!-- v4.3.108: 커뮤니티 확장 -->
   <link rel="stylesheet" href="css/ticket-v43108.css">   <!-- v4.3.108: 행운 복권 -->   <!-- v4.3.100: 대기업 여백의 미 전면 폴리시 -->
+  <link rel="stylesheet" href="css/map_tips.css">   <!-- 지도 기능 팁 롤링 띠 · 저장 핀 미니 마커 · 핀 저장 공개범위 -->
+  <link rel="stylesheet" href="css/map_chat_hud.css">   <!-- 지도 위 반투명 게임형 채팅 HUD -->
+  <link rel="stylesheet" href="css/bike_paint_v43109.css">   <!-- v4.3.109: 바이크·자전거 모델별 도색 컬러 -->
+  <link rel="stylesheet" href="css/floating_ux_v43109.css"> <!-- v4.3.109: 플로팅 중앙 팝업 · 글씨 크기 · 좌우 정렬 미리보기 -->
+  <link rel="stylesheet" href="css/profile_v43109.css"> <!-- v4.3.109 #21: 내 프로필 상단 여백 축소 · 맥시미 히어로 확대 -->
 </head>
 <body>
   <div id="alert-flash" class="alert-flash" aria-hidden="true"></div>
@@ -132,7 +139,12 @@
                 <!-- v4.3.96: LOG(관리자 전용) → 오류 신고 버튼 (전 라이더 노출 · 토스·카카오 톤 시트) -->
                 <button class="map-log-btn" id="map-log-btn" type="button" aria-label="오류 신고 — 불편한 점 알려 주기">오류</button>
                 <button class="map-log-btn map-admin-btn hidden" id="map-admin-btn" type="button" aria-label="관리자 도구 — 지급·진단 로그·최근 제보" hidden>관리자</button>
-                <button class="map-pin-save-btn" id="map-pin-save-btn" type="button" aria-label="핀 저장 — 현재 위치에 화장실·쉼터·주차·위험·정비·메모 핀 남기기">핀 저장</button>
+              </div>
+              <div class="map-feature-tips" id="map-feature-tips" data-tip-idx="0">
+                <button class="mft-pill" id="mft-pill" type="button" aria-label="기능 팁">
+                  <span class="mft-ico" aria-hidden="true">✦</span>
+                  <span class="mft-viewport"><span class="mft-text" id="mft-text">지도를 꾹 누르면 핀 저장 창이 열려요</span></span>
+                </button>
               </div>
               
               <div class="map-fabs collapsed" id="map-fabs" role="group" aria-label="지도 표시">
@@ -147,6 +159,11 @@
                 <button class="map-ctl fab map-toggle" id="fab-rest" data-layer="rest" type="button" aria-label="화장실(WC) 핀 표시 ON/OFF" aria-pressed="false">
                   <svg class="mc-svg mc-svg-wc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.4v19.2"/><circle cx="5.5" cy="4.5" r="1.8"/><path d="M2.7 20.4v-8.9a2.9 2.9 0 0 1 5.7 0v8.9"/><path d="M5.5 15.7v4.7"/><circle cx="18.5" cy="4.5" r="1.8"/><path d="M18.5 8.9l4 8.5h-8z"/><path d="M17.1 17.4v3M19.9 17.4v3"/></svg>
                   <span class="mc-lbl fab-lbl">WC</span>
+                </button>
+                <button class="map-ctl fab map-toggle" id="fab-pins" data-layer="pins" type="button" aria-label="저장 핀 표시 ON/OFF" aria-pressed="true">
+                  <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6-5.4 6-10.2A6 6 0 0 0 6 10.8C6 15.6 12 21 12 21Z"/><circle cx="12" cy="10.8" r="2.1"/></svg>
+                  <span class="mc-lbl fab-lbl">핀 표시</span>
+                  <span class="mc-sub" id="fab-pins-sub">ON</span>
                 </button>
                 <button class="map-ctl fab map-toggle" id="fab-cam" data-layer="cam" type="button" aria-label="과속 카메라 핀 1탭 순환 — 길게 누르거나 톱니를 누르면 단속카메라·과속 알림 설정" aria-pressed="true">
                   <svg class="mc-svg mc-svg-speedcam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V9.8"/><path d="M3 21h4"/><path d="M5 10h4.5"/><rect x="9.5" y="6.6" width="8.2" height="6.8" rx="1.8"/><circle cx="13.6" cy="10" r="1.9"/><path d="M19.2 8.2a5.4 5.4 0 0 1 0 4.6"/><path d="M21.3 7.2a8.2 8.2 0 0 1 0 6.6"/></svg>
@@ -205,11 +222,13 @@
               </div>
             </div>
           </div>
+          <div id="map-chat-hud" class="mch hidden" aria-label="지도 채팅 HUD — 전국 · 내 지역 · 내 크루 글 채팅"></div>
+          <button id="map-chat-hud-reopen" class="mch-reopen hidden" type="button" aria-label="지도 채팅 열기"></button>
           <div class="map-empty hidden" id="map-empty">
             <div class="me-card">
               <div class="me-emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="44" height="44"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l3.5-7h5.5l2 7M9 9.5h5M14 9.5l4 7"/></svg></div>
               <h2>내 지역 라이더와 함께 달려요</h2>
-              <p>지역 오픈 채팅방에 자동으로 입장해요. 같은 동네 라이더와 <b>채팅·사진·현장 정보</b>를 바로 나눠요.</p>
+              <p>지역 오픈 채팅방에 자동으로 입장해요. 같은 동네 라이더와 <b>채팅</b>으로 바로 이야기해요. 글 전용이에요.</p>
               <div class="me-fine">모든 기능 무료 · 광고·결제 없음</div>
             </div>
           </div>
@@ -499,7 +518,7 @@
         <div id="hl-panel-food" class="hl-panel">
           <div class="hl-hero">
             <div class="hl-hero-row"><div class="hl-hero-title">동네 라이더 맛집</div><button class="info-btn sm" type="button" data-info="hl-food-info" aria-label="동네 라이더 맛집 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button><button class="btn btn-primary btn-sm hl-reg-btn" type="button" id="hl-store-add">+ 가게 등록 <span class="rw-badge rpm">+50 RPM</span></button></div>
-            <div class="hl-hero-sub info-box" id="hl-food-info">국밥 · 한식/찌개 · 중식 · 일식/돈가스 등 11종 — 입점 무료 · 라이더 특혜 최소 1개 · 당일 영수증 후기 <b>+20 MAX</b> · 현장 확인 <b>+5 MAX</b> · 가게 등록 <b>+50 RPM</b>(첫 등록 +50 보너스) · <b>VIP 추천 제휴 (광고)</b> 가게는 맨 위 전용 섹션에 먼저 보여요.</div>
+            <div class="hl-hero-sub info-box" id="hl-food-info">국밥 · 한식/찌개 · 중식 · 일식/돈가스 등 11종 — 입점 무료 · 간판·가게 전경 사진 1장 필수 · 라이더 특혜 최소 1개 · 당일 영수증 후기 <b>+20 MAX</b> · 현장 확인 <b>+5 MAX</b> · 가게 등록 <b>+50 RPM</b>(첫 등록 +50 보너스) · <b>VIP 추천 제휴 (광고)</b> 가게는 맨 위 전용 섹션에 먼저 보여요.</div>
           </div>
           <div class="hl-fcat-row">
             <div class="chip-wrap hl-fcats-scroll" id="hl-food-cats" aria-label="맛집 카테고리 — 가로로 넘겨 보세요"></div>
@@ -509,7 +528,7 @@
         <div id="hl-panel-center" class="hl-panel hidden">
           <div class="hl-hero">
             <div class="hl-hero-row"><div class="hl-hero-title">가까운 정비센터</div><button class="info-btn sm" type="button" data-info="hl-center-info" aria-label="정비센터 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button></div>
-            <div class="hl-hero-sub info-box" id="hl-center-info">전국 이륜차 정비·수리점 5,880곳 + 전기자전거·자전거 수리점 — 내 위치 가까운 순 20곳 · 상호·거리·주소·영업시간 확인 상태·전화·네이버지도 · <b>제휴(광고)</b> 표시는 유료 제휴 센터에만 붙어요. 전기자전거 수리점은 <b>공식 A/S 안내 기준(제휴 아님)</b>.</div>
+            <div class="hl-hero-sub info-box" id="hl-center-info">전국 이륜차 정비·수리점 5,880곳 + 전기자전거·자전거 수리점 — 내 위치 가까운 순 20곳 · 목록은 거리·상호·주소만 · 행을 누르면 전화·네이버 지도·길찾기·상세 정보 · <b>제휴(광고)</b> 표시는 유료 제휴 센터에만 붙어요. 전기자전거 수리점은 <b>공식 A/S 안내 기준(제휴 아님)</b>.</div>
           </div>
           <!-- v4.3.106: 정비 유형 칩 (전체 · 전기자전거 수리 · 이륜차 정비) -->
           <div class="hl-fcat-row">
@@ -754,6 +773,8 @@
   <script src="js/ticket-gift.js"></script>
   <script src="js/tour-ui.js"></script>
   <script src="js/community-ui.js"></script>
+  <script src="js/map_feature_tips.js"></script>
   <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/map_chat_hud.js"></script>
 </body>
 </html>

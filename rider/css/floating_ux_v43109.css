@@ -1,0 +1,74 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MAXIMUM RIDER v4.3.109 — 플로팅 위젯 미리보기 UX
+   · 크기·경고음 데모 · 글씨 크기 · 좌측/우측 정렬 미리보기 = 하단 시트 대신 화면 정중앙 모달 팝업
+   · 어두운 딤 배경 + 중앙 카드 + ✕/바깥 탭/뒤로가기 닫기 · 터치 44px+
+   ═══════════════════════════════════════════════════════════════════════════════ */
+/* 1) 중앙 모달 공통 */
+html body #modal-root .sheet-backdrop:has(> .sheet.sheet-center){ align-items:center !important; justify-content:center !important; padding:calc(env(safe-area-inset-top,0px) + 14px) 12px calc(env(safe-area-inset-bottom,0px) + 14px) !important; }
+html body #modal-root .sheet.sheet-center{ position:relative !important; width:100% !important; max-width:420px !important; max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 28px) !important; border-radius:24px !important; padding:12px 14px 14px !important; overflow-y:auto !important; overflow-x:hidden !important; overscroll-behavior:contain; animation:fppPop .2s cubic-bezier(.22,.61,.36,1) !important; box-shadow:0 24px 64px rgba(0,0,0,.55) !important; }
+html[data-theme="dark"] body #modal-root .sheet.sheet-center{ border:1px solid rgba(232,189,75,.34) !important; }
+html[data-theme="light"] body #modal-root .sheet.sheet-center{ border:1px solid rgba(180,134,36,.30) !important; }
+html body #modal-root .sheet.sheet-center .sheet-top-close,
+html body #modal-root .sheet.sheet-center .sheet-grab,
+html body #modal-root .sheet.sheet-center .sheet-head{ display:none !important; }
+html body #modal-root .sheet.sheet-center .sheet-body{ padding:0 !important; overflow:visible !important; }
+@keyframes fppPop{ from{ transform:translateY(10px) scale(.965); opacity:0; } to{ transform:none; opacity:1; } }
+@media (prefers-reduced-motion:reduce){ html body #modal-root .sheet.sheet-center{ animation:none !important; } }
+
+/* 2) 중앙 팝업 공통 헤더 · ✕ 닫기(44px) · 하단 적용 버튼 */
+.fpp-wrap{ display:flex; flex-direction:column; gap:8px; min-width:0; }
+.fpp-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; }
+.fpp-head h2{ margin:0; flex:1 1 auto; min-width:0; font-size:calc(16.5px * var(--font-scale,1)); font-weight:900; letter-spacing:-.02em; line-height:1.2; word-break:keep-all; }
+.fpp-x{ flex:0 0 auto; width:44px; height:44px; min-width:44px; min-height:44px; border-radius:50%; display:grid; place-items:center; border:1px solid var(--line); background:var(--surface-2); color:var(--text); cursor:pointer; touch-action:manipulation; }
+.fpp-x svg{ width:18px; height:18px; }
+.fpp-x:active{ transform:scale(.94); background:var(--surface-3); }
+.fpp-hint{ margin:0; font-size:calc(11.5px * var(--font-scale,1)); font-weight:700; color:var(--muted); line-height:1.45; word-break:keep-all; }
+.fpp-hint b{ color:var(--gold-ink); font-weight:900; }
+.fpp-apply{ height:46px; min-height:46px; border-radius:14px; border:0; background:linear-gradient(180deg,var(--gold-2),var(--gold)); color:#12100A; font-family:inherit; font-size:calc(15px * var(--font-scale,1)); font-weight:900; width:100%; cursor:pointer; }
+.fpp-apply:active{ transform:scale(.985); }
+.fpp-on{ flex:0 0 auto; font-size:calc(10px * var(--font-scale,1)); font-weight:900; color:#12100A; background:linear-gradient(180deg,var(--gold-2),var(--gold)); border-radius:999px; padding:3px 8px; white-space:nowrap; }
+.fpp-off{ flex:0 0 auto; font-size:calc(10px * var(--font-scale,1)); font-weight:800; color:var(--dim); white-space:nowrap; }
+
+/* 3) 플로팅 크기 · 경고음 데모 중앙 팝업 (기존 fpd-* 재사용) */
+html body #modal-root .sheet.sheet-center.sheet-fp-demo{ padding:10px 12px 12px !important; max-width:400px !important; }
+html body #modal-root .sheet.sheet-center.sheet-fp-demo .fpd-wrap{ gap:8px; }
+html body #modal-root .sheet.sheet-center.sheet-fp-demo .fpd-head{ flex-wrap:wrap; padding-right:50px; position:relative; min-height:44px; }
+html body #modal-root .sheet.sheet-center.sheet-fp-demo .fpd-head h2{ flex:1 1 auto; min-width:0; font-size:calc(16px * var(--font-scale,1)); }
+html body #modal-root .sheet.sheet-center.sheet-fp-demo .fpd-head .fpp-x{ position:absolute; right:0; top:50%; transform:translateY(-50%); }
+html body #modal-root .sheet.sheet-center.sheet-fp-demo .fpd-head .fpp-x:active{ transform:translateY(-50%) scale(.94); }
+html body #modal-root .sheet.sheet-center.sheet-fp-demo .fpd-phone{ width:150px; height:325px; border-radius:15px; }
+html body #modal-root .sheet.sheet-center.sheet-fp-demo .fpd-phone-in{ transform:scale(.4167); }
+
+/* 4) 글씨 크기 미리보기 팝업 — 3단 실제 플로팅 바 + 문장 샘플 비교 */
+.fpp-opts{ display:flex; flex-direction:column; gap:8px; }
+.fpp-opt{ display:flex; flex-direction:column; gap:6px; width:100%; min-width:0; text-align:left; border:1.5px solid var(--line); border-radius:16px; background:var(--surface-2); padding:9px 10px 9px; color:var(--text); cursor:pointer; touch-action:manipulation; }
+.fpp-opt.on{ border-color:var(--gold); background:var(--gold-soft); box-shadow:0 0 0 2px rgba(229,185,53,.22); }
+.fpp-opt:active{ transform:scale(.99); }
+.fpp-opt-head{ display:flex; align-items:center; gap:6px; min-width:0; }
+.fpp-opt-name{ flex:0 0 auto; font-size:calc(15px * var(--font-scale,1)); font-weight:900; letter-spacing:-.02em; }
+.fpp-opt-x{ flex:0 0 auto; font-size:calc(11px * var(--font-scale,1)); font-weight:900; color:var(--gold-ink); background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:2px 7px; white-space:nowrap; }
+.fpp-opt-desc{ flex:1 1 auto; min-width:0; font-size:calc(10.5px * var(--font-scale,1)); font-weight:700; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fpp-stage{ position:relative; width:100%; min-width:0; height:60px; overflow:hidden; border-radius:12px; border:1px dashed rgba(229,185,53,.35); background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 10px,rgba(255,255,255,.015) 10px 20px),#0b0c10; }
+html[data-theme="light"] .fpp-stage{ background:repeating-linear-gradient(135deg,rgba(15,17,20,.05) 0 10px,rgba(15,17,20,.02) 10px 20px),#ECE9DE; }
+.fpp-hudline{ position:absolute; left:50%; top:50%; width:360px; transform:translate(-50%,-50%) scale(.8); transform-origin:center center; display:flex; justify-content:flex-start; }
+.fpp-sentence{ display:block; font-size:calc(12px * var(--font-scale,1)); font-weight:800; color:var(--text); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* 5) 좌측 · 우측 정렬 미리보기 팝업 — 폰 화면 미니 목업 나란히 비교 */
+.fpa-opts{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-items:stretch; }
+.fpa-opt{ display:flex; flex-direction:column; gap:6px; align-items:center; min-width:0; border:1.5px solid var(--line); border-radius:16px; background:var(--surface-2); padding:8px 6px 8px; cursor:pointer; touch-action:manipulation; }
+.fpa-opt.on{ border-color:var(--gold); background:var(--gold-soft); box-shadow:0 0 0 2px rgba(229,185,53,.22); }
+.fpa-opt:active{ transform:scale(.99); }
+.fpa-mockwrap{ display:flex; justify-content:center; width:100%; pointer-events:none; }
+.fpd-phone.fpa-phone{ width:132px !important; height:286px !important; border-radius:14px !important; }
+.fpa-phone .fpd-phone-in{ transform:scale(.3667) !important; transform-origin:top left !important; }
+.fpa-phone .fpd-ov{ top:186px; } /* 주문 카드 아래에 뜨도록 */
+.fpa-mid{ position:absolute; left:50%; top:0; bottom:0; width:0; border-left:1px dashed rgba(255,255,255,.30); z-index:2; }
+.fpa-fabs{ position:absolute; left:10px; top:276px; display:flex; flex-direction:column; gap:6px; z-index:7; }
+.fpa-fabs.right{ left:auto; right:10px; align-items:flex-end; }
+.fpa-fab{ display:grid; place-items:center; min-width:56px; height:58px; padding:0 6px; border-radius:16px; background:#0F1218; border:1px solid rgba(245,184,46,.6); color:#FFD166; font-size:12px; font-weight:900; white-space:nowrap; box-shadow:0 4px 10px rgba(0,0,0,.35); }
+.fpa-fab-gold{ background:linear-gradient(160deg,#FFD166,#E5B935); border-color:rgba(255,231,166,.65); color:#12100A; }
+.fpa-fab-mini{ height:36px; border-radius:18px; background:#141821; color:#F5F6F8; border-color:rgba(255,255,255,.24); font-size:11.5px; }
+.fpa-cap{ display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; width:100%; }
+.fpa-cap b{ font-size:calc(11.5px * var(--font-scale,1)); font-weight:900; letter-spacing:-.03em; white-space:nowrap; }
+.fpa-cap small{ font-size:calc(10px * var(--font-scale,1)); font-weight:700; color:var(--muted); white-space:nowrap; }
+.fpa-note{ font-size:calc(10.5px * var(--font-scale,1)); font-weight:700; color:var(--dim); line-height:1.35; text-align:center; word-break:keep-all; }
