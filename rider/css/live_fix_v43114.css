@@ -1,0 +1,272 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.114 — 실기기 제보 완치 CSS (드롭인 · 마지막 로드)
+ *
+ *  H1. 상단 줄 대기업 바이브 통일 (#dg_my8eu6m5 "음악이랑 뭐 버튼 죄다 따로 놀고있오")
+ *      · 로고(.brand-mark) · 상태(#relay-chip) · 음악(#rqu-eq-btn) · 야간(#btn-theme) · 설정(#btn-settings)
+ *        → 같은 높이(--hd-h) · 같은 라운드(--hd-r) · 같은 표면/보더 · 같은 간격(--hd-gap)
+ *        → 세로 중심선 1개(cy 동일) · 360/384에서 줄바꿈 0 · 긴 닉네임은 말줄임
+ *      · 384×854 기준 --hd-h:38px / 360×780(--max-width:374px) --hd-h:36px (간격 6px→5px)
+ *      · 터치 히트영역은 ::after inset:-3px 로 44px+ 유지(장갑 조작 원칙)
+ *  H1-B. 아이콘/라벨 색 통일 — 골드 아이콘 + 라이트/다크 대비 보정
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+html[data-theme] #app #topbar {
+  --hd-h: 38px;
+  --hd-gap: 5px;
+  --hd-r: 12px;
+  --hd-bg: rgba(24, 28, 35, .94);
+  --hd-bd: rgba(255, 255, 255, .10);
+  --hd-ink: #E9EDF3;
+  --hd-ink-2: #C3CAD5;
+  --hd-gold: #F1C24B;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+html[data-theme="light"] #app #topbar {
+  --hd-bg: rgba(255, 255, 255, .96);
+  --hd-bd: rgba(15, 17, 20, .10);
+  --hd-ink: #10131A;
+  --hd-ink-2: #3B4250;
+  --hd-gold: #8A6300;
+}
+
+/* ── 행: 44px 고정 · 줄바꿈 0 · 모든 간격 = --hd-gap ─────────────────────── */
+html[data-theme] #app #topbar .tb-row {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: var(--hd-gap) !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  overflow: visible !important;
+}
+html[data-theme] #app #topbar .tb-row > * { flex-shrink: 0; }
+
+/* 브랜드 묶음: [로고+닉네임] ←(여백 흡수)→ [● 상태] : 상태 칩이 음악 버튼 옆에 --hd-gap 간격으로 붙는다 */
+html[data-theme] #app #topbar .brand.brand-logo-name {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: var(--hd-gap) !important;
+  height: 44px !important;
+  overflow: hidden !important;
+}
+
+/* 로고 + 닉네임 버튼 */
+html[data-theme] #app #topbar #hdr-me-btn.brand-me {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  height: var(--hd-h) !important;
+  min-height: var(--hd-h) !important;
+  max-height: var(--hd-h) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  border-radius: var(--hd-r) !important;
+}
+html[data-theme] #app #topbar .brand.brand-logo-name .brand-mark {
+  width: var(--hd-h) !important;
+  height: var(--hd-h) !important;
+  min-width: var(--hd-h) !important;
+  flex: 0 0 var(--hd-h) !important;
+  padding: 3px !important;
+  border-radius: var(--hd-r) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+}
+html[data-theme] #app #topbar .brand.brand-logo-name .brand-mark img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  border-radius: 0 !important;
+  display: block !important;
+}
+html[data-theme] #app #topbar .brand.brand-logo-name .brand-name {
+  display: block !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  line-height: 1.1 !important;
+  font-weight: 800 !important;
+  letter-spacing: -.03em !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  color: var(--hd-ink) !important;
+  -webkit-text-fill-color: var(--hd-ink) !important;
+}
+
+/* ── 공통 표면: 상태 · 음악 · 야간 · 설정 (같은 높이/라운드/배경/보더) ─────── */
+html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip,
+html[data-theme] #app #topbar #rqu-eq-btn,
+html[data-theme] #app #topbar .tb-row .tb-actions > #btn-theme.theme-capsule,
+html[data-theme] #app #topbar .tb-row .tb-actions > #btn-settings.icon-btn {
+  height: var(--hd-h) !important;
+  min-height: var(--hd-h) !important;
+  max-height: var(--hd-h) !important;
+  border-radius: var(--hd-r) !important;
+  background: var(--hd-bg) !important;
+  border: 1px solid var(--hd-bd) !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  overflow: visible !important;
+  align-self: center !important;
+  margin: 0 !important;
+}
+
+/* 상태 칩 ● 대기 / ● 운행 중 */
+html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 0 9px !important;
+  gap: 5px !important;
+  color: var(--hd-ink-2) !important;
+  white-space: nowrap !important;
+}
+html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip.hidden { display: none !important; }
+html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip i {
+  width: 7px !important;
+  height: 7px !important;
+  min-width: 7px !important;
+  flex: 0 0 7px !important;
+  border-radius: 50% !important;
+  background: #7D8594 !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip.on i,
+html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip.working i {
+  background: #FF453A !important;
+  box-shadow: 0 0 0 2px rgba(255, 69, 58, .26) !important;
+  animation: none !important;
+}
+html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip #relay-text {
+  display: inline-block !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -.01em !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  color: var(--hd-ink-2) !important;
+}
+html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip.working #relay-text { color: #FFB4A8 !important; }
+html[data-theme="light"] #app #topbar .brand.brand-logo-name .relay-chip.working #relay-text { color: #B91C1C !important; }
+
+/* 음악 버튼 (미재생 '음악' / 재생 중 EQ) */
+html[data-theme] #app #topbar #rqu-eq-btn {
+  position: relative !important;
+  width: auto !important;
+  min-width: calc(var(--hd-h) + 8px) !important;
+  padding: 0 8px !important;
+  color: var(--hd-gold) !important;
+}
+html[data-theme] #app #topbar #rqu-eq-btn::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: -3px !important;
+  border-radius: calc(var(--hd-r) + 3px) !important;
+}
+html[data-theme] #app #topbar #rqu-eq-btn .rmb-lbl {
+  display: block !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: -.03em !important;
+  line-height: 1 !important;
+  color: var(--hd-gold) !important;
+  white-space: nowrap !important;
+}
+html[data-theme] #app #topbar #rqu-eq-btn.rmb-playing .rmb-lbl { display: none !important; }
+html[data-theme] #app #topbar #rqu-eq-btn:not(.rmb-playing) .rqu-eq { display: none !important; }
+html[data-theme] #app #topbar #rqu-eq-btn.rmb-playing .rqu-eq { display: inline-flex !important; }
+html[data-theme] #app #topbar #rqu-eq-btn.rmb-playing {
+  border-color: rgba(229, 185, 53, .66) !important;
+  background: linear-gradient(180deg, rgba(229, 185, 53, .20) 0%, rgba(229, 185, 53, .06) 100%) !important;
+}
+html[data-theme="light"] #app #topbar #rqu-eq-btn.rmb-playing {
+  border-color: rgba(184, 135, 12, .72) !important;
+  background: linear-gradient(180deg, rgba(245, 184, 46, .22) 0%, rgba(245, 184, 46, .08) 100%) !important;
+}
+
+/* 야간/주간/자동 캡슐 */
+html[data-theme] #app #topbar .tb-row .tb-actions > #btn-theme.theme-capsule {
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 0 8px 0 7px !important;
+  gap: 4px !important;
+  color: var(--hd-ink) !important;
+}
+html[data-theme] #app #topbar #btn-theme .tc-ico {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--hd-gold) !important;
+}
+html[data-theme] #app #topbar #btn-theme .tc-ico svg {
+  width: 15px !important;
+  height: 15px !important;
+  display: block !important;
+}
+html[data-theme] #app #topbar #btn-theme .tc-txt {
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: -.02em !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  color: var(--hd-ink) !important;
+}
+
+/* 설정 (아이콘 단독) */
+html[data-theme] #app #topbar .tb-row .tb-actions > #btn-settings.icon-btn {
+  width: var(--hd-h) !important;
+  min-width: var(--hd-h) !important;
+  padding: 0 !important;
+  color: var(--hd-gold) !important;
+}
+html[data-theme] #app #topbar #btn-settings svg {
+  width: 17px !important;
+  height: 17px !important;
+  display: block !important;
+  color: var(--hd-gold) !important;
+}
+html[data-theme] #app #topbar .tb-row .tb-actions > #btn-settings.icon-btn.on {
+  border-color: rgba(229, 185, 53, .55) !important;
+}
+
+/* 액션 묶음: 음악 버튼 바로 옆에 --hd-gap 간격으로 붙는다 (margin-left:auto 제거) */
+html[data-theme] #app #topbar .tb-actions {
+  flex: 0 0 auto !important;
+  margin-left: 0 !important;
+  gap: var(--hd-gap) !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  height: var(--hd-h) !important;
+  min-width: 0 !important;
+}
+
+/* ── 360×780 (--max-width:374px): 높이 36 · 간격 5 로 한 단계 축소 ─────────── */
+@media (max-width: 374px) {
+  html[data-theme] #app #topbar {
+    --hd-h: 36px;
+    --hd-gap: 4px;
+  }
+  html[data-theme] #app #topbar #rqu-eq-btn { min-width: calc(var(--hd-h) + 5px) !important; padding: 0 6px !important; }
+  html[data-theme] #app #topbar .tb-row .tb-actions > #btn-theme.theme-capsule { padding: 0 5px 0 4px !important; gap: 3px !important; }
+  html[data-theme] #app #topbar #btn-theme .tc-txt { font-size: 11.5px !important; }
+  html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip { padding: 0 7px !important; gap: 4px !important; }
+  html[data-theme] #app #topbar #btn-theme .tc-ico svg { width: 13px !important; height: 13px !important; }
+  html[data-theme] #app #topbar #btn-settings svg { width: 16px !important; height: 16px !important; }
+}

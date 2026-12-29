@@ -1,0 +1,384 @@
+{
+ "schema": "maximum-rider.repaint-catalog.v1",
+ "version": "v4.3.114",
+ "note": "배달 주력 Top 5 실사진 리페인트 정적 레이어(1024² WebP q90) — 바이크 도색 프리셋 선택 시 색별 정적 WebP 로 교체. 짐대(슬라이드)는 바이크 레이어에 합성된 상태이므로 배달통 부착 앵커는 rack_top_y(522~557)를 쓴다.",
+ "asset_root": "assets/modular/v2/repaint",
+ "colors": [
+  {
+   "key": "red",
+   "label": "레이싱 레드",
+   "hex": "#E2363E"
+  },
+  {
+   "key": "pearl_white",
+   "label": "펄 화이트",
+   "hex": "#F0F0EA"
+  },
+  {
+   "key": "orange",
+   "label": "선셋 오렌지",
+   "hex": "#F37A2C"
+  },
+  {
+   "key": "matte_black",
+   "label": "매트 블랙",
+   "hex": "#26282E"
+  }
+ ],
+ "box_anchor_x": 226,
+ "box_anchor_y_range": [
+  522,
+  557
+ ],
+ "bikes": {
+  "mk_bike_tk_luxe_commuter_125": {
+   "name": "펄 실버 럭셔리 125 커뮤터",
+   "category": "도쿄 커뮤터 & 스포츠",
+   "modes": [
+    "delivery"
+   ],
+   "stock_png_bbox": [
+    175,
+    392,
+    835,
+    887
+   ],
+   "layers": {
+    "red": {
+     "file": "assets/modular/v2/repaint/mk_bike_tk_luxe_commuter_125__red.webp",
+     "label": "레이싱 레드",
+     "hex": "#E2363E",
+     "bytes": 59476,
+     "sha256": "9f80903ffb412d578fbe74a531c3b0a7a4af7970371509ae1da474bfb0d74041",
+     "source_png_sha256": "211a529affecbe2a8a1cdb6ea1db2f713b62be7d466c144b32d360e9e02f16e5"
+    },
+    "pearl_white": {
+     "file": "assets/modular/v2/repaint/mk_bike_tk_luxe_commuter_125__pearl_white.webp",
+     "label": "펄 화이트",
+     "hex": "#F0F0EA",
+     "bytes": 57960,
+     "sha256": "0aebdfe520014dd912f349e1deb1fcc71088f125d56974486ca39787abe84331",
+     "source_png_sha256": "6d1804a84a830f33b58350d1c7584eee7678d42405d770af42ff2e03073d5ccd"
+    },
+    "orange": {
+     "file": "assets/modular/v2/repaint/mk_bike_tk_luxe_commuter_125__orange.webp",
+     "label": "선셋 오렌지",
+     "hex": "#F37A2C",
+     "bytes": 54280,
+     "sha256": "ac6d14b51d9cab3c6ccbd74625c4a0445425c594518525d0649c72b917a8d5f1",
+     "source_png_sha256": "e8bb5c54d867a8b2ca92240d5284ce5555abe60528b4ffba0ed8b3556a6329a2"
+    },
+    "matte_black": {
+     "file": "assets/modular/v2/repaint/mk_bike_tk_luxe_commuter_125__matte_black.webp",
+     "label": "매트 블랙",
+     "hex": "#26282E",
+     "bytes": 50328,
+     "sha256": "5aa37d2e22d3f45015551e8d57a62d00a3d4bf5f3b8449474d71f5325729d6ab",
+     "source_png_sha256": "3420383fc206870168db35e81ffb8d795e20f7bf6b38069096bf41d80b2dcd13"
+    }
+   },
+   "rack": {
+    "file": "assets/modular/v2/repaint/rack_mk_bike_tk_luxe_commuter_125.webp",
+    "bytes": 70306,
+    "sha256": "29ad9dbe732aa0450bb6558ece4016b1a1213fd79c1dccd89c317f4d7c325c86",
+    "rack_top_y": 554,
+    "rack_footprint_bbox": [
+     121,
+     554,
+     350,
+     700
+    ],
+    "rack_contact_px_within3px": 4020,
+    "rack_baked_into_bike_layer": true
+   },
+   "box_anchor_px": [
+    226,
+    554
+   ],
+   "box_anchor_source": "rack_top_y · rack_mk_bike_<id>.png 실측 상단 y (짐대가 바이크 레이어에 합성됨)",
+   "z_box_over_bike": true,
+   "repaint_static_only": true
+  },
+  "mk_bike_tk_sport_scooter_155": {
+   "name": "매트 차콜 스포티 155 스쿠터",
+   "category": "도쿄 커뮤터 & 스포츠",
+   "modes": [
+    "delivery"
+   ],
+   "stock_png_bbox": [
+    175,
+    441,
+    835,
+    887
+   ],
+   "layers": {
+    "red": {
+     "file": "assets/modular/v2/repaint/mk_bike_tk_sport_scooter_155__red.webp",
+     "label": "레이싱 레드",
+     "hex": "#E2363E",
+     "bytes": 67100,
+     "sha256": "d3a7d54b0ab9e3187ec31a05663d8cd2667e71088f943b52089ed2a9cf1f9f35",
+     "source_png_sha256": "adae974e94f53fedfaca4cea1774e587ecb175d51b16c583b887fbf2e0b588e3"
+    },
+    "pearl_white": {
+     "file": "assets/modular/v2/repaint/mk_bike_tk_sport_scooter_155__pearl_white.webp",
+     "label": "펄 화이트",
+     "hex": "#F0F0EA",
+     "bytes": 68782,
+     "sha256": "0e4f731f4799c8d6264e2381eac1a73851030c64a0470a91119f86a9ee1784f7",
+     "source_png_sha256": "3be6a9006118957351054bc6464768ce1a076b75e396abbc0b3b185ff30ff7b6"
+    },
+    "orange": {
+     "file": "assets/modular/v2/repaint/mk_bike_tk_sport_scooter_155__orange.webp",
+     "label": "선셋 오렌지",
+     "hex": "#F37A2C",
+     "bytes": 99480,
+     "sha256": "0d6769b1597fbcd95becb4683bffb82a66f21c271b6d7c098248a83c0c6269b0",
+     "source_png_sha256": "34903c73ed27eed7eae0c9a0d349b659990690e8788430343dadd5e9badd6ee7"
+    },
+    "matte_black": {
+     "file": "assets/modular/v2/repaint/mk_bike_tk_sport_scooter_155__matte_black.webp",
+     "label": "매트 블랙",
+     "hex": "#26282E",
+     "bytes": 79726,
+     "sha256": "fac5a3d97428537a0748e49554e5fc0a7abee5e1fe0319f755c7674d3257314c",
+     "source_png_sha256": "7082f694b9864750a60dc78765beba527b84b1649d068e3301fa433a827f02e5"
+    }
+   },
+   "rack": {
+    "file": "assets/modular/v2/repaint/rack_mk_bike_tk_sport_scooter_155.webp",
+    "bytes": 79606,
+    "sha256": "d60f3f20b71ef44e3fdd5aeb33736692aab54b3e3a4d426936bc404fe69e1748",
+    "rack_top_y": 522,
+    "rack_footprint_bbox": [
+     95,
+     522,
+     350,
+     700
+    ],
+    "rack_contact_px_within3px": 3124,
+    "rack_baked_into_bike_layer": true
+   },
+   "box_anchor_px": [
+    226,
+    522
+   ],
+   "box_anchor_source": "rack_top_y · rack_mk_bike_<id>.png 실측 상단 y (짐대가 바이크 레이어에 합성됨)",
+   "z_box_over_bike": true,
+   "repaint_static_only": true
+  },
+  "mk_bike_tp_flat_utility_125": {
+   "name": "화이트 유틸 평바닥 125 배달 스쿠터",
+   "category": "타이베이 어반 & 서울 실용",
+   "modes": [
+    "delivery"
+   ],
+   "stock_png_bbox": [
+    175,
+    430,
+    835,
+    887
+   ],
+   "layers": {
+    "red": {
+     "file": "assets/modular/v2/repaint/mk_bike_tp_flat_utility_125__red.webp",
+     "label": "레이싱 레드",
+     "hex": "#E2363E",
+     "bytes": 54306,
+     "sha256": "076a08a2ec7f8a3bb21edd0f3617490b50ca46efd5ef9867a3cd1f37fa69f673",
+     "source_png_sha256": "6daf6f8732ab51d4e2e44491cbc6a4a41d41c11cab364c594bef310b4e1e35b7"
+    },
+    "pearl_white": {
+     "file": "assets/modular/v2/repaint/mk_bike_tp_flat_utility_125__pearl_white.webp",
+     "label": "펄 화이트",
+     "hex": "#F0F0EA",
+     "bytes": 53038,
+     "sha256": "8a59e0991e32a275bd8b745b167d9522aa788ea0dfbbe03267c34e000ff5be0a",
+     "source_png_sha256": "63afa1b4afac3b363a068bf468150d8cdda61f1b72eb3e207008386ec5b36555"
+    },
+    "orange": {
+     "file": "assets/modular/v2/repaint/mk_bike_tp_flat_utility_125__orange.webp",
+     "label": "선셋 오렌지",
+     "hex": "#F37A2C",
+     "bytes": 54994,
+     "sha256": "c8582284e09c462d9f0ff1ff8d0272aaad308441969dc1f224839105bb8eb3a5",
+     "source_png_sha256": "ff1d7e1edc3f8724bc977adfcbcc510eef050f75a5dac076c083a89185c52367"
+    },
+    "matte_black": {
+     "file": "assets/modular/v2/repaint/mk_bike_tp_flat_utility_125__matte_black.webp",
+     "label": "매트 블랙",
+     "hex": "#26282E",
+     "bytes": 76868,
+     "sha256": "63bc059dafbc6ddbd27cff3f219ad2337e2fffe8404f5c685d5f8105c0cc3ee7",
+     "source_png_sha256": "f19c778103c802dbda5d35bcd7137aa69f6a97dcddb31e7fb998537574971a69"
+    }
+   },
+   "rack": {
+    "file": "assets/modular/v2/repaint/rack_mk_bike_tp_flat_utility_125.webp",
+    "bytes": 65862,
+    "sha256": "3c5fba1bddbde43b84c1474c5db4ad9cf502d1e442b9067827128b9f51c010e5",
+    "rack_top_y": 549,
+    "rack_footprint_bbox": [
+     100,
+     549,
+     350,
+     700
+    ],
+    "rack_contact_px_within3px": 3850,
+    "rack_baked_into_bike_layer": true
+   },
+   "box_anchor_px": [
+    226,
+    549
+   ],
+   "box_anchor_source": "rack_top_y · rack_mk_bike_<id>.png 실측 상단 y (짐대가 바이크 레이어에 합성됨)",
+   "z_box_over_bike": true,
+   "repaint_static_only": true
+  },
+  "mk_bike_bv_urban_adv_scooter_400": {
+   "name": "샌드 그레이 어반 어드벤처 400 스쿠터",
+   "category": "바이에른 투어러 & 어드벤처",
+   "modes": [
+    "both"
+   ],
+   "stock_png_bbox": [
+    175,
+    456,
+    835,
+    887
+   ],
+   "layers": {
+    "red": {
+     "file": "assets/modular/v2/repaint/mk_bike_bv_urban_adv_scooter_400__red.webp",
+     "label": "레이싱 레드",
+     "hex": "#E2363E",
+     "bytes": 73814,
+     "sha256": "7eae133c0425d056d9b75ae8d34f1fb49779b11a9f2407a793d3b55b6429dfb5",
+     "source_png_sha256": "4870215c7097f38572ff394091742ffb2996a322aa9188ccb2f9df41093e7af1"
+    },
+    "pearl_white": {
+     "file": "assets/modular/v2/repaint/mk_bike_bv_urban_adv_scooter_400__pearl_white.webp",
+     "label": "펄 화이트",
+     "hex": "#F0F0EA",
+     "bytes": 102028,
+     "sha256": "29c35735adfe36be2762cf56df4f4c6237035eb9a1791ed03b4f098362d34fb0",
+     "source_png_sha256": "ae2da0431a5e434cc70b5171cb2b7734f737236d2dc72c8327ab16277e7dd6eb"
+    },
+    "orange": {
+     "file": "assets/modular/v2/repaint/mk_bike_bv_urban_adv_scooter_400__orange.webp",
+     "label": "선셋 오렌지",
+     "hex": "#F37A2C",
+     "bytes": 103586,
+     "sha256": "fb7fbfe0e63ef554c31c7a269b38b27c7127a684deb4741cb84050db3ce5f390",
+     "source_png_sha256": "df2ee3e716e3f454b61c3528559256591ee978850630b5ee36e19f93525dbdb6"
+    },
+    "matte_black": {
+     "file": "assets/modular/v2/repaint/mk_bike_bv_urban_adv_scooter_400__matte_black.webp",
+     "label": "매트 블랙",
+     "hex": "#26282E",
+     "bytes": 100310,
+     "sha256": "e65ab2defce6e7eb0805b5bd0938a6e2af3e28aaab99056cc12d4becb5fd2bda",
+     "source_png_sha256": "85701dd439a61d868ae9c64eef1aa685ee3da4e7dfca57267a27ee6ca5beea7b"
+    }
+   },
+   "rack": {
+    "file": "assets/modular/v2/repaint/rack_mk_bike_bv_urban_adv_scooter_400.webp",
+    "bytes": 82454,
+    "sha256": "c71b5cb8ecd6fc6a53776bd94e441702436635f2e52f585c259cc06bf87d5708",
+    "rack_top_y": 536,
+    "rack_footprint_bbox": [
+     115,
+     536,
+     350,
+     700
+    ],
+    "rack_contact_px_within3px": 3100,
+    "rack_baked_into_bike_layer": true
+   },
+   "box_anchor_px": [
+    226,
+    536
+   ],
+   "box_anchor_source": "rack_top_y · rack_mk_bike_<id>.png 실측 상단 y (짐대가 바이크 레이어에 합성됨)",
+   "z_box_over_bike": true,
+   "repaint_static_only": true
+  },
+  "mk_bike_ev_swap_scooter_68": {
+   "name": "화이트 민트 배터리교환 EV 스쿠터 68",
+   "category": "EV · 퍼스널 모빌리티",
+   "modes": [
+    "delivery"
+   ],
+   "stock_png_bbox": [
+    175,
+    429,
+    835,
+    887
+   ],
+   "layers": {
+    "red": {
+     "file": "assets/modular/v2/repaint/mk_bike_ev_swap_scooter_68__red.webp",
+     "label": "레이싱 레드",
+     "hex": "#E2363E",
+     "bytes": 85424,
+     "sha256": "2e2614f16c06580dc3f6edbf8d0cda64191a33ef0b817d913106c03cb507915d",
+     "source_png_sha256": "f8ca989c32c61458d9b32c6c3cb0db6fa0b6b102ac11e6a44ab7e31f739848b3"
+    },
+    "pearl_white": {
+     "file": "assets/modular/v2/repaint/mk_bike_ev_swap_scooter_68__pearl_white.webp",
+     "label": "펄 화이트",
+     "hex": "#F0F0EA",
+     "bytes": 83340,
+     "sha256": "139c0efb2b9cfbcd4d22ae750c88912c82a3ae81fcc94dc8801ca928249a08c9",
+     "source_png_sha256": "2000c8d9b562a7e9cf9265e2f0e03577883ee2146c52bf0a4e2ad79287b322ed"
+    },
+    "orange": {
+     "file": "assets/modular/v2/repaint/mk_bike_ev_swap_scooter_68__orange.webp",
+     "label": "선셋 오렌지",
+     "hex": "#F37A2C",
+     "bytes": 84894,
+     "sha256": "2414d101bd9a0ba080e8429bcd49eb778d19a87f323a1e15cbb690d97d8fac14",
+     "source_png_sha256": "29b26b81a6537099abedc221447204a14adedfdd67378fddb6fdcd7147af41db"
+    },
+    "matte_black": {
+     "file": "assets/modular/v2/repaint/mk_bike_ev_swap_scooter_68__matte_black.webp",
+     "label": "매트 블랙",
+     "hex": "#26282E",
+     "bytes": 79166,
+     "sha256": "34a11343916f0f676b0edb7ad3722f0fb36332da5a14200d94e86cbab12e724a",
+     "source_png_sha256": "ab35591c7207b1d5a6ef58c368e0394eeaefa33f9011cf7608f684a667fb8386"
+    }
+   },
+   "rack": {
+    "file": "assets/modular/v2/repaint/rack_mk_bike_ev_swap_scooter_68.webp",
+    "bytes": 68162,
+    "sha256": "ba618d79674cec4dd27bfb90bfa4a9b92a6f3df7e262c62803c5383ce2fb2c7d",
+    "rack_top_y": 557,
+    "rack_footprint_bbox": [
+     125,
+     557,
+     350,
+     700
+    ],
+    "rack_contact_px_within3px": 2588,
+    "rack_baked_into_bike_layer": true
+   },
+   "box_anchor_px": [
+    226,
+    557
+   ],
+   "box_anchor_source": "rack_top_y · rack_mk_bike_<id>.png 실측 상단 y (짐대가 바이크 레이어에 합성됨)",
+   "z_box_over_bike": true,
+   "repaint_static_only": true
+  }
+ },
+ "audit": {
+  "trademark_banned_terms": 0,
+  "source": "scratch/v43114_real_rack_repaint_full/AUDIT_RESULT.txt"
+ },
+ "integration": {
+  "status": "static_assets_mapped",
+  "visible_in_shop": false,
+  "reason": "Top 5 바이크 카탈로그 항목(scratch/v43114_bike_cowl_batch1)은 이번 배포 범위가 아니어서 샵 목록에 미등록 — 카탈로그 등록 시 이 JSON 의 layers/rack/box_anchor_px 를 그대로 연결하면 된다."
+ }
+}

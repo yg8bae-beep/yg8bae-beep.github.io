@@ -1,0 +1,189 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.114 — 맥시미샵 UX 개편 드롭인 CSS (짝: shop_ux_v43114.js)
+ *
+ *  위치(통합 시): work/pages-repo/rider/css/shop_ux_v43114.css  (index.html <link> 1줄, 맨 끝)
+ *  원본 rider/ 파일 수정 0 — 이 CSS + JS 만으로 동작한다.
+ *
+ *  ① 도색 컬러 상시 띠(#bp-pick) 숨김 → 목록 세로 공간 확보
+ *  ② 바이크 탭 큰 무대: 무대 340px · 2.5D 맥시미 200px(그림 실측 ~186px) — data-fs-xl="0" && data-fs-sc="0"
+ *  ③ ^ 올리기/내리기: data-fs-xl="1" 도 app.css 의 data-fs-sc="1"(미니 무대)과 같은 상태로 묶는다
+ *     → 스크롤로 접힌(sc=1) 상태에서 ^ 를 눌러도 반드시 화면이 바뀐다(JS 가 스크롤 Top=0 리셋)
+ *  ④ 라이트 테마 히어로 도색 칩(#bp-hero-chip) 고대비 (WCAG ≥ 4.5:1)
+ *  ⑤ 하단 바이크 카드 썸네일 — 인라인 도색 필터 무력화(검은 실루엣 원인 제거)
+ *  ⑥ 색상 선택 시트(.mxp-*) — 순정 색상(무료) / 사제·커스텀 도색(RPM) 2구역 · 부위 선택 칩
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 도색 컬러 상시 띠 숨김 (바이크를 탭하면 색상 시트가 열린다) ── */
+html body #econ-shop-host #bp-pick,
+html body #econ-shop-host .fs-mod-list > #bp-pick{display:none !important;}
+
+/* ── ⑤ 카드 썸네일: 내 도색 필터가 모든 카드에 덮여 검은 실루엣이 되던 인라인 filter 무력화 ── */
+html body #econ-shop-host #fs-grid .fs-card .fs-art img[data-bp-slot="bike"],
+html body #econ-shop-host #fs-grid .fs-card .fs-art img{
+  filter:drop-shadow(0 6px 6px rgba(0,0,0,.35)) !important;
+}
+html[data-theme="light"] body #econ-shop-host #fs-grid .fs-card .fs-art img{
+  filter:drop-shadow(0 6px 5px rgba(60,45,10,.22)) !important;
+}
+
+/* ── ④ 히어로 도색 칩 고대비 (라이트: 밝은 배경 위 연노랑 글씨 → 진한 칩 + 밝은 글씨) ── */
+html[data-theme="light"] body #econ-shop-host .bp-hero-chip,
+html[data-theme="light"] body #econ-shop-host .bp-hero-chip.on{
+  color:#FFE9B8 !important;background:#1F2430 !important;border-color:#57503A !important;
+}
+html[data-theme="light"] body #econ-shop-host .bp-hero-chip.on{border-color:#B98A1E !important;background:#2B2110 !important;color:#FFE9B8 !important;}
+html[data-theme="dark"] body #econ-shop-host .bp-hero-chip{color:#D7DCE6 !important;background:rgba(11,13,18,.82) !important;}
+html[data-theme="dark"] body #econ-shop-host .bp-hero-chip.on{color:#FFE7A6 !important;background:rgba(64,45,4,.86) !important;border-color:rgba(255,197,61,.62) !important;}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * ②③ 무대 상태 머신 (맥시미 조합 탭 = data-fs-cur-main="mod")
+ *   A. 큰 무대  : xl=0 && sc=0  → stage 340 · hero 200 (그림 ~186px)
+ *   B. 미니 무대: sc=1 또는 xl=1 → stage 158 · 좌측 116px 아바타 + 우측 이름/버튼 (app.css v4.3.97 와 동일 배치)
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── A. 큰 무대 ── */
+html body .fs-root[data-fs-cur-main="mod"]:not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-stage{height:352px !important;}
+html body .fs-root[data-fs-cur-main="mod"]:not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-topbar{height:46px !important;padding:4px 14px 0 !important;}
+html body .fs-root[data-fs-cur-main="mod"]:not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-brand h1.fs-title{font-size:22px !important;}
+html body .fs-root[data-fs-cur-main="mod"]:not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-hero{top:44px !important;height:200px !important;}
+html body .fs-root[data-fs-cur-main="mod"]:not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-mod-hero{width:200px !important;height:200px !important;transform:scale(.9) !important;}
+html body .fs-root[data-fs-cur-main="mod"]:not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-floor{top:172px !important;width:172px !important;height:30px !important;}
+html body .fs-root[data-fs-cur-main="mod"]:not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-floor-ring{top:168px !important;width:188px !important;height:36px !important;}
+html body .fs-root[data-fs-cur-main="mod"]:not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-hero-name{top:246px !important;height:24px !important;line-height:24px !important;font-size:17px !important;}
+html body .fs-root[data-fs-cur-main="mod"]:not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-hero-sub{top:272px !important;height:16px !important;font-size:12px !important;}
+html body .fs-root[data-fs-cur-main="mod"]:not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-actionbar{top:294px !important;height:44px !important;}
+html body .fs-root[data-fs-cur-main="mod"]:not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-cta{height:44px !important;font-size:15px !important;border-radius:14px !important;}
+html body .fs-root[data-fs-cur-main="mod"]:not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-undo{height:44px !important;font-size:13px !important;border-radius:14px !important;}
+
+/* ── B. 미니 무대 (xl=1 == sc=1) — app.css v4.3.97 [data-fs-sc="1"] 규칙을 xl 에도 그대로 적용 ── */
+html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-stage{height:158px !important;transition:none !important;}
+html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-topbar{height:36px !important;min-height:36px !important;padding:2px 14px 0 !important;}
+html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-brand h1.fs-title{font-size:18px !important;}
+html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-eyebrow{display:none !important;}
+html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-wallet{height:30px !important;min-height:30px !important;}
+html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-dots{opacity:.55 !important;transform:none !important;}
+html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-hero{left:8px !important;right:auto !important;top:36px !important;width:122px !important;height:116px !important;justify-content:center !important;opacity:1 !important;transform:none !important;pointer-events:none !important;}
+html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-mod-hero{width:116px !important;height:116px !important;transform:scale(.505) !important;}
+html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-floor{left:50% !important;top:92px !important;width:100px !important;height:20px !important;}
+html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-floor-ring{left:50% !important;top:90px !important;width:110px !important;height:24px !important;}
+html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-hero-name{left:136px !important;right:12px !important;top:46px !important;height:24px !important;line-height:24px !important;font-size:16px !important;text-align:left !important;opacity:1 !important;transform:none !important;}
+html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-hero-sub{left:136px !important;right:12px !important;top:72px !important;height:18px !important;justify-content:flex-start !important;font-size:11.5px !important;opacity:1 !important;transform:none !important;}
+html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-actionbar{left:132px !important;right:12px !important;top:94px !important;height:44px !important;opacity:1 !important;transform:none !important;pointer-events:auto !important;}
+html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-cta{height:44px !important;font-size:14px !important;border-radius:14px !important;gap:5px !important;}
+html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-undo{height:44px !important;font-size:12px !important;padding:0 9px !important;border-radius:14px !important;gap:4px !important;}
+@media (max-width:360px){
+  html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-actionbar{left:128px !important;right:10px !important;}
+  html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-undo{font-size:11px !important;padding:0 7px !important;}
+  html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-cta{font-size:13px !important;}
+  html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-hero-name,
+  html body .fs-root[data-fs-xl="1"][data-fs-cur-main="mod"] .fs-hero-sub{left:130px !important;right:10px !important;}
+}
+
+/* ── 목록: 바이크 탭에서 카드가 조금 더 시원하게 보이도록 상단 여백 정리 ── */
+html body .fs-root[data-fs-cur-main="mod"] .fs-modinfo{height:auto !important;line-height:16px !important;padding:2px 0 2px !important;}
+html body .fs-root[data-fs-cur-main="mod"] .fs-grab{margin:4px auto 2px !important;}
+html body .fs-root[data-fs-cur-main="mod"] .fs-list{padding-top:0 !important;}
+
+/* 카드: 바이크 탭에서 살짝 더 큰 아트(76→84px) — 지갑 글씨/넘침 0 유지 */
+html body .fs-root[data-fs-cur-main="mod"][data-fs-cur-mslot="bike"] .fs-card .fs-art{height:88px !important;}
+html body .fs-root[data-fs-cur-main="mod"][data-fs-cur-mslot="bike"] .fs-card .fs-art img{width:86px !important;height:86px !important;}
+/* 색상 시트 열림 표시(카드에 작은 색 점) */
+html body #econ-shop-host .fs-card[data-mx-painted="1"]::after{content:"";position:absolute;left:9px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--mx-paint,#ccc);box-shadow:0 0 0 2px rgba(255,255,255,.85),0 1px 2px rgba(0,0,0,.35);z-index:3;}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * ⑥ 색상 선택 시트 (.mxp-*) — 바이크 카드 탭 → 바텀시트
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+.sheet.sheet-paint114{padding:0 0 0 !important;max-height:calc(100dvh - 16px) !important;display:flex !important;flex-direction:column !important;min-height:0 !important;overflow:hidden !important;}
+.sheet.sheet-paint114 .sheet-body{padding:0 !important;overflow:hidden !important;display:flex !important;flex-direction:column !important;flex:1 1 auto !important;min-height:0 !important;}
+.mxp [hidden]{display:none !important;}
+.mxp{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;color:var(--text,#0F1114);}
+.mxp-top{display:flex;align-items:center;gap:10px;min-width:0;}
+.mxp-prev{flex:0 0 84px;width:84px;height:84px;border-radius:18px;display:grid;place-items:center;background:radial-gradient(70% 70% at 50% 55%,rgba(245,184,46,.20),rgba(0,0,0,0) 74%),var(--surface-2,#F6F4ED);border:1.5px solid var(--line,#E3DFD1);overflow:hidden;}
+html[data-theme="dark"] .mxp-prev{background:radial-gradient(70% 70% at 50% 55%,rgba(245,184,46,.20),rgba(0,0,0,0) 74%),#1A1F29;}
+.mxp-prev img{width:80px;height:80px;object-fit:contain;display:block;}
+.mxp-head{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.mxp-name{font-size:15.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25;color:var(--text,#0F1114);word-break:keep-all;}
+.mxp-cur{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--muted,#5B5F66);min-width:0;}
+.mxp-cur i{width:10px;height:10px;border-radius:50%;background:var(--mx-sw,#8E96A4);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);flex:0 0 auto;}
+.mxp-cur b{color:var(--text,#0F1114);font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* 부위 선택 칩 — 전체 카울(기본) + 부위별 */
+.mxp-areas{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.mxp-chip{height:44px;padding:0 13px;border-radius:14px;font-size:12.5px;font-weight:800;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:5px;background:var(--surface-2,#F6F4ED);border:1.5px solid var(--line-2,#CEC8B6);color:var(--text,#0F1114);cursor:pointer;white-space:nowrap;}
+html[data-theme="dark"] .mxp-chip{background:#1E242E;border-color:#39414E;}
+.mxp-chip.on{background:linear-gradient(180deg,#FFD866 0%,#F8B31E 100%);color:#1B1300;border-color:transparent;font-weight:900;box-shadow:0 4px 10px rgba(245,170,20,.30);}
+.mxp-zones{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 8px 2px;border-radius:14px;background:rgba(245,184,46,.10);border:1px dashed rgba(245,184,46,.55);}
+.mxp-zones[hidden]{display:none !important;}
+.mxp-zones small{flex:0 0 100%;font-size:11px;font-weight:800;color:var(--muted,#5B5F66);line-height:1.3;}
+
+.mxp-sec{border-radius:18px;border:1.5px solid var(--line,#E3DFD1);padding:10px 10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--surface,#FFFFFF);}
+html[data-theme="dark"] .mxp-sec{background:#161B23;border-color:#2C3441;}
+.mxp-sec-h{display:flex;align-items:center;gap:8px;min-width:0;}
+.mxp-sec-h h3{margin:0;font-size:13.5px;font-weight:900;letter-spacing:-.02em;color:var(--text,#0F1114);}
+.mxp-sec-h small{font-size:11px;font-weight:700;color:var(--muted,#5B5F66);margin-left:auto;text-align:right;line-height:1.3;}
+.mxp-badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:8px;font-size:11px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;}
+.mxp-badge.free{background:#E3F4E8;color:#166534;border:1px solid #9BD3AC;}
+html[data-theme="dark"] .mxp-badge.free{background:rgba(63,191,110,.18);color:#7BE0A3;border-color:rgba(63,191,110,.5);}
+.mxp-badge.rpm{background:#FFF1CC;color:#6B4700;border:1px solid #E0B23C;}
+html[data-theme="dark"] .mxp-badge.rpm{background:rgba(245,184,46,.16);color:#FFD166;border-color:rgba(245,184,46,.5);}
+
+/* 스와치 그리드 — 잘림 0px (고정 4열, 가로 스크롤 없음) */
+.mxp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.mxp-sw{position:relative;min-width:0;min-height:86px;height:auto;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 4px 6px;background:var(--surface-2,#F6F4ED);border:1.5px solid transparent;cursor:pointer;color:var(--text,#0F1114);}
+html[data-theme="dark"] .mxp-sw{background:#1E2530;}
+.mxp-sw .mxp-dot{position:relative;display:block;width:36px;height:36px;border-radius:50%;background:var(--mx-c,#bbb);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.18),0 2px 5px rgba(0,0,0,.25);flex:0 0 auto;}
+.mxp-sw .mxp-dot.stock{background:conic-gradient(from 210deg,#E8EAEE 0 25%,#9AA3B0 0 50%,#2C3038 0 75%,#C7CCD4 0);}
+.mxp-sw .mxp-nm{font-size:11px;font-weight:800;letter-spacing:-.02em;line-height:1.15;text-align:center;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;color:var(--text,#0F1114);word-break:keep-all;}
+.mxp-sw .mxp-tag{font-size:11px;font-weight:900;letter-spacing:-.01em;line-height:1.1;white-space:nowrap;color:#0B6B3A;}
+html[data-theme="dark"] .mxp-sw .mxp-tag{color:#7BE0A3;}
+.mxp-sw .mxp-tag.lock{color:#8A5A00;display:inline-flex;align-items:center;gap:3px;}
+html[data-theme="dark"] .mxp-sw .mxp-tag.lock{color:#FFCB5C;}
+.mxp-sw .mxp-tag.owned{color:#0B6B3A;}
+html[data-theme="dark"] .mxp-sw .mxp-tag.owned{color:#7BE0A3;}
+.mxp-sw .mxp-tag svg{width:9px;height:9px;flex:0 0 auto;}
+.mxp-sw.on{border-color:#F5B82E;background:linear-gradient(180deg,#FFF6DC,#FFE9B0);box-shadow:0 0 0 1.5px #F5B82E,0 6px 14px rgba(245,170,20,.22);}
+html[data-theme="dark"] .mxp-sw.on{background:linear-gradient(180deg,#3A2E12,#2A2110);border-color:#FFC53D;box-shadow:0 0 0 1.5px #FFC53D;}
+.mxp-sw.on::after{content:"";position:absolute;right:6px;top:6px;width:12px;height:12px;border-radius:50%;background:#F5B82E;box-shadow:0 0 0 2px #fff;}
+
+/* 하단 액션 */
+.mxp-foot{position:sticky;bottom:-10px;z-index:5;display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:10px 0 calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(255,255,255,0) 0%,var(--surface,#FFFFFF) 26%);}
+html[data-theme="dark"] .mxp-foot{background:linear-gradient(180deg,rgba(16,20,26,0) 0%,var(--surface,#14181F) 26%);}
+.mxp-footrow{display:flex;gap:8px;align-items:stretch;}
+.mxp-btn{flex:1 1 auto;min-width:0;height:50px;border-radius:16px;font-size:15px;font-weight:900;letter-spacing:-.015em;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;white-space:nowrap;}
+.mxp-btn.gold{background:linear-gradient(180deg,#FFD866 0%,#F8B31E 100%);color:#1B1300;box-shadow:0 8px 18px rgba(245,170,20,.30);}
+.mxp-btn.ghost{flex:0 0 auto;padding:0 14px;background:var(--surface-2,#F6F4ED);color:var(--text,#0F1114);border:1.5px solid var(--line-2,#CEC8B6);font-size:13.5px;}
+html[data-theme="dark"] .mxp-btn.ghost{background:#1E2530;border-color:#39414E;}
+.mxp-btn[disabled]{opacity:.55;}
+
+/* 잠금 해제 확인 바 */
+.mxp-confirm{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;background:#1B2130;color:#FFF6DC;box-shadow:0 -6px 20px rgba(0,0,0,.25);}
+html[data-theme="light"] .mxp-confirm{background:#221A0A;}
+.mxp-confirm span{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;line-height:1.3;}
+.mxp-confirm button{height:44px;padding:0 12px;border-radius:12px;font-size:13px;font-weight:900;border:0;cursor:pointer;white-space:nowrap;}
+.mxp-confirm .ok{background:linear-gradient(180deg,#FFD866,#F8B31E);color:#1B1300;}
+.mxp-confirm .no{background:rgba(255,255,255,.12);color:#FFF6DC;}
+
+/* iOS/Android 안전 */
+@media (max-width:340px){
+  .mxp-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+  .mxp-sw .mxp-nm{font-size:11px;}
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * ⑦ 전역 CSS 필터 도색 100% 금지 — 완성 세트(피규어) 히어로·장착창·프로필 카드
+ *    (피규어는 바이크+라이더+박스가 한 장 → 카울 마스크가 없다 = 원본 그대로, 무도색)
+ *    바이크 카울 알파 마스크가 있는 '모듈형 바이크 레이어' 만 JS 캔버스 마스크 도색을 쓴다.
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+html body #econ-shop-host #fs-hero-img,
+html body #econ-shop-host .fs-hero-img{filter:var(--fs-hero-shadow) drop-shadow(0 0 22px var(--rar-soft)) !important;}
+html body .cy-hero-fig{filter:drop-shadow(0 14px 26px rgba(0,0,0,.55)) !important;}
+html body #v77-eq-hero.v77-hero{filter:drop-shadow(0 16px 12px rgba(0,0,0,.6)) !important;}
+html body #fs-mod-hero .fs-mod-l[data-mk-layer="bike"]{filter:none !important;}
+
+/* 장착창 뒤로(<) 44px 터치 */
+html body .v77-close{min-width:44px !important;min-height:44px !important;width:44px !important;height:44px !important;}
+
+/* 다크 테마에서도 선택(.on) 칩·스와치는 골드 강조 유지 */
+html[data-theme="dark"] .mxp-chip.on{background:linear-gradient(180deg,#FFD866 0%,#F8B31E 100%) !important;color:#1B1300 !important;border-color:transparent !important;}
+html[data-theme="dark"] .mxp-sw.on{background:linear-gradient(180deg,#3A2E12,#2A2110) !important;border-color:#FFC53D !important;}
+html[data-theme="dark"] .mxp-btn.ghost{background:#1E2530 !important;border-color:#39414E !important;color:var(--text,#F5F3EC) !important;}
