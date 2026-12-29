@@ -1,0 +1,98 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.115 — 맥시미샵 「색상 · 짐대」 시트 CSS (짝: shop_repaint_v43115.js)
+ *   · v4.3.114 .mxp 시트 규격을 그대로 따른다(360px 4열 스와치 · 44px+ 터치 · 가로 넘침 0)
+ *   · 클래스 접두 .mxr-* (v4.3.114 .mxp-* 와 충돌 0)
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+.sheet.sheet-repaint115{padding:0 0 0 !important;max-height:calc(100dvh - 16px) !important;display:flex !important;flex-direction:column !important;min-height:0 !important;overflow:hidden !important;}
+.sheet.sheet-repaint115 .sheet-body{padding:0 !important;overflow:hidden !important;display:flex !important;flex-direction:column !important;flex:1 1 auto !important;min-height:0 !important;}
+
+.mxr [hidden]{display:none !important;}
+.mxr{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;color:var(--text,#0F1114);}
+
+/* 상단: 미리보기 + 이름 + 현재 도색 */
+.mxr-top{display:flex;align-items:center;gap:10px;min-width:0;}
+.mxr-prev{flex:0 0 84px;width:84px;height:84px;border-radius:18px;display:grid;place-items:center;background:radial-gradient(70% 70% at 50% 55%,rgba(245,184,46,.20),rgba(0,0,0,0) 74%),var(--surface-2,#F6F4ED);border:1.5px solid var(--line,#E3DFD1);overflow:hidden;}
+html[data-theme="dark"] .mxr-prev{background:radial-gradient(70% 70% at 50% 55%,rgba(245,184,46,.20),rgba(0,0,0,0) 74%),#1A1F29;border-color:#2C3441;}
+.mxr-prev img{width:80px;height:80px;object-fit:contain;display:block;}
+.mxr-head{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.mxr-name{font-size:15.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25;color:var(--text,#0F1114);word-break:keep-all;}
+.mxr-cur{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--muted,#5B5F66);min-width:0;}
+.mxr-cur i{width:10px;height:10px;border-radius:50%;background:var(--mx-sw,#8E96A4);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);flex:0 0 auto;}
+.mxr-cur b{color:var(--text,#0F1114);font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mxr-rackst{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:var(--muted,#5B5F66);}
+
+/* 슬라이드 짐대 토글 (role=switch · 56px 높이 · 장갑 조작) */
+.mxr-rack{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 12px;border-radius:18px;background:var(--surface-2,#F6F4ED);border:1.5px solid var(--line-2,#CEC8B6);color:var(--text,#0F1114);cursor:pointer;text-align:left;}
+html[data-theme="dark"] .mxr-rack{background:#1E242E;border-color:#39414E;}
+.mxr-rack-ic{flex:0 0 40px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(245,184,46,.16);color:#8A5A00;}
+html[data-theme="dark"] .mxr-rack-ic{background:rgba(245,184,46,.14);color:#FFCB5C;}
+.mxr-rack-ic svg{width:26px;height:20px;display:block;}
+.mxr-rack-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.mxr-rack-txt b{font-size:13.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25;}
+.mxr-rack-txt small{font-size:11px;font-weight:700;color:var(--muted,#5B5F66);line-height:1.3;}
+.mxr-knob{position:relative;flex:0 0 46px;width:46px;height:28px;border-radius:99px;background:#B7BCC5;transition:background .15s ease;}
+.mxr-knob::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s ease;}
+.mxr-rack.on .mxr-knob{background:#F5B82E;}
+.mxr-rack.on .mxr-knob::after{transform:translateX(18px);}
+.mxr-rack.on{border-color:#F5B82E;background:linear-gradient(180deg,#FFF6DC,#FFE9B0);}
+html[data-theme="dark"] .mxr-rack.on{background:linear-gradient(180deg,#3A2E12,#2A2110);border-color:#FFC53D;}
+
+/* 구역 (순정 / 사제·커스텀) */
+.mxr-sec{border-radius:18px;border:1.5px solid var(--line,#E3DFD1);padding:10px 10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--surface,#FFFFFF);}
+html[data-theme="dark"] .mxr-sec{background:#161B23;border-color:#2C3441;}
+.mxr-sec-h{display:flex;align-items:center;gap:8px;min-width:0;}
+.mxr-sec-h h3{margin:0;font-size:13.5px;font-weight:900;letter-spacing:-.02em;color:var(--text,#0F1114);white-space:nowrap;}
+.mxr-sec-h small{font-size:11px;font-weight:700;color:var(--muted,#5B5F66);margin-left:auto;text-align:right;line-height:1.3;}
+.mxr-badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:8px;font-size:11px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;}
+.mxr-badge.free{background:#E3F4E8;color:#166534;border:1px solid #9BD3AC;}
+html[data-theme="dark"] .mxr-badge.free{background:rgba(63,191,110,.18);color:#7BE0A3;border-color:rgba(63,191,110,.5);}
+.mxr-badge.rpm{background:#FFF1CC;color:#6B4700;border:1px solid #E0B23C;}
+html[data-theme="dark"] .mxr-badge.rpm{background:rgba(245,184,46,.16);color:#FFD166;border-color:rgba(245,184,46,.5);}
+
+/* 스와치 그리드 — 고정 4열 · 가로 넘침 0 */
+.mxr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.mxr-sw{position:relative;min-width:0;min-height:88px;height:auto;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 4px 6px;background:var(--surface-2,#F6F4ED);border:1.5px solid transparent;cursor:pointer;color:var(--text,#0F1114);}
+html[data-theme="dark"] .mxr-sw{background:#1E2530;}
+.mxr-sw .mxr-dot{position:relative;display:block;width:36px;height:36px;border-radius:50%;background:var(--mx-c,#bbb);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.18),0 2px 5px rgba(0,0,0,.25);flex:0 0 auto;}
+.mxr-sw .mxr-dot.stock{background:conic-gradient(from 210deg,#E8EAEE 0 25%,#9AA3B0 0 50%,#2C3038 0 75%,#C7CCD4 0);}
+.mxr-sw .mxr-nm{font-size:11px;font-weight:800;letter-spacing:-.02em;line-height:1.15;text-align:center;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;color:var(--text,#0F1114);word-break:keep-all;}
+.mxr-sw .mxr-tag{font-size:11px;font-weight:900;letter-spacing:-.01em;line-height:1.1;white-space:nowrap;color:#0B6B3A;}
+html[data-theme="dark"] .mxr-sw .mxr-tag{color:#7BE0A3;}
+.mxr-sw .mxr-tag.lock{color:#8A5A00;display:inline-flex;align-items:center;gap:3px;}
+html[data-theme="dark"] .mxr-sw .mxr-tag.lock{color:#FFCB5C;}
+.mxr-sw .mxr-tag.owned{color:#0B6B3A;}
+html[data-theme="dark"] .mxr-sw .mxr-tag.owned{color:#7BE0A3;}
+.mxr-sw .mxr-tag svg{width:9px;height:9px;flex:0 0 auto;}
+.mxr-sw.on{border-color:#F5B82E;background:linear-gradient(180deg,#FFF6DC,#FFE9B0);box-shadow:0 0 0 1.5px #F5B82E,0 6px 14px rgba(245,170,20,.22);}
+html[data-theme="dark"] .mxr-sw.on{background:linear-gradient(180deg,#3A2E12,#2A2110) !important;border-color:#FFC53D !important;box-shadow:0 0 0 1.5px #FFC53D;}
+.mxr-sw.on::after{content:"";position:absolute;right:6px;top:6px;width:12px;height:12px;border-radius:50%;background:#F5B82E;box-shadow:0 0 0 2px #fff;}
+
+/* 하단 액션 */
+.mxr-foot{position:sticky;bottom:-10px;z-index:5;display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:10px 0 calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(255,255,255,0) 0%,var(--surface,#FFFFFF) 26%);}
+html[data-theme="dark"] .mxr-foot{background:linear-gradient(180deg,rgba(16,20,26,0) 0%,var(--surface,#14181F) 26%);}
+.mxr-footrow{display:flex;gap:8px;align-items:stretch;}
+.mxr-btn{flex:1 1 auto;min-width:0;height:50px;border-radius:16px;font-size:15px;font-weight:900;letter-spacing:-.015em;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;white-space:nowrap;padding:0 8px;}
+.mxr-btn.gold{background:linear-gradient(180deg,#FFD866 0%,#F8B31E 100%);color:#1B1300;box-shadow:0 8px 18px rgba(245,170,20,.30);}
+.mxr-btn.ghost{flex:0 0 auto;padding:0 14px;background:var(--surface-2,#F6F4ED);color:var(--text,#0F1114);border:1.5px solid var(--line-2,#CEC8B6);font-size:13.5px;}
+html[data-theme="dark"] .mxr-btn.ghost{background:#1E2530;border-color:#39414E;color:var(--text,#F5F3EC);}
+.mxr-btn[hidden]{display:none !important;}
+.mxr-btn[disabled]{opacity:.55;}
+
+/* 잠금 해제 확인 바 */
+.mxr-confirm{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;background:#1B2130;color:#FFF6DC;box-shadow:0 -6px 20px rgba(0,0,0,.25);}
+html[data-theme="light"] .mxr-confirm{background:#221A0A;}
+.mxr-confirm span{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;line-height:1.3;}
+.mxr-confirm button{height:44px;padding:0 12px;border-radius:12px;font-size:13px;font-weight:900;border:0;cursor:pointer;white-space:nowrap;}
+.mxr-confirm .ok{background:linear-gradient(180deg,#FFD866,#F8B31E);color:#1B1300;}
+.mxr-confirm .no{background:rgba(255,255,255,.12);color:#FFF6DC;}
+
+@media (max-width:340px){
+  .mxr-grid{gap:6px;}
+  .mxr-sw .mxr-nm{font-size:11px;}
+  .mxr-btn.ghost{padding:0 11px;font-size:12.5px;}
+}
+
+/* v43115-pre: 긴 이름 히어로 글씨 축소 */
+/* 사제 색 이름이 길어도 상점 무대 히어로 한 줄에 전부 보이게 — 넘칠 때만 글씨 13px (말줄임 0) */
+#fs-hero-name[data-mxr115-fit="1"]{font-size:13px !important;letter-spacing:-.03em !important;}

@@ -1,0 +1,416 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.115 — 단속알림·지도·주유 완치 드롭인 CSS
+ *  1) 360×640 지도 메뉴 [옵션]·[닫기] 탭바 가림 완치 (낮은 화면: 2열 컴팩트 격자)
+ *  2) #fab-cam-pop — 지도 핀(전방/후방) ↔ 단속 알림음 ON/OFF 분리 라벨·상태
+ *  3) 주유소 최고가 빨간색 (마커 알약 + 가격 태그 + 목록 배지, 다크/라이트 WCAG AA)
+ *  4) 지도 위 알림창(단속 배너 표시 중) 보조 칩 정리 — 맥시미(아바타) 가림 0
+ *  5) [과속] 길게 누르기 세부 시트 — 단속 알림음 ON/OFF 토글 카드
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 1) 360×640 (짧은 화면) 지도 메뉴 펼침 — 2열 격자로 10개 항목 전부 첫 화면 노출
+ *    · 기존: 1열 44px × 10행 = 456px → 컨테이너 356px → [옵션]·[닫기] 잘림(스크롤 필요)
+ *    · 변경: 2열 × 5행(44px) + [^ 닫기] 전체폭 40px = 약 285px → 탭바 위에서 전부 탭 가능
+ *    · 360×780 이상 화면은 기존 1열 슬림 메뉴 그대로 (미디어쿼리 밖)
+ * ───────────────────────────────────────────────────────────────────────────── */
+@media (max-height: 680px) {
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open,
+  html[data-theme] body #app #screen-map .map-ui .map-mid > #map-fabs.open.open {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    align-content: start !important;
+    justify-items: stretch !important;
+    gap: 5px !important;
+    width: 172px !important;
+    min-width: 172px !important;
+    max-width: 172px !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl {
+    position: relative !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    flex: 0 0 44px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    padding: 0 6px !important;
+    margin: 0 !important;
+    border-radius: 12px !important;
+    border-top: 1px solid rgba(232, 189, 75, .26) !important;
+    box-sizing: border-box !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl:first-child {
+    border-radius: 12px !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl .mc-svg {
+    width: 15px !important;
+    height: 15px !important;
+    flex: 0 0 15px !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl .mc-lbl {
+    font-size: calc(12px * var(--font-scale, 1)) !important;
+    min-font-size: 11px;
+    font-weight: 800 !important;
+    letter-spacing: -.03em !important;
+    line-height: 1 !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl .mc-sub {
+    margin-left: auto !important;
+    font-size: max(11px, calc(10px * var(--font-scale, 1))) !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > #fab-menu-toggle,
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .fab-menu-toggle {
+    grid-column: 1 / -1 !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    flex: 0 0 40px !important;
+    flex-direction: row !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(232, 189, 75, .5) !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .fab-menu-toggle .mc-lbl {
+    font-size: calc(12.5px * var(--font-scale, 1)) !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl .fab-menu-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 2) #fab-cam-pop — 지도 핀(전방/후방) ↔ 단속 알림음 ON/OFF 완전 분리
+ *    · radio_buttons_v43113 이 숨긴 ON/OFF small 을 이 팝 안에서만 다시 보이게
+ *    · 알림 버튼은 넓게(단속 알림음 + ON/OFF·종류), 핀 버튼과 시각적으로 분리
+ * ───────────────────────────────────────────────────────────────────────────── */
+html body #fab-cam-pop.hidden,
+html body #fab-cam-pop.fab-cam-pop.hidden {
+  display: none !important;
+}
+html body #fab-cam-pop.fab-cam-pop {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 5px !important;
+  width: 164px !important;
+  max-width: calc(100vw - 16px) !important;
+  padding: 6px !important;
+  box-sizing: border-box !important;
+}
+html body #fab-cam-pop .fcp-btn {
+  min-width: 0 !important;
+  width: 100% !important;
+  height: 46px !important;
+  padding: 0 4px !important;
+}
+html body #fab-cam-pop .fcp-btn.fcp-alert {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  height: 50px !important;
+  border-color: rgba(56, 189, 248, .55) !important;
+  background: rgba(56, 189, 248, .12) !important;
+}
+html body #app #screen-map #fab-cam-pop .fcp-btn small,
+html body #app #screen-map #fab-cam-pop #fcp-front small,
+html body #app #screen-map #fab-cam-pop #fcp-rear small,
+html body #app #screen-map #fab-cam-pop #fcp-alert small,
+html body #app #screen-map #fab-cam-pop .fcp-btn small[data-rb-onoff="1"] {
+  display: block !important;
+  visibility: visible !important;
+  font-size: max(11px, calc(11px * var(--font-scale, 1))) !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  margin-top: 1px;
+}
+html body #app #screen-map #fab-cam-pop .fcp-btn b {
+  font-size: calc(12.5px * var(--font-scale, 1)) !important;
+}
+html body #app #screen-map #fab-cam-pop .fcp-btn.on small[data-rb-onoff="1"] {
+  color: #E5B935 !important;
+}
+html[data-theme="light"] body #app #screen-map #fab-cam-pop .fcp-btn small {
+  color: #4B5563 !important;
+}
+html[data-theme="light"] body #app #screen-map #fab-cam-pop .fcp-btn.on small[data-rb-onoff="1"] {
+  color: #5A3E00 !important;
+}
+html body #app #screen-map #fab-cam-pop .fcp-btn.fcp-alert.on {
+  border-color: #38BDF8 !important;
+  background: rgba(56, 189, 248, .22) !important;
+}
+html body #app #screen-map #fab-cam-pop .fcp-btn.fcp-alert.on b,
+html body #app #screen-map #fab-cam-pop .fcp-btn.fcp-alert.on small {
+  color: #7DD3FC !important;
+}
+html body #app #screen-map #fab-cam-pop .fcp-btn.fcp-alert.off {
+  border-color: rgba(148, 163, 184, .55) !important;
+  background: rgba(148, 163, 184, .12) !important;
+}
+html body #app #screen-map #fab-cam-pop .fcp-btn.fcp-alert.off b,
+html body #app #screen-map #fab-cam-pop .fcp-btn.fcp-alert.off small {
+  color: #CBD5E1 !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 3) 주유 최고가 — 빨간색 (마커 · 알약 · 가격 · 목록 배지)
+ *    최저가(초록) 기존 유지. 다크/라이트 모두 WCAG AA 4.5:1 이상.
+ * ───────────────────────────────────────────────────────────────────────────── */
+html body .mk-place-wrap.fuel.high .mk-place-tag {
+  background: rgba(45, 12, 12, .94) !important;
+  border: 1.5px solid #EF4444 !important;
+  color: #FEE2E2 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .32), 0 0 0 1.5px rgba(239, 68, 68, .35) !important;
+  z-index: 4;
+}
+html body .mk-place-wrap.fuel.high .mk-place-tag b {
+  color: #FCA5A5 !important;
+  font-weight: 900 !important;
+}
+html body .mk-place-wrap.fuel.high::after {
+  border-top-color: #EF4444 !important;
+}
+html body .mk-place-wrap.fuel .mk-place-highpill {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translate(-50%, -3px);
+  white-space: nowrap;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #DC2626, #991B1B);
+  color: #FFFFFF;
+  font-size: max(11px, calc(11px * var(--font-scale, 1)));
+  font-weight: 900;
+  letter-spacing: -.01em;
+  line-height: 1.5;
+  border: 1px solid #FCA5A5;
+  box-shadow: 0 2px 5px rgba(153, 27, 27, .35);
+  z-index: 3;
+}
+html body .leaflet-marker-icon:has(.mk-place-wrap.fuel.high) {
+  z-index: 880 !important;
+}
+html[data-theme="light"] body .mk-place-wrap.fuel.high .mk-place-tag {
+  background: #FFFFFF !important;
+  border-color: #DC2626 !important;
+  color: #7F1D1D !important;
+  box-shadow: 0 2px 8px rgba(127, 29, 29, .25) !important;
+}
+html[data-theme="light"] body .mk-place-wrap.fuel.high .mk-place-tag b {
+  color: #B91C1C !important;
+}
+html[data-theme="light"] body .mk-place-wrap.fuel .mk-place-highpill {
+  background: linear-gradient(180deg, #DC2626, #B91C1C);
+  color: #FFFFFF;
+  border-color: #FCA5A5;
+}
+
+/* 주유소 목록(시트) — 최저가/최고가 배지 */
+html body .place-row .pl-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 5px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: max(11px, calc(11px * var(--font-scale, 1)));
+  font-weight: 900;
+  letter-spacing: -.01em;
+  line-height: 1.5;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+html body .place-row .pl-rank-badge.low {
+  background: #15803D;
+  color: #FFFFFF;
+}
+html body .place-row .pl-rank-badge.high {
+  background: #B91C1C;
+  color: #FFFFFF;
+}
+html body .place-row.rank-low {
+  border-left: 3px solid #16A34A;
+}
+html body .place-row.rank-high {
+  border-left: 3px solid #DC2626;
+}
+html[data-theme="light"] body .place-row .pl-rank-badge.low {
+  background: #DCFCE7;
+  color: #14532D;
+  border: 1px solid #16A34A;
+}
+html[data-theme="light"] body .place-row .pl-rank-badge.high {
+  background: #FEE2E2;
+  color: #991B1B;
+  border: 1px solid #DC2626;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 4) 단속 배너(#cam-big-alert) 표시 중 — 보조 칩 숨김(배너 우선 · 맥시미 가림 0)
+ *    (배너 자체는 지도 상단 .map-top 아래 흐름이라 아바타보다 위에 있다)
+ * ───────────────────────────────────────────────────────────────────────────── */
+html body #screen-map:has(#cam-big-alert:not(.hidden)) #map-feature-tips,
+html body #screen-map:has(#cam-big-alert:not(.hidden)) #map-cam-sign,
+html body #screen-map:has(#cam-big-alert:not(.hidden)) #qr-hud,
+html body #screen-map:has(#cam-big-alert:not(.hidden)) #ql-hud {
+  display: none !important;
+}
+
+/* 지도 알림창(토스트) — JS 가 아바타 위 좌표로 옮김. 이동 중엔 짧은 전환 효과만 */
+html body #app[data-screen="map"] ~ #toast-root[data-mkpos="above"] {
+  transition: bottom .12s ease-out;
+}
+/* 토스트가 아바타 위로 올라갈 때는 기능 팁 띠·퀘스트 칩을 잠시 내려 자리를 만든다(토스트가 1순위) */
+html body #screen-map[data-mktoast="above"] #map-feature-tips,
+html body #screen-map[data-mktoast="above"] #qr-hud,
+html body #screen-map[data-mktoast="above"] #ql-hud {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+/* 콜맵 범례(#heat-legend)가 뜨면 기능 팁 띠는 자리를 비운다 — 맥시미 머리 위 겹침 0 */
+html body #screen-map:has(#heat-legend:not(.hidden)) #map-feature-tips {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 5) [과속] 길게 누르기 세부 시트 — 단속 알림음 ON/OFF 토글 카드
+ * ───────────────────────────────────────────────────────────────────────────── */
+html body .mlo-sec-lbl {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 4px 2px -2px !important;
+  font-size: calc(13px * var(--font-scale, 1)) !important;
+  font-weight: 900 !important;
+  color: var(--text);
+}
+html body .mlo-sec-lbl .mlo-sec-note {
+  font-size: max(11px, calc(11px * var(--font-scale, 1))) !important;
+  font-weight: 700;
+  color: var(--dim);
+  letter-spacing: -.01em;
+}
+html body .mlo-alert-toggle {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 60px !important;
+  padding: 8px 14px !important;
+  border-radius: 16px !important;
+  border: 1.5px solid var(--line-2) !important;
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+html body .mlo-alert-toggle .mlo-at-ic {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  background: rgba(56, 189, 248, .14);
+}
+html body .mlo-alert-toggle .mlo-at-tx {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+html body .mlo-alert-toggle .mlo-at-tx b {
+  font-size: calc(15px * var(--font-scale, 1));
+  font-weight: 900;
+  letter-spacing: -.01em;
+  line-height: 1.15;
+}
+html body .mlo-alert-toggle .mlo-at-tx small {
+  font-size: max(12px, calc(12px * var(--font-scale, 1)));
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1.2;
+}
+html body .mlo-alert-toggle .mlo-at-sw {
+  flex: 0 0 auto;
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  background: #64748B;
+  transition: background .15s;
+}
+html body .mlo-alert-toggle .mlo-at-sw i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+  transition: left .15s;
+}
+html body .mlo-alert-toggle.on {
+  border-color: #0EA5E9 !important;
+  background: rgba(14, 165, 233, .10) !important;
+}
+html body .mlo-alert-toggle.on .mlo-at-sw {
+  background: #0284C7;
+}
+html body .mlo-alert-toggle.on .mlo-at-sw i {
+  left: 23px;
+}
+html body .mlo-alert-toggle.on .mlo-at-tx b {
+  color: #0369A1;
+}
+html[data-theme="dark"] body .mlo-alert-toggle.on .mlo-at-tx b {
+  color: #7DD3FC;
+}
+html body .mlo-alert-toggle.off .mlo-at-tx b {
+  color: var(--dim);
+}
+html body .mlo-more-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px dashed var(--line-2);
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 800;
+  cursor: pointer;
+}
+html body .mlo-more-btn:active {
+  transform: scale(.985);
+}

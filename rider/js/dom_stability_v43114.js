@@ -274,7 +274,7 @@
       };
       var _ib = Node.prototype.insertBefore;
       if (_ib) Node.prototype.insertBefore = function (child, ref) {
-        if (child && child.nextSibling === ref) { STATS.moveSkip++; return child; }
+        if (child && child.parentNode === this && child.nextSibling === ref) { STATS.moveSkip++; return child; }
         if (child && CC_IDS[child.id] && this.id === "cc-row-tools" && document.getElementById("cc-sec-tools")) {
           STATS.ccMoveSkip++; return child;
         }

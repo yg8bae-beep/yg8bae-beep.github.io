@@ -10,6 +10,8 @@
  *  · 음악(YouTube)과 완전히 독립된 볼륨(0~100%, 기기별 저장).
  *  · v4.3.110: 자동 덕킹(setDuck 0~1) — 단속 경고음·배달 콜 알림 재생 시 출력만 일시 축소, st.vol 은 유지.
  */
+/* v4.3.115: 네이티브 오류(연결 지연·스트림 실패)·최초 재생 오류를 사용자 친화 토스트로 표시하기 위해 toast 사용 */
+import { toast } from "./util.js";
 import { RADIO_CHANNELS, RADIO_TOP_IDS, RADIO_GENRE_ORDER, RADIO_VERIFIED_AT } from "./radio-data.js";
 
 export { RADIO_CHANNELS, RADIO_TOP_IDS, RADIO_GENRE_ORDER, RADIO_VERIFIED_AT };
@@ -33,6 +35,8 @@ export function radioGenres(includeExtra = false) {
 
 const LS_VOL = "rider_radio_vol_v1";
 const LS_LAST = "rider_radio_last_v1";
+/* v4.3.115: 연속 채널 전환 디바운스(ms) — 250~300ms 범위 · 마지막 탭 채널만 실제 재생 */
+export const RADIO_PLAY_DEBOUNCE_MS = 280;
 const RADIO_ART_FILE = "../icons/icon-192.png";
 function radioArtUrl() {
   try { return new URL(RADIO_ART_FILE, import.meta.url).href; } catch (e) { return ""; }
@@ -56,6 +60,12 @@ export class RadioStation {
     this._queueProvider = null; // v4.3.96: 현재 화면 필터(장르/즐겨찾기/추천) 큐 제공자
     this._lastNavSeq = 0;       // v4.3.96: 네이티브 nav 중복 처리 방지
     this.duck = 1;              // v4.3.110: 자동 볼륨 덕킹 배율(0~1) — 사용자 볼륨 st.vol 과 분리(저장 안 함)
+    /* v4.3.115: 연속 채널 전환 디바운스 — 마지막 탭만 네이티브/웹 재생한다 */
+    this._playTimer = null;
+    this._playSeq = 0;
+    this._lastNativeErrSeq = 0;
+    this._lastErrKey = "";
+    this._lastErrAt = 0;
     this.st = {
       channelId: null,
       name: "",
@@ -116,7 +126,10 @@ export class RadioStation {
     } catch (e) {}
   }
 
-  /* 채널 선택 → 재생 (explicitUser=false 는 같은 방 멤버 동기 청취) */
+  /* 채널 선택 → 재생 (explicitUser=false 는 같은 방 멤버 동기 청취)
+   * v4.3.115: UI 상태(channelId·loading)는 탭 즉시 갱신하고, 실제 재생 시작(네이티브 radioPlay/웹 Audio)은
+   *  RadioStation.PLAY_DEBOUNCE_MS(280ms) 뒤 마지막 채널만 — 연속 탭 → MediaPlayer 연속 생성/trim_memory 15 급증 예방.
+   *  remote(같은 방 동기)는 즉시 재생(디바운스 없음). */
   play(channelId, { byName = "", silent = false, remote = false } = {}) {
     const ch = radioChannelById(channelId);
     if (!ch) return { ok: false, error: "없는 라디오 채널이에요" };
@@ -124,6 +137,7 @@ export class RadioStation {
       return { ok: false, external: true, url: ch.homepage, channel: ch, error: "공식 앱/웹에서 열리는 채널이에요" };
     }
     if (!ch.streamUrl) return { ok: false, error: "스트림 주소가 없어요" };
+    this._clearPlayTimer();
     this._stopWeb();
     this.st.channelId = ch.id;
     this.st.name = ch.name;
@@ -136,36 +150,71 @@ export class RadioStation {
     this._errRetry = 0;
     this._persist();
 
+    const seq = ++this._playSeq;
+    const hasNative = this._hasNative();
+    this.st.engine = hasNative ? "native" : "web";
+    this.st.status = "loading";
+    this.st.playing = false;
+    if (!remote && !silent) {
+      try { this.sendSync({ t: "radio", channelId: ch.id, playing: true, name: this.meName }); } catch (e) {}
+    }
+    this._emit();
+    const run = () => {
+      this._playTimer = null;
+      if (seq !== this._playSeq || this.st.channelId !== ch.id) return;   // 더 새 탭이 있으면 이 재생은 버린다
+      this._startPlaybackNow(ch);
+    };
+    if (!remote && RADIO_PLAY_DEBOUNCE_MS > 0) {
+      try { this._playTimer = setTimeout(run, RADIO_PLAY_DEBOUNCE_MS); } catch (e) { run(); }
+    } else {
+      run();
+    }
+    return { ok: true, channel: ch, state: this.state };
+  }
+
+  _clearPlayTimer() {
+    if (this._playTimer != null) {
+      try { clearTimeout(this._playTimer); } catch (e) {}
+      this._playTimer = null;
+    }
+  }
+
+  /* 실제 재생 시작(디바운스 280ms 뒤 마지막 채널 1개만) — 네이티브 radioPlay 또는 웹 Audio */
+  _startPlaybackNow(ch) {
     if (this._hasNative()) {
       try {
         const ok = this.native.radioPlay(ch.streamUrl, ch.name, ch.genre, ch.hls ? "1" : "0");
         if (ok !== false) {
           this.st.engine = "native";
-          this.st.status = "playing";
-          this.st.playing = true;
+          this.st.status = "loading";   // 네이티브 서비스가 loading → playing/error 상태를 브로드캐스트로 보내온다
+          this.st.playing = false;
           try { this.native.radioSetVolume(Math.round(this._outVol())); } catch (e) {}
-        } else {
-          this._webPlay(ch);
+          return;
         }
-      } catch (e) {
-        this._webPlay(ch);
-      }
-    } else {
-      this._webPlay(ch);
+      } catch (e) { /* 네이티브 실패 → 웹 폴백 */ }
     }
-    if (!remote && !silent) {
-      try { this.sendSync({ t: "radio", channelId: ch.id, playing: this.st.playing, name: this.meName }); } catch (e) {}
+    this._webPlay(ch);
+  }
+
+  /* v4.3.115: 사용자 친화 오류 표시 — 같은 채널·문구는 4초에 1회만 토스트, st.error 는 시트에 그대로 표시 */
+  _notifyError(msg) {
+    const text = String(msg || "").trim() || "스트림에 연결하지 못했어요 — 다시 누르거나 다른 채널을 눌러보세요";
+    this.st.error = text;
+    this.st.playing = false;
+    this.st.status = "error";
+    const now = Date.now();
+    const key = String(this.st.channelId || "") + "|" + text;
+    if (this._lastErrKey !== key || now - (this._lastErrAt || 0) > 4000) {
+      this._lastErrKey = key;
+      this._lastErrAt = now;
+      try { toast(text, "err"); } catch (e) {}
     }
-    this._emit();
-    return { ok: true, channel: ch, state: this.state };
   }
 
   _webPlay(ch) {
     if (ch.hls) {
       this.st.engine = "web";
-      this.st.status = "error";
-      this.st.playing = false;
-      this.st.error = "HLS 생방송(CBS·TBS 등)은 Android 앱의 네이티브 재생기에서 재생돼요";
+      this._notifyError("HLS 생방송(CBS·TBS 등)은 Android 앱의 네이티브 재생기에서 재생돼요");
       return;
     }
     try {
@@ -194,24 +243,21 @@ export class RadioStation {
       });
       a.addEventListener("error", () => {
         if (this.audio !== a) return;
-        this.st.playing = false;
-        this.st.status = "error";
-        this.st.error = "스트림에 연결하지 못했어요 — 잠시 후 다시 시도해 주세요";
+        this._notifyError("스트림에 연결하지 못했어요 — 다른 채널을 눌러보세요");
         this._emit();
       });
       const p = a.play();
       if (p && typeof p.catch === "function") {
         p.catch(() => {
           if (this.audio !== a) return;
-          this.st.status = "error";
-          this.st.error = "재생을 시작하지 못했어요 — 다시 눌러 주세요";
+          this._notifyError("재생을 시작하지 못했어요 — 다시 눌러 주세요");
           this._emit();
         });
       }
       this._syncMediaSession(ch);
     } catch (e) {
-      this.st.status = "error";
-      this.st.error = "재생기를 만들지 못했어요";
+      this._notifyError("재생기를 만들지 못했어요");
+      this._emit();
     }
   }
 
@@ -245,6 +291,17 @@ export class RadioStation {
 
   pause({ remote = false } = {}) {
     if (!this.st.channelId) return this.state;
+    const pendingStart = this._playTimer != null;
+    if (pendingStart) {
+      /* v4.3.115: 디바운스 대기 중이면 예약 재생 취소(네이티브 미시작 → radioPause 는 불필요) */
+      this._clearPlayTimer();
+      this._playSeq += 1;
+      this.st.playing = false;
+      this.st.status = "paused";
+      if (!remote) try { this.sendSync({ t: "radio", channelId: this.st.channelId, playing: false, name: this.meName }); } catch (e) {}
+      this._emit();
+      return this.state;
+    }
     if (this.st.engine === "native" && this._hasNative()) {
       try { this.native.radioPause(); } catch (e) {}
     } else if (this.audio) {
@@ -283,6 +340,9 @@ export class RadioStation {
   }
 
   stop({ remote = false } = {}) {
+    /* v4.3.115: 디바운스 대기 중인 재생 취소 + 세대 무효화 */
+    this._clearPlayTimer();
+    this._playSeq += 1;
     if (this._hasNative()) {
       try { this.native.radioStop(); } catch (e) {}
     }
@@ -375,13 +435,41 @@ export class RadioStation {
     return this.state;
   }
 
-  /* 네이티브 알림바 재생/정지 · One UI ◀/▶ 버튼 등으로 상태가 바뀌었을 때 호출 */
+  /* 네이티브 알림바 재생/정지 · One UI ◀/▶ 버튼 등으로 상태가 바뀌었을 때 호출
+   * v4.3.115: status='error' 일 때 네이티브가 보낸 error 문구를 st.error 로 표시하고 1회 토스트.
+   *  (기존 v4.3.114 는 status 만 읽어 "연결 오류"만 보이고 문구·토스트가 없었다) */
   syncNativeState(json) {
     try {
       const s = typeof json === "string" ? JSON.parse(json) : json;
       if (!s) return;
-      if (typeof s.playing === "boolean") this.st.playing = s.playing;
-      if (s.status) this.st.status = s.status;
+      /* 다른 채널의 뒤늦은 상태 브로드캐스트는 현재 선택 채널을 덮지 않는다(name 이 서로 있을 때만 비교) */
+      const chMismatch = !!(s.name && this.st.name && s.name !== this.st.name);
+      if (!chMismatch) {
+        if (typeof s.playing === "boolean") this.st.playing = s.playing;
+        if (s.status) this.st.status = s.status;
+        if (s.status === "error") {
+          const msg = String(s.error || "").trim() || "스트림에 연결하지 못했어요 — 다시 누르거나 다른 채널을 눌러보세요";
+          const seq = Number(s.errorSeq) || 0;
+          this.st.error = msg;
+          this.st.playing = false;
+          if (seq > 0) {
+            if (seq !== this._lastNativeErrSeq) {
+              this._lastNativeErrSeq = seq;
+              try { toast(msg, "err"); } catch (e) {}
+            }
+          } else {
+            /* 구버전 APK(errorSeq 없음) 폴백 — 같은 채널·문구 4초 1회 */
+            const now = Date.now();
+            const key = String(this.st.channelId || "") + "|" + msg;
+            if (this._lastErrKey !== key || now - (this._lastErrAt || 0) > 4000) {
+              this._lastErrKey = key; this._lastErrAt = now;
+              try { toast(msg, "err"); } catch (e) {}
+            }
+          }
+        } else if (s.status === "playing" || s.status === "loading" || s.status === "paused") {
+          if (this.st.error) this.st.error = "";
+        }
+      }
       /* v4.3.96: 이전/다음 요청 — navSeq 로 1회만 처리 → 현재 선택 큐 안에서 순환 */
       if (s.nav && Number(s.navSeq) && Number(s.navSeq) !== this._lastNavSeq) {
         this._lastNavSeq = Number(s.navSeq);

@@ -1,0 +1,162 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.115 — 팀 3 드롭인 CSS · 미니멀 프로필(#p115) · 퀘스트 시트 보강
+ *   · #econ-profile-host.p115-on 안에서는 #p115 하나만 보이고 원래 블록 3개는 숨긴다.
+ *   · 테마 변수(--surface/--surface-2/--line/--text/--muted/--gold)로 라이트·다크 모두 대응.
+ *   · 폰트 바닥선 11px 이상(max(11px, …)) · 가로 넘침 0 · 좌우 여백 대칭.
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* 1) 원래 프로필 블록(진열대·뱃지 컬렉션 카드·프로필 카드) 숨김 — p115 가 조립된 뒤에만 */
+html #modal-root .sheet.sheet-profile #econ-profile-host.p115-on > #ps-shelf,
+html #modal-root .sheet.sheet-profile #econ-profile-host.p115-on > #bc-entry-profile,
+html #modal-root .sheet.sheet-profile #econ-profile-host.p115-on > #cy-card { display: none !important; }
+
+/* 시트 상단 군더더기 부제 숨김 (제목 "내 프로필"만) */
+html #modal-root .sheet.sheet-profile .sheet-desc { display: none !important; }
+html #modal-root .sheet.sheet-profile .sheet-head { margin-bottom: 6px !important; }
+
+/* 2) 미니멀 프로필 카드 */
+html #modal-root #p115 {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+  margin: 0 0 8px !important; padding: 14px 14px 12px !important;
+  border: 1px solid var(--line, #2A2F37); border-radius: 20px;
+  background: linear-gradient(180deg, var(--surface-2, #1E2228) 0%, var(--surface, #15181D) 42%);
+  color: var(--text, #F5F3EC);
+  box-sizing: border-box; overflow: hidden;
+}
+html #modal-root #p115 * { box-sizing: border-box; }
+
+/* 2-1) 히어로 1줄: 맥시미 썸네일 + 닉네임/Lv + 대표 칭호 + 매너 온도 */
+html #modal-root #p115 .p115-hero { display: flex; align-items: center; gap: 10px; min-width: 0; }
+html #modal-root #p115 .p115-thumb {
+  flex: 0 0 58px; width: 58px; height: 58px; border-radius: 16px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-3, #272C34); border: 1px solid var(--line, #2A2F37);
+  color: var(--muted, #A8ABB2); font-size: 20px; font-weight: 900;
+}
+html #modal-root #p115 .p115-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html #modal-root #p115 .p115-id { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+html #modal-root #p115 .p115-nm { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+html #modal-root #p115 .p115-name {
+  min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: calc(17px * var(--font-scale, 1)); font-weight: 900; letter-spacing: -.02em; line-height: 1.25;
+  color: var(--text, #F5F3EC);
+}
+html #modal-root #p115 .p115-lv {
+  flex: 0 0 auto; padding: 1px 7px; border-radius: 999px;
+  background: var(--gold-soft, rgba(229,185,53,.14)); color: var(--gold-ink, #F3DB8F);
+  font-size: max(11px, calc(11px * var(--font-scale, 1))); font-weight: 900; line-height: 1.5; white-space: nowrap;
+}
+html #modal-root #p115 .p115-title {
+  display: inline-flex; align-items: center; gap: 4px; max-width: 100%; margin: 0; padding: 0;
+  border: 0; background: transparent; cursor: pointer; text-align: left; font-family: inherit;
+  color: var(--gold, #F5B82E); font-size: max(11px, calc(12px * var(--font-scale, 1))); font-weight: 900; line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+}
+html #modal-root #p115 .p115-title b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html #modal-root #p115 .p115-fig {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: max(11px, calc(11px * var(--font-scale, 1))); font-weight: 700; line-height: 1.4;
+  color: var(--muted, #A8ABB2);
+}
+html #modal-root #p115 .p115-manner { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; text-align: right; }
+html #modal-root #p115 .p115-manner small { font-size: max(11px, calc(11px * var(--font-scale, 1))); font-weight: 800; line-height: 1.2; color: var(--muted, #A8ABB2); white-space: nowrap; }
+html #modal-root #p115 .p115-manner b { font-size: calc(16px * var(--font-scale, 1)); font-weight: 900; line-height: 1.2; color: var(--p115-temp, var(--gold, #F5B82E)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+html #modal-root #p115 .p115-manner em { font-style: normal; font-size: max(11px, calc(11px * var(--font-scale, 1))); font-weight: 800; line-height: 1.2; color: var(--muted, #A8ABB2); white-space: nowrap; }
+
+/* 2-2) 핵심 지표 1줄 3칸 */
+html #modal-root #p115 .p115-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+html #modal-root #p115 .p115-stat {
+  min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 8px 4px 7px; border-radius: 14px; background: var(--surface-2, #1E2228); border: 1px solid var(--line, #2A2F37);
+}
+html #modal-root #p115 .p115-stat small { font-size: max(11px, calc(11px * var(--font-scale, 1))); font-weight: 800; line-height: 1.2; color: var(--muted, #A8ABB2); white-space: nowrap; }
+html #modal-root #p115 .p115-stat b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(15px * var(--font-scale, 1)); font-weight: 900; line-height: 1.25; color: var(--text, #F5F3EC); font-variant-numeric: tabular-nums; }
+html #modal-root #p115 .p115-stat b em { font-style: normal; margin-left: 2px; font-size: max(11px, calc(11px * var(--font-scale, 1))); font-weight: 800; color: var(--muted, #A8ABB2); }
+
+/* 2-3) 대표 진열대 1줄 + [도감 ›] */
+html #modal-root #p115 .p115-show { display: flex; align-items: center; gap: 6px; min-width: 0; }
+html #modal-root #p115 .p115-slots { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 5px; overflow: hidden; }
+html #modal-root #p115 .p115-chip {
+  flex: 0 1 auto; min-width: 0; max-width: 100%; padding: 4px 9px; border-radius: 999px;
+  border: 1px solid var(--line, #2A2F37); background: var(--surface-2, #1E2228); color: var(--text, #F5F3EC);
+  font-size: max(11px, calc(11px * var(--font-scale, 1))); font-weight: 800; line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html #modal-root #p115 .p115-chip i { font-style: normal; margin-right: 3px; color: var(--gold, #F5B82E); }
+html #modal-root #p115 .p115-chip-empty { color: var(--muted, #A8ABB2); font-weight: 700; }
+html #modal-root #p115 .p115-cnt { flex: 0 0 auto; font-size: max(11px, calc(11px * var(--font-scale, 1))); font-weight: 800; color: var(--muted, #A8ABB2); }
+html #modal-root #p115 .p115-dex {
+  flex: 0 0 auto; height: 32px; padding: 0 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--gold, #F5B82E); background: var(--gold-soft, rgba(229,185,53,.14)); color: var(--gold-ink, #F3DB8F);
+  font-family: inherit; font-size: max(11px, calc(12px * var(--font-scale, 1))); font-weight: 900; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+html #modal-root #p115 .p115-dex:active { transform: scale(.97); }
+
+/* 2-4) 액션 1줄 (프로필 수정 · 꾸미기 · 샵 / 타인: 통화 · 초대 · 친구 신청) */
+html #modal-root #p115 .p115-actions { display: flex; gap: 6px; min-width: 0; }
+html #modal-root #p115 .p115-btn {
+  flex: 1 1 0; min-width: 0; height: 40px; padding: 0 8px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--line-2, #3A404A); background: var(--surface-2, #1E2228); color: var(--text, #F5F3EC);
+  font-family: inherit; font-size: max(12px, calc(12.5px * var(--font-scale, 1))); font-weight: 900; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+html #modal-root #p115 .p115-btn:active { transform: scale(.98); }
+html #modal-root #p115 .p115-btn[disabled] { opacity: .55; }
+html #modal-root #p115 .p115-btn-main { border-color: var(--gold, #F5B82E); background: var(--gold, #F5B82E); color: #14110A; }
+
+/* 2-5) 더보기 (접힘) — 방명록 · 한줄 상태 편집 · 사진 · 바이크/지역 · 장착 요약 · 공유 · 뱃지 컬렉션 */
+html #modal-root #p115 .p115-more { border-top: 1px solid var(--line, #2A2F37); padding-top: 6px; min-width: 0; }
+html #modal-root #p115 .p115-more > summary {
+  list-style: none; display: flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 36px; cursor: pointer; border-radius: 10px;
+  font-size: max(11px, calc(12px * var(--font-scale, 1))); font-weight: 800; color: var(--muted, #A8ABB2);
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+html #modal-root #p115 .p115-more > summary::-webkit-details-marker { display: none; }
+html #modal-root #p115 .p115-more > summary::after { content: "▾"; font-size: 11px; line-height: 1; transition: transform .15s ease; }
+html #modal-root #p115 .p115-more[open] > summary::after { transform: rotate(180deg); }
+html #modal-root #p115 .p115-more-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 2px 0 2px; }
+html #modal-root #p115 .p115-links { display: flex; gap: 6px; min-width: 0; }
+html #modal-root #p115 .p115-link {
+  flex: 1 1 0; min-width: 0; height: 38px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--line, #2A2F37); background: transparent; color: var(--text, #F5F3EC);
+  font-family: inherit; font-size: max(11px, calc(12px * var(--font-scale, 1))); font-weight: 800; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 2-6) #p115 안으로 옮겨 온 원본 노드들 — 좌우 여백 0 으로 카드 기준선에 맞춤 */
+html #modal-root #p115 .cy-bubbleprev { margin: 0 !important; padding: 0 !important; flex-wrap: wrap; gap: 6px !important; }
+html #modal-root #p115 .cy-bubbleprev .cy-bubble { max-width: 100%; font-size: max(12px, calc(13px * var(--font-scale, 1))) !important; }
+html #modal-root #p115 .cy-bubbleprev .cy-bubble-edit { font-size: max(11px, calc(11px * var(--font-scale, 1))) !important; min-height: 32px; }
+html #modal-root #p115 .cy-avatar-wrap { display: flex; align-items: center; gap: 8px; }
+html #modal-root #p115 .cy-avatar-wrap .cy-avatar { width: 44px !important; height: 44px !important; font-size: 16px !important; }
+html #modal-root #p115 .cy-photo-btn { position: static !important; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
+html #modal-root #p115 .cy-photo-clear { font-size: max(11px, calc(11px * var(--font-scale, 1))) !important; }
+html #modal-root #p115 #cy-edit-pop { margin: 0 !important; }
+html #modal-root #p115 #cy-panel-gb { padding: 0 !important; margin: 0 !important; }
+html #modal-root #p115 #cy-panel-gb .cy-gb-add { padding: 0 !important; }
+html #modal-root #p115 #cy-panel-gb .cy-gb-title { font-size: max(12px, calc(12.5px * var(--font-scale, 1))); font-weight: 900; }
+html #modal-root #p115 #cy-panel-gb .cy-gb-row b { font-size: max(12px, calc(12.5px * var(--font-scale, 1))); }
+html #modal-root #p115 #cy-panel-gb .cy-gb-row span { font-size: max(12px, calc(12.5px * var(--font-scale, 1))); }
+html #modal-root #p115 #cy-panel-gb .cy-gb-row small { font-size: max(11px, calc(11px * var(--font-scale, 1))); }
+html #modal-root #p115 #cy-panel-gb .cy-gb-empty { font-size: max(12px, calc(12.5px * var(--font-scale, 1))); }
+html #modal-root #p115 #cy-cheer-row { margin: 0 !important; padding: 0 !important; }
+html #modal-root #p115 #cy-bikerow { margin: 0 !important; padding: 0 !important; }
+html #modal-root #p115 .cy-equip-line { margin: 0 !important; padding: 0 !important; }
+html #modal-root #p115 .cy-equip-line .cy-shop-link { width: 100%; justify-content: center; font-size: max(11px, calc(11.5px * var(--font-scale, 1))) !important; }
+html #modal-root #p115 #cy-pin-info { margin: 0 !important; }
+html #modal-root #p115 .cy-avatar-wrap { margin: 0 !important; }
+html #modal-root #p115 #cy-panel-gb .cy-gb-add input { font-size: max(12px, calc(12px * var(--font-scale, 1))); }
+html #modal-root #p115 #cy-panel-gb .cy-gb-add .btn { font-size: max(12px, calc(12.5px * var(--font-scale, 1))); }
+
+/* 3) 라이트 테마 대비 보정 */
+html[data-theme="light"] #modal-root #p115 { box-shadow: 0 8px 22px rgba(15, 17, 20, .08); }
+html[data-theme="light"] #modal-root #p115 .p115-title { color: #8A6300; }
+html[data-theme="light"] #modal-root #p115 .p115-chip i { color: #8A6300; }
+html[data-theme="light"] #modal-root #p115 .p115-btn-main { color: #14110A; }
+html[data-theme="light"] #modal-root #p115 .p115-manner b { color: var(--p115-temp, #8A6300); }
+
+/* 4) 퀘스트 시트 — 인수(#qrs-root) 후 내용이 항상 보이도록 스크롤 여유 (빈 껍데기 방지) */
+html #modal-root .sheet.sheet-questrpg.qrs-ready #qrpg-root { display: none !important; }
+html #modal-root .sheet.sheet-questrpg .sheet-body { min-height: 0; }
