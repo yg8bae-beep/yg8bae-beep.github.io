@@ -1,0 +1,127 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.113 — 팀 4 드롭인: #41 커뮤니티 모드 분리 + #42 채팅 도배·스팸 방어
+ *  위치(통합 시): work/pages-repo/rider/css/community_spam_v43113.css (index.html 에 link 1줄)
+ *  · 기존 앱 토큰(--surface/--surface-2/--line/--text/--muted/--dim/--gold/--red …)만 사용
+ *  · 다크/라이트 모두 토큰으로 자동 대응
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. 일반 라이더 모드 — 공개 커뮤니티 4탭 (피드 | 크루·동호회 | 지역방 | 랭킹) ── */
+#mxcs-gtabs.mxcs-gtabs{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+  margin:0 14px 8px;padding:4px;border-radius:14px;
+  background:var(--surface-2);border:1px solid var(--line);
+}
+.mxcs-gtab{
+  min-width:0;min-height:44px;height:44px;padding:0 2px;border-radius:11px;
+  font-size:calc(12.5px * var(--font-scale,1));font-weight:900;letter-spacing:-.03em;
+  color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:inline-flex;align-items:center;justify-content:center;
+  -webkit-tap-highlight-color:transparent;user-select:none;
+}
+.mxcs-gtab.on,.mxcs-gtab[aria-selected="true"]{
+  background:linear-gradient(180deg,var(--gold-2),var(--gold));color:var(--on-gold);
+  box-shadow:0 2px 8px rgba(180,134,36,.30);
+}
+.mxcs-gtab:active{transform:scale(.975);}
+
+/* 일반 모드 크루·동호회 탭 안 — 동호회 입구 1탭 */
+.mxcs-club-entry{
+  width:calc(100% - 28px);margin:2px 14px 8px;min-height:48px;
+  display:flex;align-items:center;gap:8px;text-align:left;
+  padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);
+  -webkit-tap-highlight-color:transparent;user-select:none;
+}
+.mxcs-club-entry .mxcs-ce-main{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto;}
+.mxcs-club-entry b{font-size:calc(13.5px * var(--font-scale,1));font-weight:900;color:var(--text);}
+.mxcs-club-entry small{font-size:calc(11px * var(--font-scale,1));font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mxcs-club-entry .mxcs-ce-go{margin-left:auto;color:var(--gold);font-weight:900;font-size:calc(18px * var(--font-scale,1));}
+.mxcs-club-entry:active{transform:scale(.99);}
+
+/* ── 2. 배달 라이더 모드 — 공개 커뮤니티 전면 제외 (친구 + 비공개 크루방만) ── */
+html[data-rider-mode="delivery"] #mxcs-gtabs,
+html[data-mxcs-mode="delivery"] #mxcs-gtabs,
+html[data-rider-mode="delivery"] #mxcs-club-entry,
+html[data-mxcs-mode="delivery"] #mxcs-club-entry{display:none !important;}
+
+/* 게시판(피드) 탭 버튼 */
+html[data-rider-mode="delivery"] #screen-chat #cc-view-seg [data-cc-view="board"],
+html[data-mxcs-mode="delivery"] #screen-chat #cc-view-seg [data-cc-view="board"]{display:none !important;}
+/* 공개 검색 · 3칩(최근 대화·크루방·지역 채팅) · 정렬 */
+html[data-rider-mode="delivery"] #screen-chat .cc-search-row,
+html[data-mxcs-mode="delivery"] #screen-chat .cc-search-row{display:none !important;}
+html[data-rider-mode="delivery"] #screen-chat .cc-sort-row.cc-tab-row,
+html[data-mxcs-mode="delivery"] #screen-chat .cc-sort-row.cc-tab-row{display:none !important;}
+html[data-rider-mode="delivery"] #screen-chat #cc-sort-btn,
+html[data-mxcs-mode="delivery"] #screen-chat #cc-sort-btn{display:none !important;}
+/* 공개 랭킹 진입 카드(v4.3.112) · 지도 랭킹 버튼 */
+html[data-rider-mode="delivery"] #drc-rank-entry,
+html[data-mxcs-mode="delivery"] #drc-rank-entry,
+html[data-rider-mode="delivery"] #map-rank-btn,
+html[data-mxcs-mode="delivery"] #map-rank-btn{display:none !important;}
+/* 공개 커뮤니티 방 행 · 지역방 섹션 (방어용 — 탭은 크루방 고정) */
+html[data-rider-mode="delivery"] #cc-list .cc-row[data-cc-kind="community"],
+html[data-mxcs-mode="delivery"] #cc-list .cc-row[data-cc-kind="community"],
+html[data-rider-mode="delivery"] #cc-list .cc-row[data-cc-kind="region"],
+html[data-mxcs-mode="delivery"] #cc-list .cc-row[data-cc-kind="region"],
+html[data-rider-mode="delivery"] #cc-list #cc-sec-region,
+html[data-mxcs-mode="delivery"] #cc-list #cc-sec-region{display:none !important;}
+/* 게시판(피드) 홈 */
+html[data-rider-mode="delivery"] #community-home,
+html[data-mxcs-mode="delivery"] #community-home{display:none !important;}
+/* 호스트 인증 바 — 방장·회장(카페/오픈방) 인증 버튼은 배달 모드에서 제외, 내 크루방 초대만 남김 */
+html[data-rider-mode="delivery"] #cc-host-bar,
+html[data-mxcs-mode="delivery"] #cc-host-bar{grid-template-columns:1fr !important;}
+html[data-rider-mode="delivery"] #cc-host-bar .cc-host-btn:first-child,
+html[data-mxcs-mode="delivery"] #cc-host-bar .cc-host-btn:first-child{display:none !important;}
+/* 지도 채팅 HUD — 비공개 크루방이 없으면 배달 모드에서 숨김 */
+html[data-mxcs-hud="off"] #map-chat-hud,
+html[data-mxcs-hud="off"] #map-chat-hud-reopen{display:none !important;}
+
+/* ── 3. #42 도배·스팸 잠금 배너 (채팅 입력창 바로 위) ── */
+#mxsp-guard-banner{
+  flex:0 0 auto;margin:0 12px 6px;padding:9px 12px;border-radius:12px;
+  background:var(--red-soft,rgba(242,85,85,.16));border:1px solid rgba(242,85,85,.45);
+  color:var(--red,#F25555);font-size:calc(12.5px * var(--font-scale,1));font-weight:900;
+  line-height:1.35;text-align:center;
+}
+#mxsp-guard-banner.hidden{display:none !important;}
+
+/* ── 4. #42 신고 3회 자동 블라인드 ── */
+.msg-row.mxcs-blinded .msg-bubble:not(.mxcs-blind-note){display:none !important;}
+.msg-row.mxcs-blinded .msg-report{display:none !important;}
+.msg-row.mxcs-blinded .mxcs-blind-note{
+  display:block;margin-top:2px;padding:8px 11px;border-radius:12px;
+  color:var(--muted);font-style:italic;font-size:calc(12.5px * var(--font-scale,1));font-weight:700;
+  background:rgba(255,255,255,.05);border:1px dashed var(--line,rgba(255,255,255,.15));
+}
+html[data-theme="light"] .msg-row.mxcs-blinded .mxcs-blind-note{background:var(--surface-2);}
+button.mxcs-rep{
+  min-height:32px;min-width:44px;padding:4px 10px;margin-left:6px;
+  border-radius:10px;border:1px solid rgba(239,68,68,.45);background:rgba(239,68,68,.10);
+  color:#FCA5A5;font-size:calc(12px * var(--font-scale,1));font-weight:800;
+}
+html[data-theme="light"] button.mxcs-rep{color:#B91C1C;}
+
+/* 우리 신고 시트 · 배달 모드 안내 시트 */
+.mxcs-report-sheet{display:flex;flex-direction:column;gap:8px;}
+.mxcs-report-sub{font-size:calc(13px * var(--font-scale,1));font-weight:800;color:var(--muted);line-height:1.4;}
+.mxcs-reason{min-height:48px;}
+.mxcs-info-sheet{display:flex;flex-direction:column;gap:7px;font-size:calc(13px * var(--font-scale,1));font-weight:700;color:var(--text);line-height:1.45;}
+.mxcs-info-sheet p{margin:0;}
+.mxcs-info-fine{color:var(--muted);font-size:calc(11.5px * var(--font-scale,1));font-weight:700;margin-top:4px !important;}
+
+/* 배달 모드 크루방 빈 안내 */
+.cc-empty.mxcs-empty-note b{display:block;}
+
+/* ── 5. #42 수신 필터 — 지도 HUD·채팅 목록에 도착한 스팸도 자동 가림(실기기 캡처 #74745) ── */
+.msg-row.mxcs-filtered .mxcs-hidden-bubble{display:none !important;}
+.msg-row.mxcs-filtered .msg-report{display:none !important;}
+.msg-row.mxcs-filtered .mxcs-filtered-note{
+  display:block;margin-top:2px;padding:8px 11px;border-radius:12px;
+  color:var(--muted);font-style:italic;font-size:calc(12.5px * var(--font-scale,1));font-weight:700;
+  background:rgba(255,255,255,.05);border:1px dashed var(--line,rgba(255,255,255,.15));
+}
+html[data-theme="light"] .msg-row.mxcs-filtered .mxcs-filtered-note{background:var(--surface-2);}
+.mch-msg.mxcs-filtered .mch-txt{color:var(--muted) !important;font-style:italic;font-weight:700;}
+.mch-msg.mxcs-filtered .mch-who{opacity:.45;}
+#mch-tk-text.mxcs-filtered{font-style:italic;opacity:.75;}

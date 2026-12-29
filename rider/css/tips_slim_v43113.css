@@ -1,0 +1,44 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.113 #57 — 기능 팁 롤링 띠 슬림화 (기존 38px → 28px)
+ *   · 짝: js/tips_slim_v43113.js + js/tips_data_v43113.js
+ *   · 높이 38 → 28px · 패딩·아이콘·테두리·그림자 축소, 최소 글씨 11px 이상 유지
+ *   · 지도 시야 확보: 띠 아래 버튼 스택 여백(padding-top) 42 → 33px
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* 띠 바로 아래 [안전제보 · 콜맵 · 메뉴] 시작 위치를 위로 당긴다 */
+html body #app #screen-map .map-ui .map-mid{ padding-top:33px !important; }
+
+.map-feature-tips{
+  top:-4px !important;
+}
+.map-feature-tips .mft-pill{
+  height:28px !important;
+  min-height:28px !important;
+  max-height:28px !important;
+  padding:0 9px 0 7px !important;
+  gap:5px !important;
+  border-radius:10px !important;
+  background:rgba(15,17,20,.62) !important;
+  border:1px solid rgba(229,185,53,.24) !important;
+  box-shadow:0 3px 8px rgba(0,0,0,.16) !important;
+  -webkit-backdrop-filter:blur(9px) saturate(1.1) !important;
+  backdrop-filter:blur(9px) saturate(1.1) !important;
+  user-select:none; -webkit-user-select:none;
+}
+.map-feature-tips .mft-ico{
+  width:12px !important; height:12px !important;
+  font-size:11px !important; line-height:1 !important;
+  background:rgba(229,185,53,.12) !important;
+}
+.map-feature-tips .mft-viewport{ padding-right:1px; }
+.map-feature-tips .mft-text{
+  font-size:clamp(11px, calc(11.5px * var(--font-scale, 1)), 12.5px) !important;
+  line-height:1.15 !important;
+  letter-spacing:-.02em !important;
+  font-weight:800 !important;
+}
+html[data-theme="light"] .map-feature-tips .mft-pill{
+  background:rgba(255,255,255,.78) !important;
+  border:1px solid rgba(180,134,36,.28) !important;
+  box-shadow:0 2px 7px rgba(15,17,20,.10) !important;
+}

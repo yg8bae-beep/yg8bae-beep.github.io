@@ -342,7 +342,7 @@
     { id: "mk_bike_pas_fat_ebike", slot: "bike", bbox: [180, 481, 830, 887], boxDy: -14, ground: { x: 505, y: 885 } },
     { id: "mk_bike_throttle_ev_mini", slot: "bike", bbox: [181, 395, 829, 887], boxDy: -30, ground: { x: 505, y: 885 } },
     { id: "mk_bike_city_hybrid_cycle", slot: "bike", bbox: [175, 466, 835, 887], boxDy: -47, ground: { x: 505, y: 884 } },
-    { id: "mk_bike_car_kei_mint", slot: "bike", bbox: [175, 539, 835, 887], boxDy: -86, ground: { x: 505, y: 884 } },
+    { id: "mk_bike_car_kei_mint", slot: "bike", bbox: [182, 467, 842, 887], boxDy: -86, ground: { x: 505, y: 884 } },
     { id: "mk_helmet_cycle_urban_visor", slot: "helmet", bbox: [331, 144, 610, 433] },
     { id: "mk_helmet_cycle_aero_road", slot: "helmet", bbox: [305, 146, 609, 427] },
     { id: "mk_helmet_cycle_mtb_peak", slot: "helmet", bbox: [321, 145, 666, 431] },
@@ -359,8 +359,8 @@
     { id: "mk_bike_trekking_mtb_ebike", slot: "bike", bbox: [175, 481, 835, 887], boxDy: -34, ground: { x: 505, y: 885 } },
     { id: "mk_bike_cargo_longtail_ebike", slot: "bike", bbox: [175, 497, 835, 887], boxDy: -3, ground: { x: 505, y: 885 } },
     { id: "mk_bike_micro_fold_ebike", slot: "bike", bbox: [175, 407, 835, 887], boxDy: 12, ground: { x: 505, y: 884 } },
-    { id: "mk_bike_car_sedan_pearl", slot: "bike", bbox: [175, 680, 835, 887], boxDy: 88, ground: { x: 505, y: 885 } },
-    { id: "mk_bike_car_suv_charcoal", slot: "bike", bbox: [175, 618, 835, 887], boxDy: -6, ground: { x: 505, y: 885 } }
+    { id: "mk_bike_car_sedan_pearl", slot: "bike", bbox: [182, 496, 842, 887], boxDy: 88, ground: { x: 505, y: 885 } },
+    { id: "mk_bike_car_suv_charcoal", slot: "bike", bbox: [182, 405, 842, 887], boxDy: -6, ground: { x: 505, y: 885 } }
   ];
   if (MOD_EXTRA_FLAGS.wave5b) modExtraApply(window.MODULAR_V1, WAVE5B_EXTRA);
   window.MODULAR_V1.hasHandlebarOf = function (bikeId) { var m = window.MODULAR_V1.hasHandlebar || {}; return m[bikeId] !== false; };

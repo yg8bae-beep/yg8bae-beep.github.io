@@ -13,6 +13,53 @@
   /* v4.3.96: 12부위 z순서 (shadow → box → bike → mount → cupholder → base → pants → shoes → jacket → gloves → helmet) */
   /* v4.3.106: bluetooth(z=51) 추가 — 헬멧 위 인터콤 */
   var LAYER_ORDER = ["box", "bike", "mount", "cupholder", "base", "pants", "shoes", "jacket", "gloves", "helmet", "bluetooth"];
+  /* v4.3.113 #61: 운송수단 차량(car) — 카트라이더 스타일로 머리(헬멧)만 차체 위에 올린다.
+   *   · 이륜(ice)/전기(ev): 자동차 아이템 0건 · 예전에 장착한 자동차는 기본 바이크(mk_bike_pulse_white)로 폴백
+   *   · 차량(car): 차체 + 머리(헬멧·블루투스)만 합성 — 몸통·다리·배달통·거치대 0px
+   *   · 좌표계 1024×1024 · 헤드 기준점(오픈페이스 헬멧 실측): 중심 x 484.5 · 하단 y 432 */
+  var MK_CAR_IDS = { mk_bike_car_kei_mint: 1, mk_bike_car_sedan_pearl: 1, mk_bike_car_suv_charcoal: 1 };
+  var MK_CAR_FALLBACK = "mk_bike_car_kei_mint";
+  var MK_BIKE_FALLBACK = "mk_bike_pulse_white";
+  var MK_DEF_HELMET = "mk_helmet_black_openface";
+  var MK_HEAD_REF = { cx: 484.5, bottom: 432 };
+  /* 차체별 헤드 앵커(1024 좌표) — cx: 머리 중심 x(차체 중앙에서 살짝 뒤) · baseY: 헬멧 하단이 닿는 지붕선(약 8px 잠김) · scale: 카트라이더 머리 비율 */
+  /* v4.3.113 #61 SD 미니카 3종 지붕 오픈 틈 실측 앵커 (sd_cars_meta.json) */
+  var MK_CAR_HEAD = {
+    mk_bike_car_kei_mint: { cx: 470, baseY: 478, scale: 1.25 },
+    mk_bike_car_sedan_pearl: { cx: 540, baseY: 536, scale: 1.25 },
+    mk_bike_car_suv_charcoal: { cx: 500, baseY: 447, scale: 1.25 }
+  };
+  /* v4.3.113 #61: 온전한 '얼굴+헬멧' 머리 — 얼굴·머리카락이 든 베이스(mk_base_m01)를
+   *   헬멧과 같은 변환으로 아래에 깔고, 목·어깨(베이스 몸통)는 타원으로 잘라낸다(1024 좌표) */
+  var MK_CAR_BASE = "mk_base_m01";
+  var MK_CAR_HEAD_CLIP = { cx: 490, cy: 300, rx: 150, ry: 118 };
+  var MK_CAR_HEAD_CLIP_CSS = "ellipse(14.648% 11.523% at 47.852% 29.297%)";
+  function isCarBike(id) { return !!(id && MK_CAR_IDS[id]); }
+  function vehicleTypeNow() {
+    try {
+      var st = window.__rider && window.__rider.state && window.__rider.state.settings;
+      if (st) { if (st.vehicleType === "car" || st.deliveryVehicle === "car") return "car"; if (st.vehicleType === "ev") return "ev"; }
+    } catch (e) {}
+    try {
+      var ls = JSON.parse(localStorage.getItem("rider_settings_v2") || "{}") || {};
+      if (ls.vehicleType === "car" || ls.deliveryVehicle === "car") return "car";
+      if (ls.vehicleType === "ev") return "ev";
+    } catch (e) {}
+    return "ice";
+  }
+  /* 1024 좌표: 스케일된 헬멧 이미지 좌상단/크기 + 헬멧 꼭대기(top) — 차체별로 헬멧 하단이 지붕선(baseY)에 닿는다 */
+  function carHeadGeom(bikeId, helmetId) {
+    var a = MK_CAR_HEAD[bikeId];
+    if (!a) return null;
+    var o = itemOf(helmetId || MK_DEF_HELMET);
+    var bottom = (o && o.bbox && o.bbox.length === 4) ? Number(o.bbox[3]) : MK_HEAD_REF.bottom;
+    if (!isFinite(bottom)) bottom = MK_HEAD_REF.bottom;
+    var topBbox = (o && o.bbox && o.bbox.length === 4) ? Number(o.bbox[1]) : 198;
+    var s = Number(a.scale) || 1;
+    return { cx: a.cx, baseY: a.baseY, scale: s, bottom: bottom,
+      x: a.cx - MK_HEAD_REF.cx * s, y: a.baseY - bottom * s, size: 1024 * s,
+      top: a.baseY + s * (topBbox - bottom) };
+  }
   var layerRecs = {}; /* src -> {img, ok, err, waiters[]} */
   var urlLRU = new Map(); /* key -> {url, at} */
   var pending = {}; /* key -> [resolve...] */
@@ -35,11 +82,24 @@
   }
   function hasHandlebar(bikeId) { try { var c = C(); return !(c && c.hasHandlebar && c.hasHandlebar[bikeId] === false); } catch (e) { return true; } }
   /* v4.3.106: 핸들바 없는 탈것(경차·세단·SUV)은 mount·cupholder 레이어 비노출 */
+  /* v4.3.113 #61: 운송수단별 합성 정규화 —
+   *   · 차량(car): 차체(자동차 3종) + 머리(헬멧·블루투스)만 — 라이더 몸통·다리·배달통·거치대 0px
+   *   · 이륜/전기(ice·ev): 자동차가 남아 있으면 기본 바이크로 폴백(깨짐 0) */
   function effLoadout(l) {
     l = l || {};
-    if (hasHandlebar(l.bike)) return l;
-    var o = {};
-    for (var i = 0; i < LAYER_ORDER.length; i += 1) { var k = LAYER_ORDER[i]; if (k !== "mount" && k !== "cupholder") o[k] = l[k]; }
+    var o = {}, vt = vehicleTypeNow(), i, k;
+    for (i = 0; i < LAYER_ORDER.length; i += 1) { k = LAYER_ORDER[i]; o[k] = l[k]; }
+    if (l.paint !== undefined) o.paint = l.paint;
+    if (vt === "car") {
+      if (!isCarBike(o.bike)) o.bike = MK_CAR_FALLBACK;
+      o.box = null; o.mount = null; o.cupholder = null; o.base = null; o.pants = null; o.shoes = null; o.jacket = null; o.gloves = null;
+      if (!o.helmet) o.helmet = MK_DEF_HELMET;
+      o.paint = "";
+      o.carHead = 1;
+      return o;
+    }
+    if (isCarBike(o.bike)) o.bike = MK_BIKE_FALLBACK;
+    if (!hasHandlebar(o.bike)) { o.mount = null; o.cupholder = null; }
     return o;
   }
   function boxDy(bikeId) {
@@ -68,7 +128,11 @@
   }
   function headTopY(loadout) {
     var best = 9999;
-    var l = loadout || {};
+    var l = effLoadout(loadout || {});
+    if (l.carHead) {
+      var cg0 = carHeadGeom(l.bike, l.helmet);
+      if (cg0 && isFinite(cg0.top)) return cg0.top;
+    }
     for (var i = 0; i < LAYER_ORDER.length; i += 1) {
       var o = itemOf(l[LAYER_ORDER[i]]);
       if (o && o.bbox && o.bbox.length === 4 && o.bbox[1] < best) best = o.bbox[1];
@@ -78,8 +142,9 @@
   /* 이름표(headPx)용: 62px 기준 "바닥에서 머리 꼭대기까지" — tour-ui avatarHeadPx 가 ×92/62 로 환산한다 */
   function headTop62(loadout) {
     try {
-      var g = groundOf(loadout && loadout.bike);
-      return Math.max(8, Math.round((g.y - headTopY(loadout)) * 62 / 1024 * 10) / 10);
+      var l62 = effLoadout(loadout || {});
+      var g = groundOf(l62 && l62.bike);
+      return Math.max(8, Math.round((g.y - headTopY(l62)) * 62 / 1024 * 10) / 10);
     } catch (e) { return 44.9; }
   }
   function keyOf(l, size) {
@@ -117,6 +182,7 @@
     for (var i = 0; i < LAYER_ORDER.length; i += 1) {
       if (l[LAYER_ORDER[i]]) srcs.push(layerOf(l[LAYER_ORDER[i]], small));
     }
+    if (l.carHead) { var carBs = layerOf(MK_CAR_BASE, small); if (carBs) srcs.push(carBs); }
     var need = [];
     for (var j = 0; j < srcs.length; j += 1) { if (srcs[j] && need.indexOf(srcs[j]) < 0) need.push(srcs[j]); }
     if (!need.length) { cb(false); return; }
@@ -159,6 +225,31 @@
     }
     var sr = rec(shadowOf(true));
     if (sr && sr.ok && sr.img) ctx.drawImage(sr.img, ox, oy, full, full);
+    if (loadout.carHead) {
+      /* v4.3.113 #61: 카트라이더 스타일 — 차체 + 머리(헬멧·블루투스)만, 차체별 헤드 앵커로 이동·확대 */
+      var cg = carHeadGeom(loadout.bike, loadout.helmet);
+      if (loadout.bike) put(loadout.bike, 0, 0, "");
+      if (cg) {
+        var putHead = function (id, clipHead) {
+          var hsrc = layerOf(id, true);
+          var hr = hsrc ? layerRecs[hsrc] : null;
+          if (hr && hr.ok && hr.img) {
+            if (clipHead) {
+              ctx.save();
+              ctx.beginPath();
+              ctx.ellipse(ox + (cg.x + MK_CAR_HEAD_CLIP.cx * cg.scale) * k, oy + (cg.y + MK_CAR_HEAD_CLIP.cy * cg.scale) * k, MK_CAR_HEAD_CLIP.rx * cg.scale * k, MK_CAR_HEAD_CLIP.ry * cg.scale * k, 0, 0, Math.PI * 2);
+              ctx.clip();
+              ctx.drawImage(hr.img, ox + cg.x * k, oy + cg.y * k, cg.size * k, cg.size * k);
+              ctx.restore();
+            } else ctx.drawImage(hr.img, ox + cg.x * k, oy + cg.y * k, cg.size * k, cg.size * k);
+          }
+        };
+        putHead(MK_CAR_BASE, true);
+        if (loadout.helmet) putHead(loadout.helmet);
+        if (loadout.bluetooth) putHead(loadout.bluetooth);
+      }
+      return;
+    }
     var g = gripOff(loadout && loadout.bike);
     var mo = mountOff(loadout && loadout.bike);
     if (loadout.box) put(loadout.box, 0, boxDy(loadout.bike));
@@ -301,6 +392,26 @@
       return '<img class="fs-mod-l" data-mk-layer="' + slot + '" src="' + src.replace(/"/g, "%22") + '" alt="" draggable="false" decoding="async"' + (extra || "") + paintAttr + ">";
     }
     var out = img("shadow", "ground_shadow");
+    if (l.carHead) {
+      /* v4.3.113 #61: 카트라이더 스타일 — 차체 위에 머리(헬멧)만. 몸통·다리·배달통 레이어는 effLoadout 이 이미 비웠다 */
+      var cgh = carHeadGeom(l.bike, l.helmet);
+      var headStyle = "";
+      if (cgh) {
+        var htx = (cgh.cx - MK_HEAD_REF.cx) * k;
+        var hty = (cgh.baseY - cgh.bottom) * k;
+        var hox = MK_HEAD_REF.cx * k, hoy = cgh.bottom * k;
+        headStyle = ' style="transform-origin:' + (Math.round(hox * 100) / 100) + 'px ' + (Math.round(hoy * 100) / 100) + 'px;transform:translate(' + (Math.round(htx * 100) / 100) + 'px,' + (Math.round(hty * 100) / 100) + 'px) scale(' + cgh.scale + ')" data-car-head="1"'
+          + ' data-head-bottom="' + cgh.y + '" data-head-x="' + cgh.x + '" data-head-size="' + cgh.size + '"';
+      }
+      if (l.bike) out += img("bike", l.bike);
+      if (cgh) {
+        var baseHeadStyle = headStyle.replace(" data-car-head=", " data-car-head-base=").replace(/^ style="/, ' style="clip-path:' + MK_CAR_HEAD_CLIP_CSS + ';-webkit-clip-path:' + MK_CAR_HEAD_CLIP_CSS + ';');
+        out += img("base", MK_CAR_BASE, baseHeadStyle);
+      }
+      if (l.helmet) out += img("helmet", l.helmet, headStyle);
+      if (l.bluetooth) out += img("bluetooth", l.bluetooth, headStyle);
+      return out;
+    }
     if (l.box) out += img("box", l.box, tr(0, dy));
     if (l.bike) out += img("bike", l.bike);
     if (l.mount) out += img("mount", l.mount, tr(mx, my));
@@ -338,6 +449,31 @@
           }
           var sr = rec(shadowOf(false));
           if (sr && sr.ok && sr.img) ctx.drawImage(sr.img, 0, 0, 1024, 1024);
+          if (loadout.carHead) {
+            var cgp = carHeadGeom(loadout.bike, loadout.helmet);
+            if (loadout.bike) put(loadout.bike, 0, 0, "");
+            if (cgp) {
+              var putHeadP = function (id, clipHead) {
+                var hrp = rec(layerOf(id, false));
+                if (hrp && hrp.ok && hrp.img) {
+                  if (clipHead) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.ellipse(cgp.x + MK_CAR_HEAD_CLIP.cx * cgp.scale, cgp.y + MK_CAR_HEAD_CLIP.cy * cgp.scale, MK_CAR_HEAD_CLIP.rx * cgp.scale, MK_CAR_HEAD_CLIP.ry * cgp.scale, 0, 0, Math.PI * 2);
+                    ctx.clip();
+                    ctx.drawImage(hrp.img, cgp.x, cgp.y, cgp.size, cgp.size);
+                    ctx.restore();
+                  } else ctx.drawImage(hrp.img, cgp.x, cgp.y, cgp.size, cgp.size);
+                }
+              };
+              putHeadP(MK_CAR_BASE, true);
+              if (loadout.helmet) putHeadP(loadout.helmet);
+              if (loadout.bluetooth) putHeadP(loadout.bluetooth);
+            }
+            st.png += 1;
+            resolve(cv.toDataURL("image/png"));
+            return;
+          }
           var g = gripOff(loadout.bike);
           var mo = mountOff(loadout.bike);
           if (loadout.box) put(loadout.box, 0, boxDy(loadout.bike));
@@ -372,7 +508,12 @@
     pending = {};
   }
   window.ModularAvatar = {
-    version: "1.2.0",
+    version: "1.3.0",
+    vehicleType: vehicleTypeNow,
+    isCarBike: isCarBike,
+    carHead: carHeadGeom,
+    effLoadout: effLoadout,
+    CAR_HEAD: MK_CAR_HEAD,
     gripOff: gripOff,
     mountOff: mountOff,
     hasHandlebar: hasHandlebar,

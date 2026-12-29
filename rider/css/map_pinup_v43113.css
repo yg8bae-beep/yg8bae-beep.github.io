@@ -1,0 +1,87 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * map_pinup_v43113.css — v4.3.113 팀 7 · #63 핀업 롱프레스(지도에 핀 놓기 모드) · #64 지도 버튼 2글자 통일
+ *
+ *   · #map-pin-pick-guide : [핀업] 을 길게 누르면 뜨는 안내 바 "지도 위 표시할 곳을 눌러 주세요" + [취소]
+ *   · #screen-map.pin-pick-mode .map-wrap::after : 핀 놓기 모드 동안 지도 가장자리 금색 프레임(탭 위치 안내)
+ *   · 2글자 라벨(제보·내비·핀업·위치·오류·관리)이 좁은 지도 버튼(52px) 안에서 넘치지 않게 정렬 보강
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+#map-pin-pick-guide {
+  position: absolute;
+  left: 50%;
+  top: 150px;
+  transform: translateX(-50%);
+  z-index: 1400;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 8px 8px 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 17, 20, .94);
+  color: #F5F3EC;
+  border: 1px solid rgba(245, 184, 46, .70);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .48);
+  pointer-events: auto;
+  box-sizing: border-box;
+  animation: mppgIn .18s ease-out;
+}
+@keyframes mppgIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+#map-pin-pick-guide .mppg-ico {
+  width: 20px; height: 20px; flex: 0 0 auto; color: #F5B82E;
+  display: grid; place-items: center;
+}
+#map-pin-pick-guide .mppg-ico svg { width: 20px; height: 20px; }
+#map-pin-pick-guide .mppg-txt {
+  font-size: max(13px, calc(14.5px * var(--font-scale, 1)));
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#map-pin-pick-guide .mppg-cancel {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(245, 184, 46, .16);
+  border: 1px solid rgba(245, 184, 46, .55);
+  color: #FFD166;
+  font-size: max(12px, calc(13px * var(--font-scale, 1)));
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+#map-pin-pick-guide .mppg-cancel:active { background: rgba(245, 184, 46, .30); }
+
+/* 핀 놓기 모드 — 지도 가장자리 금색 프레임 + 크로스헤어 커서 · 안내 바가 있는 동안 기능 팁 띠는 숨김 */
+#screen-map.pin-pick-mode #map-feature-tips { visibility: hidden !important; opacity: 0 !important; }
+#screen-map.pin-pick-mode .map-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1350;
+  pointer-events: none;
+  border: 3px solid rgba(245, 184, 46, .82);
+  box-shadow: inset 0 0 0 1px rgba(15, 17, 20, .55);
+}
+#screen-map.pin-pick-mode .leaflet-container { cursor: crosshair; }
+
+/* #64: 2글자 통일 라벨 — 지도 원형/사각 버튼 라벨 한 줄 보장 */
+#app #screen-map .map-ui .map-ctl .mc-lbl.fab-lbl {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+  text-align: center;
+}
+#app #screen-map .map-ui .map-bottom .map-bottom-tools > #tour-navi-hub > span {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+}

@@ -1,0 +1,240 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.113 — 🏅 뱃지 컬렉션 (250종 에나멜 엠블럼 · 1:1 활동 카운터)
+ *   scratch/v43113_badge_collection/badge_collection_v43113.css
+ *
+ *  · 클래스 접두어 `.bc-` / ID `#bc-` 전용 — 기존 앱 CSS 와 충돌 0.
+ *  · 다크/라이트: 앱 토큰(--surface/--surface-2/--text/--muted/--line/--gold/--bg) 자동 사용.
+ *  · 최소 폰트 11px · 터치 타깃 44px+ · 가로 스크롤바 숨김(카테고리 칩).
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --bc-lock-fill: #cfcabb;
+  --bc-lock-line: #b3ad9c;
+  --bc-lock-ink: #8f8978;
+  --bc-tile-bg: var(--surface-2, #f6f4ed);
+  --bc-tile-line: var(--line, #e3dfd1);
+  --bc-on-gold: #17130a;
+  --bc-gold-ink: #6b4c00;
+}
+[data-theme="dark"] {
+  --bc-lock-fill: #1e2129;
+  --bc-lock-line: #3a3f4b;
+  --bc-lock-ink: #4d5566;
+  --bc-tile-bg: rgba(255, 255, 255, .045);
+  --bc-tile-line: rgba(255, 255, 255, .10);
+  --bc-gold-ink: #ffd166;
+}
+
+/* ── 진입 버튼 (프로필 · 칭호 북) ─────────────────────────────────────────── */
+.bc-entry {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px;
+  margin: 8px 0 10px; padding: 10px 14px; border-radius: 14px;
+  border: 1px solid rgba(245, 184, 46, .55);
+  background: linear-gradient(135deg, rgba(245, 184, 46, .16), rgba(245, 184, 46, .05) 55%, transparent);
+  color: var(--text, #0f1114); font: inherit; font-size: 13px; font-weight: 800;
+  letter-spacing: -.01em; cursor: pointer; text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-entry:active { transform: scale(.99); }
+.bc-entry .bc-entry-ico { flex: 0 0 auto; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
+.bc-entry .bc-entry-ico svg { width: 30px; height: 30px; display: block; }
+.bc-entry .bc-entry-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bc-entry .bc-entry-txt b { font-size: 13px; font-weight: 800; line-height: 1.25; }
+.bc-entry .bc-entry-txt small { font-size: 11px; font-weight: 600; color: var(--muted, #5b5f66); line-height: 1.3; }
+.bc-entry .bc-entry-cnt { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--bc-gold-ink); font-variant-numeric: tabular-nums; }
+.bc-entry .bc-entry-go { flex: 0 0 auto; font-size: 14px; color: var(--muted, #5b5f66); }
+
+/* 칭호 북 상단 진입 배너 */
+.bc-entry.bc-entry-book { margin: 4px 0 12px; min-height: 46px; }
+
+/* hidden 속성은 항상 숨김 (display:flex 보다 우선) */
+#bc-hall[hidden], #bc-detail[hidden] { display: none !important; }
+
+/* ── 트로피장 (전체 화면 레이어) ─────────────────────────────────────────── */
+#bc-hall.bc-hall {
+  position: fixed; inset: 0; z-index: 5200; display: flex; justify-content: center;
+  background: var(--bg, #0d0f12);
+  animation: bcFade .16s ease;
+}
+@keyframes bcFade { from { opacity: 0; } to { opacity: 1; } }
+.bc-hall-in {
+  position: relative; width: 100%; max-width: 560px; height: 100%;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  background: var(--surface, #fff); -webkit-overflow-scrolling: touch;
+}
+.bc-sticky {
+  position: sticky; top: 0; z-index: 4;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 14px 8px;
+  background: var(--surface, #fff);
+  border-bottom: 1px solid var(--line, #e3dfd1);
+}
+.bc-hall-head { display: flex; align-items: center; gap: 10px; }
+.bc-iconbtn {
+  flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px;
+  border: 1px solid var(--line, #e3dfd1); background: var(--surface-2, #f6f4ed);
+  color: var(--text, #0f1114); font-size: 19px; line-height: 1; display: flex;
+  align-items: center; justify-content: center; cursor: pointer;
+}
+.bc-hall-title { flex: 1 1 auto; min-width: 0; }
+.bc-hall-title .bc-kicker { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--muted, #5b5f66); line-height: 1.2; }
+.bc-hall-title h1 { margin: 1px 0 0; font-size: 18px; font-weight: 800; letter-spacing: -.02em; color: var(--text, #0f1114); line-height: 1.2; }
+.bc-hall-pct { flex: 0 0 auto; font-size: 15px; font-weight: 800; color: var(--bc-gold-ink); font-variant-numeric: tabular-nums; }
+
+.bc-prog { margin-top: 8px; }
+.bc-prog-line { display: flex; align-items: baseline; gap: 5px; color: var(--muted, #5b5f66); font-size: 12px; font-weight: 700; }
+.bc-prog-line b { font-size: 19px; font-weight: 800; color: var(--text, #0f1114); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.bc-prog-bar { margin-top: 5px; height: 8px; border-radius: 99px; background: var(--surface-2, #f6f4ed); border: 1px solid var(--line, #e3dfd1); overflow: hidden; }
+.bc-prog-bar i { display: block; height: 100%; border-radius: 99px; background: var(--gold-grad, linear-gradient(135deg, #f5b82e 0%, #ffd166 55%, #c88a12 100%)); transition: width .25s ease; }
+
+/* 카테고리 가로 칩 — 스크롤바 숨김 */
+.bc-chips {
+  display: flex; gap: 6px; margin-top: 8px; padding-bottom: 2px;
+  overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; -ms-overflow-style: none;
+  touch-action: pan-x;
+}
+.bc-chips::-webkit-scrollbar { display: none; }
+.bc-chip {
+  flex: 0 0 auto; min-height: 44px; padding: 0 13px; border-radius: 12px;
+  border: 1px solid var(--line, #e3dfd1); background: var(--surface-2, #f6f4ed);
+  color: var(--text, #0f1114); font: inherit; font-size: 12.5px; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-chip em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--muted, #5b5f66); font-variant-numeric: tabular-nums; }
+.bc-chip.on { background: var(--gold, #f5b82e); border-color: var(--gold, #f5b82e); color: var(--bc-on-gold); }
+.bc-chip.on em { color: var(--bc-on-gold); opacity: .78; }
+
+/* 본문 */
+.bc-body { padding: 10px 14px calc(28px + env(safe-area-inset-bottom, 0px)); }
+
+/* 내 진열대 6슬롯 */
+.bc-shelfbox {
+  margin-bottom: 12px; padding: 10px 10px 10px; border-radius: 16px;
+  border: 1px solid var(--line, #e3dfd1); background: var(--surface-2, #f6f4ed);
+}
+.bc-shelf-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 8px; }
+.bc-shelf-head b { font-size: 12px; font-weight: 800; color: var(--text, #0f1114); }
+.bc-shelf-head small { font-size: 11px; font-weight: 600; color: var(--muted, #5b5f66); }
+.bc-shelf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.bc-slot {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px;
+  min-height: 66px; padding: 6px 3px 5px; border-radius: 12px;
+  border: 1px solid var(--line, #e3dfd1); background: var(--surface, #fff);
+  color: var(--text, #0f1114); font: inherit; cursor: pointer; text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-slot .bc-slot-em { width: 30px; height: 30px; display: block; }
+.bc-slot .bc-slot-em svg { width: 30px; height: 30px; display: block; }
+.bc-slot span { font-size: 11px; line-height: 1.2; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bc-slot.empty { border-style: dashed; background: transparent; color: var(--muted, #5b5f66); cursor: default; justify-content: center; }
+.bc-slot.empty i { font-style: normal; font-size: 17px; line-height: 1; opacity: .65; }
+.bc-slot.empty span { font-weight: 600; font-size: 11px; }
+
+/* 배지 그리드 */
+.bc-grid-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 2px 2px 8px; }
+.bc-grid-head b { font-size: 13px; font-weight: 800; color: var(--text, #0f1114); }
+.bc-grid-head small { font-size: 11px; font-weight: 600; color: var(--muted, #5b5f66); }
+.bc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.bc-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  min-height: 104px; padding: 8px 4px 7px; border-radius: 14px;
+  border: 1px solid var(--bc-tile-line); background: var(--bc-tile-bg);
+  color: var(--text, #0f1114); font: inherit; cursor: pointer; text-align: center;
+  -webkit-tap-highlight-color: transparent; position: relative; overflow: hidden;
+}
+.bc-tile:active { transform: scale(.985); }
+.bc-tile .bc-em { width: 56px; height: 56px; display: block; flex: 0 0 auto; }
+.bc-tile .bc-em svg { width: 100%; height: 100%; display: block; }
+.bc-tile-name {
+  font-size: 11px; line-height: 1.25; font-weight: 700; color: var(--text, #0f1114);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  min-height: 27.5px; word-break: keep-all; overflow-wrap: anywhere;
+}
+.bc-tile-sub { font-size: 11px; line-height: 1.2; font-weight: 600; color: var(--muted, #5b5f66); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bc-tile.lock { background: transparent; border-style: dashed; }
+.bc-tile.lock .bc-tile-name { color: var(--muted, #5b5f66); font-weight: 600; }
+.bc-tile.on { border-color: rgba(245, 184, 46, .62); background: linear-gradient(180deg, rgba(245, 184, 46, .13), rgba(245, 184, 46, .03) 65%, transparent); }
+.bc-tile.on .bc-tile-sub { color: var(--bc-gold-ink); }
+.bc-tile.on::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+  background: var(--gold-grad, linear-gradient(135deg, #f5b82e 0%, #ffd166 55%, #c88a12 100%));
+  opacity: .9;
+}
+.bc-tile.new::before {
+  content: "NEW"; position: absolute; right: 4px; top: 4px; z-index: 1;
+  font-size: 11px; line-height: 1; font-weight: 800; letter-spacing: .02em;
+  padding: 2px 4px; border-radius: 6px; background: var(--gold, #f5b82e); color: var(--bc-on-gold);
+}
+.bc-empty { padding: 28px 10px; text-align: center; color: var(--muted, #5b5f66); font-size: 12px; font-weight: 600; }
+
+/* 잠금(미획득) 실루엣 — 다크/라이트 자동 */
+.bc-em-lock .bc-lf { fill: var(--bc-lock-fill); }
+.bc-em-lock .bc-ls { stroke: var(--bc-lock-line); }
+.bc-em-lock .bc-li { stroke: var(--bc-lock-ink); }
+.bc-em-lock .bc-ld { fill: var(--bc-lock-ink); }
+
+/* ── 배지 상세 팝업 ──────────────────────────────────────────────────────── */
+#bc-detail.bc-detail {
+  position: fixed; inset: 0; z-index: 5300; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(6, 8, 11, .62); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  animation: bcFade .14s ease;
+}
+.bc-detail-card {
+  position: relative; width: 100%; max-width: 344px; max-height: 86vh; overflow-y: auto; overflow-x: hidden;
+  padding: 18px 16px 14px; border-radius: 22px; background: var(--surface, #fff);
+  border: 1px solid var(--line, #e3dfd1); box-shadow: var(--shadow-2, 0 14px 34px rgba(15, 17, 20, .16));
+  text-align: center;
+}
+.bc-detail-x {
+  position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border-radius: 12px;
+  border: 1px solid var(--line, #e3dfd1); background: var(--surface-2, #f6f4ed);
+  color: var(--text, #0f1114); font-size: 16px; line-height: 1; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.bc-detail-em { width: 136px; height: 136px; margin: 4px auto 4px; }
+.bc-detail-em svg { width: 100%; height: 100%; display: block; }
+.bc-detail-tags { display: flex; justify-content: center; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
+.bc-tag {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 99px;
+  font-size: 11px; font-weight: 700; border: 1px solid var(--line, #e3dfd1);
+  background: var(--surface-2, #f6f4ed); color: var(--muted, #5b5f66);
+}
+.bc-tag.bc-tag-mat { border-color: rgba(245, 184, 46, .5); color: var(--bc-gold-ink); }
+.bc-tag.bc-tag-hidden { border-color: rgba(140, 120, 255, .5); color: #7d6bff; }
+[data-theme="dark"] .bc-tag.bc-tag-hidden { color: #b9a8ff; }
+.bc-detail-card h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; letter-spacing: -.02em; color: var(--text, #0f1114); line-height: 1.25; }
+.bc-detail-desc { margin: 0 0 10px; font-size: 12px; line-height: 1.5; color: var(--muted, #5b5f66); font-weight: 600; }
+
+.bc-act { text-align: left; padding: 11px 12px 12px; border-radius: 14px; background: var(--surface-2, #f6f4ed); border: 1px solid var(--line, #e3dfd1); }
+.bc-act-k { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: var(--muted, #5b5f66); margin-bottom: 3px; }
+.bc-act-name { font-size: 14px; font-weight: 800; color: var(--text, #0f1114); line-height: 1.3; }
+.bc-act-num { margin-top: 7px; display: flex; align-items: baseline; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted, #5b5f66); font-variant-numeric: tabular-nums; }
+.bc-act-num b { font-size: 18px; font-weight: 800; color: var(--bc-gold-ink); }
+.bc-act-bar { margin-top: 6px; height: 8px; border-radius: 99px; background: var(--surface, #fff); border: 1px solid var(--line, #e3dfd1); overflow: hidden; }
+.bc-act-bar i { display: block; height: 100%; border-radius: 99px; background: var(--gold-grad, linear-gradient(135deg, #f5b82e 0%, #ffd166 55%, #c88a12 100%)); }
+.bc-act-rem { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--text, #0f1114); }
+.bc-detail-ok { margin-top: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(30, 158, 90, .12); color: #1a8a50; font-size: 12px; font-weight: 800; }
+[data-theme="dark"] .bc-detail-ok { color: #6fe0a6; background: rgba(30, 158, 90, .18); }
+.bc-detail-btns { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
+.bc-btn {
+  min-height: 46px; padding: 0 14px; border-radius: 13px; border: 1px solid var(--line, #e3dfd1);
+  background: var(--surface-2, #f6f4ed); color: var(--text, #0f1114);
+  font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-btn.bc-btn-primary { background: var(--gold-grad, linear-gradient(135deg, #f5b82e 0%, #ffd166 55%, #c88a12 100%)); border-color: transparent; color: var(--bc-on-gold); }
+.bc-btn.bc-btn-on { border-color: rgba(245, 184, 46, .65); color: var(--bc-gold-ink); }
+.bc-btn:disabled { opacity: .45; cursor: default; }
+
+/* ── 프로필 진열대(profile_shelf_v43113) 호환 핀 슬롯 ─────────────────────── */
+.ps-slot.bc-pinned .bc-pin-em { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; font-style: normal; line-height: 1; }
+.ps-slot.bc-pinned .bc-pin-em svg { width: 26px; height: 26px; display: block; }
+.ps-slot.bc-pinned { border-color: rgba(245, 184, 46, .55); }
+
+/* 작은 화면(≤340) 대응 */
+@media (max-width: 340px) {
+  .bc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bc-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

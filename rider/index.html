@@ -57,6 +57,20 @@
   <link rel="stylesheet" href="css/polish_v43111.css"> <!-- v4.3.111 여백·스크롤 압축 · P1/P2 폴리시 팩 -->
   <link rel="stylesheet" href="css/dash_rank_call_v43112.css"> <!-- v4.3.112 #4·#5·#6: 현황판 슬림 · 랭킹 커뮤니티 이동 · 콜맵 버튼 -->
   <link rel="stylesheet" href="css/font_ins_info_v43112.css"> <!-- v4.3.112 #7 최소 글씨 11px 바닥 · #8 보험 설명문 ! 버튼 · #73904 롱프레스 선택 차단 -->
+  <link rel="stylesheet" href="css/quest_rpg_v43113.css"> <!-- v4.3.113 #51: 단일 RPG 퀘스트 창 -->
+  <link rel="stylesheet" href="css/music_src_v43113.css"> <!-- v4.3.113 #56: 상단 음악 버튼 · 라디오/유튜브 소스 탭 -->
+  <link rel="stylesheet" href="css/tips_slim_v43113.css"> <!-- v4.3.113 #57: 기능 팁 롤링 띠 슬림 -->
+  <link rel="stylesheet" href="css/profile_shelf_v43113.css"> <!-- v4.3.113 #52·#54: 프로필 진열대 · 익명 0% 작성자 칩 -->
+  <link rel="stylesheet" href="css/food_market_v43113.css"> <!-- v4.3.113 #53·#46: 맛집 빈 사진 슬림 버튼 · 장터 바이크 전용 정책 -->
+  <link rel="stylesheet" href="css/community_spam_v43113.css"> <!-- v4.3.113 #41·#42: 커뮤니티 모드 분리 · 채팅 도배·스팸 방어 -->
+  <link rel="stylesheet" href="css/android_insets_v43113.css"> <!-- v4.3.113 #62: Android edge-to-edge 안전 여백(--sat/--sab 폴백) -->
+  <link rel="stylesheet" href="css/map_pinup_v43113.css"> <!-- v4.3.113 #63·#64: 핀업 롱프레스 안내 · 지도 버튼 2글자 통일 -->
+  <link rel="stylesheet" href="css/radio_buttons_v43113.css"> <!-- v4.3.113 #70·#63·#64: 라디오 시트 개편 · 버튼 ON/OFF 통일 -->
+  <link rel="stylesheet" href="css/final_polish_v43113.css"> <!-- v4.3.113 #72·#73: 플로팅 미리보기 배달앱 실행 탭 정리 · 와이드(폴드 펼침/태블릿) 대응 -->
+  <link rel="stylesheet" href="css/badge_collection_v43113.css"> <!-- v4.3.113 #69: 뱃지 컬렉션 250종 · 1:1 활동 카운터 -->
+  <link rel="stylesheet" href="css/ux_polish_v43113.css"> <!-- v4.3.113 #66 친구 여백·슬림 리디자인 · #68 안전제보 화장실 제거/개방 화장실 기본 · #65 퀘스트 단일 스크롤 · #4 맛집 칩 스크롤바 숨김 -->
+  <link rel="stylesheet" href="css/board_kbd_colmap_v43113.css"> <!-- v4.3.113 팀5 #59 현황판 수치줄 탭·자동맞춤 · #60 콜맵 접힘 숨김 -->
+  <link rel="stylesheet" href="css/map_menu_scroll_v43113.css"> <!-- v4.3.113 F2: 지도 메뉴 펼침 스크롤 · [옵션]·[닫기] 가림 수정 -->
 </head>
 <body>
   <div id="alert-flash" class="alert-flash" aria-hidden="true"></div>
@@ -143,9 +157,9 @@
               
               <div class="map-quick-left" id="map-quick-left">
                 <button class="map-rest-add hidden" id="map-rest-add-pill" type="button" data-action="rest-quick-add" aria-label="현위치 화장실 제보">+ 화장실 제보</button>
-                <button class="map-ctl fab fl-btn fab-safety" id="fab-safety" type="button" aria-label="안전제보 — 현재 위치 사고·도로 위험 제보">
+                <button class="map-ctl fab fl-btn fab-safety" id="fab-safety" type="button" aria-label="제보 — 현재 위치 사고·도로 위험 제보">
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 6v5.6c0 4.4-3.1 8-7.5 9.2-4.4-1.2-7.5-4.8-7.5-9.2V6z"/><path d="M12 8.4v4.2"/><circle cx="12" cy="15.6" r=".9" fill="currentColor" stroke="none"/></svg>
-                  <span class="mc-lbl fab-lbl">안전제보</span>
+                  <span class="mc-lbl fab-lbl">제보</span>
                 </button>
                 <!-- v4.3.112 #39-B (#72748 "맥시미 어디감?"): 지도 1탭 상시 [맥시미 샵] — 현황판 접힘·일반 라이더 모드와 무관하게 항상 노출 -->
                 <button class="map-shop-hub" id="map-shop-hub" type="button" data-action="open-econ-shop" aria-label="맥시미 샵 열기 — 내 맥시미 · 아이템샵">
@@ -164,7 +178,7 @@
               <div class="map-fabs collapsed" id="map-fabs" role="group" aria-label="지도 표시">
                 <button class="map-ctl fab fab-map-btn" id="fab-me" type="button" aria-label="내 위치 · 전체 맞춤">
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>
-                  <span class="mc-lbl fab-lbl">내위치</span>
+                  <span class="mc-lbl fab-lbl">위치</span>
                 </button>
                 <button class="map-ctl fab map-toggle fab-energy" id="fab-energy" data-layer="fuel" type="button" aria-label="주유 표시 ON/OFF" aria-pressed="true">
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V5.5A1.5 1.5 0 0 1 5.5 4h7A1.5 1.5 0 0 1 14 5.5V20"/><path d="M3 20h12"/><path d="M6.5 8h5v4h-5z"/><path d="M14 9h2.2a2 2 0 0 1 2 2v4.5a1.4 1.4 0 0 0 2.8 0V8.2L18.6 6"/></svg>
@@ -174,9 +188,9 @@
                   <svg class="mc-svg mc-svg-wc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.4v19.2"/><circle cx="5.5" cy="4.5" r="1.8"/><path d="M2.7 20.4v-8.9a2.9 2.9 0 0 1 5.7 0v8.9"/><path d="M5.5 15.7v4.7"/><circle cx="18.5" cy="4.5" r="1.8"/><path d="M18.5 8.9l4 8.5h-8z"/><path d="M17.1 17.4v3M19.9 17.4v3"/></svg>
                   <span class="mc-lbl fab-lbl">WC</span>
                 </button>
-                <button class="map-ctl fab map-toggle" id="fab-pins" data-layer="pins" type="button" aria-label="저장 핀 표시 ON/OFF" aria-pressed="true">
+                <button class="map-ctl fab map-toggle" id="fab-pins" data-layer="pins" type="button" aria-label="핀업 — 저장 핀 표시 ON/OFF · 길게 누르면 지도에 핀 놓기" aria-pressed="true">
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6-5.4 6-10.2A6 6 0 0 0 6 10.8C6 15.6 12 21 12 21Z"/><circle cx="12" cy="10.8" r="2.1"/></svg>
-                  <span class="mc-lbl fab-lbl">핀 표시</span>
+                  <span class="mc-lbl fab-lbl">핀업</span>
                   <span class="mc-sub" id="fab-pins-sub">ON</span>
                 </button>
                 <button class="map-ctl fab map-toggle" id="fab-cam" data-layer="cam" type="button" aria-label="과속 카메라 핀 1탭 순환 — 길게 누르거나 톱니를 누르면 단속카메라·과속 알림 설정" aria-pressed="true">
@@ -209,11 +223,11 @@
                 <!-- v4.3.112 (#72919/#72921 "내꺼에 오류랑 관리자 버튼 메뉴쪽으로") — 지도 화면에서 빼서 메뉴 안으로 이동 · 관리자(마스터) 계정에서만 노출 -->
                 <button class="map-ctl fab map-toggle menu-admin-only hidden" id="map-log-btn" type="button" aria-label="오류 신고 — 불편한 점 알려 주기" hidden aria-hidden="true">
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v11h-8l-5 4v-4H4z"/><path d="M12 8.4v4.2"/><circle cx="12" cy="14.6" r=".9" fill="currentColor" stroke="none"/></svg>
-                  <span class="mc-lbl fab-lbl">오류 신고</span>
+                  <span class="mc-lbl fab-lbl">오류</span>
                 </button>
                 <button class="map-ctl fab map-toggle menu-admin-only hidden" id="map-admin-btn" type="button" aria-label="관리자 도구 — 지급·진단 로그·최근 제보" hidden aria-hidden="true">
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 6v5.6c0 4.4-3.1 8-7.5 9.2-4.4-1.2-7.5-4.8-7.5-9.2V6z"/><path d="M9 12l2.2 2.2L15 10.5"/></svg>
-                  <span class="mc-lbl fab-lbl">관리자</span>
+                  <span class="mc-lbl fab-lbl">관리</span>
                 </button>
                 <button class="map-ctl fab fab-map-btn fab-menu-toggle" id="fab-menu-toggle" type="button" aria-label="지도 메뉴 펼치기" aria-expanded="false" aria-controls="map-fabs">
                   <svg class="mc-svg fmi-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
@@ -231,7 +245,7 @@
             </div>
             <div class="map-bottom" id="map-bottom">
               <div class="map-bottom-tools" id="map-bottom-tools">
-                <button class="tour-navi-hub-btn" id="tour-navi-hub" type="button" aria-label="길찾기 — 내비게이션 앱 선택 (카카오내비 · 티맵 · 네이버지도)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 21l-8-4-8 4z"/><path d="M12 3v14"/></svg><span>길찾기</span></button>
+                <button class="tour-navi-hub-btn" id="tour-navi-hub" type="button" aria-label="내비 — 길찾기 앱 선택 (카카오내비 · 티맵 · 네이버지도)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 21l-8-4-8 4z"/><path d="M12 3v14"/></svg><span>내비</span></button>
                 <button class="mt-fit" type="button" id="map-fit-chip" data-action="fit-all" data-mode="맞춤" aria-label="지도 자동 맞춤 · 전체 맞춤" title="지도 맞춤"><svg class="ms-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>맞춤</span></button>
               </div>
               <div class="map-bottom-row" id="map-bottom-row">
@@ -541,7 +555,7 @@
         <div id="hl-panel-food" class="hl-panel">
           <div class="hl-hero">
             <div class="hl-hero-row"><div class="hl-hero-title">동네 라이더 맛집</div><button class="info-btn sm" type="button" data-info="hl-food-info" aria-label="동네 라이더 맛집 안내 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button><button class="btn btn-primary btn-sm hl-reg-btn" type="button" id="hl-store-add">+ 가게 등록 <span class="rw-badge rpm">+50 RPM</span></button></div>
-            <div class="hl-hero-sub info-box" id="hl-food-info">국밥 · 한식/찌개 · 중식 · 일식/돈가스 등 11종 — 입점 무료 · 간판·가게 전경 사진 1장 필수 · 라이더 특혜 최소 1개 · 당일 영수증 후기 <b>+20 MAX</b> · 현장 확인 <b>+5 MAX</b> · 가게 등록 <b>+50 RPM</b>(첫 등록 +50 보너스) · <b>VIP 추천 제휴 (광고)</b> 가게는 맨 위 전용 섹션에 먼저 보여요.</div>
+            <div class="hl-hero-sub info-box" id="hl-food-info">국밥 · 한식/찌개 · 중식 · 일식/돈가스 등 11종 — 입점 무료 · 간판·가게 전경 사진 1장 필수 · 라이더 특혜 최소 1개 · 당일 영수증 후기 <b>+20 RPM</b> · 현장 확인 <b>+5 RPM</b> · 가게 등록 <b>+50 RPM</b>(첫 등록 +50 보너스) · <b>VIP 추천 제휴 (광고)</b> 가게는 맨 위 전용 섹션에 먼저 보여요.</div>
           </div>
           <div class="hl-fcat-row">
             <div class="chip-wrap hl-fcats-scroll" id="hl-food-cats" aria-label="맛집 카테고리 — 가로로 넘겨 보세요"></div>
@@ -572,7 +586,7 @@
             </div>
           </div>
           <div class="hl-goods-search-row">
-            <input class="hl-input hl-goods-search" id="hl-goods-search" type="search" maxlength="40" placeholder="배달용품 검색 — 제목·카테고리·설명" autocomplete="off" aria-label="맥시멈장터 키워드 검색">
+            <input class="hl-input hl-goods-search" id="hl-goods-search" type="search" maxlength="40" placeholder="바이크·모빌리티 용품 검색 — 제목·카테고리·설명" autocomplete="off" aria-label="맥시멈장터 키워드 검색">
           </div>
           <div class="hl-mkt-cats" id="hl-goods-cats" role="tablist" aria-label="맥시멈장터 카테고리"></div>
           <div class="hl-mkt-filter-row">
@@ -807,5 +821,17 @@
   <script src="js/polish_v43111.js"></script> <!-- v4.3.111 폴리시 팩: 보험 접힘 아코디언 · 라벨 후처리 -->
   <script type="module" src="js/dash_rank_call_v43112.js"></script> <!-- v4.3.112 #4·#5·#6 드롭인 패치 -->
   <script src="js/font_ins_info_v43112.js"></script>
+  <script src="js/tips_data_v43113.js"></script> <!-- v4.3.113 #57: 기능 팁 데이터 (매일 교체) -->
+  <script type="module" src="js/tips_slim_v43113.js"></script> <!-- v4.3.113 #57: 팁 슬림 · 모드 필터 -->
+  <script type="module" src="js/music_src_v43113.js"></script> <!-- v4.3.113 #56: 음악 버튼 · 라디오/유튜브 선택 -->
+  <script type="module" src="js/quest_rpg_v43113.js"></script> <!-- v4.3.113 #51: RPG 퀘스트 창 -->
+  <script src="js/profile_shelf_v43113.js"></script> <!-- v4.3.113 #52·#54 드롭인 패치 -->
+  <script type="module" src="js/community_spam_v43113.js"></script> <!-- v4.3.113 #41·#42 드롭인 패치 -->
+  <script src="js/android_insets_v43113.js"></script> <!-- v4.3.113 #62: 네이티브 안전 여백 브리지(--sat/--sab 폴백) -->
+  <script type="module" src="js/radio_buttons_v43113.js"></script> <!-- v4.3.113 #70·#63·#64: 라디오 장르·스크롤 · ON/OFF 통일 -->
+  <script type="module" src="js/final_polish_v43113.js"></script> <!-- v4.3.113 #72·#73 드롭인 패치 -->
+  <script src="js/badge_collection_v43113.js"></script> <!-- v4.3.113 #69 뱃지 컬렉션 드롭인 패치 -->
+  <script src="js/board_kbd_colmap_v43113.js"></script> <!-- v4.3.113 팀5 #58 채팅 입력 중 지도 탭 → 키보드 내림 · #59 Row2 자동 맞춤 -->
+  <script type="module" src="js/ux_polish_v43113.js"></script> <!-- v4.3.113 #66·#68·#65·#4 드롭인 (로컬 전용) -->
 </body>
 </html>
