@@ -1,0 +1,273 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.116 — 실기기 눈검수(#78239) 레이아웃 결함 4건 완치 드롭인 CSS
+ *   ① 지도 메뉴(#map-fabs) 펼침 — 전 높이 2열 컴팩트 그리드 + 높이 상한(탭바·축척 위)
+ *   ② 펼침 중 저작권·축척 표기(OpenStreetMap / kakao)와 겹침 0
+ *   ③ 현황판(#map-iocard) Row2 여백·간격 + 자동감지 점 → 글자 있는 상태 칩
+ *   ④ 상단 헤더 [● 운행 중] 활성 대비 강화
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * ① 지도 메뉴 펼침 — 모든 높이(≤960px) 2열 컴팩트 그리드
+ *   · 기존 v4.3.115 는 max-height:680px 에서만 2열 → 긴 폰(780~800+)은 1열 11행이라
+ *     [관리] 잘림·[닫기] 화면 밖(실기기 캡처 #78239).
+ *   · 전 높이 2열(5~6행) + max-height 상한으로 상단 대시보드 하단 ~ 하단 탭바 16px 위
+ *     및 하단 축척·저작권 표기 위에 100% 수납. 남는 높이는 스크롤로 보장.
+ * ───────────────────────────────────────────────────────────────────────────── */
+@media (max-height: 960px) {
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open,
+  html[data-theme] body #app #screen-map .map-ui .map-mid > #map-fabs.open.open {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    align-content: start !important;
+    justify-items: stretch !important;
+    gap: 5px !important;
+    width: 176px !important;
+    min-width: 176px !important;
+    max-width: 176px !important;
+    height: auto !important;
+    /* 메뉴 상단(≈270) + 하단 여유(탭바 68 + 16 + 축척·저작권 56) = 410 */
+    max-height: calc(100dvh - 410px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 0 0 2px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+    pointer-events: auto !important;
+    scrollbar-width: none !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open::-webkit-scrollbar,
+  html[data-theme] body #app #screen-map .map-ui .map-mid > #map-fabs.open.open::-webkit-scrollbar {
+    width: 0 !important; height: 0 !important; display: none !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl {
+    position: relative !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    flex: 0 0 44px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    padding: 0 6px !important;
+    margin: 0 !important;
+    border-radius: 12px !important;
+    border-top: 1px solid rgba(232, 189, 75, .26) !important;
+    box-sizing: border-box !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl:first-child {
+    border-radius: 12px !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl .mc-svg {
+    width: 15px !important;
+    height: 15px !important;
+    flex: 0 0 15px !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl .mc-lbl {
+    font-size: calc(12px * var(--font-scale, 1)) !important;
+    font-weight: 800 !important;
+    letter-spacing: -.03em !important;
+    line-height: 1 !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl .mc-sub {
+    margin-left: auto !important;
+    font-size: max(11px, calc(10px * var(--font-scale, 1))) !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > #fab-menu-toggle,
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .fab-menu-toggle {
+    grid-column: 1 / -1 !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    flex: 0 0 40px !important;
+    flex-direction: row !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(232, 189, 75, .5) !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .fab-menu-toggle .mc-lbl {
+    font-size: calc(12.5px * var(--font-scale, 1)) !important;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl .fab-menu-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+  }
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > #map-subpop {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* 짧은 화면(≤700px): 메뉴 상단이 204px 라 하단 여유를 같은 폭으로 줄인다 (탭바·축척 위 유지) */
+@media (max-height: 700px) {
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open,
+  html[data-theme] body #app #screen-map .map-ui .map-mid > #map-fabs.open.open {
+    max-height: calc(100dvh - 344px) !important;
+  }
+}
+
+/* 아주 긴 화면(>960px): 기존 1열 슬림 메뉴 — 높이 상한만 보장 */
+@media (min-height: 961px) {
+  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open,
+  html[data-theme] body #app #screen-map .map-ui .map-mid > #map-fabs.open.open {
+    max-height: calc(100dvh - 410px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+  }
+}
+
+/* ② 메뉴 펼침 — 메뉴는 하단 축척·저작권 자리(vh-134~118) 위에서 끝나도록 높이 상한으로 보장(위 ①).
+ *    저작권 표기는 옮기지 않는다(오른쪽으로 밀면 [맞춤] 버튼과 겹침). */
+
+/* 메뉴 펼침 동안 내비 HUD [비프] fab 숨김 — 360×640 에서 펼침 메뉴가 비프 fab 을
+ *   하단으로 밀어 저작권·축척 표기와 겹치던 문제 제거 (닫으면 즉시 복귀) */
+html[data-theme] body #app #screen-map.menu-open #navhud-snd {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * ③ 현황판(#map-iocard) — Row2 여백·간격, Row1 자동감지 상태 칩
+ * ───────────────────────────────────────────────────────────────────────────── */
+/* Row2: 좌측(금액·목표) ↔ 우측(MAX·RPM·오늘 지급·샵) 사이 여백 8px */
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-io-hero {
+  gap: 8px !important;
+}
+/* 우측 배지 사이 4px · 배지 안쪽 좌우 5px — 빽빽한 붙음 해소 */
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-econ {
+  gap: 4px !important;
+}
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-econ > .map-econ-chip,
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-econ > #map-econ-shop {
+  padding: 0 5px !important;
+  margin: 0 !important;
+}
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-econ > #map-rpm-today {
+  padding: 0 5px !important;
+  margin: 0 !important;
+}
+/* 목표 줄 — 막대·글자 사이 6px, 글자 오른쪽 여유 2px */
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-goal-row {
+  gap: 6px !important;
+  padding-right: 2px !important;
+}
+
+/* Row1 자동감지 상태 칩 — 의미 없는 점 대신 '● 자동감지' 글자 배지.
+ *  · 꺼짐(.gray, 알림 읽기 권한 없음): 숨김 — 초록 점이 혼자 떠 있던 문제 제거
+ *  · 감지 중(.on): 초록 / 대기(.idle): 주황 */
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 16px !important;
+  min-height: 16px !important;
+  max-height: 16px !important;
+  padding: 0 4px 0 3px !important;
+  margin-left: 2px !important;
+  border-radius: 8px !important;
+  background: rgba(52, 199, 123, .16) !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  font-size: 0 !important;
+  animation: none !important;
+}
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot.gray {
+  display: none !important;
+}
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot i {
+  width: 6px !important;
+  height: 6px !important;
+  min-width: 6px !important;
+  flex: 0 0 6px !important;
+  border-radius: 50% !important;
+  margin: 0 !important;
+  background: #34D399 !important;
+  box-shadow: none !important;
+}
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot .live-lbl {
+  display: inline-block !important;
+  font-style: normal !important;
+  font-size: max(11px, calc(9.5px * var(--font-scale, 1))) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.02em !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  color: #6EE7B7 !important;
+}
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot.idle {
+  background: rgba(245, 166, 35, .16) !important;
+}
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot.idle i {
+  background: #F5A623 !important;
+}
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot.idle .live-lbl {
+  color: #FCD34D !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot {
+  background: #DCFCE7 !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot i {
+  background: #15803D !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot .live-lbl {
+  color: #166534 !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot.idle {
+  background: #FEF3C7 !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot.idle i {
+  background: #B45309 !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot.idle .live-lbl {
+  color: #92400E !important;
+}
+/* 360px 이하 — 기존에는 점 자체를 숨겼다. 글자 배지는 좁아서 숨김 유지 */
+@media (max-width: 370px) {
+  html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot {
+    display: none !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * ④ 상단 헤더 [● 운행 중] — 활성 대비 강화 (다크: 흰 글씨 + 빨간 테두리·배경 / 라이트: 진홍 글씨)
+ * ───────────────────────────────────────────────────────────────────────────── */
+html[data-theme] body #app #topbar .brand.brand-logo-name .relay-chip.working#relay-chip {
+  border-color: #FF453A !important;
+  background: #4A1414 !important;
+}
+html[data-theme] body #app #topbar .brand.brand-logo-name .relay-chip.working#relay-chip #relay-text {
+  color: #FFFFFF !important;
+}
+html[data-theme] body #app #topbar .brand.brand-logo-name .relay-chip.working#relay-chip i {
+  background: #FF453A !important;
+  box-shadow: 0 0 0 2px rgba(255, 69, 58, .32) !important;
+}
+html[data-theme="light"] body #app #topbar .brand.brand-logo-name .relay-chip.working#relay-chip {
+  border-color: #DC2626 !important;
+  background: #FEE2E2 !important;
+}
+html[data-theme="light"] body #app #topbar .brand.brand-logo-name .relay-chip.working#relay-chip #relay-text {
+  color: #B91C1C !important;
+}
+html[data-theme="light"] body #app #topbar .brand.brand-logo-name .relay-chip.working#relay-chip i {
+  background: #DC2626 !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, .22) !important;
+}

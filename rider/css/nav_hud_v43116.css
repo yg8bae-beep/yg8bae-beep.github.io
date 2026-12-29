@@ -1,0 +1,244 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.116 — 내비게이션 HUD 드롭인 시제품 CSS
+ *   §1 과속 빨간 비네팅 3단계 (+5/+10/+20 · pre +1~+4)
+ *   §2 헤딩업 회전(#map rotate/scale · 아바타 역회전)
+ *   §3 큰 원형 제한속도 표지판 (#navhud-sign) + 레거시 알림 숨김
+ *   §4 내비 HUD 버튼 2종(56px 유리 fab: [주행/정북] · [비프])
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ───────────────────────────── §1. 과속 빨간 비네팅 (대기업 스타일 · 과하지 않게) ─────────────────────────────
+   앱 기본 .map-overspeed-glow(전체 붉은 틴트 펄스)보다 우선순위(ID 포함)로 덮어쓴다.
+   요소에 .navhud-vig + data-navtier("pre"|"1"|"2"|"3") 가 붙은 동안만 표시. */
+#screen-map .map-wrap > #map-overspeed-glow.navhud-vig {
+  opacity: 1 !important;
+  animation-name: navhudVignette !important;
+  animation-timing-function: ease-in-out !important;
+  animation-iteration-count: infinite !important;
+  animation-duration: 1.6s !important;
+}
+#screen-map .map-wrap > #map-overspeed-glow.navhud-vig[data-navtier="pre"] {
+  background: radial-gradient(ellipse at center, rgba(239, 68, 68, 0) 60%, rgba(239, 68, 68, .13) 100%) !important;
+  box-shadow: inset 0 0 18px 2px rgba(239, 68, 68, .30) !important;
+  animation-duration: 2.3s !important;
+}
+#screen-map .map-wrap > #map-overspeed-glow.navhud-vig[data-navtier="1"] {
+  background: radial-gradient(ellipse at center, rgba(239, 68, 68, 0) 55%, rgba(239, 68, 68, .17) 100%) !important;
+  box-shadow: inset 0 0 26px 5px rgba(239, 68, 68, .44) !important;
+  animation-duration: 1.6s !important;
+}
+#screen-map .map-wrap > #map-overspeed-glow.navhud-vig[data-navtier="2"] {
+  background: radial-gradient(ellipse at center, rgba(239, 68, 68, 0) 50%, rgba(239, 68, 68, .22) 100%) !important;
+  box-shadow: inset 0 0 36px 9px rgba(239, 68, 68, .58) !important;
+  animation-duration: 1.1s !important;
+}
+#screen-map .map-wrap > #map-overspeed-glow.navhud-vig[data-navtier="3"] {
+  background: radial-gradient(ellipse at center, rgba(239, 68, 68, 0) 46%, rgba(239, 68, 68, .28) 100%) !important;
+  box-shadow: inset 0 0 48px 14px rgba(239, 68, 68, .74) !important;
+  animation-duration: .78s !important;
+}
+@keyframes navhudVignette {
+  0%, 100% { opacity: .38; }
+  50% { opacity: 1; }
+}
+
+/* ───────────────────────────── §2. 헤딩업(주행 방향) 회전 ─────────────────────────────
+   #map 은 Leaflet 컨테이너(회전 없음). 개별 변환 속성(rotate/scale)으로 회전해 Leaflet 의
+   transform(translate3d) 과 충돌하지 않는다. 원점 = 지도 중심(아바타 중앙 정렬) · scale 로 모서리 노출 0. */
+#screen-map[data-navhup="1"] #map {
+  rotate: var(--navhud-rot, 0deg);
+  scale: var(--navhud-scale, 1);
+  transform-origin: var(--navhud-ox, 50%) var(--navhud-oy, 50%);
+  will-change: transform;
+}
+/* Leaflet 마커(픽셀 스프라이트)는 회전 반대 + 확대 반대로 되돌려 — 앵커점(JS 가 transform-origin 설정) 기준 —
+   아바타·이름표·핀 라벨이 항상 수직이고 정북 상태와 같은 크기를 유지한다. */
+#screen-map[data-navhup="1"] #map .leaflet-marker-icon {
+  rotate: var(--navhud-inv, 0deg);
+  scale: var(--navhud-invs, 1);
+}
+
+/* ───────────────────────────── §3. 큰 원형 제한속도 표지판 ─────────────────────────────
+   우측 열(내비·맞춤·주행 버튼 위)에 세로로 — 아바타(x 134~226)와 가로로 분리돼 겹침 0.
+   원형 지름은 --nh-sg (남는 세로 높이에 맞춰 JS 가 48~84px 로 자동 조정). */
+#screen-map .map-wrap > .navhud-sign {
+  position: absolute;
+  right: 10px;
+  z-index: 1315;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  box-sizing: border-box;
+  pointer-events: none;
+  color: #F5F3EC;
+  --nh-ink: #F5F3EC;
+  --nh-ink2: #C7CCD4;
+  --nh-over: #FF7A6E;
+  --nh-far-tag-bg: rgba(11, 13, 18, .78);
+  --nh-far-tag-ink: #F1F3F6;
+  --nh-cur-bg: rgba(11, 13, 18, .72);
+  --nh-cur-ink: #D5DAE1;
+  --nh-ring-shadow: 0 0 0 1px rgba(0, 0, 0, .28), 0 6px 16px rgba(0, 0, 0, .42);
+}
+html[data-theme="light"] #screen-map .map-wrap > .navhud-sign {
+  color: #0F1114;
+  --nh-ink: #0F1114;
+  --nh-ink2: #3F4754;
+  --nh-over: #B42318;
+  --nh-far-tag-bg: rgba(255, 255, 255, .92);
+  --nh-far-tag-ink: #0F1114;
+  --nh-cur-bg: rgba(255, 255, 255, .92);
+  --nh-cur-ink: #1F2937;
+  --nh-ring-shadow: 0 0 0 1px rgba(15, 23, 42, .10), 0 6px 16px rgba(15, 23, 42, .22);
+}
+#screen-map .map-wrap > .navhud-sign[hidden] { display: none !important; }
+
+#screen-map .map-wrap > .navhud-sign .nh-sign-ring {
+  flex: 0 0 auto;
+  width: var(--nh-sg, 72px);
+  height: var(--nh-sg, 72px);
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: calc(var(--nh-sg, 72px) * .09) solid #D92D20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--nh-ring-shadow);
+}
+#screen-map .map-wrap > .navhud-sign .nh-sign-num {
+  font-size: calc(var(--nh-sg, 72px) * .40);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: #111418;
+  font-variant-numeric: tabular-nums;
+  font-family: inherit;
+}
+#screen-map .map-wrap > .navhud-sign .nh-sign-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+}
+#screen-map .map-wrap > .navhud-sign .nh-sign-dist {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  color: var(--nh-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+html[data-theme="light"] #screen-map .map-wrap > .navhud-sign .nh-sign-dist { text-shadow: none; }
+#screen-map .map-wrap > .navhud-sign .nh-sign-tag {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--nh-far-tag-bg);
+  color: var(--nh-far-tag-ink);
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, .14);
+}
+html[data-theme="light"] #screen-map .map-wrap > .navhud-sign .nh-sign-tag { border-color: rgba(15, 23, 42, .10); }
+#screen-map .map-wrap > .navhud-sign .nh-sign-cur {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--nh-cur-ink);
+  background: var(--nh-cur-bg);
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#screen-map .map-wrap > .navhud-sign[data-over="1"] .nh-sign-cur { color: var(--nh-over); }
+
+/* 100m 이내 '근접' 강조 — 붉은 링 펄스 + 근접 태그 빨강 (박스 크기는 그대로) */
+#screen-map .map-wrap > .navhud-sign[data-stage="near"] .nh-sign-ring {
+  animation: nhRingPulse .86s ease-out infinite;
+}
+#screen-map .map-wrap > .navhud-sign[data-stage="near"] .nh-sign-tag {
+  background: #D92D20;
+  color: #FFFFFF;
+  border-color: #D92D20;
+}
+#screen-map .map-wrap > .navhud-sign[data-stage="near"] .nh-sign-dist { color: var(--nh-over); }
+@keyframes nhRingPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(217, 45, 32, .55), 0 0 0 1px rgba(0, 0, 0, .28), 0 6px 16px rgba(0, 0, 0, .42); }
+  70%  { box-shadow: 0 0 0 11px rgba(217, 45, 32, 0), 0 0 0 1px rgba(0, 0, 0, .28), 0 6px 16px rgba(0, 0, 0, .42); }
+  100% { box-shadow: 0 0 0 0 rgba(217, 45, 32, 0), 0 0 0 1px rgba(0, 0, 0, .28), 0 6px 16px rgba(0, 0, 0, .42); }
+}
+
+/* HUD 표지판이 켜져 있는 동안 — 레거시 단속 배너·작은 알약·팁 띠·퀘스트 칩은 숨긴다(중복·겹침 0) */
+#screen-map[data-navhud-cam="1"] #cam-big-alert,
+#screen-map[data-navhud-cam="1"] #map-cam-sign,
+#screen-map[data-navhud-cam="1"] #map-feature-tips,
+#screen-map[data-navhud-cam="1"] #qr-hud,
+#screen-map[data-navhud-cam="1"] #ql-hud {
+  display: none !important;
+}
+
+/* ───────────────────────────── §4. 내비 HUD 버튼 (56px 유리 fab) ───────────────────────────── */
+#screen-map .map-wrap > .navhud-fab {
+  position: fixed;
+  z-index: 1320;
+  width: 56px;
+  height: 56px;
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 16px;
+  border: 1px solid var(--pol-glass-bd, rgba(255, 255, 255, .08));
+  background: var(--pol-glass-bg, rgba(17, 20, 26, .84));
+  color: var(--pol-ink, #F5F3EC);
+  box-shadow: var(--pol-glass-shadow, 0 6px 18px rgba(0, 0, 0, .34));
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+#screen-map .map-wrap > .navhud-fab[hidden] { display: none !important; }
+#screen-map .map-wrap > .navhud-fab:active { transform: scale(.97); }
+#screen-map .map-wrap > .navhud-fab svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: block;
+}
+#screen-map .map-wrap > .navhud-fab .navhud-fab-lbl {
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+#screen-map .map-wrap > .navhud-fab .navhud-fab-sub {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--pol-ink-3, #9AA1AD);
+  white-space: nowrap;
+}
+#screen-map .map-wrap > .navhud-fab.on {
+  color: var(--pol-gold, #F6C344);
+  border-color: var(--pol-gold-line, rgba(246, 195, 68, .42));
+  background-color: var(--pol-glass-bg, rgba(17, 20, 26, .84));
+  background-image: linear-gradient(180deg, var(--pol-gold-soft, rgba(246, 195, 68, .14)), var(--pol-gold-soft, rgba(246, 195, 68, .14)));
+}
+#screen-map .map-wrap > .navhud-fab.on .navhud-fab-sub { color: inherit; }
+#screen-map .map-wrap > .navhud-fab:focus-visible {
+  outline: 2px solid var(--pol-gold, #F6C344);
+  outline-offset: 2px;
+}
