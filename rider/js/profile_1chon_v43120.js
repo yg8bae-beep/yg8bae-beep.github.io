@@ -1,29 +1,11 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.120 — 🏠 맥시메이트 프로필 팩 (드롭인 · 원본 무수정)
- *
- *  이 파일이 하는 일 (index.html 에 CSS 1줄 + module 1줄만 추가)
- *    ①  TODAY / TOTAL 방문자 배지   — 프로필 최상단 골드 배지 (일반 라이더 모드 전용)
- *    ②  사진첩                       — 내 사진으로 꾸미기 · 대표 사진 · 한 줄 캡션 · 삭제
- *                                       맥시메이트(수락 완료)에게만 공개, 비맥시메이트는 🔒 잠금 카드
- *    ③  메이트 한마디 / 한 줄 방명록 — 계정당 딱 1줄(UNIQUE) · isMe 입력창 완전 숨김
- *                                       일반 모드 = "메이트 한마디" · 배달 모드 = "한 줄 방명록"
- *    ④  ♥ 좋아요                     — 사진 · 프로필 · 한마디 1탭 토글 (계정당 1개, 재탭 취소)
- *    ⑤  모드 게이트                  — 일반 라이더: 전부 ON / 배달 라이더: 한 줄 방명록만 ON
- *
- *  ★ 저장소: 이 드롭인은 로컬 시안이라 localStorage(데모)만 쓴다.
- *    실제 서비스는 WORKER_SPEC.md 의 API(GET/POST /api/profile/*) 로 그대로 치환된다.
- *    → window.__MXM120__.useApi(adapter) 로 API 어댑터를 끼우면 저장 경로만 서버로 바뀐다.
- *
- *  ★ 원본 DOM 규칙
- *    #p115(미니멀 프로필) · #p115.p118(멤버십 카드)를 건드리지 않고 **덧붙이기만** 한다.
- *    원본 #cy-panel-gb(한줄 방명록)는 CSS 로 숨기고 이 파일의 #p120-gb 로 대체한다.
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   var VERSION = "4.3.120";
   if (window.__MXM120__) return;
 
-  /* ─────────────────────────── 0) 유틸 ─────────────────────────── */
+   
   function $(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
   function $$(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
@@ -47,9 +29,8 @@
     return (d.getMonth() + 1) + "월 " + d.getDate() + "일";
   }
 
-  /* ─────────────────────────── 1) 모드 (일반 / 배달) ───────────────────────────
-   * 앱의 applyModeVisibility 가 세우는 documentElement.dataset.riderMode 가 원본 값.
-   * DualMode77 이 있으면 보조로 본다(부팅 초기 dataset 이 늦게 붙는 경우). */
+  
+
   function modeNow() {
     try {
       var de = document.documentElement.dataset || {};
@@ -63,8 +44,8 @@
   }
   function isDelivery() { return modeNow() === "delivery"; }
 
-  /* ─────────────────────────── 2) 신원 ─────────────────────────── */
-  var ACT_AS = "";                  /* 데모·검증 전용: 다른 계정으로 행동 흉내 */
+   
+  var ACT_AS = "";                   
   var LAST = { key: "", uid: "", name: "", isMe: false, readOnly: false, at: 0 };
   function myUid() {
     try { var S = window.__rider && window.__rider.state; return String((S && S.profile && S.profile.id) || "") || ""; } catch (e) { return ""; }
@@ -75,14 +56,14 @@
   function actorId() { return ACT_AS || myUid() || "me"; }
   function keyOfProfile(p) { return p.uid || (p.isMe ? "me" : "n:" + p.name); }
 
-  /* ─────────────────────────── 3) 저장소 (데모 = localStorage · 실제 = API) ─────────────────────────── */
+   
   var LSKEY = {
-    album: "rider_120_album_v1",     /* { <profileKey>: { main, items:[{id,src,cap,at,likes{}}] } } */
-    log: "rider_120_matelog_v1",     /* { <profileKey>: { <authorId>: {text, at, name, likes{}} } } */
-    visits: "rider_120_visits_v1",   /* { <profileKey>: { day, today, total, seen:{<visitorId>: day} } } */
-    plikes: "rider_120_plikes_v1"    /* { <profileKey>: { <actorId>: 1 } } */
+    album: "rider_120_album_v1",      
+    log: "rider_120_matelog_v1",      
+    visits: "rider_120_visits_v1",    
+    plikes: "rider_120_plikes_v1"     
   };
-  var MEM = {};                      /* 저장 실패(쿼터) 시 메모리 폴백 */
+  var MEM = {};                       
   function load(k, fb) {
     try { var v = localStorage.getItem(k); if (v) { var j = JSON.parse(v); if (j && typeof j === "object") return j; } } catch (e) { }
     if (MEM[k] && typeof MEM[k] === "object") return MEM[k];
@@ -124,7 +105,7 @@
     var v = all[key];
     var day = kstDay();
     if (!v || typeof v !== "object") v = { day: day, today: 0, total: 0, seen: {} };
-    if (v.day !== day) { v.day = day; v.today = 0; }          /* KST 자정 리셋 */
+    if (v.day !== day) { v.day = day; v.today = 0; }           
     if (!v.seen || typeof v.seen !== "object") v.seen = {};
     return v;
   }
@@ -146,7 +127,7 @@
     return { map: m, on: !on, n: likeCount(m) };
   }
 
-  /* 방문 1회 집계 — 같은 계정은 KST 하루 1회만 · 본인 방문 제외 */
+   
   function bumpVisit(key, isMe) {
     if (!key || isMe) return visitsOf(key);
     var v = visitsOf(key);
@@ -156,14 +137,14 @@
     v.today = (+v.today || 0) + 1;
     v.total = (+v.total || 0) + 1;
     var keys = Object.keys(v.seen);
-    if (keys.length > 400) { /* 오래된 방문자 기록 정리 */ v.seen = {}; v.seen[me] = v.day; }
+    if (keys.length > 400) {   v.seen = {}; v.seen[me] = v.day; }
     writeVisits(key, v);
-    apiCall("visit", [key]);            /* 서버 모드: POST /api/profile/:uid/visit (같은 날 멱등) */
+    apiCall("visit", [key]);             
     return v;
   }
 
-  /* ─────────────────────────── 4) API 어댑터(실서비스 치환 지점) ───────────────────────────
-   *  WORKER_SPEC.md 의 엔드포인트와 1:1. 어댑터를 넣지 않으면 위 localStorage 데모로 동작한다. */
+  
+
   var API = null;
   function useApi(adapter) { API = adapter || null; }
   function apiCall(name, args) {
@@ -171,8 +152,8 @@
     try { return API[name].apply(API, args || []); } catch (e) { return null; }
   }
 
-  /* ─────────────────────────── 5) 사진 (리사이즈 · WebP · 100KB 상한) ─────────────────────────── */
-  var PHOTO_MAX = 9;          /* 계정당 사진 수 상한 (STORAGE_PLAN.md 계산 근거) */
+   
+  var PHOTO_MAX = 9;           
   var PHOTO_BYTES = 100 * 1024;
   var PHOTO_DIM = 720;
   var GRID_SHOW = 6;
@@ -195,11 +176,11 @@
     g.fillStyle = "#101216"; g.fillRect(0, 0, cw, ch);
     g.drawImage(bmp, 0, 0, cw, ch);
     var out = c.toDataURL("image/webp", q);
-    if (!/^data:image\/webp/.test(out)) out = c.toDataURL("image/jpeg", q);   /* WebP 없는 WebView 폴백 */
+    if (!/^data:image\/webp/.test(out)) out = c.toDataURL("image/jpeg", q);    
     return { src: out, bytes: bytesOfDataUrl(out), w: cw, h: ch };
   }
 
-  /* 파일 → 720px · 100KB 이하 WebP (품질 0.72 → 0.4, 그래도 크면 560 → 440px) */
+   
   function fileToPhoto(file) {
     return new Promise(function (resolve, reject) {
       var tryBitmap = null;
@@ -235,7 +216,7 @@
     } catch (e) { reject(e); }
   }
 
-  /* 데모 사진 — 실제 사용자 데이터 없이 그리는 풍경(테스트·시안 전용) */
+   
   function demoPhoto(seed) {
     var c = document.createElement("canvas"); c.width = 480; c.height = 480;
     var g = c.getContext("2d");
@@ -259,19 +240,19 @@
     return c.toDataURL("image/webp", 0.62);
   }
 
-  /* ─────────────────────────── 6) 상태 계산 ─────────────────────────── */
+   
   var S = { ver: 0, mode: "", force: 0 };
   function bump() { S.ver += 1; }
 
   function mateState(p115) {
-    /* #p115 액션(원본 #cy-actions/#cy-friend-box 를 그대로 반영) → 신뢰 가능한 단일 신호 */
+     
     if (!p115) return "none";
     if (p115.getAttribute("data-p115-isme") === "1") return "me";
     var callBtn = p115.querySelector('[data-p115-act="call"], [data-p115-act="invite"]');
     if (callBtn) return "mate";
     var fr = p115.querySelector('[data-p115-act="friend"]');
     if (fr) return fr.disabled ? "pending" : "none";
-    /* 폴백 — 친구 목록(수락 완료) */
+     
     try {
       var list = (window.__rider && window.__rider.getFriends && window.__rider.getFriends()) || [];
       var nm = txt(p115.querySelector(".p115-name"));
@@ -304,7 +285,7 @@
     };
   }
 
-  /* ─────────────────────────── 7) 렌더 — ① TODAY/TOTAL + ♥ 프로필 ─────────────────────────── */
+   
   function renderTop(p115, st) {
     var el = $("#p120-top", p115);
     if (st.mode === "delivery") { if (el) el.remove(); return; }
@@ -327,7 +308,7 @@
       "</span>" + likeHtml;
   }
 
-  /* ─────────────────────────── 8) 렌더 — ② 사진첩 ─────────────────────────── */
+   
   function lockCardHTML(st, kind) {
     var pending = st.mate === "pending";
     var note = kind === "album"
@@ -398,12 +379,12 @@
       '<div class="p120-grid">' + grid + "</div>";
   }
 
-  /* ─────────────────────────── 9) 렌더 — ③ 메이트 한마디 / 한 줄 방명록 ─────────────────────────── */
+   
   function renderLog(p115, st) {
     var el = $("#p120-gb", p115);
     var delivery = (st.mode === "delivery");
     var locked = (!st.isMe && st.mate !== "mate");
-    /* 비맥시메이트 = 사진첩 자리의 잠금 카드 한 장으로 안내(중복 카드 금지) · 배달 모드는 잠금 카드 비노출 */
+     
     if (locked) { if (el) el.remove(); return; }
     var album = $("#p120-album", p115);
     var show = $(".p115-show", p115);
@@ -472,7 +453,7 @@
       form;
   }
 
-  /* ─────────────────────────── 10) 조립 ─────────────────────────── */
+   
   function invalidate() {
     $$("#p120-top, #p120-album, #p120-gb").forEach(function (n) { n.removeAttribute("data-sig"); });
   }
@@ -492,7 +473,7 @@
     try { renderLog(p115, st); } catch (e) { }
   }
 
-  /* ─────────────────────────── 11) 프로필 열기 후킹 (uid 확보) ─────────────────────────── */
+   
   function hookOpen() {
     try {
       var E = window.ECON;
@@ -514,7 +495,7 @@
     } catch (e) { }
   }
 
-  /* ─────────────────────────── 12) 동작 — 사진 ─────────────────────────── */
+   
   function addPhotoFile(file) {
     var host = document.getElementById("econ-profile-host"); if (!host) return;
     var p115 = host.querySelector("#p115"); if (!p115) return;
@@ -527,7 +508,7 @@
       a.items = (a.items || []).concat([{ id: id, src: r.src, cap: "", at: Date.now(), likes: {} }]);
       if (!a.main) a.main = id;
       writeAlbum(st.key, a);
-      apiCall("photoAdd", [{ src: r.src, bytes: r.bytes, w: r.w, h: r.h, key: st.key }]);  /* POST /api/profile/photos */
+      apiCall("photoAdd", [{ src: r.src, bytes: r.bytes, w: r.w, h: r.h, key: st.key }]);   
       sfx("tick");
       toast("사진을 올렸어요 — 사진첩은 맥시메이트에게만 보여요", "ok");
       render();
@@ -638,12 +619,12 @@
     });
   }
 
-  /* ─────────────────────────── 13) 동작 — 한마디 ─────────────────────────── */
+   
   function saveMine() {
     var host = document.getElementById("econ-profile-host"); if (!host) return;
     var p115 = host.querySelector("#p115"); if (!p115) return;
     var st = readProfile(p115);
-    if (st.isMe) return;                       /* 내 프로필 = 입력창 자체가 없음 */
+    if (st.isMe) return;                        
     if (st.mate !== "mate") { toast("맥시메이트가 되면 한마디를 남길 수 있어요", "err"); return; }
     var inp = $("#p120-input", host);
     var v = clampStr(inp && inp.value, 40);
@@ -651,8 +632,8 @@
     var obj = logOf(st.key);
     var had = !!obj[st.actor];
     obj[st.actor] = { text: v, at: Date.now(), name: myName() || "나", likes: (obj[st.actor] && obj[st.actor].likes) || {} };
-    writeLog(st.key, obj);                     /* 계정당 1줄 — 덮어쓰기 */
-    apiCall("logUpsert", [st.key, v]);         /* POST /api/profile/:uid/guestbook (UNIQUE upsert) */
+    writeLog(st.key, obj);                      
+    apiCall("logUpsert", [st.key, v]);          
     sfx("tick");
     toast(had ? "한마디를 수정했어요 — 계정당 한 줄, 덮어쓰기" : "한마디를 남겼어요", "ok");
     S.force += 1; invalidate(); render();
@@ -671,7 +652,7 @@
     S.force += 1; invalidate(); render();
   }
 
-  var DEL_ARM = {};   /* 소유자 삭제 2단계 확인(3초) */
+  var DEL_ARM = {};    
   function delRow(author) {
     var host = document.getElementById("econ-profile-host"); if (!host) return;
     var p115 = host.querySelector("#p115"); if (!p115) return;
@@ -696,14 +677,14 @@
     S.force += 1; invalidate(); render();
   }
 
-  /* ─────────────────────────── 14) 동작 — 좋아요 ─────────────────────────── */
+   
   function handleLike(spec) {
     var host = document.getElementById("econ-profile-host"); if (!host) return { ok: false };
     var p115 = host.querySelector("#p115"); if (!p115) return { ok: false };
     var st = readProfile(p115);
     var parts = String(spec || "").split(":");
     var kind = parts[0], id = parts.slice(1).join(":");
-    if (st.mode === "delivery" && kind !== "log") return { ok: false };  /* 배달 모드 ♥ 비노출 */
+    if (st.mode === "delivery" && kind !== "log") return { ok: false };   
     var res = null;
     if (kind === "ph") {
       if (st.isMe || st.key === st.actor) { toast("내 사진에는 좋아요를 누를 수 없어요", ""); return { ok: false }; }
@@ -745,7 +726,7 @@
     return { ok: true, on: r.on, n: r.n };
   }
 
-  /* ─────────────────────────── 15) 동작 — 맥시메이트 맺기 ─────────────────────────── */
+   
   function requestMate() {
     var host = document.getElementById("econ-profile-host"); if (!host) return;
     var req = $("#cy-friend-req", host);
@@ -757,7 +738,7 @@
     toast("맥시메이트 신청을 보냈어요", "ok");
   }
 
-  /* ─────────────────────────── 16) 클릭 위임 ─────────────────────────── */
+   
   document.addEventListener("click", function (ev) {
     var t = ev.target && ev.target.closest ? ev.target.closest("[data-p120-plike],[data-p120-like],[data-p120-open],[data-p120-add],[data-p120-all],[data-p120-mate-cta],[data-p120-save],[data-p120-del-mine],[data-p120-del-row]") : null;
     if (!t) return;
@@ -791,7 +772,7 @@
     inp.click();
   }
 
-  /* Enter 로 한마디 등록 */
+   
   document.addEventListener("keydown", function (ev) {
     try {
       if (ev.key !== "Enter") return;
@@ -801,7 +782,7 @@
     } catch (e) { }
   }, true);
 
-  /* ─────────────────────────── 17) 틱 · 관찰 · 모드 전환 ─────────────────────────── */
+   
   var _t = 0;
   function schedule() {
     if (_t) return;
@@ -832,7 +813,7 @@
   }, 420);
   watchMode();
 
-  /* ─────────────────────────── 18) 데모 시드(검증·시안 전용) ─────────────────────────── */
+   
   function resetDemo() {
     try {
       [LSKEY.album, LSKEY.log, LSKEY.visits, LSKEY.plikes].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } delete MEM[k]; });
@@ -842,7 +823,7 @@
 
   function seedDemo(opts) {
     opts = opts || {};
-    /* key 생략/'me' = 지금 내 계정 키로 해석 */
+     
     var key = (opts.key && opts.key !== "me") ? String(opts.key) : (myUid() ? "u:" + myUid() : "me");
     if (opts.photos != null) {
       var n = Math.max(0, Math.min(PHOTO_MAX, Number(opts.photos) || 0));
@@ -878,7 +859,7 @@
     S.force += 1; bump(); invalidate(); render();
   }
 
-  /* ─────────────────────────── 19) 공개 API ─────────────────────────── */
+   
   window.__MXM120__ = {
     version: VERSION,
     mode: modeNow,
@@ -911,7 +892,7 @@
     bumpVisit: function (key) { return bumpVisit(key, false); }
   };
 
-  /* 부팅 */
+   
   function boot() {
     hookOpen();
     try { render(); } catch (e) { }

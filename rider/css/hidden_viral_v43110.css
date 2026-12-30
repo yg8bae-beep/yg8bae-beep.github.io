@@ -1,10 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.110 — ??? 비밀 칭호 · 초대 한정판 테마 · 자랑 인증샷 카드
- *  · titlebook-v43109.css(.tb-*) 호환 확장 — 클래스는 전부 .hv-* 네임스페이스
- *  · 360×640 · 360×780 다크/라이트 가로 넘침 0 · 장갑 터치 44px+
- * ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ── 상단 수집률 옆 비밀 칭호 티저 ───────────────────────────────────── */
+
+
 .hv-hero-teaser{display:inline-flex;align-items:center;gap:5px;max-width:100%;margin-top:6px;padding:3px 9px 3px 6px;border-radius:999px;border:1px solid rgba(139,92,246,.42);background:linear-gradient(135deg,rgba(139,92,246,.14),rgba(245,184,46,.10));color:#5B21B6;font-size:calc(10.5px * var(--font-scale,1));font-weight:900;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 html[data-theme="dark"] .hv-hero-teaser{color:#E9D5FF;border-color:rgba(167,139,250,.44);background:linear-gradient(135deg,rgba(139,92,246,.26),rgba(245,184,46,.12));}
 .hv-hero-teaser b{color:#B45309;font-weight:900;}
@@ -13,7 +9,7 @@ html[data-theme="dark"] .hv-hero-teaser b{color:#FFD166;}
 html[data-theme="dark"] .hv-ht-ic{color:#C4B5FD;}
 .hv-ht-ic .hv-lock-svg{width:13px;height:13px;}
 
-/* ── 자랑 인증샷 카드 1탭 버튼 ────────────────────────────────────────── */
+
 .hv-share-row{display:flex;margin:1px 0;}
 .hv-share-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:46px;padding:0 14px;border-radius:15px;border:1.5px solid rgba(139,92,246,.55);background:linear-gradient(135deg,#7C3AED 0%,#8B5CF6 46%,#F5B82E 116%);color:#FFFFFF;font-family:inherit;font-size:calc(14px * var(--font-scale,1));font-weight:900;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;box-shadow:0 8px 20px rgba(124,58,237,.30),inset 0 1px 0 rgba(255,255,255,.24);}
 .hv-share-btn:active{transform:scale(.992);}
@@ -22,7 +18,7 @@ html[data-theme="dark"] .hv-ht-ic{color:#C4B5FD;}
 .hv-share-btn-sm{width:auto;min-height:40px;height:40px;padding:0 12px;font-size:calc(12px * var(--font-scale,1));border-radius:12px;flex:0 0 auto;}
 .hv-invite-sec .hv-share-btn.hv-share-btn-sm, #econ-shop-host .hv-invite-sec .hv-share-btn.hv-share-btn-sm{background:linear-gradient(135deg,#7C3AED,#8B5CF6 55%,#F5B82E 130%);color:#FFFFFF;border:1.5px solid rgba(139,92,246,.55);}
 
-/* ── ??? 비밀 칭호 섹션 ─────────────────────────────────────────────── */
+
 .hv-secret-sec{display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:17px;border:1px solid rgba(139,92,246,.40);background:linear-gradient(160deg,rgba(32,22,64,.92),rgba(13,11,24,.96) 58%,rgba(42,30,12,.92));box-shadow:0 10px 26px rgba(10,6,24,.22),inset 0 1px 0 rgba(255,255,255,.06);}
 .hv-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:1px 2px;min-width:0;}
 .hv-sec-head b{display:inline-flex;align-items:center;gap:5px;min-width:0;font-size:calc(14px * var(--font-scale,1));font-weight:900;letter-spacing:-.01em;color:#FFE7A3;white-space:nowrap;}
@@ -50,7 +46,7 @@ html[data-theme="dark"] .hv-ht-ic{color:#C4B5FD;}
 .hv-slock{font-size:calc(9.5px * var(--font-scale,1));font-weight:900;padding:1px 6px;border-radius:999px;color:#A69BC7;border:1px solid rgba(167,139,250,.32);white-space:nowrap;}
 .hv-slock.on{color:#1B1300;background:#FFD166;border-color:transparent;}
 
-/* ── 초대 한정판 테마 시리즈 (샵·칭호북 공용) ─────────────────────────── */
+
 .hv-invite-sec{display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:17px;border:1px solid rgba(245,184,46,.36);background:linear-gradient(160deg,rgba(245,184,46,.10),rgba(139,92,246,.08) 58%,rgba(15,17,24,.02));}
 .hv-inv-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;}
 .hv-inv-head b{font-size:calc(14px * var(--font-scale,1));font-weight:900;letter-spacing:-.02em;color:var(--fs-text,var(--text));white-space:nowrap;}
@@ -90,7 +86,7 @@ html[data-theme="dark"] .hv-rcard.on .hv-rstate{color:#5BD488;}
 .hv-equip-btn.on{background:rgba(245,184,46,.14);color:var(--fs-gold,var(--gold));}
 #econ-shop-host .hv-invite-sec .hv-equip-btn, .hv-invite-sec .hv-equip-btn{border:1.5px solid var(--fs-gold,var(--gold));}
 
-/* 미니 프리뷰 — 5단계 비주얼 */
+
 .hv-pv{position:relative;display:grid;place-items:center;width:46px;height:46px;}
 .hv-pv-namecard{width:48px;height:22px;border-radius:6px;background:linear-gradient(135deg,#F8FAFC 0%,#C7D0DD 42%,#8E99AA 100%);border:1px solid rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(201,209,220,.4);color:#1B1F27;font-size:7px;font-weight:900;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;}
 .hv-pv-namecard i{position:absolute;left:3px;top:3px;width:4px;height:16px;border-radius:2px;background:linear-gradient(180deg,#FFFFFF,#94A3B8);}
@@ -108,13 +104,13 @@ html[data-theme="dark"] .hv-rcard.on .hv-rstate{color:#5BD488;}
 .hv-pv-shield{position:absolute;inset:4px 6px;border-radius:14px 14px 18px 18px/12px 12px 22px 22px;background:linear-gradient(145deg,#D8B4FE 0%,#8B5CF6 46%,#FFD166 100%);box-shadow:0 0 16px rgba(196,181,253,.65),inset 0 1px 0 rgba(255,255,255,.55);}
 .hv-pv-myth b{position:relative;z-index:1;font-size:18px;color:#1B1300;text-shadow:0 1px 0 rgba(255,255,255,.5);line-height:1;}
 
-/* 샵 주입 래퍼 */
+
 .hv-shop-root{margin:4px 0 10px;min-width:0;max-width:100%;}
 #econ-shop-host .hv-shop-root .hv-invite-sec{background:var(--fs-card,var(--surface-2));border-color:rgba(245,184,46,.42);}
 #econ-shop-host .hv-shop-root .hv-rcard{background:var(--fs-card-top,var(--surface));}
 #econ-shop-host .hv-shop-root .hv-rcard.on{background:linear-gradient(135deg,rgba(245,184,46,.16),var(--fs-card-top,var(--surface)) 62%);}
 
-/* ── 해금 모달 ───────────────────────────────────────────────────────── */
+
 .hv-unlock-bd{position:fixed;inset:0;z-index:7200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,5,11,.80);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;transition:opacity .18s ease;}
 .hv-unlock-bd.show{opacity:1;}
 .hv-unlock-card{position:relative;width:100%;max-width:330px;padding:22px 18px 18px;border-radius:24px;text-align:center;color:#F5F3EC;background:radial-gradient(120% 90% at 50% 0%,rgba(139,92,246,.42),rgba(20,16,38,.98) 56%,#0B0A12 100%);border:1.5px solid rgba(255,209,102,.72);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 46px rgba(139,92,246,.35),inset 0 1px 0 rgba(255,255,255,.12);overflow:hidden;animation:hvPop .22s cubic-bezier(.22,.61,.36,1);}
@@ -134,7 +130,7 @@ html[data-theme="dark"] .hv-rcard.on .hv-rstate{color:#5BD488;}
 .hv-mbtn.primary{background:linear-gradient(135deg,#FFD166,#F5B82E);color:#1B1300;box-shadow:0 8px 18px rgba(245,184,46,.28);}
 .hv-mbtn.ghost{background:rgba(255,255,255,.08);color:#F5F3EC;border:1.5px solid rgba(255,255,255,.22);}
 
-/* ── 자랑 카드 모달 ─────────────────────────────────────────────────── */
+
 .hv-share-bd{position:fixed;inset:0;z-index:7300;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(5,7,10,.80);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transition:opacity .18s ease;}
 .hv-share-bd.show{opacity:1;}
 .hv-share-card{width:100%;max-width:350px;max-height:calc(100dvh - 20px);overflow-y:auto;padding:12px;border-radius:22px;background:var(--surface,var(--fs-sheet,#15181D));color:var(--text,#F5F3EC);border:1.5px solid rgba(245,184,46,.60);box-shadow:0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:9px;animation:hvPop .2s cubic-bezier(.22,.61,.36,1);}
@@ -149,10 +145,10 @@ html[data-theme="dark"] .hv-rcard.on .hv-rstate{color:#5BD488;}
 .hv-share-card .hv-mbtn.ghost{background:var(--surface-2,var(--fs-card,#1E2228));color:var(--text,var(--fs-text,#F5F3EC));border:1.5px solid var(--line-2,var(--fs-line-2,#3A404A));}
 .hv-share-note{font-size:10.5px;font-weight:700;color:var(--dim,var(--fs-dim,#8E95A2));text-align:center;line-height:1.4;}
 
-/* ── 라이트 테마 보정 (비밀 섹션은 항상 어두운 카드 · 가독성 유지) ────── */
+
 html[data-theme="light"] .hv-secret-sec{box-shadow:0 8px 22px rgba(60,40,120,.14);}
 
-/* ── 360px 좁은 폭 안전 ─────────────────────────────────────────────── */
+
 @media (max-width:374px){
   .hv-sil{width:40px;height:40px;}
   .hv-rprev{width:52px;min-height:52px;}

@@ -1,23 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER — 메인 지도 하단 초슬림 게임형 채팅 HUD (v4.3.109 개편)
- *  파일: work/pages-repo/rider/js/map_chat_hud.js (기존 파일 정밀 개편)
- *
- *  · 지도(메인 = #screen-map) 하단에 얇게 붙는다 — mchPosition() 이 하단 버튼
- *    (길찾기·랭킹·맞춤) 실측 rect 를 피해 --mch-left/--mch-right/--mch-bottom 을 정한다.
- *  · 가운데 `오류` 버튼(#map-log-btn)은 **실제로 보일 때만** 그 위 6px 에 맞추고(대표님/테스트 기기),
- *    숨겨진 일반 유저 상태에서는 하단 탭바(#tabbar) 상단 바로 위 8px 에 밀착한다.
- *    접힘 한 줄 미니바·재열기 버블도 같은 --mch-bottom 기준을 쓴다.
- *  · 방 선택: 전국 잡담방 · 내 지역(송파구) 라이더방 · 내 크루방(있으면) — 기존 경로 그대로.
- *  · 글 전용: 텍스트만 — 사진/유튜브/위치/투표/음성/친구추천 버튼 0.
- *    (미니 프로필 안의 친구 관련 동작은 기존 앱의 지역방 규칙 그대로 동작한다)
- *  · 각 줄 = [대표 칭호] Lv.OO 닉네임: 내용 — 본인 줄도 숨기지 않고 본인 아이디·칭호·레벨·
- *    장착 테마 색 그대로 노출(은은한 강조만). 칭호/닉네임 탭 → 미니 프로필(맥시미·칭호 북).
- *  · economy.js 의 levelFromXp · levelTitleOf · ECON_ITEMS · tierThemeOf/tierKeyOf 를
- *    안전하게 읽어 표시한다(없거나 비면 기본값으로 깨지지 않게).
- *  · 상태 저장은 S.settings:
- *      mapChatHudOn(기본 true) · mapChatHudFolded(기본 false) ·
- *      mapChatHudAlpha('solid'|'mid'|'clear', 기본 'mid'=반투명) · mapChatHudRoom({key,kind,code})
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 
 import { levelFromXp, levelTitleOf, ECON_ITEMS, tierThemeOf, tierKeyOf } from './economy.js';
 
@@ -25,7 +7,7 @@ const MCH_ALPHAS = ['solid', 'mid', 'clear'];
 const MCH_LV_PAD = (n) => String(Math.max(1, Math.min(99, Math.floor(Number(n) || 1)))).padStart(2, '0');
 const MCH_FALLBACK_TIER = { key: 'common', order: 0, color: '#9AA3AF', color2: '#C9CDD4', glow: 'rgba(154,163,175,.42)' };
 
-/* economy.js 아이템 표(칭호 이름·등급) — 한 번만 만들어 두고 방어적으로 읽는다 */
+ 
 const MCH_ITEM_MAP = new Map();
 try {
   for (const it of ECON_ITEMS || []) {
@@ -102,10 +84,8 @@ let mchCompactHidden = [];
 let mchCompactMO = null;
 const MCH_COMPACT_HIDE = ['#map-top', '#map-feature-tips', '#map-quick-left', '#map-fabs', '#map-bottom', '#map-fit-chip', '#map-media-fab', '#map-track-chip', '#center-rec', '#ql-hud'];
 
-/* v4.3.111 P0 — 입력 중(키보드 열림) 잠시 지도 UI 를 비운다. app.css 의 display:…!important 들을 이기려고
-   인라인 !important 로 숨기고, 끝나면 원래 인라인 값으로 그대로 복원한다.
-   · #map-fit-chip·#map-media-fab 은 app.js(mapSideColLayout)가 리사이즈마다 display:inline-flex !important 로
-     되돌리므로, compact 인 동안 style 변경을 감시해 다시 숨긴다. */
+
+
 function mchRehideCompact() {
   if (!mchCompactOn) return;
   for (const item of mchCompactHidden) {
@@ -167,9 +147,8 @@ function mchAlpha() {
   const a = mchSettings().mapChatHudAlpha;
   return MCH_ALPHAS.includes(a) ? a : 'mid';
 }
-/* v4.3.119 #79610 — "투명도 차이를 슬라이드로 0에서 100까지 자기 입맛에 맞추게"
- *   mapChatHudOpacity (0~100 정수) · 0%=완전 투명 / 100%=가장 선명(불투명).
- *   예전 3단(mapChatHudAlpha) 값만 있으면 자동 이전: solid=88 · mid=65 · clear=42. */
+
+
 function mchOpacity() {
   const raw = mchSettings().mapChatHudOpacity;
   const n = Number(raw);
@@ -194,7 +173,7 @@ function mchSave() {
   try { mchBr() && mchBr().saveSettings && mchBr().saveSettings(); } catch (e) {}
 }
 
-/* ── 자랑·꺼드럭 표시용 — 대표 칭호 · 레벨 · 장착 테마 색 ─────────────── */
+ 
 function mchItemOf(id) {
   try { return id ? (MCH_ITEM_MAP.get(String(id)) || null) : null; } catch (e) { return null; }
 }
@@ -217,7 +196,7 @@ function mchTitleNameOf(id, level) {
   }
   return nm || '입문 라이더';
 }
-/* 장착 부위(테두리·말풍선·스킨·닉네임 이펙트) 중 가장 높은 등급의 테마 */
+ 
 function mchBestTier(ids) {
   let best = null;
   let bestKey = '';
@@ -289,7 +268,7 @@ function mchMessages() {
   let selfCard = null;
   for (const m of s.backend.messages) {
     if (!m) continue;
-    if (m.kind && m.kind !== 'chat' && m.kind !== 'text') continue; /* 글만 — 사진·핀·음성 등 제외 */
+    if (m.kind && m.kind !== 'chat' && m.kind !== 'text') continue;  
     const txt = typeof m.text === 'string' ? m.text.trim() : '';
     if (!txt) continue;
     const mine = !!m.mine;
@@ -341,7 +320,7 @@ function mchUpdateBadges() {
     mchEls.tkNew.classList.toggle('hidden', !on);
     mchEls.tkNew.textContent = `+${mchNewCount}`;
   }
-  /* v4.3.111 #72933 — 접힌 알약 버튼의 골드 새 글 배지 */
+   
   if (mchEls.newPill) {
     mchEls.newPill.classList.toggle('hidden', !on);
     mchEls.newPill.textContent = String(mchNewCount);
@@ -384,7 +363,7 @@ function mchUpdateSendState() {
   btn.setAttribute('aria-label', mchSending ? '채팅 보내는 중' : '채팅 보내기');
 }
 
-/* ── 위치: 하단 초슬림 — 실제로 보이는 하단 버튼(우측 길찾기·랭킹·맞춤 / 가운데 오류)과 겹침 0 ── */
+ 
 function mchVisible(el) {
   if (!el || !el.isConnected) return false;
   try {
@@ -392,10 +371,8 @@ function mchVisible(el) {
     return cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0';
   } catch (e) { return false; }
 }
-/* #map-log-btn(오류 버튼)이 '실제로 화면에 그려졌는지' — 일반 유저 상태(숨김)에서는 false 가 되어야 한다.
-   · display/visibility/opacity + hidden/aria-hidden + 실제 면적(>0) + 그려진 client rect 확인
-   · 오류 버튼은 position:fixed 일 수 있어(가운데 배치 CSS) 보여도 offsetParent 가 null 이다 →
-     fixed/absolute 가 아닐 때만 offsetParent null 을 숨김으로 본다. */
+
+
 function mchBtnShown(el) {
   if (!el || !el.isConnected) return false;
   try {
@@ -409,23 +386,14 @@ function mchBtnShown(el) {
     return el.getClientRects().length > 0;
   } catch (e) { return false; }
 }
-/* ═══════════════════════════════════════════════════════════════════════════════
- * v4.3.112 #1 (실기기 05:44:49) — 채팅 HUD 좌우 풀폭 · 지도 화면 버튼은 HUD 상단 위로
- *   · app.js mapSideColLayout 이 오른쪽 세로 열(#tour-navi-hub · #map-rank-btn · #map-fit-chip ·
- *     #map-media-fab)을 position:fixed + 인라인 !important bottom 으로 고정한다 → CSS 로는 덮을 수 없다.
- *   · 그래서 이 파일이 각 버튼의 실제 rect 를 재서 `translate` 로 HUD 상단 위로 올린다.
- *       - 세로 열: 가장 아래 버튼(bottom)이 HUD 상단보다 gap(6px) 위에 오도록 3버튼을 통째로 lift
- *       - 짧은 화면(360×640 등)에서 그대로 lift 하면 위쪽 위젯(현황판·기능 팁·퀘스트)까지 올라가
- *         겹치면 → HUD 바로 위 가로 1줄(Row)로 펼쳐서 올린다(같은 높이, 8px 간격, 바깥쪽 가장자리 정렬)
- *       - HUD 접힘(알약) · 숨김 · 입력 도킹 중에는 translate 0 (원래 자리로 복원)
- *   · translate 는 app.js 가 건드리지 않는 CSS 개별변형 속성이라 인라인 bottom 과 충돌하지 않는다.
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 const MCH_STACK_IDS = ['map-media-fab', 'tour-navi-hub', 'map-rank-btn', 'map-fit-chip'];
-const mchStackShift = new Map(); /* el -> { dx, dy } (translate 로 적용한 이동량) */
+const mchStackShift = new Map();  
 
 function mchStackShown(el) {
   if (!el || !el.isConnected) return false;
-  /* 부모가 display:none(입력 도킹 중 #map-bottom 숨김 등)이면 rect 가 0 → 숨김으로 본다 */
+   
   try {
     if (!mchVisible(el)) return false;
     if (el.getClientRects().length < 1) return false;
@@ -463,7 +431,7 @@ function mchPlaceStack(topLimit) {
     const el = document.getElementById(id);
     if (mchStackShown(el)) els.push(el);
   }
-  /* 더 이상 보이지 않는 버튼은 이동량 원복 */
+   
   for (const el of Array.from(mchStackShift.keys())) {
     if (els.indexOf(el) < 0) mchSetStackShift(el, 0, 0);
   }
@@ -475,7 +443,7 @@ function mchPlaceStack(topLimit) {
   const GAP = 6;
   const base = els.map((el) => {
     const cur = mchStackShift.get(el) || { dx: 0, dy: 0 };
-    const r = el.getBoundingClientRect(); /* 현재 rect = 원래 자리 + translate */
+    const r = el.getBoundingClientRect();  
     return {
       el,
       left: r.left - cur.dx, right: r.right - cur.dx,
@@ -483,7 +451,7 @@ function mchPlaceStack(topLimit) {
       w: r.width, h: r.height,
     };
   });
-  /* 아래쪽 버튼부터 정렬 (가장 낮은 버튼이 HUD 상단을 넘지 않게) */
+   
   base.sort((a, b) => b.bottom - a.bottom);
   const maxBottom = Math.max.apply(null, base.map((b) => b.bottom));
   const lift = Math.max(0, Math.ceil(maxBottom - (hr.top - GAP)));
@@ -491,11 +459,11 @@ function mchPlaceStack(topLimit) {
   const topAfter = Math.min.apply(null, base.map((b) => b.top)) - lift;
   const obstacle = Math.max(Number(topLimit) || 0, 0);
   if (topAfter >= obstacle) {
-    /* 세로 열 그대로 HUD 위로 통째로 lift */
+     
     for (const b of base) mchSetStackShift(b.el, 0, -lift);
     return;
   }
-  /* 짧은 화면 — 위쪽 위젯과 겹치므로 HUD 바로 위 가로 1줄로 펼친다 */
+   
   const mid = window.innerWidth / 2;
   const rightSide = (base[0].left + base[0].w / 2) >= mid;
   const step = base[0].w + 8;
@@ -515,9 +483,8 @@ function mchPosition() {
   if (!mchHud || !screenEl) return;
   const sr = screenEl.getBoundingClientRect();
   if (sr.width < 10 || sr.height < 10 || sr.bottom <= 0) return;
-  /* v4.3.111 P0 — 입력창에 포커스가 가면(Android adjustResize 로 키보드가 열려 화면이 줄어도) HUD 를 숨기지 않는다.
-     키보드로 화면이 좁아지면(innerHeight<480 또는 지도 높이<400) 지도 UI 를 잠시 비우고(mch-typing-compact)
-     HUD 를 탭바 바로 위에 도킹한다. 포커스·키보드는 그대로 유지된다. */
+  
+
   const typing = mchTyping || !!(mchEls.input && document.activeElement === mchEls.input);
   const compact = typing && ((window.innerHeight || 0) < 480 || sr.height < 400);
   try {
@@ -526,7 +493,7 @@ function mchPosition() {
   } catch (e) {}
   try { mchApplyCompact(compact); } catch (e) {}
   const gap = 6;
-  const TAB_GAP = 8; /* 일반 유저: 하단 탭바 상단 바로 위 8px */
+  const TAB_GAP = 8;  
   const ctrls = [];
   document.querySelectorAll('#map-ui button, #map-bottom button, #map-quick-left button').forEach((el) => {
     if (mchHud.contains(el) || !mchVisible(el)) return;
@@ -536,11 +503,10 @@ function mchPosition() {
     ctrls.push({ id: el.id || '', l: r.left - sr.left, t: r.top - sr.top, r: r.right - sr.left, b: r.bottom - sr.top });
   });
   let left = 8;
-  /* v4.3.112 #1 (실기기 05:44:49 "채팅창 아래 좌우 딱 맞춰 화면 버튼은 그 위로 채팅창 위쪽에")
-     · 채팅 HUD = 좌우 8px 대칭 풀폭(더 이상 오른쪽 버튼 열에 HUD 폭을 양보하지 않는다).
-     · 화면 버튼(길찾기·랭킹·맞춤 · 음악 이퀄라이저)은 mchPlaceStack() 이 HUD 상단 위로 올린다. */
+  
+
   const rightCss = 8;
-  /* 기본 바닥 = 화면 맨 아래 8px. 하단 탭바가 보이면 그 상단 바로 위 8px 을 기준선으로 쓴다(일반 유저). */
+   
   let bottomEdge = sr.height - TAB_GAP;
   let topLimit = 4;
   const tabEl = document.getElementById('tabbar');
@@ -551,42 +517,41 @@ function mchPosition() {
       bottomEdge = Math.max(0, tabTop - TAB_GAP);
     }
   }
-  /* 상단 요소(현황판 · 기능 팁 띠) 아래로 */
+   
   for (const sel of ['#map-top', '#map-feature-tips']) {
     const el = document.querySelector(sel);
     if (!mchVisible(el)) continue;
     const r = el.getBoundingClientRect();
     if (r.width > 0 && r.height > 0 && r.bottom > sr.top && r.top < sr.bottom) topLimit = Math.max(topLimit, r.bottom - sr.top + gap);
   }
-  /* 가운데 `오류` 버튼(#map-log-btn) — 실제로 보일 때만 그 위 6px 에 정렬(대표님/테스트 기기).
-     숨겨진 일반 유저 상태에서는 위 탭바 기준선(8px)을 그대로 둔다. */
+  
+
   const logBtn = document.getElementById('map-log-btn');
   let logBtnBottomAnchored = false;
   if (mchBtnShown(logBtn)) {
     const lr = logBtn.getBoundingClientRect();
     const lt = lr.top - sr.top;
-    /* 하단 영역(화면 아래 65%)에 있을 때만 '가운데 오류 버튼'으로 취급 — 구석 배치(corner)에선 좌측 버튼으로 일반 처리 */
+     
     if (lt >= sr.height * 0.35 && lt < sr.height && lt < bottomEdge) {
       bottomEdge = Math.max(0, lt - gap);
       logBtnBottomAnchored = true;
     }
   }
-  /* 지도 버튼들 실측 — 우측 세로 버튼 열은 폭 한계, 하단 버튼(오류·랭킹·맞춤)은 아래 한계, 나머지(좌측 안전제보·메뉴)는 위 한계
-     · 하단 판정은 '화면 맨 아래 100px 안' 기준 — 현황판이 커지면 좌측 메뉴 버튼도 아래로 밀려 내려오는데, 그걸 하단 버튼으로 오인하면 HUD 가 좌측 버튼 위로 겹친다
-     · 우측 열 판정: 오른쪽 끝 92px 안이면서 가로 위치도 오른쪽 28% 안(q.l >= 72%W) — 가운데 오류/관리자 버튼과 겹치지 않게 */
+  
+
   for (const q of ctrls) {
-    if (q.id === 'map-log-btn' && logBtnBottomAnchored) continue; /* 위에서 이미 실측 반영 */
-    if (MCH_STACK_IDS.indexOf(q.id) >= 0) continue; /* v4.3.112 #1: 우측 스택 4버튼은 mchPlaceStack 이 HUD 위로 올린다 */
+    if (q.id === 'map-log-btn' && logBtnBottomAnchored) continue;  
+    if (MCH_STACK_IDS.indexOf(q.id) >= 0) continue;  
     const fromBottom = sr.height - q.b;
     const atRight = q.l >= sr.width * 0.72 && q.t >= sr.height * 0.35;
     const atBottom = fromBottom <= 100;
-    if (atRight) { topLimit = Math.max(topLimit, q.b + gap); continue; } /* 우측 상단 위젯은 HUD 풀폭 상단 장애물로만 */
+    if (atRight) { topLimit = Math.max(topLimit, q.b + gap); continue; }  
     if (atBottom) { bottomEdge = Math.min(bottomEdge, q.t - gap); continue; }
     topLimit = Math.max(topLimit, q.b + gap);
   }
   const bottomCss = Math.max(0, Math.round(sr.height - bottomEdge));
-  /* 정말 공간이 없을 때만 숨긴다 — 입력 중(키보드 열림)에는 절대 숨기지 않는다(포커스·키보드 유지).
-     접힘(티커)은 34px, 펼침은 로그를 접은 최소 높이 56px. */
+  
+
   const foldedNow = mchHud.classList.contains('collapsed');
   const needMin = foldedNow ? 42 : 56;
   const squeezed = !typing && (bottomEdge - topLimit) < needMin;
@@ -617,12 +582,12 @@ function mchPosition() {
     }
     return;
   }
-  /* 세로 공간(clamp): 기본 4줄 → 안 들어가면 로그만 줄이고, 정말 좁으면 로그를 접는다 */
+   
   const avail = Math.max(0, Math.floor(bottomEdge - topLimit));
   let lineH = 14;
   try { lineH = parseFloat(getComputedStyle(log).lineHeight) || 14; } catch (e) {}
   if (!mchHud.classList.contains('mch-tight')) {
-    /* 이전 clamp 값을 잠시 풀고 '기본 최대 4줄' 높이로 다시 잰다(값이 남아 있으면 실제보다 작게 측정됨) */
+     
     if (mchHud.style.getPropertyValue('--mch-log-max')) {
       mchHud.style.removeProperty('--mch-log-max');
       mchPosCache.logMax = -1;
@@ -646,7 +611,7 @@ function mchPosition() {
       mchPosCache.logMax = -2;
     }
   } else {
-    /* 접힘(tight)에서 공간이 다시 생기면(현황판 접힘 등) 4줄까지 복원 */
+     
     const baseH = card.offsetHeight;
     if (baseH + Math.ceil(lineH * 4) + 8 <= avail) {
       mchHud.classList.remove('mch-tight');
@@ -658,7 +623,7 @@ function mchPosition() {
   }
 }
 
-/* ── 한 줄 렌더: [대표 칭호] Lv.OO 닉네임: 내용 (칭호·닉네임 탭 → 미니 프로필) ── */
+ 
 function mchLineHTML(m) {
   const pad = MCH_LV_PAD(m.level);
   const tc = mchEsc(m.titleColor || MCH_FALLBACK_TIER.color);
@@ -696,7 +661,7 @@ function mchRender(reason) {
   if (!s || !mchHud) return;
   const onMap = s.screen === 'map';
   const on = mchIsOn();
-  /* 지도 왼쪽 [메뉴] 펼침 패널은 넓게 펼쳐지므로 열려 있는 동안 HUD 를 잠시 숨긴다(버튼 가림 0) */
+   
   const fabsEl = document.getElementById('map-fabs');
   const menuOpen = !!(fabsEl && !fabsEl.classList.contains('collapsed'));
   const show = on && onMap && !menuOpen;
@@ -714,7 +679,7 @@ function mchRender(reason) {
   mchHud.classList.toggle('collapsed', folded);
 
   const { rooms, sel, activeMatch } = mchResolveRooms();
-  /* v4.3.119 #79589 — 지도 미니 채팅 사진·카메라 버튼: 인증 크루(비지역)방일 때만. 지역 공용방 0개(절대 원칙). */
+   
   const crewSel = !!(sel && sel.kind === 'crew');
   if (mchEls.photo) mchEls.photo.classList.toggle('hidden', !crewSel);
   if (mchEls.cam) mchEls.cam.classList.toggle('hidden', !crewSel);
@@ -726,7 +691,7 @@ function mchRender(reason) {
   if (mchEls.range) { const _o = String(mchOpacity()); if (mchEls.range.value !== _o) mchEls.range.value = _o; }
   if (mchEls.opVal) { const _ot = mchOpacity() + '%'; if (mchEls.opVal.textContent !== _ot) mchEls.opVal.textContent = _ot; }
 
-  /* 방 칩 */
+   
   const chipsSig = JSON.stringify(rooms.map((r) => [r.key, r.kind, r.short, r.online, !!r.active])) + '|' + sel.key;
   if (chipsSig !== mchChipsSig && mchEls.chips) {
     mchChipsSig = chipsSig;
@@ -748,7 +713,7 @@ function mchRender(reason) {
     }
   }
 
-  /* 최근 글 */
+   
   const msgs = activeMatch ? mchMessages() : [];
   mchTrackNew(sel ? sel.key : '', msgs, activeMatch);
   const tail = msgs.slice(-10);
@@ -766,7 +731,7 @@ function mchRender(reason) {
     }
   }
 
-  /* 접힘 한 줄 미니바 */
+   
   const last = msgs[msgs.length - 1];
   const tkTag = sel ? (sel.kind === 'crew' ? mchShortName(sel.name || sel.short || '크루', 6) : (sel.short || sel.label || '')) : '전국';
   const tkText = last
@@ -784,17 +749,17 @@ function mchRender(reason) {
     }
   }
 
-  /* 입력창 placeholder */
+   
   if (mchEls.input) {
     const ph = `${sel ? (sel.kind === 'crew' ? mchShortName(sel.name || sel.short || '크루', 8) : (sel.short || sel.label || '채팅')) : '채팅'}에 한 줄 채팅`;
     if (mchEls.input.placeholder !== ph) mchEls.input.placeholder = ph;
   }
   mchUpdateSendState();
 
-  /* 접근성: 접힘 상태 */
+   
   if (mchEls.fold) mchEls.fold.setAttribute('aria-expanded', folded ? 'false' : 'true');
   try { mchPosition(); } catch (e) {}
-  /* 레이아웃 전환(현황판 펼침 · 글씨 크기 변경 · 팁 띠 이동 · 탭 전환)이 늦게 정착하는 경우 재측정 */
+   
   clearTimeout(mchRender._t);
   clearTimeout(mchRender._t2);
   mchRender._t = setTimeout(() => { try { mchPosition(); } catch (e) {} }, 60);
@@ -852,9 +817,8 @@ async function mchSelectChip(el) {
   } catch (e) {}
 }
 
-/* v4.3.119 #79589 — 지도 미니 채팅 사진/카메라 버튼 → crew_photo_v43114 로직 재사용.
- *   · 선택된 HUD 방이 '크루(비지역)' 방일 때만 호출된다(지역·전국·내 지역방에서는 버튼 자체가 없음).
- *   · 아직 그 크루방에 입장 전이면 먼저 방을 선택한 뒤 사진/카메라 선택기를 연다. */
+
+
 async function mchOpenCrewAttach(mode) {
   const { sel, activeMatch } = mchResolveRooms();
   if (!sel || sel.kind !== 'crew') return { ok: false, code: 'not_crew_room' };
@@ -884,7 +848,7 @@ async function mchDoSend() {
   mchSending = true;
   mchUpdateSendState();
   try {
-    /* v4.3.111: 전송이 영원히 끝나지 않아 버튼이 잠기는 일이 없게 10초 상한을 둔다 */
+     
     const res = await Promise.race([
       Promise.resolve(mchBr().send(sel.kind, sel.code || '', text)),
       new Promise((resolve) => setTimeout(() => resolve({ ok: false, reason: 'timeout' }), 10000)),
@@ -896,7 +860,7 @@ async function mchDoSend() {
       mchRender('sent');
       try { inp.focus({ preventScroll: true }); } catch (e) {}
     } else if (!res || res.reason === 'timeout') {
-      /* 차단·오프라인·스팸 등은 sendChatCore 가 이미 토스트로 알린다 — 여기서는 지연/무응답만 알린다 */
+       
       try {
         mchBr().toast && mchBr().toast(res && res.reason === 'timeout'
           ? '전송이 지연되고 있어요 — 잠시 후 다시 시도해 주세요'
@@ -938,7 +902,7 @@ function mchBind() {
     if (t.closest('#mch-fold')) { e.preventDefault(); mchSetFolded(true); return; }
     if (t.closest('#mch-quick-write')) { e.preventDefault(); e.stopPropagation(); mchSetFolded(false); return; }
     if (t.closest('#mch-ticker') && !t.closest('button')) { e.preventDefault(); mchSetFolded(false); return; }
-    /* 칭호·닉네임 탭 → 그 사람 미니 프로필(맥시미·칭호 북). 글 본문 탭은 아무 동작 없음 */
+     
     const who = t.closest('.mch-who[data-mch-uid]');
     if (who) {
       e.preventDefault(); e.stopPropagation();
@@ -1004,7 +968,7 @@ function mchBind() {
     });
   }
   if (mchEls.range) {
-    /* 슬라이드 즉시 실시간 반영 · 손을 떼면 localStorage 영구 저장 */
+     
     const onOp = (commit) => {
       const s = mchSt(); if (!s) return;
       const v = Math.max(0, Math.min(100, Math.round(Number(mchEls.range.value) || 0)));
@@ -1019,7 +983,7 @@ function mchBind() {
     mchEls.range.addEventListener('pointerup', () => onOp(true));
   }
   if (mchEls.send) {
-    /* 전송 버튼을 눌러도 입력창 포커스(키보드)를 잃지 않게 — 포커스 이동 기본동작 차단 */
+     
     mchEls.send.addEventListener('pointerdown', (e) => { try { e.preventDefault(); } catch (_e) {} });
     mchEls.send.addEventListener('mousedown', (e) => { try { e.preventDefault(); } catch (_e) {} });
     mchEls.send.addEventListener('click', (e) => { e.preventDefault(); mchDoSend(); });
@@ -1049,7 +1013,7 @@ function mchBind() {
         rops.push(ro);
       }
     }
-    /* v4.3.112 #1: 화면 버튼 스택의 위치·노출이 바뀌면(app.js mapSideColLayout · 음악 버튼 등장 등) 즉시 재배치 */
+     
     for (const id of MCH_STACK_IDS) {
       const el = document.getElementById(id);
       if (el && typeof MutationObserver !== 'undefined') {
@@ -1069,7 +1033,7 @@ function mchBind() {
       const mo = new MutationObserver(() => { try { mchRender('menu'); } catch (e) {} });
       mo.observe(fabsEl, { attributes: true, attributeFilter: ['class'] });
     }
-    /* 오류 버튼(#map-log-btn) 노출/숨김 전환(관리자 로그인·권한 반영 등) 즉시 재배치 — 일반 유저 = 탭바 위 8px */
+     
     const logBtnEl = document.getElementById('map-log-btn');
     if (logBtnEl && typeof MutationObserver !== 'undefined') {
       const lo = new MutationObserver(() => { try { mchPosCache.box = ''; mchPosition(); } catch (e) {} });
@@ -1078,14 +1042,8 @@ function mchBind() {
   } catch (e) {}
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * v4.3.112 (#73980·#73989) — 관리자 메뉴 통합 [관리] 1버튼
- *   · 메뉴에 따로 떠 있던 [오류 신고] · [관리자] 두 버튼을 → [관리] 1버튼으로 통합(관리자 계정 전용).
- *   · #map-log-btn 은 CSS(maxime_shop_v43112.css)로 숨기고, #map-admin-btn 라벨을 '관리' 로 바꾼다.
- *   · #map-admin-btn 이 여는 '관리자 도구' 시트 안에 [오류 제보 · 로그 제출] 버튼을 끼워 넣고
- *     시트 제목도 '관리' 로 맞춘다. (기존 받은 제보 조회·지급·로그·메모는 그대로)
- *   · 일반 라이더: 두 버튼 모두 hidden(refreshAdminLogBtn) → 비노출 유지.
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 function mchAdminLabel() {
   try {
     const b = document.getElementById('map-admin-btn');
@@ -1096,9 +1054,8 @@ function mchAdminLabel() {
     if (b.getAttribute('aria-label') !== ar) b.setAttribute('aria-label', ar);
   } catch (e) {}
 }
-/* v4.3.112: 관리 시트 상단 1줄 요약 — GET /api/admin/stats (지금 접속 · 오늘 가입 · 누적 회원 · 오늘 오류/미처리)
- *   · 관리자 전용 시트(#admq-wrap) 안에서만 DOM 을 만든다(일반 라이더: 시트 자체가 안 열림).
- *   · 로그인 토큰은 S.riderAuth.api("/admin/stats") 를 그대로 사용(추가 비밀값 0 · 실패 시 "—" 만 표시). */
+
+
 function mchAdmStatsStyle() {
   try {
     if (document.getElementById('mch-adm-stats-style')) return;

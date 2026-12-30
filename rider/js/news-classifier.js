@@ -1,32 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER — 뉴스 2탭 분리 분류기 (배달 뉴스 | 이륜차 뉴스)
- * v4.3.71 준비본 · scratch/v4371_news_prep/ 전용 · 미배포(work/pages-repo 수정 0건)
- * 의존성 0 · UMD(브라우저 window.MXNewsClassifier / Node require / Worker import 가능)
- *
- * 입력  : { title, source?, tag?, url?, publishedAt?, tab? }
- * 출력  : {
- *   tab: 'delivery' | 'bike' | null,   // null = 어느 탭에도 안 보임(제외 또는 미분류)
- *   tabLabel: '배달 뉴스' | '이륜차 뉴스' | null,
- *   excluded: boolean,                  // 광고·스팸 제외 필터에 걸림
- *   reason: 'empty' | 'ad_spam' | 'score' | 'tie_delivery_priority' | 'unclassified'
- *           | 'prelabeled' | 'prelabeled_match' | 'prelabeled_override',
- *   scores: { delivery: number, bike: number },          // 원점수(약한 키워드 포함)
- *   effectiveScores: { delivery: number, bike: number }, // 강한 키워드가 없으면 0으로 만든 실판정 점수
- *   strong: { delivery: boolean, bike: boolean },
- *   hits: { delivery: string[], bike: string[] },
- *   subtag: string | null,              // 카드 상단 소분류 칩 (예: '수수료·정산', '전기·배터리')
- *   spam: string[]                      // 스팸으로 판정한 근거 토큰
- * }
- *
- * 판정 원칙(요약)
- *  1) 광고·스팸 필터가 먼저다. 걸리면 탭과 무관하게 제외.
- *  2) 제목(헤드라인)만 본다 — 원문 본문은 수집·복제하지 않는 기존 정책 그대로.
- *  3) 키워드 가중치 합산. 단, '강한 키워드'가 하나도 없는 탭은 0점 처리
- *     (예: '미션' '할증' '배터리' '정비' 같은 약한 단어 단독으로는 분류하지 않음).
- *  4) 점수가 높은 탭. 동점이면 배달 뉴스 우선(배달 맥락이 있으면 배달 탭).
- *  5) 어느 탭에도 강한 근거가 없으면 null(두 탭 모두에 안 보임).
- *  6) 최장(full match) 우선 — '전기이륜차'가 잡히면 그 안의 '이륜차'는 중복 가산하지 않음.
- * ═══════════════════════════════════════════════════════════════════════════ */
+
+
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.MXNewsClassifier = factory();
@@ -40,10 +13,10 @@
     delivery: { key: "delivery", label: "배달 뉴스", short: "배달" },
     bike: { key: "bike", label: "이륜차 뉴스", short: "이륜차" },
   };
-  /* 동점(tie) 시 우선 탭 — 배달 맥락(배달·라이더·플랫폼)이 조금이라도 있으면 배달 뉴스 */
+   
   const TIE_PRIORITY = "delivery";
 
-  /* ─────────────────────────────── 키워드 사전 ─────────────────────────────── */
+   
   const KEYWORDS = [];
   let _order = 0;
 
@@ -54,7 +27,7 @@
     KEYWORDS.push({ k, tab, w, strong: strong !== false, re, order: _order++ });
   }
 
-  /* ■ 배달 뉴스 — 강한 키워드(단독 분류 가능) */
+   
   add("delivery", "배달", 3);
   add("delivery", "배달용", 4);
   add("delivery", "배달원", 3);
@@ -102,8 +75,8 @@
   add("delivery", "알뜰배달", 3);
   add("delivery", "우버이츠", 4);
   add("delivery", "배달앱규제", 4);
-  addRe("delivery", "특고", /특고(?!압|전|선)/, 3); // '특고압'(전기) 오분류 방지
-  /* ■ 배달 뉴스 — 약한 키워드(강한 키워드가 함께 있을 때만 가산) */
+  addRe("delivery", "특고", /특고(?!압|전|선)/, 3); 
+   
   add("delivery", "플랫폼", 1, false);
   add("delivery", "수수료", 1, false);
   add("delivery", "단가", 2, false);
@@ -120,7 +93,7 @@
   add("delivery", "오더", 1, false);
   add("delivery", "소득", 1, false);
 
-  /* ■ 이륜차 뉴스 — 강한 키워드(단독 분류 가능) */
+   
   add("bike", "이륜차", 3);
   add("bike", "오토바이", 3);
   add("bike", "오토바이라이더", 4);
@@ -165,7 +138,7 @@
   add("bike", "bike", 2);
   add("bike", "ktm", 2);
   addRe("bike", "배기량CC", /\d{2,4}\s?cc/, 3);
-  /* ■ 이륜차 뉴스 — 약한 키워드 */
+   
   add("bike", "신차", 2, false);
   add("bike", "신모델", 1, false);
   add("bike", "배기량", 2, false);
@@ -202,7 +175,7 @@
   add("bike", "야마하", 1, false);
   add("bike", "스즈키", 1, false);
 
-  /* ───────────────────────────── 광고·스팸 제외 필터 ───────────────────────────── */
+   
   const SPAM_HARD_TERMS = [
     "부업", "재택부업", "고수익", "수익보장", "텔레그램", "가입코드", "추천인", "초대코드",
     "무료체험", "무료상담", "대출", "신용대출", "소액대출", "토토", "사설토토", "카지노", "바카라",
@@ -210,11 +183,11 @@
     "조건만남", "출장마사지", "스폰서", "sponsored", "제휴광고", "광고입니다", "바이럴마케팅",
   ];
   const SPAM_HARD_PATTERNS = [
-    /01[016789][-. ]?\d{3,4}[-. ]?\d{4}/,            // 휴대폰 번호
-    /bit\.ly|tinyurl|t\.me\/|linktr\.ee|buly\.kr/,     // 단축 링크
-    /\[광고\]|\(광고\)|<광고>/,                          // 광고 표기
-    /https?:\/\//,                                    // 제목 안 URL
-    /(라이더|배달원|배달기사|오토바이|바이크|사업자|가맹|지사|대리점|기사|퀵)모집/, // 모집 광고
+    /01[016789][-. ]?\d{3,4}[-. ]?\d{4}/,            
+    /bit\.ly|tinyurl|t\.me\/|linktr\.ee|buly\.kr/,     
+    /\[광고\]|\(광고\)|<광고>/,                          
+    /https?:\/\//,                                    
+    /(라이더|배달원|배달기사|오토바이|바이크|사업자|가맹|지사|대리점|기사|퀵)모집/, 
     /모집합니다|구인합니다|채용합니다|상담환영|문의환영|많은참여|선착순/,
   ];
   const SPAM_SOFT_TERMS = [
@@ -228,7 +201,7 @@
   ];
   const PROMO_PUNCT_RE = /!{2,}|ㅋ{2,}|ㅎ{2,}|★|☎|♥|♡/;
 
-  /* ─────────────────────────────── 문자열 유틸 ─────────────────────────────── */
+   
   function normalizeTitle(input) {
     return String(input == null ? "" : input)
       .normalize("NFKC")
@@ -245,8 +218,8 @@
     return (c >= 48 && c <= 57) || (c >= 97 && c <= 122);
   }
 
-  /* 매칭 전용 텍스트: 한글·혼용은 공백을 붙여 '배달 라이더'='배달라이더'로 만들되,
-   * 영단어 사이 공백은 남겨 'Webike Motorcycle'의 'motorcycle'이 살아남게 한다. */
+  
+
   function compactForMatch(input) {
     const t = normalizeTitle(input);
     let out = "";
@@ -263,7 +236,7 @@
     return out;
   }
 
-  /* 일반 키워드: compact 문자열에서 찾되, 영숫자 키워드는 영단어 경계를 지킨다 */
+   
   function matchTerm(term, text) {
     const out = [];
     const t = String(term).toLowerCase();
@@ -298,7 +271,7 @@
     return out;
   }
 
-  /* ───────────────────────────── 광고·스팸 판정 ───────────────────────────── */
+   
   function detectSpam(rawTitle, compact) {
     const title = normalizeTitle(rawTitle);
     const comp = compact != null ? compact : compactForMatch(title);
@@ -330,7 +303,7 @@
     return detectSpam(rawTitle).length > 0;
   }
 
-  /* ───────────────────────────── 키워드 점수 계산 ───────────────────────────── */
+   
   function scoreCompact(comp) {
     const cands = [];
     for (let i = 0; i < KEYWORDS.length; i += 1) {
@@ -340,7 +313,7 @@
         cands.push({ kw, s: spans[j][0], e: spans[j][1], idx: i });
       }
     }
-    /* 최장 매치 우선 → 같은 길이면 가중치 큰 것 → 사전 순서 */
+     
     cands.sort((a, b) => (b.e - b.s) - (a.e - a.s) || b.kw.w - a.kw.w || a.idx - b.idx);
 
     const accepted = [];
@@ -365,7 +338,7 @@
     return { scores, hits, strong };
   }
 
-  /* ─────────────────────────────── 소분류 칩(subtag) ─────────────────────────────── */
+   
   function hasAny(list, arr) {
     for (let i = 0; i < arr.length; i += 1) if (list.indexOf(arr[i]) >= 0) return true;
     return false;
@@ -389,7 +362,7 @@
     return null;
   }
 
-  /* ─────────────────────────────── 핵심 분류 함수 ─────────────────────────────── */
+   
   function classifyTitle(rawTitle) {
     const title = typeof rawTitle === "string" ? normalizeTitle(rawTitle) : "";
     const emptyResult = {
@@ -429,8 +402,8 @@
     };
   }
 
-  /* 아이템 단위 분류 — item.tab 이 이미 있으면(공식 카드·서버 분류 결과) 그 값을 존중한다.
-   * opts.force=true 이면 prelabel 무시하고 제목으로 다시 분류. */
+  
+
   function classifyNewsItem(item, opts) {
     const force = !!(opts && opts.force);
     const pre = item && typeof item.tab === "string" ? item.tab : "";
@@ -459,8 +432,8 @@
       .map(function (x) { return x.v; });
   }
 
-  /* 뉴스 목록 → 두 탭 분리 + 중복 제거 + 시간순 정렬
-   * opts: { limitPerTab?: number, force?: boolean } */
+  
+
   function classifyAndSplit(items, opts) {
     const o = opts || {};
     const limit = Number.isFinite(o.limitPerTab) ? Math.max(0, Math.floor(o.limitPerTab)) : 0;

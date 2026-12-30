@@ -1,25 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.113 — #70 라디오 시트 개편 · #63/#64 버튼 ON/OFF 통일
- *   짝 CSS: css/radio_buttons_v43113.css
- *
- *  #70 라디오 시트
- *   ① 채널 목록 앞 동그란 ▶ 버튼 제거 — 행 전체 탭 = 즉시 재생 · 우측 ☆ 만 유지
- *   ② 현재 **재생 중인** 채널만 노란 테두리/배경 + 미니 EQ
- *   ③ P0 스크롤: .sheet-body(overflow:hidden) 안에서 잘리던 목록을 .rb-list 내부 세로 스크롤로
- *      복구(고정 높이 flex:1 1 0 · min-height:0 · overflow-y:auto)
- *   ④ 장르 세분화 — 실제 보유 채널(RADIO_CHANNELS 102 in-app + 11 외부)의 실장르 10종을
- *      읽어 '전체 · 인기 FM · K-Pop · 힙합 · 시티팝 · Lo-Fi · 재즈 · 록/인디 · EDM · 앰비언트 ·
- *      클래식 · 뉴스/시사 · 즐겨찾기' 1줄 가로 스크롤 칩(스크롤바 숨김)으로
- *      · 채널이 0개인 장르(트로트·발라드·팝·심야 토크)는 자동 제외
- *   ⑤ 맵 위 중복 음악/라디오 버튼(#map-media-fab) 숨김 — 상단 헤더 [음악]/EQ 1곳만
- *
- *  #63·#64 버튼 ON/OFF 통일
- *   ⑥ 메뉴/지도/시트 버튼의 중복 [ON]/[OFF] 알약 글자 제거 → 노란 활성 점등(.on)만
- *      · 상세 모드 칩(과속 후방/전방/전체/숨김, 콜맵 전체/배민/쿠팡)은 유지
- *      · 짧은 탭 = ON/OFF 토글(앱 기존) · 롱프레스 = 설정/세부 기능(앱 기존 + #63 핀업) 그대로
- *
- *  원본 파일 수정 0 — radio_ux_v43110.js 의 공개 API(window.__riderRadioUx)와 시트 DOM 만 사용.
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 import { RADIO_CHANNELS } from "./radio-data.js";
 
 (function () {
@@ -41,7 +21,7 @@ import { RADIO_CHANNELS } from "./radio-data.js";
     return String(x == null ? "" : x).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
-  /* ── 장르 세분화 — 데이터의 실장르 라벨(RADIO_GENRE_ORDER 10종)을 짧은 칩 이름으로 ── */
+   
   const DATA_GENRES = [
     { id: "kpop", dg: "K-Pop / 가요 / 한국 음악", label: "K-Pop", title: "K-Pop · 가요 · 한국 음악" },
     { id: "hiphop", dg: "힙합 / R&B / 소울", label: "힙합", title: "힙합 · R&B · 소울" },
@@ -55,7 +35,7 @@ import { RADIO_CHANNELS } from "./radio-data.js";
     { id: "news", dg: "뉴스 / 토크 (참고)", label: "뉴스/시사", title: "뉴스 · 토크" },
   ];
 
-  /* 실제 채널이 있는 장르만 — 칩 순서: 전체 · 인기 FM · (실보유 장르) · 즐겨찾기 */
+   
   const GENRES = [];
   const GENRE_BY_ID = {};
   GENRES.push({ id: "all", label: "전체", inApp: RADIO_CHANNELS.filter(isInApp).length, ext: RADIO_CHANNELS.filter(isExt).length });
@@ -71,7 +51,7 @@ import { RADIO_CHANNELS } from "./radio-data.js";
   }
   GENRES.push({ id: "fav", label: "즐겨찾기", inApp: 0, ext: 0 });
 
-  /* ── 상태 ─────────────────────────────────────────────────────────────────── */
+   
   function loadState() {
     try {
       const o = JSON.parse(localStorage.getItem(LS) || "null");
@@ -84,7 +64,7 @@ import { RADIO_CHANNELS } from "./radio-data.js";
     try { localStorage.setItem(LS, JSON.stringify({ genre: state.genre })); } catch (e) {}
   }
 
-  /* ── DOM refs ─────────────────────────────────────────────────────────────── */
+   
   let rbSheet = null, host = null, genresEl = null, listEl = null;
   let lastSig = "", lastGenre = "";
   let moRqu = null, moModal = null, modalTimer = 0;
@@ -93,7 +73,7 @@ import { RADIO_CHANNELS } from "./radio-data.js";
   function curState() { try { const u = ux(); return u && typeof u.current === "function" ? u.current() : null; } catch (e) { return null; } }
   function favList() { try { const u = ux(); return u && typeof u.favs === "function" ? u.favs() : []; } catch (e) { return []; } }
 
-  /* ── 행 / 섹션 HTML — 앞 ▶ 아이콘 없음 · 행 전체 탭(data-rqu-id) · 재생 중만 rb-live ── */
+   
   function rowHTML(c, cur) {
     const ext = isExt(c);
     const live = !ext && !!cur && cur.playing === true && cur.id === c.id;
@@ -186,7 +166,7 @@ import { RADIO_CHANNELS } from "./radio-data.js";
     return true;
   }
 
-  /* radio_ux 원본 목록/칩 제거(숨김 대신 DOM 에서도 제거 → 앞 ▶ 0건) — 더보기 버튼은 레거시 진입용으로 유지 */
+   
   function sweepRqu() {
     try {
       const rqu = rbSheet && rbSheet.querySelector("#rqu-sheet");
@@ -225,7 +205,7 @@ import { RADIO_CHANNELS } from "./radio-data.js";
     sweepRqu();
   }
 
-  /* ── #63·#64 ON/OFF 통일 ─────────────────────────────────────────────────── */
+   
   const ONOFF_SUFFIX = /^(.*?\S)\s*[:：]?\s*(ON|OFF)$/;
   const TOGGLE_TEXT_SEL = "#mo-overlay, .room-opt-btn, .rsw-loc, #ro-loc, #ro-notify, #bss-closed-toggle, #bss-layer-toggle, #mm-shuffle";
 
@@ -244,9 +224,8 @@ import { RADIO_CHANNELS } from "./radio-data.js";
         if (el.getAttribute("aria-pressed") !== want) el.setAttribute("aria-pressed", want);
         if (el.getAttribute("data-rb-on") !== (on ? "1" : "0")) el.setAttribute("data-rb-on", on ? "1" : "0");
       });
-      /* 지도 메뉴 부가 라벨의 ON/OFF 알약(핀업 등) · 카메라 팝업 전방/후방 ON/OFF → data-rb-onoff 로 숨김
-       *  (app.js 가 지도 재렌더마다 textContent 를 다시 'ON'/'OFF' 로 쓰므로 글자는 건드리지 않고
-       *   숨김 표시 속성만 유지 — 깜빡임·재기록 경쟁 0) */
+      
+
       document.querySelectorAll("#map-fabs .mc-sub, #fab-cam-pop .fcp-btn small").forEach((el) => {
         const t = (el.textContent || "").trim();
         if (t === "ON" || t === "OFF") {
@@ -260,10 +239,8 @@ import { RADIO_CHANNELS } from "./radio-data.js";
     } catch (e) {}
   }
 
-  /* ── #75088 맵 위 중복 음악/라디오 버튼 숨김 ──────────────────────────────
-   *  app.js mapSideColLayout 이 리사이즈·상태변화마다 #map-media-fab 에 인라인
-   *  display:inline-flex !important 를 다시 걸기 때문에, 속성 변경을 즉시 감시해
-   *  display:none !important 로 되돌린다(마이크로태스크 → 페인트 전에 반영, 깜빡임 0). */
+  
+
   let mmfEl = null, mmfMo = null;
   function suppressMapMediaEl(el) {
     if (!el) return;
@@ -288,7 +265,7 @@ import { RADIO_CHANNELS } from "./radio-data.js";
     } catch (e) {}
   }
 
-  /* ── 전역 클릭 가로채기: 장르 칩 · 더보기 ─────────────────────────────────── */
+   
   document.addEventListener("click", (e) => {
     const t = e.target && e.target.closest ? e.target : null;
     if (!t) return;
@@ -310,7 +287,7 @@ import { RADIO_CHANNELS } from "./radio-data.js";
     } catch (err) {}
   }, true);
 
-  /* ── 관찰자 · 주기 동기화 ─────────────────────────────────────────────────── */
+   
   function hookModal() {
     const root = document.getElementById("modal-root");
     if (!root) { setTimeout(hookModal, 400); return; }
@@ -354,7 +331,7 @@ import { RADIO_CHANNELS } from "./radio-data.js";
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
-  /* ── 검증용 공개 핸들 ─────────────────────────────────────────────────────── */
+   
   try {
     window.__riderRadioButtons = {
       version: VERSION,

@@ -1,9 +1,4 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   v4.3.110 #36 · 동네 → 정비센터 상단
-   「맥시멈 모빌리티」 공식 제휴 파트너 카드 + 1차 베타테스터 모집 배너
-   - MAXIMUM SYSTEMS(대표 겸 개발자) ↔ 맥시멈 모빌리티(박민준 대표) 공식 제휴 거점
-   - 다크/라이트 고대비 · 360px 가로 넘침 0 · 글러브 터치 44px+
-   ═══════════════════════════════════════════════════════════════════════════ */
+
 
 #hl-center-list .mmc-card{position:relative;margin:0 0 12px;padding:0;border-radius:20px;overflow:hidden;
   background:linear-gradient(155deg,#FFFDF4 0%,#FFF5D8 52%,#FBE8B2 100%);
@@ -13,7 +8,7 @@ html[data-theme="dark"] #hl-center-list .mmc-card{
   background:linear-gradient(155deg,#261F0F 0%,#1B160C 55%,#12100A 100%);
   border-color:rgba(245,184,46,.66);
   box-shadow:inset 0 0 0 1px rgba(255,209,102,.24),0 12px 30px rgba(0,0,0,.55);}
-/* 상단 골드 라인 — 프리미엄 제휴 카드 표식 */
+
 #hl-center-list .mmc-card::before{content:"";display:block;height:3px;
   background:linear-gradient(90deg,#B8860B 0%,#F5B82E 30%,#FFE08A 50%,#F5B82E 70%,#B8860B 100%);}
 
@@ -46,7 +41,7 @@ html[data-theme="dark"] #hl-center-list .mmc-title{color:#FFF6DC;}
 html[data-theme="dark"] #hl-center-list .mmc-sub{color:#E6D6A8;}
 html[data-theme="dark"] #hl-center-list .mmc-addr{color:#FFD166;border-top-color:rgba(245,184,46,.32);}
 
-/* ── 1차 베타테스터 모집 배너 + 자유 양식 제휴 안내 ── */
+
 #hl-center-list .mmc-beta{display:flex;flex-direction:column;gap:9px;margin:0;padding:12px 14px 13px;
   border-top:1px solid rgba(180,134,36,.32);background:rgba(255,255,255,.58);}
 html[data-theme="dark"] #hl-center-list .mmc-beta{background:rgba(0,0,0,.30);border-top-color:rgba(245,184,46,.28);}

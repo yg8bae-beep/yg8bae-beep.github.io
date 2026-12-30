@@ -1,30 +1,11 @@
-/* ═══════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.113 — 🏅 뱃지 컬렉션 (에나멜/메탈 SVG 엠블럼 250종 · 1:1 활동 카운터)
- *   rider/js/badge_collection_v43113.js  (클래식 스크립트 · window.__badgeCollectionV43113)
- *   rider/css/badge_collection_v43113.css
- *
- *  · 사용자 #69 확정: 뱃지 컬렉션은 "앱 내 기능·활동" 전용 기념비 배지 250종(10 카테고리 × 25).
- *    운행(거리·배차·속도·무사고 등) 실적은 기존 `칭호`가 전담 — 이 모듈은 운행 실적 배지를 만들지 않는다.
- *  · 모든 배지는 실제 앱 데이터/실제 앱 액션 카운터에 1:1 매핑(더미/억지 배지 0):
- *    출석·방문, 안전 제보·현장 교차인증, 맛집 등록·영수증 후기, 주유·배터리·화장실·정비,
- *    중고장터·매너 온도, 친구·초대·방명록·응원, 커뮤니티 글·채팅, 라디오·음악,
- *    퀘스트·스탬프·맥시미 샵 수집, 창립·계절·기념일·히든(???).
- *  · 원본 코드 0줄 수정(드롭인) — DOM 관찰 + 캡처 클릭 위임 + localStorage 읽기/자체 키.
- *  · 자체 저장 키: rider_badge_collection_v43113_v1
- *      { firstAt, days{}, seasons{}, holidays{}, ev{...누적 이벤트}, unlocked{id:{at,day}}, shelf[≤6] }
- *  · 카운터 소스(읽기 전용): app.js S(state) · rider_econ_v1 · rider_hazards_v1 · rider_hl_* ·
- *    rider_places_v1 · rider_restrooms_v2/S.backend.restrooms · rider_friends_v1 · rider_invite_log_v1 ·
- *    rider_cheers_v1 · rider_minihome_* · mxm_community_posts_v1 · rider_meetups_v1 · rider_radio_favs_v1 ·
- *    rider_music_* · rider_quest_loop_v43110 · mr_cafe_stamp_v1 · rider_center_reviews_v1 · …
- *  · 프로필 진열대 호환: `scratch/v43113_profile_noanon/profile_shelf_v43113.js` 의 #ps-shelf 슬롯(대표 칭호 제외 5칸)에
- *    [진열대에 전시] 한 배지를 미니 에나멜로 표시(캡처 클릭 → 뱃지 상세). 자체 진열대는 6슬롯.
- * ═══════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   var VERSION = "4.3.113";
   if (window.__badgeCollectionV43113 && window.__badgeCollectionV43113.__v === VERSION) return;
 
-  /* ── 정적 카탈로그 (250종 · src/catalog_v43113.json 빌드 산출) ── */
+   
   var BC_DATA = {"version":"4.3.113","total":250,"cats":[{"key":"att","label":"출석","full":"출석·연속·방문","icon":"calendar","shape":"shield"},{"key":"safety","label":"안전","full":"안전 제보·교차인증","icon":"shield","shape":"hex"},{"key":"food","label":"맛집","full":"동네 맛집·영수증 후기","icon":"store","shape":"circle"},{"key":"utility","label":"주유·정비","full":"주유·배터리·화장실·정비","icon":"fuel","shape":"hexstar"},{"key":"market","label":"장터","full":"중고장터·매너","icon":"box","shape":"diamond"},{"key":"friends","label":"친구·초대","full":"친구·크루·초대","icon":"users","shape":"star"},{"key":"community","label":"커뮤니티","full":"채팅·커뮤니티","icon":"chat","shape":"banner"},{"key":"radio","label":"라디오·음악","full":"라디오·음악","icon":"radio","shape":"circle"},{"key":"shop","label":"샵·퀘스트","full":"퀘스트·도감·맥시미 샵","icon":"trophy","shape":"crown"},{"key":"special","label":"시즌·히든","full":"창립·시즌·히든","icon":"sparkle","shape":"star"}],"activities":{"attDays":{"name":"출석 체크하기","unit":"일","go":"attendance","icon":"calendar"},"attStreak":{"name":"연속 출석 체크","unit":"일","go":"attendance","icon":"flame"},"visitDays":{"name":"앱 열고 방문하기","unit":"일","go":"home","icon":"door"},"morningVisits":{"name":"아침(05~08시) 앱 방문","unit":"일","go":"home","icon":"sunrise"},"nightVisits":{"name":"심야(22~05시) 앱 방문","unit":"일","go":"home","icon":"moon"},"weekendVisits":{"name":"주말 앱 방문","unit":"일","go":"home","icon":"sun"},"hazardReports":{"name":"안전 제보(사고·위험·공사) 올리기","unit":"건","go":"hazard","icon":"alert"},"hazardVerifies":{"name":"안전 제보 교차 확인하기","unit":"회","go":"map","icon":"check"},"storeVotes":{"name":"맛집 현장 교차인증 참여","unit":"회","go":"food","icon":"pin"},"pinSaves":{"name":"지도에 핀 저장","unit":"개","go":"map","icon":"pin"},"tipVotes":{"name":"현장 팁 도움 반응 남기기","unit":"회","go":"map","icon":"thumb"},"storeAdds":{"name":"동네 가게 등록","unit":"곳","go":"food","icon":"store"},"storeVerified":{"name":"내 가게 라이더 확인 완료","unit":"곳","go":"food","icon":"check"},"storeReviews":{"name":"영수증 후기 작성","unit":"건","go":"food","icon":"receipt"},"reviewPhotos":{"name":"사진 후기·가게 사진 올리기","unit":"장","go":"food","icon":"camera"},"storeClaims":{"name":"사장님 확인 신청","unit":"건","go":"food","icon":"store"},"receipts":{"name":"영수증 촬영(OCR)","unit":"장","go":"drive","icon":"receipt"},"reviewKeywords":{"name":"후기 키워드 고르기","unit":"개","go":"food","icon":"star"},"fuelReports":{"name":"주유소 유가 제보","unit":"건","go":"fuel","icon":"fuel"},"bssReports":{"name":"배터리 교환소 제보","unit":"건","go":"bss","icon":"battery"},"restroomAdds":{"name":"개방 화장실 제보","unit":"곳","go":"restroom","icon":"wc"},"restroomVerifies":{"name":"화장실 확인(교차인증)","unit":"회","go":"restroom","icon":"check"},"centerReviews":{"name":"정비센터 후기 작성","unit":"건","go":"center","icon":"wrench"},"bikeReviews":{"name":"바이크 시승·구매 후기","unit":"건","go":"center","icon":"helmet"},"bikeVotes":{"name":"정비·바이크 정보 평가","unit":"회","go":"center","icon":"thumb"},"goodsListed":{"name":"중고장터 물건 등록","unit":"건","go":"market","icon":"box"},"goodsSold":{"name":"장터 거래 완료","unit":"건","go":"market","icon":"ticket"},"goodsLiked":{"name":"장터 물건 찜하기","unit":"개","go":"market","icon":"heart"},"tradeReviewsGot":{"name":"거래 후기 받기","unit":"건","go":"market","icon":"star"},"tradeChats":{"name":"거래 채팅 시작","unit":"건","go":"market","icon":"chat"},"mannerTemp":{"name":"매너 온도 올리기 (거래 후기 5점)","unit":"°C","go":"market","icon":"flame","scale":0.1,"decimals":1},"friends":{"name":"친구 추가","unit":"명","go":"friends","icon":"users"},"inviteLog":{"name":"친구 초대 공유","unit":"회","go":"invite","icon":"megaphone"},"inviteRewards":{"name":"초대 보상 받기","unit":"명","go":"invite","icon":"gift"},"cheersSent":{"name":"친구 응원(커피·핫팩) 보내기","unit":"회","go":"friends","icon":"heart"},"guestbookWrites":{"name":"미니홈 방명록 남기기","unit":"개","go":"friends","icon":"pen"},"homeVisits":{"name":"라이더 홈 방문","unit":"회","go":"friends","icon":"door"},"posts":{"name":"커뮤니티 글 작성","unit":"개","go":"community","icon":"pen"},"postBoards":{"name":"여러 게시판에 글쓰기","unit":"종","go":"community","icon":"book"},"postDays":{"name":"커뮤니티 글 쓴 날","unit":"일","go":"community","icon":"calendar"},"postChars":{"name":"커뮤니티 글 글자 쓰기","unit":"자","go":"community","icon":"pen"},"meetupsHosted":{"name":"번개 모임 열기","unit":"회","go":"community","icon":"users"},"chatMsgsSent":{"name":"채팅 메시지 보내기","unit":"개","go":"chat","icon":"chat"},"chatDays":{"name":"채팅 참여한 날","unit":"일","go":"chat","icon":"chat"},"radioFavs":{"name":"라디오 채널 즐겨찾기","unit":"개","go":"radio","icon":"star"},"radioPlays":{"name":"라디오 재생","unit":"회","go":"radio","icon":"radio"},"radioChannels":{"name":"다른 라디오 채널 듣기","unit":"개","go":"radio","icon":"compass"},"radioSec":{"name":"라디오 청취","unit":"분","go":"radio","icon":"headphones"},"radioDays":{"name":"라디오 30분 동행","unit":"일","go":"radio","icon":"radio"},"musicPlaylists":{"name":"음악 플레이리스트 저장","unit":"개","go":"music","icon":"music"},"musicGenreTaps":{"name":"음악 장르 탐색","unit":"회","go":"music","icon":"disc"},"questsClaimed":{"name":"퀘스트 보상 수령","unit":"회","go":"quest","icon":"medal"},"comboBest":{"name":"무사고 콤보 달성","unit":"연속","go":"quest","icon":"flame"},"camBest":{"name":"단속카메라 퍼펙트 연속 통과","unit":"연속","go":"home","icon":"camera"},"stamps":{"name":"카페·명소 스탬프 적립","unit":"곳","go":"stamps","icon":"stamp"},"weatherDays":{"name":"악천후 운행","unit":"일","go":"home","icon":"snow"},"fuelSavedCount":{"name":"알뜰 주유 절약","unit":"회","go":"fuel","icon":"fuel"},"ownedFigs":{"name":"맥시미(피규어) 보유","unit":"종","go":"shop","icon":"box"},"ownedTitles":{"name":"칭호 보유","unit":"종","go":"titlebook","icon":"crown"},"ownedItems":{"name":"맥시미 샵 아이템 보유","unit":"종","go":"shop","icon":"chest"},"founder":{"name":"창립 베타 기간에 앱 사용","unit":"회","go":"home","icon":"flag"},"betaDays":{"name":"창립 베타와 함께한 날","unit":"일","go":"home","icon":"rocket"},"seasonSpring":{"name":"봄에 앱 방문","unit":"회","go":"home","icon":"flower"},"seasonSummer":{"name":"여름에 앱 방문","unit":"회","go":"home","icon":"sun"},"seasonAutumn":{"name":"가을에 앱 방문","unit":"회","go":"home","icon":"leaf"},"seasonWinter":{"name":"겨울에 앱 방문","unit":"회","go":"home","icon":"snow"},"seasonCount":{"name":"사계절 모두 방문","unit":"계절","go":"home","icon":"compass"},"holidays":{"name":"기념일에 앱 방문","unit":"일","go":"home","icon":"gift"},"totalOwned":{"name":"배지 수집","unit":"종","go":"hall","icon":"trophy"}},"mats":["bronze","silver","gold","emerald","diamond","obsidian"],"shapes":["shield","hex","circle","star","diamond","crown","banner","hexstar"],"badges":[{"id":"att_attDays_1","cat":"att","counter":"attDays","need":1,"name":"첫 출석 도장","icon":"calendar","mat":"bronze","shape":"shield","hidden":0,"desc":""},{"id":"att_attDays_3","cat":"att","counter":"attDays","need":3,"name":"사흘의 시작","icon":"calendar","mat":"bronze","shape":"hex","hidden":0,"desc":""},{"id":"att_attDays_7","cat":"att","counter":"attDays","need":7,"name":"일주일 개근","icon":"calendar","mat":"silver","shape":"circle","hidden":0,"desc":""},{"id":"att_attDays_14","cat":"att","counter":"attDays","need":14,"name":"이주 개근","icon":"calendar","mat":"gold","shape":"star","hidden":0,"desc":""},{"id":"att_attDays_30","cat":"att","counter":"attDays","need":30,"name":"한 달의 약속","icon":"calendar","mat":"gold","shape":"diamond","hidden":0,"desc":""},{"id":"att_attDays_50","cat":"att","counter":"attDays","need":50,"name":"쉰 날의 성실","icon":"calendar","mat":"emerald","shape":"crown","hidden":0,"desc":""},{"id":"att_attDays_100","cat":"att","counter":"attDays","need":100,"name":"백 일의 발자국","icon":"calendar","mat":"diamond","shape":"banner","hidden":0,"desc":""},{"id":"att_attDays_200","cat":"att","counter":"attDays","need":200,"name":"이백 일의 궤적","icon":"calendar","mat":"diamond","shape":"hexstar","hidden":0,"desc":""},{"id":"att_attDays_365","cat":"att","counter":"attDays","need":365,"name":"일 년의 여정","icon":"calendar","mat":"obsidian","shape":"shield","hidden":0,"desc":""},{"id":"att_attStreak_2","cat":"att","counter":"attStreak","need":2,"name":"이틀 연속","icon":"flame","mat":"bronze","shape":"hex","hidden":0,"desc":""},{"id":"att_attStreak_3","cat":"att","counter":"attStreak","need":3,"name":"삼일 연속","icon":"flame","mat":"bronze","shape":"circle","hidden":0,"desc":""},{"id":"att_attStreak_7","cat":"att","counter":"attStreak","need":7,"name":"칠일 개근왕","icon":"flame","mat":"silver","shape":"star","hidden":0,"desc":""},{"id":"att_attStreak_14","cat":"att","counter":"attStreak","need":14,"name":"이주 연속","icon":"flame","mat":"gold","shape":"diamond","hidden":0,"desc":""},{"id":"att_attStreak_30","cat":"att","counter":"attStreak","need":30,"name":"한 달 연속","icon":"flame","mat":"emerald","shape":"crown","hidden":0,"desc":""},{"id":"att_attStreak_60","cat":"att","counter":"attStreak","need":60,"name":"두 달 연속","icon":"flame","mat":"diamond","shape":"banner","hidden":0,"desc":""},{"id":"att_attStreak_100","cat":"att","counter":"attStreak","need":100,"name":"백일 연속","icon":"flame","mat":"obsidian","shape":"hexstar","hidden":0,"desc":""},{"id":"att_visitDays_1","cat":"att","counter":"visitDays","need":1,"name":"첫 방문","icon":"door","mat":"bronze","shape":"circle","hidden":0,"desc":""},{"id":"att_visitDays_5","cat":"att","counter":"visitDays","need":5,"name":"다섯 번 방문","icon":"door","mat":"silver","shape":"star","hidden":0,"desc":""},{"id":"att_visitDays_10","cat":"att","counter":"visitDays","need":10,"name":"열 번 방문","icon":"door","mat":"gold","shape":"diamond","hidden":0,"desc":""},{"id":"att_visitDays_30","cat":"att","counter":"visitDays","need":30,"name":"한 달 방문","icon":"door","mat":"emerald","shape":"crown","hidden":0,"desc":""},{"id":"att_visitDays_100","cat":"att","counter":"visitDays","need":100,"name":"백일 방문","icon":"door","mat":"diamond","shape":"banner","hidden":0,"desc":""},{"id":"att_morningVisits_1","cat":"att","counter":"morningVisits","need":1,"name":"아침의 첫 인사","icon":"sunrise","mat":"bronze","shape":"star","hidden":0,"desc":""},{"id":"att_morningVisits_5","cat":"att","counter":"morningVisits","need":5,"name":"아침 단골","icon":"sunrise","mat":"emerald","shape":"diamond","hidden":0,"desc":""},{"id":"att_nightVisits_1","cat":"att","counter":"nightVisits","need":1,"name":"밤의 라이더","icon":"moon","mat":"bronze","shape":"shield","hidden":0,"desc":""},{"id":"att_weekendVisits_1","cat":"att","counter":"weekendVisits","need":1,"name":"주말의 동행","icon":"sun","mat":"bronze","shape":"shield","hidden":0,"desc":""},{"id":"safety_hazardReports_1","cat":"safety","counter":"hazardReports","need":1,"name":"첫 안전 제보","icon":"alert","mat":"bronze","shape":"banner","hidden":0,"desc":""},{"id":"safety_hazardReports_3","cat":"safety","counter":"hazardReports","need":3,"name":"길잡이의 눈","icon":"alert","mat":"bronze","shape":"hexstar","hidden":0,"desc":""},{"id":"safety_hazardReports_5","cat":"safety","counter":"hazardReports","need":5,"name":"동네 파수꾼","icon":"alert","mat":"silver","shape":"shield","hidden":0,"desc":""},{"id":"safety_hazardReports_10","cat":"safety","counter":"hazardReports","need":10,"name":"안전 지킴이","icon":"alert","mat":"gold","shape":"hex","hidden":0,"desc":""},{"id":"safety_hazardReports_20","cat":"safety","counter":"hazardReports","need":20,"name":"도로 탐정","icon":"alert","mat":"emerald","shape":"circle","hidden":0,"desc":""},{"id":"safety_hazardReports_40","cat":"safety","counter":"hazardReports","need":40,"name":"길 위의 수호자","icon":"alert","mat":"diamond","shape":"star","hidden":0,"desc":""},{"id":"safety_hazardReports_100","cat":"safety","counter":"hazardReports","need":100,"name":"안전의 전설","icon":"alert","mat":"obsidian","shape":"diamond","hidden":0,"desc":""},{"id":"safety_hazardVerifies_1","cat":"safety","counter":"hazardVerifies","need":1,"name":"첫 교차 확인","icon":"check","mat":"bronze","shape":"hexstar","hidden":0,"desc":""},{"id":"safety_hazardVerifies_3","cat":"safety","counter":"hazardVerifies","need":3,"name":"믿음의 확인","icon":"check","mat":"silver","shape":"shield","hidden":0,"desc":""},{"id":"safety_hazardVerifies_10","cat":"safety","counter":"hazardVerifies","need":10,"name":"현장 검증대","icon":"check","mat":"gold","shape":"hex","hidden":0,"desc":""},{"id":"safety_hazardVerifies_30","cat":"safety","counter":"hazardVerifies","need":30,"name":"현장의 목격자","icon":"check","mat":"emerald","shape":"circle","hidden":0,"desc":""},{"id":"safety_hazardVerifies_50","cat":"safety","counter":"hazardVerifies","need":50,"name":"신뢰의 눈","icon":"check","mat":"diamond","shape":"star","hidden":0,"desc":""},{"id":"safety_storeVotes_1","cat":"safety","counter":"storeVotes","need":1,"name":"첫 현장 인증","icon":"pin","mat":"bronze","shape":"shield","hidden":0,"desc":""},{"id":"safety_storeVotes_5","cat":"safety","counter":"storeVotes","need":5,"name":"맛집 검증단","icon":"pin","mat":"silver","shape":"hex","hidden":0,"desc":""},{"id":"safety_storeVotes_10","cat":"safety","counter":"storeVotes","need":10,"name":"동네 심사위원","icon":"pin","mat":"gold","shape":"circle","hidden":0,"desc":""},{"id":"safety_storeVotes_30","cat":"safety","counter":"storeVotes","need":30,"name":"현장 인증 달인","icon":"pin","mat":"emerald","shape":"star","hidden":0,"desc":""},{"id":"safety_storeVotes_100","cat":"safety","counter":"storeVotes","need":100,"name":"신뢰의 기준","icon":"pin","mat":"diamond","shape":"diamond","hidden":0,"desc":""},{"id":"safety_pinSaves_1","cat":"safety","counter":"pinSaves","need":1,"name":"첫 핀 저장","icon":"pin","mat":"bronze","shape":"hex","hidden":0,"desc":""},{"id":"safety_pinSaves_5","cat":"safety","counter":"pinSaves","need":5,"name":"지도 수집가","icon":"pin","mat":"silver","shape":"circle","hidden":0,"desc":""},{"id":"safety_pinSaves_10","cat":"safety","counter":"pinSaves","need":10,"name":"핀 아카이브","icon":"pin","mat":"emerald","shape":"star","hidden":0,"desc":""},{"id":"safety_pinSaves_30","cat":"safety","counter":"pinSaves","need":30,"name":"지도 큐레이터","icon":"pin","mat":"diamond","shape":"diamond","hidden":0,"desc":""},{"id":"safety_tipVotes_1","cat":"safety","counter":"tipVotes","need":1,"name":"첫 도움 반응","icon":"thumb","mat":"bronze","shape":"circle","hidden":0,"desc":""},{"id":"safety_tipVotes_5","cat":"safety","counter":"tipVotes","need":5,"name":"고마워요!","icon":"thumb","mat":"silver","shape":"star","hidden":0,"desc":""},{"id":"safety_tipVotes_10","cat":"safety","counter":"tipVotes","need":10,"name":"팁 평가단","icon":"thumb","mat":"emerald","shape":"diamond","hidden":0,"desc":""},{"id":"safety_tipVotes_30","cat":"safety","counter":"tipVotes","need":30,"name":"도움의 손길","icon":"thumb","mat":"diamond","shape":"crown","hidden":0,"desc":""},{"id":"food_storeAdds_1","cat":"food","counter":"storeAdds","need":1,"name":"첫 가게 등록","icon":"store","mat":"bronze","shape":"star","hidden":0,"desc":""},{"id":"food_storeAdds_2","cat":"food","counter":"storeAdds","need":2,"name":"두 곳의 지도","icon":"store","mat":"silver","shape":"diamond","hidden":0,"desc":""},{"id":"food_storeAdds_3","cat":"food","counter":"storeAdds","need":3,"name":"동네 맛집 지기","icon":"store","mat":"gold","shape":"crown","hidden":0,"desc":""},{"id":"food_storeAdds_5","cat":"food","counter":"storeAdds","need":5,"name":"맛집 탐험가","icon":"store","mat":"emerald","shape":"banner","hidden":0,"desc":""},{"id":"food_storeAdds_10","cat":"food","counter":"storeAdds","need":10,"name":"동네 미식 지도","icon":"store","mat":"diamond","shape":"hexstar","hidden":0,"desc":""},{"id":"food_storeAdds_20","cat":"food","counter":"storeAdds","need":20,"name":"골목의 안내자","icon":"store","mat":"obsidian","shape":"shield","hidden":0,"desc":""},{"id":"food_storeVerified_1","cat":"food","counter":"storeVerified","need":1,"name":"라이더 확인 완료","icon":"check","mat":"bronze","shape":"diamond","hidden":0,"desc":""},{"id":"food_storeVerified_3","cat":"food","counter":"storeVerified","need":3,"name":"믿음직한 가게","icon":"check","mat":"gold","shape":"crown","hidden":0,"desc":""},{"id":"food_storeVerified_10","cat":"food","counter":"storeVerified","need":10,"name":"동네 공인 맛집","icon":"check","mat":"diamond","shape":"banner","hidden":0,"desc":""},{"id":"food_storeReviews_1","cat":"food","counter":"storeReviews","need":1,"name":"첫 영수증 후기","icon":"receipt","mat":"bronze","shape":"crown","hidden":0,"desc":""},{"id":"food_storeReviews_3","cat":"food","counter":"storeReviews","need":3,"name":"솔직 후기","icon":"receipt","mat":"bronze","shape":"banner","hidden":0,"desc":""},{"id":"food_storeReviews_5","cat":"food","counter":"storeReviews","need":5,"name":"미식 리뷰어","icon":"receipt","mat":"silver","shape":"hexstar","hidden":0,"desc":""},{"id":"food_storeReviews_10","cat":"food","counter":"storeReviews","need":10,"name":"맛집 평론가","icon":"receipt","mat":"gold","shape":"shield","hidden":0,"desc":""},{"id":"food_storeReviews_20","cat":"food","counter":"storeReviews","need":20,"name":"동네 미식가","icon":"receipt","mat":"emerald","shape":"hex","hidden":0,"desc":""},{"id":"food_storeReviews_50","cat":"food","counter":"storeReviews","need":50,"name":"후기 장인","icon":"receipt","mat":"diamond","shape":"circle","hidden":0,"desc":""},{"id":"food_storeReviews_100","cat":"food","counter":"storeReviews","need":100,"name":"맛집 백과사전","icon":"receipt","mat":"obsidian","shape":"star","hidden":0,"desc":""},{"id":"food_reviewPhotos_1","cat":"food","counter":"reviewPhotos","need":1,"name":"첫 사진 후기","icon":"camera","mat":"bronze","shape":"banner","hidden":0,"desc":""},{"id":"food_reviewPhotos_3","cat":"food","counter":"reviewPhotos","need":3,"name":"한 끼의 기록","icon":"camera","mat":"gold","shape":"hexstar","hidden":0,"desc":""},{"id":"food_reviewPhotos_10","cat":"food","counter":"reviewPhotos","need":10,"name":"사진 미식가","icon":"camera","mat":"diamond","shape":"shield","hidden":0,"desc":""},{"id":"food_storeClaims_1","cat":"food","counter":"storeClaims","need":1,"name":"첫 사장님 신청","icon":"store","mat":"bronze","shape":"hexstar","hidden":0,"desc":""},{"id":"food_storeClaims_2","cat":"food","counter":"storeClaims","need":2,"name":"우리 가게 등록","icon":"store","mat":"emerald","shape":"shield","hidden":0,"desc":""},{"id":"food_receipts_1","cat":"food","counter":"receipts","need":1,"name":"첫 영수증 촬영","icon":"receipt","mat":"bronze","shape":"shield","hidden":0,"desc":""},{"id":"food_receipts_5","cat":"food","counter":"receipts","need":5,"name":"영수증 수집가","icon":"receipt","mat":"emerald","shape":"hex","hidden":0,"desc":""},{"id":"food_reviewKeywords_5","cat":"food","counter":"reviewKeywords","need":5,"name":"키워드 한 스푼","icon":"star","mat":"bronze","shape":"hex","hidden":0,"desc":""},{"id":"food_reviewKeywords_20","cat":"food","counter":"reviewKeywords","need":20,"name":"한 줄 평의 달인","icon":"star","mat":"emerald","shape":"circle","hidden":0,"desc":""},{"id":"utility_fuelReports_1","cat":"utility","counter":"fuelReports","need":1,"name":"첫 주유가 제보","icon":"fuel","mat":"bronze","shape":"circle","hidden":0,"desc":""},{"id":"utility_fuelReports_3","cat":"utility","counter":"fuelReports","need":3,"name":"알뜰 주유 정보","icon":"fuel","mat":"silver","shape":"star","hidden":0,"desc":""},{"id":"utility_fuelReports_10","cat":"utility","counter":"fuelReports","need":10,"name":"유가 지킴이","icon":"fuel","mat":"gold","shape":"diamond","hidden":0,"desc":""},{"id":"utility_fuelReports_30","cat":"utility","counter":"fuelReports","need":30,"name":"주유소 탐정","icon":"fuel","mat":"emerald","shape":"crown","hidden":0,"desc":""},{"id":"utility_fuelReports_100","cat":"utility","counter":"fuelReports","need":100,"name":"유가 백과","icon":"fuel","mat":"diamond","shape":"banner","hidden":0,"desc":""},{"id":"utility_bssReports_1","cat":"utility","counter":"bssReports","need":1,"name":"첫 배터리 제보","icon":"battery","mat":"bronze","shape":"star","hidden":0,"desc":""},{"id":"utility_bssReports_3","cat":"utility","counter":"bssReports","need":3,"name":"충전 지도","icon":"battery","mat":"gold","shape":"diamond","hidden":0,"desc":""},{"id":"utility_bssReports_5","cat":"utility","counter":"bssReports","need":5,"name":"배터리 길잡이","icon":"battery","mat":"diamond","shape":"crown","hidden":0,"desc":""},{"id":"utility_restroomAdds_1","cat":"utility","counter":"restroomAdds","need":1,"name":"첫 화장실 제보","icon":"wc","mat":"bronze","shape":"diamond","hidden":0,"desc":""},{"id":"utility_restroomAdds_3","cat":"utility","counter":"restroomAdds","need":3,"name":"급할 때 은인","icon":"wc","mat":"silver","shape":"crown","hidden":0,"desc":""},{"id":"utility_restroomAdds_10","cat":"utility","counter":"restroomAdds","need":10,"name":"개방 화장실 지도","icon":"wc","mat":"gold","shape":"banner","hidden":0,"desc":""},{"id":"utility_restroomAdds_30","cat":"utility","counter":"restroomAdds","need":30,"name":"화장실 탐험가","icon":"wc","mat":"emerald","shape":"hexstar","hidden":0,"desc":""},{"id":"utility_restroomAdds_50","cat":"utility","counter":"restroomAdds","need":50,"name":"비상구 지기","icon":"wc","mat":"diamond","shape":"shield","hidden":0,"desc":""},{"id":"utility_restroomVerifies_1","cat":"utility","counter":"restroomVerifies","need":1,"name":"첫 화장실 확인","icon":"check","mat":"bronze","shape":"crown","hidden":0,"desc":""},{"id":"utility_restroomVerifies_5","cat":"utility","counter":"restroomVerifies","need":5,"name":"현장 확인대","icon":"check","mat":"gold","shape":"banner","hidden":0,"desc":""},{"id":"utility_restroomVerifies_20","cat":"utility","counter":"restroomVerifies","need":20,"name":"믿음의 화장실","icon":"check","mat":"diamond","shape":"hexstar","hidden":0,"desc":""},{"id":"utility_centerReviews_1","cat":"utility","counter":"centerReviews","need":1,"name":"첫 정비 후기","icon":"wrench","mat":"bronze","shape":"banner","hidden":0,"desc":""},{"id":"utility_centerReviews_3","cat":"utility","counter":"centerReviews","need":3,"name":"정비소 리뷰어","icon":"wrench","mat":"silver","shape":"hexstar","hidden":0,"desc":""},{"id":"utility_centerReviews_10","cat":"utility","counter":"centerReviews","need":10,"name":"정비 지도","icon":"wrench","mat":"emerald","shape":"shield","hidden":0,"desc":""},{"id":"utility_centerReviews_30","cat":"utility","counter":"centerReviews","need":30,"name":"정비 박사","icon":"wrench","mat":"diamond","shape":"hex","hidden":0,"desc":""},{"id":"utility_bikeReviews_1","cat":"utility","counter":"bikeReviews","need":1,"name":"첫 바이크 후기","icon":"helmet","mat":"bronze","shape":"hexstar","hidden":0,"desc":""},{"id":"utility_bikeReviews_3","cat":"utility","counter":"bikeReviews","need":3,"name":"시승 리뷰어","icon":"helmet","mat":"gold","shape":"shield","hidden":0,"desc":""},{"id":"utility_bikeReviews_10","cat":"utility","counter":"bikeReviews","need":10,"name":"바이크 평론가","icon":"helmet","mat":"diamond","shape":"hex","hidden":0,"desc":""},{"id":"utility_bikeVotes_1","cat":"utility","counter":"bikeVotes","need":1,"name":"첫 정보 평가","icon":"thumb","mat":"bronze","shape":"shield","hidden":0,"desc":""},{"id":"utility_bikeVotes_5","cat":"utility","counter":"bikeVotes","need":5,"name":"정비 정보 심사","icon":"thumb","mat":"emerald","shape":"hex","hidden":0,"desc":""},{"id":"market_goodsListed_1","cat":"market","counter":"goodsListed","need":1,"name":"첫 장터 등록","icon":"box","mat":"bronze","shape":"hex","hidden":0,"desc":""},{"id":"market_goodsListed_3","cat":"market","counter":"goodsListed","need":3,"name":"장터 셀러","icon":"box","mat":"silver","shape":"circle","hidden":0,"desc":""},{"id":"market_goodsListed_5","cat":"market","counter":"goodsListed","need":5,"name":"장터 상인","icon":"box","mat":"gold","shape":"star","hidden":0,"desc":""},{"id":"market_goodsListed_10","cat":"market","counter":"goodsListed","need":10,"name":"중고 거래 달인","icon":"box","mat":"emerald","shape":"diamond","hidden":0,"desc":""},{"id":"market_goodsListed_20","cat":"market","counter":"goodsListed","need":20,"name":"장터 마스터","icon":"box","mat":"diamond","shape":"crown","hidden":0,"desc":""},{"id":"market_goodsListed_50","cat":"market","counter":"goodsListed","need":50,"name":"장터 사장님","icon":"box","mat":"obsidian","shape":"banner","hidden":0,"desc":""},{"id":"market_goodsSold_1","cat":"market","counter":"goodsSold","need":1,"name":"첫 거래 완료","icon":"ticket","mat":"bronze","shape":"circle","hidden":0,"desc":""},{"id":"market_goodsSold_2","cat":"market","counter":"goodsSold","need":2,"name":"두 번의 손길","icon":"ticket","mat":"silver","shape":"star","hidden":0,"desc":""},{"id":"market_goodsSold_5","cat":"market","counter":"goodsSold","need":5,"name":"거래 성사","icon":"ticket","mat":"gold","shape":"diamond","hidden":0,"desc":""},{"id":"market_goodsSold_10","cat":"market","counter":"goodsSold","need":10,"name":"판매의 달인","icon":"ticket","mat":"emerald","shape":"crown","hidden":0,"desc":""},{"id":"market_goodsSold_30","cat":"market","counter":"goodsSold","need":30,"name":"장터 전설","icon":"ticket","mat":"diamond","shape":"banner","hidden":0,"desc":""},{"id":"market_goodsLiked_1","cat":"market","counter":"goodsLiked","need":1,"name":"첫 찜","icon":"heart","mat":"bronze","shape":"star","hidden":0,"desc":""},{"id":"market_goodsLiked_3","cat":"market","counter":"goodsLiked","need":3,"name":"찜 수집가","icon":"heart","mat":"silver","shape":"diamond","hidden":0,"desc":""},{"id":"market_goodsLiked_10","cat":"market","counter":"goodsLiked","need":10,"name":"장터 눈썰미","icon":"heart","mat":"emerald","shape":"crown","hidden":0,"desc":""},{"id":"market_goodsLiked_30","cat":"market","counter":"goodsLiked","need":30,"name":"찜의 달인","icon":"heart","mat":"diamond","shape":"banner","hidden":0,"desc":""},{"id":"market_tradeReviewsGot_1","cat":"market","counter":"tradeReviewsGot","need":1,"name":"첫 거래 후기","icon":"star","mat":"bronze","shape":"diamond","hidden":0,"desc":""},{"id":"market_tradeReviewsGot_3","cat":"market","counter":"tradeReviewsGot","need":3,"name":"매너 칭찬","icon":"star","mat":"gold","shape":"crown","hidden":0,"desc":""},{"id":"market_tradeReviewsGot_10","cat":"market","counter":"tradeReviewsGot","need":10,"name":"신뢰의 거래","icon":"star","mat":"diamond","shape":"banner","hidden":0,"desc":""},{"id":"market_tradeChats_1","cat":"market","counter":"tradeChats","need":1,"name":"첫 거래 채팅","icon":"chat","mat":"bronze","shape":"crown","hidden":0,"desc":""},{"id":"market_tradeChats_5","cat":"market","counter":"tradeChats","need":5,"name":"거래 대화 달인","icon":"chat","mat":"emerald","shape":"banner","hidden":0,"desc":""},{"id":"market_mannerTemp_370","cat":"market","counter":"mannerTemp","need":370,"name":"37°C 따뜻한 거래","icon":"flame","mat":"bronze","shape":"banner","hidden":0,"desc":""},{"id":"market_mannerTemp_400","cat":"market","counter":"mannerTemp","need":400,"name":"40°C 신뢰의 온기","icon":"flame","mat":"silver","shape":"hexstar","hidden":0,"desc":""},{"id":"market_mannerTemp_450","cat":"market","counter":"mannerTemp","need":450,"name":"45°C 매너의 정점","icon":"flame","mat":"gold","shape":"shield","hidden":0,"desc":""},{"id":"market_mannerTemp_500","cat":"market","counter":"mannerTemp","need":500,"name":"50°C 전설의 매너","icon":"flame","mat":"emerald","shape":"hex","hidden":0,"desc":""},{"id":"market_mannerTemp_600","cat":"market","counter":"mannerTemp","need":600,"name":"60°C 거래의 신","icon":"flame","mat":"diamond","shape":"circle","hidden":0,"desc":""},{"id":"friends_friends_1","cat":"friends","counter":"friends","need":1,"name":"첫 친구","icon":"users","mat":"bronze","shape":"hexstar","hidden":0,"desc":""},{"id":"friends_friends_2","cat":"friends","counter":"friends","need":2,"name":"둘도 없는 사이","icon":"users","mat":"bronze","shape":"shield","hidden":0,"desc":""},{"id":"friends_friends_3","cat":"friends","counter":"friends","need":3,"name":"동료 라이더","icon":"users","mat":"silver","shape":"hex","hidden":0,"desc":""},{"id":"friends_friends_5","cat":"friends","counter":"friends","need":5,"name":"다섯 친구","icon":"users","mat":"gold","shape":"circle","hidden":0,"desc":""},{"id":"friends_friends_10","cat":"friends","counter":"friends","need":10,"name":"우리 크루","icon":"users","mat":"emerald","shape":"star","hidden":0,"desc":""},{"id":"friends_friends_20","cat":"friends","counter":"friends","need":20,"name":"라이더 네트워크","icon":"users","mat":"diamond","shape":"diamond","hidden":0,"desc":""},{"id":"friends_friends_50","cat":"friends","counter":"friends","need":50,"name":"인싸 라이더","icon":"users","mat":"obsidian","shape":"crown","hidden":0,"desc":""},{"id":"friends_inviteLog_1","cat":"friends","counter":"inviteLog","need":1,"name":"첫 초대","icon":"megaphone","mat":"bronze","shape":"shield","hidden":0,"desc":""},{"id":"friends_inviteLog_2","cat":"friends","counter":"inviteLog","need":2,"name":"초대의 시작","icon":"megaphone","mat":"silver","shape":"hex","hidden":0,"desc":""},{"id":"friends_inviteLog_5","cat":"friends","counter":"inviteLog","need":5,"name":"초대 전도사","icon":"megaphone","mat":"gold","shape":"circle","hidden":0,"desc":""},{"id":"friends_inviteLog_10","cat":"friends","counter":"inviteLog","need":10,"name":"친구 모으기","icon":"megaphone","mat":"emerald","shape":"star","hidden":0,"desc":""},{"id":"friends_inviteLog_30","cat":"friends","counter":"inviteLog","need":30,"name":"초대 대장","icon":"megaphone","mat":"diamond","shape":"diamond","hidden":0,"desc":""},{"id":"friends_inviteRewards_1","cat":"friends","counter":"inviteRewards","need":1,"name":"첫 초대 보상","icon":"gift","mat":"bronze","shape":"hex","hidden":0,"desc":""},{"id":"friends_inviteRewards_3","cat":"friends","counter":"inviteRewards","need":3,"name":"초대 성과","icon":"gift","mat":"gold","shape":"circle","hidden":0,"desc":""},{"id":"friends_inviteRewards_10","cat":"friends","counter":"inviteRewards","need":10,"name":"초대왕","icon":"gift","mat":"diamond","shape":"star","hidden":0,"desc":""},{"id":"friends_cheersSent_1","cat":"friends","counter":"cheersSent","need":1,"name":"첫 응원","icon":"heart","mat":"bronze","shape":"circle","hidden":0,"desc":""},{"id":"friends_cheersSent_5","cat":"friends","counter":"cheersSent","need":5,"name":"커피 한 잔","icon":"heart","mat":"silver","shape":"star","hidden":0,"desc":""},{"id":"friends_cheersSent_10","cat":"friends","counter":"cheersSent","need":10,"name":"응원단장","icon":"heart","mat":"emerald","shape":"diamond","hidden":0,"desc":""},{"id":"friends_cheersSent_30","cat":"friends","counter":"cheersSent","need":30,"name":"따뜻한 손길","icon":"heart","mat":"diamond","shape":"crown","hidden":0,"desc":""},{"id":"friends_guestbookWrites_1","cat":"friends","counter":"guestbookWrites","need":1,"name":"첫 방명록","icon":"pen","mat":"bronze","shape":"star","hidden":0,"desc":""},{"id":"friends_guestbookWrites_5","cat":"friends","counter":"guestbookWrites","need":5,"name":"한 줄의 정","icon":"pen","mat":"gold","shape":"diamond","hidden":0,"desc":""},{"id":"friends_guestbookWrites_10","cat":"friends","counter":"guestbookWrites","need":10,"name":"방명록 작가","icon":"pen","mat":"diamond","shape":"crown","hidden":0,"desc":""},{"id":"friends_homeVisits_1","cat":"friends","counter":"homeVisits","need":1,"name":"첫 라이더 홈 방문","icon":"door","mat":"bronze","shape":"diamond","hidden":0,"desc":""},{"id":"friends_homeVisits_10","cat":"friends","counter":"homeVisits","need":10,"name":"홈 방문객","icon":"door","mat":"gold","shape":"crown","hidden":0,"desc":""},{"id":"friends_homeVisits_50","cat":"friends","counter":"homeVisits","need":50,"name":"단골 방문객","icon":"door","mat":"diamond","shape":"banner","hidden":0,"desc":""},{"id":"community_posts_1","cat":"community","counter":"posts","need":1,"name":"첫 글","icon":"pen","mat":"bronze","shape":"crown","hidden":0,"desc":""},{"id":"community_posts_2","cat":"community","counter":"posts","need":2,"name":"두 번째 이야기","icon":"pen","mat":"bronze","shape":"banner","hidden":0,"desc":""},{"id":"community_posts_3","cat":"community","counter":"posts","need":3,"name":"동네 글쓴이","icon":"pen","mat":"silver","shape":"hexstar","hidden":0,"desc":""},{"id":"community_posts_5","cat":"community","counter":"posts","need":5,"name":"커뮤니티 멤버","icon":"pen","mat":"gold","shape":"shield","hidden":0,"desc":""},{"id":"community_posts_10","cat":"community","counter":"posts","need":10,"name":"동네 소식통","icon":"pen","mat":"gold","shape":"hex","hidden":0,"desc":""},{"id":"community_posts_20","cat":"community","counter":"posts","need":20,"name":"게시판 단골","icon":"pen","mat":"emerald","shape":"circle","hidden":0,"desc":""},{"id":"community_posts_30","cat":"community","counter":"posts","need":30,"name":"커뮤니티 기둥","icon":"pen","mat":"diamond","shape":"star","hidden":0,"desc":""},{"id":"community_posts_50","cat":"community","counter":"posts","need":50,"name":"이야기꾼","icon":"pen","mat":"diamond","shape":"diamond","hidden":0,"desc":""},{"id":"community_posts_100","cat":"community","counter":"posts","need":100,"name":"커뮤니티의 전설","icon":"pen","mat":"obsidian","shape":"crown","hidden":0,"desc":""},{"id":"community_meetupsHosted_1","cat":"community","counter":"meetupsHosted","need":1,"name":"첫 번개 열기","icon":"users","mat":"bronze","shape":"banner","hidden":0,"desc":""},{"id":"community_meetupsHosted_3","cat":"community","counter":"meetupsHosted","need":3,"name":"모임 호스트","icon":"users","mat":"gold","shape":"hexstar","hidden":0,"desc":""},{"id":"community_meetupsHosted_10","cat":"community","counter":"meetupsHosted","need":10,"name":"라이더 모임장","icon":"users","mat":"diamond","shape":"shield","hidden":0,"desc":""},{"id":"community_postBoards_2","cat":"community","counter":"postBoards","need":2,"name":"두 게시판 탐험","icon":"book","mat":"bronze","shape":"hexstar","hidden":0,"desc":""},{"id":"community_postBoards_3","cat":"community","counter":"postBoards","need":3,"name":"세 게시판 마스터","icon":"book","mat":"emerald","shape":"shield","hidden":0,"desc":""},{"id":"community_chatMsgsSent_1","cat":"community","counter":"chatMsgsSent","need":1,"name":"첫 인사","icon":"chat","mat":"bronze","shape":"shield","hidden":0,"desc":""},{"id":"community_chatMsgsSent_10","cat":"community","counter":"chatMsgsSent","need":10,"name":"수다쟁이","icon":"chat","mat":"silver","shape":"hex","hidden":0,"desc":""},{"id":"community_chatMsgsSent_50","cat":"community","counter":"chatMsgsSent","need":50,"name":"채팅 달인","icon":"chat","mat":"gold","shape":"circle","hidden":0,"desc":""},{"id":"community_chatMsgsSent_100","cat":"community","counter":"chatMsgsSent","need":100,"name":"대화의 중심","icon":"chat","mat":"emerald","shape":"star","hidden":0,"desc":""},{"id":"community_chatMsgsSent_500","cat":"community","counter":"chatMsgsSent","need":500,"name":"채팅의 신","icon":"chat","mat":"diamond","shape":"diamond","hidden":0,"desc":""},{"id":"community_chatDays_1","cat":"community","counter":"chatDays","need":1,"name":"첫 채팅날","icon":"chat","mat":"bronze","shape":"hex","hidden":0,"desc":""},{"id":"community_chatDays_7","cat":"community","counter":"chatDays","need":7,"name":"일주일 수다","icon":"chat","mat":"gold","shape":"circle","hidden":0,"desc":""},{"id":"community_chatDays_30","cat":"community","counter":"chatDays","need":30,"name":"한 달 채팅","icon":"chat","mat":"diamond","shape":"star","hidden":0,"desc":""},{"id":"community_postChars_1000","cat":"community","counter":"postChars","need":1000,"name":"천 자의 기록","icon":"pen","mat":"bronze","shape":"banner","hidden":0,"desc":""},{"id":"community_postDays_1","cat":"community","counter":"postDays","need":1,"name":"첫 글 쓴 날","icon":"calendar","mat":"bronze","shape":"star","hidden":0,"desc":""},{"id":"community_postDays_7","cat":"community","counter":"postDays","need":7,"name":"일주일 글쓰기","icon":"calendar","mat":"emerald","shape":"diamond","hidden":0,"desc":""},{"id":"radio_radioFavs_1","cat":"radio","counter":"radioFavs","need":1,"name":"첫 즐겨찾기","icon":"star","mat":"bronze","shape":"diamond","hidden":0,"desc":""},{"id":"radio_radioFavs_3","cat":"radio","counter":"radioFavs","need":3,"name":"채널 수집","icon":"star","mat":"silver","shape":"crown","hidden":0,"desc":""},{"id":"radio_radioFavs_5","cat":"radio","counter":"radioFavs","need":5,"name":"라디오 단골","icon":"star","mat":"gold","shape":"banner","hidden":0,"desc":""},{"id":"radio_radioFavs_10","cat":"radio","counter":"radioFavs","need":10,"name":"취향 저격","icon":"star","mat":"emerald","shape":"hexstar","hidden":0,"desc":""},{"id":"radio_radioFavs_20","cat":"radio","counter":"radioFavs","need":20,"name":"라디오 매니아","icon":"star","mat":"diamond","shape":"shield","hidden":0,"desc":""},{"id":"radio_radioPlays_1","cat":"radio","counter":"radioPlays","need":1,"name":"첫 재생","icon":"radio","mat":"bronze","shape":"crown","hidden":0,"desc":""},{"id":"radio_radioPlays_5","cat":"radio","counter":"radioPlays","need":5,"name":"출근길 라디오","icon":"radio","mat":"silver","shape":"banner","hidden":0,"desc":""},{"id":"radio_radioPlays_10","cat":"radio","counter":"radioPlays","need":10,"name":"라디오 애청자","icon":"radio","mat":"gold","shape":"hexstar","hidden":0,"desc":""},{"id":"radio_radioPlays_30","cat":"radio","counter":"radioPlays","need":30,"name":"방송 덕후","icon":"radio","mat":"emerald","shape":"shield","hidden":0,"desc":""},{"id":"radio_radioPlays_100","cat":"radio","counter":"radioPlays","need":100,"name":"라디오 중독","icon":"radio","mat":"diamond","shape":"hex","hidden":0,"desc":""},{"id":"radio_radioChannels_1","cat":"radio","counter":"radioChannels","need":1,"name":"첫 채널 탐험","icon":"compass","mat":"bronze","shape":"banner","hidden":0,"desc":""},{"id":"radio_radioChannels_5","cat":"radio","counter":"radioChannels","need":5,"name":"채널 탐험가","icon":"compass","mat":"silver","shape":"hexstar","hidden":0,"desc":""},{"id":"radio_radioChannels_10","cat":"radio","counter":"radioChannels","need":10,"name":"주파수 여행자","icon":"compass","mat":"emerald","shape":"shield","hidden":0,"desc":""},{"id":"radio_radioChannels_30","cat":"radio","counter":"radioChannels","need":30,"name":"라디오 백과","icon":"compass","mat":"diamond","shape":"hex","hidden":0,"desc":""},{"id":"radio_radioSec_10","cat":"radio","counter":"radioSec","need":10,"name":"10분 청취","icon":"headphones","mat":"bronze","shape":"hexstar","hidden":0,"desc":""},{"id":"radio_radioSec_60","cat":"radio","counter":"radioSec","need":60,"name":"한 시간 청취","icon":"headphones","mat":"silver","shape":"shield","hidden":0,"desc":""},{"id":"radio_radioSec_300","cat":"radio","counter":"radioSec","need":300,"name":"다섯 시간 청취","icon":"headphones","mat":"emerald","shape":"hex","hidden":0,"desc":""},{"id":"radio_radioSec_1000","cat":"radio","counter":"radioSec","need":1000,"name":"라디오와 함께","icon":"headphones","mat":"diamond","shape":"circle","hidden":0,"desc":""},{"id":"radio_radioDays_1","cat":"radio","counter":"radioDays","need":1,"name":"첫 30분 동행","icon":"radio","mat":"bronze","shape":"shield","hidden":0,"desc":""},{"id":"radio_radioDays_7","cat":"radio","counter":"radioDays","need":7,"name":"일주일 동행","icon":"radio","mat":"gold","shape":"hex","hidden":0,"desc":""},{"id":"radio_radioDays_30","cat":"radio","counter":"radioDays","need":30,"name":"한 달 동행","icon":"radio","mat":"diamond","shape":"circle","hidden":0,"desc":""},{"id":"radio_musicPlaylists_1","cat":"radio","counter":"musicPlaylists","need":1,"name":"첫 플레이리스트","icon":"music","mat":"bronze","shape":"hex","hidden":0,"desc":""},{"id":"radio_musicPlaylists_3","cat":"radio","counter":"musicPlaylists","need":3,"name":"음악 큐레이터","icon":"music","mat":"emerald","shape":"circle","hidden":0,"desc":""},{"id":"radio_musicGenreTaps_5","cat":"radio","counter":"musicGenreTaps","need":5,"name":"장르 탐색","icon":"disc","mat":"bronze","shape":"circle","hidden":0,"desc":""},{"id":"radio_musicGenreTaps_20","cat":"radio","counter":"musicGenreTaps","need":20,"name":"취향 탐험","icon":"disc","mat":"emerald","shape":"star","hidden":0,"desc":""},{"id":"shop_questsClaimed_1","cat":"shop","counter":"questsClaimed","need":1,"name":"첫 퀘스트 완료","icon":"medal","mat":"bronze","shape":"star","hidden":0,"desc":""},{"id":"shop_questsClaimed_3","cat":"shop","counter":"questsClaimed","need":3,"name":"오늘의 도전","icon":"medal","mat":"silver","shape":"diamond","hidden":0,"desc":""},{"id":"shop_questsClaimed_5","cat":"shop","counter":"questsClaimed","need":5,"name":"퀘스트 러너","icon":"medal","mat":"gold","shape":"crown","hidden":0,"desc":""},{"id":"shop_questsClaimed_10","cat":"shop","counter":"questsClaimed","need":10,"name":"도전의 습관","icon":"medal","mat":"emerald","shape":"banner","hidden":0,"desc":""},{"id":"shop_questsClaimed_25","cat":"shop","counter":"questsClaimed","need":25,"name":"퀘스트 헌터","icon":"medal","mat":"diamond","shape":"hexstar","hidden":0,"desc":""},{"id":"shop_questsClaimed_50","cat":"shop","counter":"questsClaimed","need":50,"name":"퀘스트 마스터","icon":"medal","mat":"obsidian","shape":"shield","hidden":0,"desc":""},{"id":"shop_comboBest_1","cat":"shop","counter":"comboBest","need":1,"name":"무사고 스타트","icon":"flame","mat":"bronze","shape":"diamond","hidden":0,"desc":""},{"id":"shop_comboBest_3","cat":"shop","counter":"comboBest","need":3,"name":"안전 콤보","icon":"flame","mat":"silver","shape":"crown","hidden":0,"desc":""},{"id":"shop_comboBest_5","cat":"shop","counter":"comboBest","need":5,"name":"무사고 러너","icon":"flame","mat":"emerald","shape":"banner","hidden":0,"desc":""},{"id":"shop_comboBest_10","cat":"shop","counter":"comboBest","need":10,"name":"안전의 정석","icon":"flame","mat":"diamond","shape":"hexstar","hidden":0,"desc":""},{"id":"shop_camBest_5","cat":"shop","counter":"camBest","need":5,"name":"단속 퍼펙트 5","icon":"camera","mat":"bronze","shape":"crown","hidden":0,"desc":""},{"id":"shop_camBest_10","cat":"shop","counter":"camBest","need":10,"name":"단속 퍼펙트 10","icon":"camera","mat":"gold","shape":"banner","hidden":0,"desc":""},{"id":"shop_camBest_30","cat":"shop","counter":"camBest","need":30,"name":"단속 마스터","icon":"camera","mat":"diamond","shape":"hexstar","hidden":0,"desc":""},{"id":"shop_stamps_1","cat":"shop","counter":"stamps","need":1,"name":"첫 스탬프","icon":"stamp","mat":"bronze","shape":"banner","hidden":0,"desc":""},{"id":"shop_stamps_5","cat":"shop","counter":"stamps","need":5,"name":"카페 순례","icon":"stamp","mat":"silver","shape":"hexstar","hidden":0,"desc":""},{"id":"shop_stamps_10","cat":"shop","counter":"stamps","need":10,"name":"스탬프 수집가","icon":"stamp","mat":"emerald","shape":"shield","hidden":0,"desc":""},{"id":"shop_stamps_30","cat":"shop","counter":"stamps","need":30,"name":"도장 수집가","icon":"stamp","mat":"diamond","shape":"hex","hidden":0,"desc":""},{"id":"shop_weatherDays_1","cat":"shop","counter":"weatherDays","need":1,"name":"비 오는 날에도","icon":"snow","mat":"bronze","shape":"hexstar","hidden":0,"desc":""},{"id":"shop_weatherDays_3","cat":"shop","counter":"weatherDays","need":3,"name":"악천후 용사","icon":"snow","mat":"emerald","shape":"shield","hidden":0,"desc":""},{"id":"shop_fuelSavedCount_1","cat":"shop","counter":"fuelSavedCount","need":1,"name":"알뜰 주유 첫걸음","icon":"fuel","mat":"silver","shape":"crown","hidden":0,"desc":""},{"id":"shop_ownedFigs_1","cat":"shop","counter":"ownedFigs","need":1,"name":"첫 맥시미","icon":"box","mat":"bronze","shape":"hex","hidden":0,"desc":""},{"id":"shop_ownedFigs_3","cat":"shop","counter":"ownedFigs","need":3,"name":"맥시미 컬렉터","icon":"box","mat":"gold","shape":"circle","hidden":0,"desc":""},{"id":"shop_ownedFigs_5","cat":"shop","counter":"ownedFigs","need":5,"name":"맥시미 마스터","icon":"box","mat":"diamond","shape":"star","hidden":0,"desc":""},{"id":"shop_ownedTitles_3","cat":"shop","counter":"ownedTitles","need":3,"name":"칭호 수집가","icon":"crown","mat":"gold","shape":"crown","hidden":0,"desc":""},{"id":"shop_ownedItems_10","cat":"shop","counter":"ownedItems","need":10,"name":"샵 컬렉터","icon":"chest","mat":"emerald","shape":"crown","hidden":0,"desc":""},{"id":"special_founder_1","cat":"special","counter":"founder","need":1,"name":"창립 라이더","icon":"flag","mat":"obsidian","shape":"star","hidden":0,"desc":""},{"id":"special_betaDays_7","cat":"special","counter":"betaDays","need":7,"name":"창립 7일","icon":"rocket","mat":"bronze","shape":"crown","hidden":0,"desc":""},{"id":"special_betaDays_30","cat":"special","counter":"betaDays","need":30,"name":"창립 30일","icon":"rocket","mat":"gold","shape":"banner","hidden":0,"desc":""},{"id":"special_betaDays_100","cat":"special","counter":"betaDays","need":100,"name":"창립 100일","icon":"rocket","mat":"diamond","shape":"hexstar","hidden":0,"desc":""},{"id":"special_seasonSpring_1","cat":"special","counter":"seasonSpring","need":1,"name":"봄의 라이더","icon":"flower","mat":"emerald","shape":"star","hidden":0,"desc":""},{"id":"special_seasonSummer_1","cat":"special","counter":"seasonSummer","need":1,"name":"여름의 라이더","icon":"sun","mat":"gold","shape":"star","hidden":0,"desc":""},{"id":"special_seasonAutumn_1","cat":"special","counter":"seasonAutumn","need":1,"name":"가을의 라이더","icon":"leaf","mat":"bronze","shape":"star","hidden":0,"desc":""},{"id":"special_seasonWinter_1","cat":"special","counter":"seasonWinter","need":1,"name":"겨울의 라이더","icon":"snow","mat":"diamond","shape":"star","hidden":0,"desc":""},{"id":"special_seasonCount_2","cat":"special","counter":"seasonCount","need":2,"name":"두 계절의 추억","icon":"compass","mat":"bronze","shape":"circle","hidden":0,"desc":""},{"id":"special_seasonCount_4","cat":"special","counter":"seasonCount","need":4,"name":"사계절 라이더","icon":"compass","mat":"emerald","shape":"star","hidden":0,"desc":""},{"id":"special_holidays_1","cat":"special","counter":"holidays","need":1,"name":"기념일의 방문","icon":"gift","mat":"bronze","shape":"star","hidden":0,"desc":""},{"id":"special_holidays_3","cat":"special","counter":"holidays","need":3,"name":"기념일 수집가","icon":"gift","mat":"emerald","shape":"diamond","hidden":0,"desc":""},{"id":"special_totalOwned_1","cat":"special","counter":"totalOwned","need":1,"name":"첫 배지","icon":"trophy","mat":"bronze","shape":"diamond","hidden":0,"desc":""},{"id":"special_totalOwned_10","cat":"special","counter":"totalOwned","need":10,"name":"배지 수집가","icon":"trophy","mat":"silver","shape":"crown","hidden":0,"desc":""},{"id":"special_totalOwned_25","cat":"special","counter":"totalOwned","need":25,"name":"트로피 헌터","icon":"trophy","mat":"gold","shape":"banner","hidden":0,"desc":""},{"id":"special_totalOwned_50","cat":"special","counter":"totalOwned","need":50,"name":"컬렉션 마스터","icon":"trophy","mat":"emerald","shape":"hexstar","hidden":0,"desc":""},{"id":"special_totalOwned_100","cat":"special","counter":"totalOwned","need":100,"name":"배지 백","icon":"trophy","mat":"diamond","shape":"shield","hidden":0,"desc":""},{"id":"special_totalOwned_150","cat":"special","counter":"totalOwned","need":150,"name":"뱃지 컬렉션의 전설","icon":"trophy","mat":"obsidian","shape":"hex","hidden":0,"desc":""},{"id":"special_nightVisits_7","cat":"special","counter":"nightVisits","need":7,"name":"심야의 지킴이","icon":"moon","mat":"obsidian","shape":"hex","hidden":1,"desc":""},{"id":"special_restroomAdds_25","cat":"special","counter":"restroomAdds","need":25,"name":"화장실 지도왕","icon":"wc","mat":"diamond","shape":"diamond","hidden":1,"desc":""},{"id":"special_stamps_50","cat":"special","counter":"stamps","need":50,"name":"도장 수집의 신","icon":"stamp","mat":"obsidian","shape":"hexstar","hidden":1,"desc":""},{"id":"special_camBest_50","cat":"special","counter":"camBest","need":50,"name":"단속의 신","icon":"camera","mat":"diamond","shape":"circle","hidden":1,"desc":""},{"id":"special_comboBest_30","cat":"special","counter":"comboBest","need":30,"name":"무사고 전설","icon":"flame","mat":"obsidian","shape":"crown","hidden":1,"desc":""},{"id":"special_storeVotes_50","cat":"special","counter":"storeVotes","need":50,"name":"동네 신뢰의 왕","icon":"check","mat":"diamond","shape":"shield","hidden":1,"desc":""},{"id":"special_ownedTitles_10","cat":"special","counter":"ownedTitles","need":10,"name":"칭호 수집의 신","icon":"crown","mat":"obsidian","shape":"star","hidden":1,"desc":""}]};
   if (!BC_DATA || !BC_DATA.badges) return;
 
@@ -44,9 +25,9 @@
   });
   var DAY = 86400000;
   var HOLIDAYS = { "01-01": 1, "03-01": 1, "05-05": 1, "06-06": 1, "08-15": 1, "10-03": 1, "10-09": 1, "12-25": 1 };
-  var FOUNDER_CUTOFF = Date.UTC(2027, 0, 1) - 9 * 3600 * 1000; /* 2027-01-01 00:00 KST 이전 첫 실행 = 창립 베타 */
+  var FOUNDER_CUTOFF = Date.UTC(2027, 0, 1) - 9 * 3600 * 1000;  
 
-  /* ─────────────── 유틸 ─────────────── */
+   
   function $(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
   function $$(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
@@ -89,7 +70,7 @@
   function myName() { var s = appS(); return String((s && s.profile && s.profile.name) || "").trim(); }
   function isBooted() { try { return document.documentElement.dataset.ready === "1" && !!appS(); } catch (e) { return false; } }
 
-  /* localStorage 읽기 — DualMode77 계정 스코프 키 우선, 없으면 plain / key::* 스캔 */
+   
   function readLS(key, fb) {
     var raw = null;
     try { if (window.DualMode77 && typeof window.DualMode77.lsGet === "function") raw = window.DualMode77.lsGet(key); } catch (e) { }
@@ -112,7 +93,7 @@
     try { var v = localStorage.getItem(key); return v == null ? fb : v; } catch (e) { return fb; }
   }
 
-  /* ─────────────── 자체 상태 저장 ─────────────── */
+   
   function blankEv() {
     return {
       chatMsgs: 0, chatDays: {}, radioPlays: 0, radioChannels: {}, radioLastCh: "", radioLastAt: 0,
@@ -153,7 +134,7 @@
     if (ks.length > max) { for (var i = 0; i < ks.length - max; i++) delete m[ks[i]]; }
   }
 
-  /* ─────────────── 방문·시즌·기념일 기록 (실제 앱 실행) ─────────────── */
+   
   function recordVisit(now) {
     now = now || Date.now();
     var k = kst(now), d = kday(now), changed = false;
@@ -174,7 +155,7 @@
     if (changed) saveStateSoon();
   }
 
-  /* ─────────────── 누적 이벤트 스캔 (실제 데이터 변화 → +N) ─────────────── */
+   
   function scanHazards(list) {
     list = arr(list);
     var me = myId(), nm = myName(), ch = false;
@@ -222,7 +203,7 @@
     scanMusicTaps(readLS("rider_music_genre_taps_v1", {}));
   }
 
-  /* ─────────────── 카운터 계산 (전부 실제 앱 데이터 기반) ─────────────── */
+   
   function econState() { return obj(readLS("rider_econ_v1", {})); }
   function streakOfDays(days) {
     var set = {}; arr(days).forEach(function (d) { if (/^\d{4}-\d{2}-\d{2}$/.test(d)) set[d] = 1; });
@@ -263,7 +244,7 @@
     var e = econState();
     var att = obj(e.attendance), attDays = arr(att.days);
 
-    /* 1) 출석·방문 */
+     
     c.attDays = Object.keys(attDays.reduce(function (m, d) { if (d) m[d] = 1; return m; }, {})).length;
     c.attStreak = streakOfDays(attDays);
     var dkeys = Object.keys(st.days || {});
@@ -272,7 +253,7 @@
     c.nightVisits = dkeys.filter(function (k) { return st.days[k] && st.days[k].night; }).length;
     c.weekendVisits = dkeys.filter(function (k) { return st.days[k] && st.days[k].weekend; }).length;
 
-    /* 2) 안전 제보·교차인증 */
+     
     var hz = arr(readLS("rider_hazards_v1", []));
     var hzMine = hz.filter(function (h) { return h && ((me && h.from === me) || sameName(h.name, nm)); }).length;
     c.hazardReports = Math.max(num(st.ev.hazardReports), hzMine);
@@ -290,7 +271,7 @@
     Object.keys(tv).forEach(function (tid) { var m = obj(tv[tid]); if (me && m[me] != null && m[me] !== "" && m[me] !== 0) tipVotes++; });
     c.tipVotes = tipVotes;
 
-    /* 3) 동네 맛집·영수증 후기 */
+     
     var stores = arr(readLS("rider_hl_stores_v1", []));
     var myStores = stores.filter(function (s) { return s && ((me && s.ownerId === me) || s.mine === true); });
     c.storeAdds = myStores.length;
@@ -304,7 +285,7 @@
     c.receipts = arr(readLS("rider_receipts_v1", [])).length;
     c.reviewKeywords = myReviews.reduce(function (n, r) { return n + arr(r.keywords).length; }, 0);
 
-    /* 4) 주유·배터리·화장실·정비 */
+     
     var places = obj(readLS("rider_places_v1", {}));
     c.fuelReports = Object.keys(obj(places.fuelReports)).length;
     c.bssReports = arr(places.bssReports).filter(function (x) { return x && ((me && x.byId === me) || !x.byId); }).length;
@@ -326,7 +307,7 @@
     });
     c.bikeVotes = bikeVotes;
 
-    /* 5) 중고장터·매너 */
+     
     var goods = arr(readLS("rider_hl_goods_v1", []));
     var myGoods = goods.filter(function (g) { return g && ((me && g.ownerId === me) || g.mine === true); });
     c.goodsListed = myGoods.length;
@@ -350,7 +331,7 @@
     } catch (e2) { }
     c.mannerTemp = Math.max(0, temp10);
 
-    /* 6) 친구·초대·응원 */
+     
     var friends = arr(readLS("rider_friends_v1", []));
     c.friends = friends.filter(function (f) { return f && f.nickname && f.status !== "pending"; }).length;
     c.inviteLog = arr(readLS("rider_invite_log_v1", [])).length;
@@ -383,7 +364,7 @@
     Object.keys(vs).forEach(function (k) { hv += Math.floor(num(vs[k] && vs[k].total)); });
     c.homeVisits = hv;
 
-    /* 7) 커뮤니티·채팅 */
+     
     var posts = arr(readLS("mxm_community_posts_v1", []));
     var myPosts = posts.filter(function (p) { return p && (sameName(p.host, nm) || (me && p.hostUid === me)); });
     c.posts = myPosts.length;
@@ -401,7 +382,7 @@
     c.chatMsgsSent = num(st.ev.chatMsgs);
     c.chatDays = Object.keys(obj(st.ev.chatDays)).length;
 
-    /* 8) 라디오·음악 */
+     
     c.radioFavs = arr(readLS("rider_radio_favs_v1", [])).length;
     c.radioPlays = num(st.ev.radioPlays);
     c.radioChannels = Object.keys(obj(st.ev.radioChannels)).length;
@@ -416,7 +397,7 @@
     });
     c.musicGenreTaps = mt;
 
-    /* 9) 퀘스트·도감·맥시미 샵 */
+     
     c.questsClaimed = num(st.ev.questsClaimed);
     c.comboBest = Math.floor(num(q.combo && q.combo.best));
     c.camBest = Math.floor(num(q.camPerfect && q.camPerfect.best));
@@ -439,7 +420,7 @@
     c.ownedTitles = Object.keys(ttKeys).length;
     c.ownedItems = Object.keys(inv).filter(function (k) { return inv[k]; }).length;
 
-    /* 10) 창립·시즌·기념일 (totalOwned 는 evaluate 에서 채움) */
+     
     c.founder = st.firstAt && st.firstAt <= FOUNDER_CUTOFF ? 1 : 0;
     c.betaDays = st.firstAt ? Math.max(1, Math.floor((dayNum(kday()) - dayNum(kday(st.firstAt))) / DAY) + 1) : 0;
     c.seasonSpring = st.seasons.spring ? 1 : 0;
@@ -451,7 +432,7 @@
     return c;
   }
 
-  /* ─────────────── 해금 평가 ─────────────── */
+   
   var sessionNew = {};
   var evalTimer = 0;
   var LAST_COUNTERS = null;
@@ -495,9 +476,8 @@
     }, 90);
   }
 
-  /* ─────────────── 에나멜/메탈 SVG 엠블럼 엔진 ───────────────
-   *  형태 8종(SHAPE_PATHS) × 등급 재질 6단계(MAT_CFG) × 중앙 아이콘 44종(ICONS) + 획득일 각인 리본.
-   *  미획득: 같은 형태의 어두운 실루엣(다크/라이트 자동 색) — hidden 은 '?' 만 표시. */
+  
+
   var SHAPE_PATHS = {
     shield: "M32 4 L56 11 V29 C56 43 45 52 32 58 C19 52 8 43 8 29 V11 Z",
     hex: "M32 4 L56 18 V46 L32 60 L8 46 V18 Z",
@@ -651,7 +631,7 @@
     return svg;
   }
 
-  /* ─────────────── UI — 트로피장 ─────────────── */
+   
   var hallOpen = false, curCat = "all", detailId = null;
 
   function ownedCount() { return Object.keys(st.unlocked).length; }
@@ -775,7 +755,7 @@
     if (t.getAttribute("data-bc-slot-id")) { openDetail(t.getAttribute("data-bc-slot-id")); return; }
   }
 
-  /* ─────────────── 상세 팝업 ─────────────── */
+   
   function openDetail(id) {
     var b = BADGE_MAP[id];
     if (!b) return;
@@ -878,7 +858,7 @@
     return true;
   }
 
-  /* ─────────────── [하러 가기 ›] — 실제 앱 화면·시트로 이동 ─────────────── */
+   
   function act(fn) { try { return (window.__rider && window.__rider.actions && typeof window.__rider.actions[fn] === "function") ? window.__rider.actions[fn] : null; } catch (e) { return null; } }
   function callAct(fn, arg) { var f = act(fn); if (f) { try { return f(arg); } catch (e) { } } return null; }
   function switchScreen(name) {
@@ -919,7 +899,7 @@
     }
   }
 
-  /* ─────────────── 진입 버튼 데코레이터 (프로필 · 칭호 북 · 진열대 호환) ─────────────── */
+   
   function decorateProfile() {
     var host = document.getElementById("econ-profile-host");
     if (!host || !host.querySelector(".cy-card")) return;
@@ -997,7 +977,7 @@
     if (detailId && detailSig() !== _lastDetailSig) { try { renderDetail(); } catch (e) { } }
   }
 
-  /* ─────────────── localStorage 쓰기 훅 (실제 앱 액션 → 누적 이벤트) ─────────────── */
+   
   var _origSetItem = null;
   function onLSWrite(key, val) {
     try {
@@ -1037,13 +1017,13 @@
     } catch (e) { }
   }
 
-  /* 채팅 전송 버튼/Enter — 실제 전송 시에만 +1 (입력창이 비워졌는지 확인) */
+   
   function hookChatSend() {
     function bump() {
       var inp = document.getElementById("chat-input");
       setTimeout(function () {
         try {
-          if (inp && String(inp.value || "").trim() !== "") return; /* 전송 안 됨 */
+          if (inp && String(inp.value || "").trim() !== "") return;  
           st.ev.chatMsgs = num(st.ev.chatMsgs) + 1;
           st.ev.chatDays[kday()] = 1;
           saveStateSoon(); scheduleEvaluate();
@@ -1061,7 +1041,7 @@
     }, true);
   }
 
-  /* 전역 캡처 클릭 — 진입 버튼 · 프로필 진열대 핀 슬롯 */
+   
   function hookDocClick() {
     document.addEventListener("click", function (ev) {
       var t = ev.target && ev.target.closest ? ev.target.closest("[data-bc-open],[data-bc-pin-id],[data-bc-pin-remove]") : null;
@@ -1085,7 +1065,7 @@
     document.addEventListener("click", function () { if (booted) scheduleEvaluate(); }, true);
   }
 
-  /* DOM 관찰 — 프로필 시트 · 칭호 북 · 진열대 재렌더 시 데코레이터 재적용 */
+   
   var moTimer = 0;
   function startObserver() {
     try {
@@ -1097,7 +1077,7 @@
     } catch (e) { }
   }
 
-  /* ─────────────── 부팅 ─────────────── */
+   
   var booted = false;
   function boot() {
     if (booted) return true;
@@ -1124,7 +1104,7 @@
     var t = setInterval(function () { n++; if (boot() || n > 480) clearInterval(t); }, 250);
   })();
 
-  /* ─────────────── 공개 API ─────────────── */
+   
   window.__badgeCollectionV43113 = {
     __v: VERSION,
     key: LS,

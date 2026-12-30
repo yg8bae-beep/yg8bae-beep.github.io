@@ -1,11 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.108 (초안) — 커뮤니티 확장 스타일
- *  위치: work/pages-repo/rider/css/community-v43108.css (신규 · index.html <link>, sw.js SHELL 등록)
- *  · 기존 app.css/polish_v43100.css 토큰(--surface, --line, --gold …)만 사용 · 컬러 이모지 0 · 터치 44px+
- *  · kind 색 띠: national 골드 · district 파랑 · crew 초록 · dm 회색 · open 보라
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ── 1. 방 종류 색 토큰 ── */
+
+
 html[data-theme="dark"], :root:not([data-theme="light"]) {
   --k-national:#F5B82E; --k-national-soft:rgba(229,185,53,.14); --k-national-ink:#F3DB8F;
   --k-district:#38BDF8; --k-district-soft:rgba(56,189,248,.15); --k-district-ink:#7DD3FC;
@@ -21,30 +16,28 @@ html[data-theme="light"] {
   --k-open:#7C5CFF;     --k-open-soft:#EFEBFF;     --k-open-ink:#4C33C7;
 }
 
-/* ── 2. 최근 대화 목록 행 (ccRowHTML 교체안) ─────────────────────────────────
- *  .cc-row 안 맨 앞에 <i class="cc-kbar" style="--k:var(--k-district)"></i> 를 넣는다.
- *  .cc-row{position:relative;padding-left:18px !important} (기존 14px → 18px · 띠 4px + 여백 3px) */
+
 .cc-row{position:relative;}
 .cc-kbar{position:absolute;left:0;top:11px;bottom:11px;width:4px;border-radius:0 4px 4px 0;background:var(--k,var(--line-2));}
 .cc-row .cc-av{background:var(--ks,var(--surface-3));color:var(--ki,var(--text));border:1px solid color-mix(in srgb,var(--k,var(--line-2)) 35%,transparent);}
 .cc-row .cc-av.cc-av-nat{background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#14110A;border:0;}
 .cc-row .cc-tag.cc-ktag{background:var(--ks,var(--surface-2));color:var(--ki,var(--muted));display:inline-flex;align-items:center;gap:3px;}
 .cc-row .cc-tag.cc-ktag .cc-tag-svg{width:11px;height:11px;}
-.cc-row .cc-kind-pin{margin-left:auto;display:inline-flex;color:var(--gold);} /* 고정 핀 — 시간 앞 */
+.cc-row .cc-kind-pin{margin-left:auto;display:inline-flex;color:var(--gold);} 
 .cc-row .cc-kind-pin svg{width:15px;height:15px;}
 .cc-row .cc-kind-pin + .cc-time{margin-left:4px;}
 .cc-row.is-pinned{background:linear-gradient(90deg,var(--surface) 0%,transparent 70%);}
 .cc-sec-head.cc-sec-pin b{color:var(--gold) !important;}
 .cc-sec-sub{font-size:calc(11px * var(--font-scale,1));font-weight:700;color:var(--dim);padding:0 14px 4px;}
 
-/* ── 3. 친구 ★ 즐겨찾기 ── */
+
 .fr-fav-btn{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--dim);flex:0 0 auto;}
 .fr-fav-btn.on{color:var(--gold);}
 .fr-fav-btn svg{width:20px;height:20px;}
 .fr-row.is-fav{background:var(--gold-soft);}
 .fr-sec-fav{display:flex;align-items:baseline;gap:6px;padding:6px 14px 4px;font-size:calc(13px * var(--font-scale,1));font-weight:900;color:var(--gold-ink);}
 
-/* ── 4. 채팅방 — 구 배지 · 종류 칩 · 안내 띠 ── */
+
 .ch-kind-chip{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border-radius:6px;font-size:calc(10.5px * var(--font-scale,1));font-weight:900;background:var(--ks,var(--surface-2));color:var(--ki,var(--muted));white-space:nowrap;}
 .ch-kind-chip svg{width:11px;height:11px;}
 .msg-name-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
@@ -59,7 +52,7 @@ html[data-theme="light"] {
 .room-lock .rl-btns{display:flex;gap:8px;width:100%;margin-top:4px;}
 .room-lock .rl-btns .btn{flex:1 1 0;min-height:44px;}
 
-/* ── 5. 번개(모임) 카드 · 지역방 고정 모임 슬롯 ── */
+
 .mt-slot{margin:0 12px 8px;border-radius:16px;background:var(--surface);border:1px solid rgba(229,185,53,.42);padding:10px 11px 11px;box-shadow:var(--shadow);}
 .mt-slot .mt-slot-h{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:calc(11px * var(--font-scale,1));font-weight:900;color:var(--gold);}
 .mt-slot .mt-slot-h small{margin-left:auto;font-weight:700;color:var(--dim);}
@@ -83,7 +76,7 @@ html[data-theme="light"] {
 .mt-card .mt-join.on{background:var(--surface-2);color:var(--text);border:1px solid var(--line);}
 .mt-card .mt-join:disabled{opacity:.45;}
 
-/* ── 6. 호스트 센터 · 카페 이사 인증 ── */
+
 .host-card{border-radius:18px;background:var(--surface);border:1px solid var(--line);padding:13px;}
 .host-ring{display:flex;align-items:center;gap:9px;}
 .host-av{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:var(--surface-3);color:var(--gold);flex:0 0 auto;}
@@ -106,7 +99,7 @@ html[data-theme="light"] {
 .host-check svg{width:16px;height:16px;flex:0 0 auto;margin-top:1px;}
 .host-check.ok svg{color:var(--green);} .host-check.no svg{color:var(--red);} .host-check.hold svg{color:var(--gold);}
 
-/* ── 7. 시즌 스탬프 챌린지 ── */
+
 .st-hero{border-radius:18px;padding:13px;background:linear-gradient(135deg,#2B2312,#1A1C22 60%);border:1px solid rgba(229,185,53,.35);}
 html[data-theme="light"] .st-hero{background:linear-gradient(135deg,#FFF7E2,#F7F2E2 60%);}
 .st-pct{font-size:calc(30px * var(--font-scale,1));font-weight:900;letter-spacing:-.04em;color:var(--gold-ink);}
@@ -117,7 +110,7 @@ html[data-theme="light"] .st-hero{background:linear-gradient(135deg,#FFF7E2,#F7F
 .st-spot .st-go{margin-left:auto;min-height:44px;padding:0 12px;border-radius:11px;background:var(--gold-soft);color:var(--gold-ink);font-size:calc(11.5px * var(--font-scale,1));font-weight:900;}
 .st-spot .st-done{width:30px;height:30px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;margin-left:auto;}
 
-/* ── 8. 역할 게이트 — DOM 자체를 렌더하지 않지만 방어용 ── */
+
 .role-hidden{display:none !important;}
 body[data-role="delivery"] #community-home,
 body[data-role="delivery"] .cm-tabs,
@@ -125,9 +118,9 @@ body[data-role="delivery"] .cm-tools-row,
 body[data-role="delivery"] .cm-fab,
 body[data-role="delivery"] .mt-slot,
 body[data-role="delivery"] .cc-row[data-kind="meet"]{display:none !important;}
-/* 게시판·모임·호스트·스탬프 시트는 isRoleAllowed() 가 연산 전에 return → 열리지 않는다 */
 
-/* ── 9. 지역 채팅(전국·시군구·community region) = 텍스트 전용 ── */
+
+
 #screen-chat.chat-textonly #chat-my-account,
 #screen-chat.chat-textonly #btn-chat-more,
 #screen-chat.chat-textonly #ptt-btn,
@@ -146,9 +139,7 @@ body[data-role="delivery"] .cc-row[data-kind="meet"]{display:none !important;}
 #screen-chat.chat-textonly .msg-av-btn{pointer-events:none;cursor:default;}
 
 
-/* ── 10. 방장·회장 인증 바 · 호스트 센터(배달 역할 포함) ─────────────────────
- *  배달(전업) 역할에서도 호스트 전용 표면(host.center·host.verify·host.invite)만 연다.
- *  게시판·모임·동호회(구인·홍보)는 기존대로 비노출 — 여기서는 깔끔한 2버튼만. */
+
 .cc-host-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 14px 6px;}
 .cc-host-btn{min-width:0;min-height:52px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;padding:8px 11px;border-radius:14px;border:1px solid var(--line);background:var(--surface);text-align:left;}
 .cc-host-btn:first-child{border-color:rgba(229,185,53,.45);background:linear-gradient(135deg,var(--gold-soft),var(--surface));}

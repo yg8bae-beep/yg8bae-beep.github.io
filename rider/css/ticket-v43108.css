@@ -1,4 +1,4 @@
-/* v4.3.108 — 행운 복권 선물(친구) 카드·시트 (스크래치 v43108_ticket_gift DESIGN) · 다크/라이트 · 44px+ */
+
 .tk-card{margin:10px 0 4px;padding:14px;border:1px solid var(--line,#26303a);border-radius:18px;background:var(--surface,#15181D);color:var(--text,#F5F3EC);display:flex;flex-direction:column;gap:10px}
 .tk-head{display:flex;align-items:center;gap:8px}
 .tk-head b{font-size:16px;font-weight:900;letter-spacing:-.02em}

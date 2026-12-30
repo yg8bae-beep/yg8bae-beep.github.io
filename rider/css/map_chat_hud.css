@@ -1,15 +1,4 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER — 메인 지도 하단 초슬림 게임형 채팅 HUD (v4.3.109 개편)
- *  위치: work/pages-repo/rider/css/map_chat_hud.css (기존 파일 정밀 개편)
- *  · 지도(#screen-map) 하단에 얇게 붙는다 — JS(mchPosition)가 하단 버튼(길찾기·랭킹·맞춤·오류)과
- *    겹치지 않는 좌표를 실측해 --mch-left / --mch-right / --mch-bottom 을 넣는다.
- *  · 글씨 작게(10~10.5px · --font-scale 연동) · 얇은 줄간격 · 최소 반투명 배경(지도가 비침)
- *  · 최근 글 3~4줄(스크롤) + 얇은 한 줄 입력 + 작은 전송 버튼
- *    (시각 높이는 최소화, 손가락 터치 영역은 ::after 로 넓게 확보)
- *  · 각 줄 = [대표 칭호] Lv.OO 닉네임: 내용 — 칭호·닉네임은 장착 테마 등급 색
- *  · 칭호/닉네임 탭 → 미니 프로필(맥시미·칭호 북)
- *  · 글 전용(텍스트만) · 다크/라이트 · 투명도 3단(진하게·보통·맑게) · 접힘 한 줄 미니바
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 
 #map-chat-hud {
   --mch-ink: #F3F1EA;
@@ -34,7 +23,7 @@
   bottom: var(--mch-bottom);
   top: auto;
   z-index: 1400;
-  /* v4.3.112 #1 (05:44:49) — 좌우 풀폭: 420px 상한 제거 · 좌우 8px 대칭 (예전엔 우측 세로 버튼 열을 피해 right:74px) */
+  
   max-width: none;
   pointer-events: none;
   display: block;
@@ -59,7 +48,7 @@ html[data-theme="light"] #map-chat-hud {
   --mch-pop-bg: rgba(255,255,255,.98);
 }
 
-/* ── 카드(초슬림 반투명) ─────────────────────────────────────────────── */
+
 #map-chat-hud .mch-card {
   position: relative;
   pointer-events: auto;
@@ -73,7 +62,7 @@ html[data-theme="light"] #map-chat-hud {
   overflow: visible;
   isolation: isolate;
 }
-/* 투명도 3단 — S.settings.mapChatHudAlpha (solid · mid · clear) */
+
 #map-chat-hud[data-mch-alpha="solid"] .mch-card {
   background: linear-gradient(164deg, rgba(20,23,30,.88) 0%, rgba(10,12,16,.84) 100%);
 }
@@ -97,7 +86,7 @@ html[data-theme="light"] #map-chat-hud[data-mch-alpha="clear"] .mch-card {
   background: linear-gradient(164deg, rgba(255,255,255,.56) 0%, rgba(248,249,251,.46) 100%);
 }
 
-/* ── 헤더: 방 칩 + 설정 + 접기 (얇은 한 줄 · 터치 영역은 ::after 로 확장) ── */
+
 #map-chat-hud .mch-head {
   display: flex;
   align-items: center;
@@ -139,7 +128,7 @@ html[data-theme="light"] #map-chat-hud[data-mch-alpha="clear"] .mch-card {
   cursor: pointer;
   transition: background .15s ease, color .15s ease, box-shadow .15s ease;
 }
-/* 장갑 터치: 보이는 높이는 19px 이지만 탭 영역은 37px+ */
+
 #map-chat-hud .mch-chip::after {
   content: "";
   position: absolute;
@@ -224,7 +213,7 @@ html[data-theme="light"] #map-chat-hud[data-mch-alpha="clear"] .mch-card {
 #map-chat-hud .mch-fold::after { inset: -10px -4px; }
 #map-chat-hud .mch-head { min-height: 24px; }
 
-/* ── v4.3.111 #72933: 접힘 = 탭바 위 8px 슬림 알약 버튼(💬 채팅 + 새 글 골드 배지) ── */
+
 #map-chat-hud.collapsed { right: auto; max-width: none; }
 #map-chat-hud.collapsed .mch-card {
   display: inline-flex;
@@ -293,7 +282,7 @@ html[data-theme="light"] #map-chat-hud.has-new.collapsed .mch-card {
   box-shadow: 0 0 0 1px rgba(184,135,12,.16), 0 4px 14px rgba(15,17,20,.16);
 }
 
-/* ── ⋯ 설정 팝오버 (위쪽으로 열림 — 하단 버튼 가림 0) ───────────────── */
+
 #map-chat-hud .mch-pop {
   position: absolute;
   right: 2px;
@@ -368,7 +357,7 @@ html[data-theme="light"] #map-chat-hud.has-new.collapsed .mch-card {
   inset: -6px 0;
 }
 
-/* ── 최근 글 로그 — 최대 4줄 보임 · 스크롤 ──────────────────────────── */
+
 #map-chat-hud .mch-body {
   position: static;
   padding: 0 3px;
@@ -395,7 +384,7 @@ html[data-theme="light"] #map-chat-hud.has-new.collapsed .mch-card {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
-/* 본인 줄 — 은은한 강조만(아이디·칭호·레벨·테마 색은 동일 노출) */
+
 #map-chat-hud .mch-msg.mine {
   padding: 0 2px 0 4px;
   border-radius: 4px;
@@ -438,7 +427,7 @@ html[data-theme="light"] #map-chat-hud .mch-msg.mine {
   color: var(--mch-nc, #9AA3AF);
   text-shadow: 0 0 6px var(--mch-ng, transparent);
 }
-/* 라이트 테마 — 밝은 배경 위에서도 등급 색이 읽히게 살짝 어둡게 */
+
 html[data-theme="light"] #map-chat-hud .mch-title {
   color: color-mix(in srgb, var(--mch-tc, #6B7280) 72%, #1c1404);
   text-shadow: none;
@@ -462,10 +451,10 @@ html[data-theme="light"] #map-chat-hud .mch-nick {
 }
 #map-chat-hud .mch-empty b { color: var(--mch-gold-hi); }
 
-/* 세로 공간이 아주 좁을 때만(큰 글씨 + 작은 화면 등) 로그를 잠시 접는다 */
+
 #map-chat-hud.mch-tight .mch-body { display: none !important; }
 
-/* 새 글 배지 — 접기 버튼 모서리에 붙는 작은 카운트 */
+
 #map-chat-hud .mch-new {
   position: absolute;
   top: -5px;
@@ -490,7 +479,7 @@ html[data-theme="light"] #map-chat-hud .mch-nick {
 html[data-theme="light"] #map-chat-hud .mch-new { box-shadow: 0 0 0 1.5px rgba(255,255,255,.9), 0 2px 5px rgba(226,59,44,.35); }
 #map-chat-hud .mch-new.hidden { display: none !important; }
 
-/* ── 입력줄 — 얇은 한 줄 입력 + 작은 전송 버튼(터치 영역은 ::after 확장) ── */
+
 #map-chat-hud .mch-compose {
   display: flex;
   align-items: center;
@@ -545,7 +534,7 @@ html[data-theme="light"] #map-chat-hud .mch-new { box-shadow: 0 0 0 1.5px rgba(2
 }
 #map-chat-hud .mch-send.busy { opacity: .7; }
 
-/* ── 접힘: 한 줄 미니바 ───────────────────────────────────────────────── */
+
 #map-chat-hud .mch-ticker {
   display: none;
   align-items: center;
@@ -558,7 +547,7 @@ html[data-theme="light"] #map-chat-hud .mch-new { box-shadow: 0 0 0 1.5px rgba(2
 #map-chat-hud.collapsed .mch-compose,
 #map-chat-hud.collapsed .mch-pop { display: none; }
 #map-chat-hud.collapsed .mch-ticker { display: inline-flex; }
-/* 접힘 알약에는 아이콘+채팅+badge 만 — 티커 글·방 태그·보조 배지는 숨김(지도 100% 노출) */
+
 #map-chat-hud.collapsed .mch-tk-dot,
 #map-chat-hud.collapsed .mch-tk-tag,
 #map-chat-hud.collapsed .mch-tk-text,
@@ -604,7 +593,7 @@ html[data-theme="light"] #map-chat-hud .mch-new { box-shadow: 0 0 0 1.5px rgba(2
 }
 #map-chat-hud .mch-tk-new.hidden { display: none !important; }
 
-/* ── 숨김 상태에서 다시 열기 버블 (같은 하단 자리) ──────────────────── */
+
 #map-chat-hud-reopen {
   --mch-bottom: 86px;
   --mch-left: 8px;
@@ -644,7 +633,7 @@ html[data-theme="light"] #map-chat-hud-reopen {
   box-shadow: 0 4px 12px rgba(15,17,20,.16);
 }
 
-/* ── 모션 ─────────────────────────────────────────────────────────────── */
+
 @keyframes mchPulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: .55; transform: scale(.82); }
@@ -657,17 +646,10 @@ html[data-theme="light"] #map-chat-hud-reopen {
   #map-chat-hud .mch-tk-dot, #map-chat-hud .mch-new, #map-chat-hud.collapsed.has-new .mch-pill::before { animation: none; }
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * v4.3.111 P0 — 입력 중(모바일 키보드 열림 · Android adjustResize) 도킹 모드
- *  · 키보드가 열려 지도 화면이 줄어도 HUD 를 숨기지 않는다(포커스·키보드 유지).
- *  · html.mch-typing-compact 동안만 지도 상단·하단 버튼을 잠시 비우고
- *    채팅 HUD 가 탭바 바로 위에서 입력창·최근 글을 그대로 보여 준다.
- *  · 키보드가 닫히면(blur) 곧바로 원래 지도 배치로 복귀한다.
- * ═══════════════════════════════════════════════════════════════════════════════ */
-/* 지도 UI 숨김은 JS(mchApplyCompact)가 인라인 !important 로 처리한다 — app.css 의 display:…!important 들을 이기기 위해.
-   여기서는 HTML 클래스는 표시용(테마 보강)으로만 쓴다. */
 
-/* 입력 중에는 컴포저가 또렷한 주인공 — 카드를 진하게, 입력창·전송 버튼을 장갑 터치 크기로 */
+
+
+
 html.mch-typing-compact #map-chat-hud .mch-card {
   background: linear-gradient(164deg, rgba(18,21,27,.94) 0%, rgba(9,11,15,.92) 100%);
   box-shadow: 0 8px 24px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.08);

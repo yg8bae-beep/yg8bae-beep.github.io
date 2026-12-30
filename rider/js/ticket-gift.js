@@ -1,9 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.108 — 행운 복권 선물(친구) · 레벨별 차등 (scratch/v43108_ticket_gift/DESIGN.md)
- *  · 내 RPM을 보내는 게 아니다 — 매일 무료 발급되는 행운 복권을 친구에게 보내고 받은 사람이 열면 랜덤 RPM.
- *  · 현금 출혈 0원 · 1인 1일 명목 상한 R×M(200~5,000원) · 전역 1일 1,000,000 RPM 휴즈(서버).
- *  · 비모듈 IIFE → window.TicketGift. 서버 로그인 시 /api/ticket/* · 오프라인/데모는 로컬 미리보기(같은 규칙).
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   var VERSION = "4.3.108";
@@ -24,7 +20,7 @@
   var FRIEND_UNLOCK_LEVEL = 2, SEND_UNLOCK_LEVEL = 3;
   var RECEIVED_TTL_MS = 7 * 24 * 3600 * 1000;
   var state = null, timer = null, bound = false;
-  /* v4.3.109: /api/ticket/state 404(Worker 미배포) 반복 폴링 차단 — 이 세션에서 즉시 중단하고 로컬 모드로 폴백 */
+   
   var pollStopped = false, pollStoppedReason = "", pollCount = 0;
 
   function S() { try { return (window.__rider && window.__rider.state) || null; } catch (e) { return null; } }
@@ -38,7 +34,7 @@
   function evOfGrade(g) { for (var i = 0; i < TIER.length; i += 1) if (TIER[i].grade === g) return TIER[i].ev; return TIER[0].ev; }
   function maxPrizeOfGrade(g) { for (var i = 0; i < TIER.length; i += 1) if (TIER[i].grade === g) return TIER[i].maxPrize; return 100; }
   function slotCapOf(level) { if ((+level || 1) < FRIEND_UNLOCK_LEVEL) return 0; return tierOfLevel(+level || 1).slots; }
-  /* 확률표 추첨 — 1~10000 정수 → 누적 가중치(서버는 crypto.getRandomValues, 로컬 미리보기는 Math.random) */
+   
   function rollTable(table, u) { var x = (typeof u === "number" ? u : Math.random()) * 10000; var acc = 0; for (var i = 0; i < table.length; i += 1) { acc += table[i][1] * 100; if (x < acc) return table[i][0]; } return table[table.length - 1][0]; }
   function kstDay(ts) { var d = new Date((+ts || Date.now()) + 9 * 3600 * 1000); return d.toISOString().slice(0, 10); }
   function kstEndOfDay(ts) { var d = new Date((+ts || Date.now()) + 9 * 3600 * 1000); d.setUTCHours(23, 59, 59, 999); return d.getTime() - 9 * 3600 * 1000; }
@@ -64,7 +60,7 @@
   function api(path, opts) { try { var s = S(); if (s && s.riderAuth && s.riderAuth.api) return s.riderAuth.api(path, opts || {}); } catch (e) {} return Promise.reject(new Error("no_auth")); }
   function signedIn() { try { var s = S(); return !!(s && s.riderAuth && (s.riderAuth.uid || (s.riderAuth.isSignedIn && s.riderAuth.isSignedIn()))); } catch (e) { return false; } }
 
-  /* ── 로컬 상태(오프라인·데모 미리보기) ── */
+   
   function localLoad() { try { var v = JSON.parse(localStorage.getItem(LS_LOCAL) || "null"); if (v && v.day === kstDay()) return v; } catch (e) {} return { day: kstDay(), seq: 0, owned: [], received: [], sent: [], today: { granted: 0, sent: 0, received: 0, opened: 0, rpmWon: 0 } }; }
   function localSave(v) { try { localStorage.setItem(LS_LOCAL, JSON.stringify(v)); } catch (e) {} }
   function localState() {
@@ -116,11 +112,11 @@
     tk.state = "opened"; tk.award = award; tk.openedAt = Date.now(); v.today.opened += 1; v.today.rpmWon += award;
     v.sent.forEach(function (s2) { if (s2.id === id) { s2.state = "opened"; s2.award = award; } });
     localSave(v);
-    /* 로컬 미리보기 RPM 적립 — 로그인 상태에서는 서버 econ_ledger 가 적립(클라 적립 0) */
+     
     if (!signedIn()) { try { var E = ECON(); if (E && E.actions && E.actions.econAwardRpm) { var r = E.actions.econAwardRpm(award, "행운 복권", "ticket:" + id); } } catch (e) {} }
     return { ok: true, award: award, grade: grade, gradeLabel: GRADE_LABEL[grade], fromName: tk.fromName || "", fuse: fuse, state: localState() };
   }
-  /* 받은 복권 시뮬레이션(로컬 데모: 친구가 보내왔다고 가정) */
+   
   function localReceiveDemo() {
     var st = localState(); if (!st.unlocked) return null;
     var v = localLoad(); var t = tierOfLevel(st.level); var g = lowerGrade(t.grade, "silver");
@@ -128,7 +124,7 @@
     v.received.unshift(tk); v.today.received += 1; localSave(v); return tk;
   }
 
-  /* ── 동기화 ── */
+   
   function isNotFoundError(e) {
     try {
       if (!e) return false;
@@ -144,10 +140,11 @@
       pollStopped = true;
       pollStoppedReason = String((err && (err.code || err.message)) || "http_404");
       if (timer) { clearInterval(timer); timer = null; }
-      try { console.info("[TicketGift] /api/ticket/state 404 — 이 세션 폴링 중단(로컬 모드)"); } catch (_) {}
+      try { localStorage.setItem("rider_ticket_state_404_v1", JSON.stringify({ at: Date.now(), until: Date.now() + 7 * 24 * 3600 * 1000, reason: "http_404" })); } catch (_) {}
     } catch (_) {}
   }
   function refresh(force) {
+    if (force !== true) { try { var _tb = JSON.parse(localStorage.getItem("rider_ticket_state_404_v1") || "null"); if (_tb && +_tb.until > Date.now()) { pollStopped = true; pollStoppedReason = "http_404"; if (timer) { clearInterval(timer); timer = null; } state = localState(); state.pollStopped = true; return Promise.resolve(state); } } catch (_e) {} }
     if (pollStopped && force !== true) { state = localState(); state.pollStopped = true; return Promise.resolve(state); }
     if (signedIn()) {
       pollCount += 1;
@@ -179,7 +176,7 @@
     return Promise.resolve(localOpen(id));
   }
 
-  /* ── UI HTML ── */
+   
   function cardHTML() {
     var st = state || localState(); var lv = st.level || 1; var t = tierOfLevel(lv); var xp = st.xp || 0;
     if (lv < 2) {
@@ -237,7 +234,7 @@
     toast(o && o.title ? o.title + " — " + (o.desc || "") : "열 수 없어요");
   }
 
-  /* ── 클릭 위임 ── */
+   
   function onClick(e) {
     var t = e.target && e.target.closest ? e.target : null; if (!t) return false;
     var b;

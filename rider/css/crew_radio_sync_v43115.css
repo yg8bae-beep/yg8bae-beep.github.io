@@ -1,10 +1,4 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.115 — 크루방 라디오 같이 듣기 (다수 우선 + 상호 확인) 배너 CSS
- *   짝 JS: js/crew_radio_sync_v43115.js
- *   · 크루방 채팅 화면(#screen-chat)의 #chat-head 바로 아래에 붙는 슬림 배너
- *   · 장갑 터치 버튼 최소 44px · 글씨 11px 이상 · 360px 폭에서 넘침 0
- *   · 다크/라이트 공통 — 앱 CSS 변수(--surface/--line/--text/--gold …) 사용
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 
 .crs-host,
 #crs-host {
@@ -81,7 +75,7 @@ html[data-theme="light"] .crs-banner {
 .crs-who { color: var(--gold, #F5B82E); font-weight: 800; }
 .crs-emoji { font-style: normal; }
 
-/* 라이트 테마 — 골드 글자가 배경에 묻지 않게 진한 앰버로 */
+
 html[data-theme="light"] .crs-ch,
 html[data-theme="light"] .crs-num,
 html[data-theme="light"] .crs-who { color: #7A5900; }
@@ -90,7 +84,7 @@ html[data-theme="light"] .crs-ttl { background: #B8860B; }
 html[data-theme="light"] .crs-together .crs-ch-end { color: #1E6B41; }
 html[data-theme="light"] .crs-together .crs-eq i { background: #1E8E52; }
 
-/* 이퀄라이저 막대 (재생 중 표시) */
+
 .crs-eq {
   flex: 0 0 auto;
   width: 16px;
@@ -113,7 +107,7 @@ html[data-theme="light"] .crs-together .crs-eq i { background: #1E8E52; }
 .crs-eq i:nth-child(2) { animation-delay: -260ms; }
 .crs-eq i:nth-child(3) { animation-delay: -520ms; }
 
-/* 함께 듣는 중 ● N명 */
+
 .crs-together {
   background: linear-gradient(180deg, rgba(63, 191, 110, 0.18) 0%, rgba(63, 191, 110, 0.06) 100%), var(--surface, #15181D);
   border-color: rgba(63, 191, 110, 0.48);
@@ -134,7 +128,7 @@ html[data-theme="light"] .crs-together {
   text-shadow: 0 0 6px rgba(63, 191, 110, 0.8);
 }
 
-/* 받은 제안 (상호 확인) */
+
 .crs-consent { padding-bottom: 9px; border-color: rgba(245, 184, 46, 0.6); }
 .crs-ttl {
   position: absolute;
@@ -148,7 +142,7 @@ html[data-theme="light"] .crs-together {
   opacity: 0.8;
 }
 
-/* 버튼 — 장갑 터치 44px */
+
 .crs-acts {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -191,7 +185,7 @@ html[data-theme="light"] .crs-together {
   font-size: 13px;
 }
 
-/* 대기 스피너 */
+
 .crs-spin {
   flex: 0 0 auto;
   width: 14px;

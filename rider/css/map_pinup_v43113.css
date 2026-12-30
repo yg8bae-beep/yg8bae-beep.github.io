@@ -1,10 +1,4 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * map_pinup_v43113.css — v4.3.113 팀 7 · #63 핀업 롱프레스(지도에 핀 놓기 모드) · #64 지도 버튼 2글자 통일
- *
- *   · #map-pin-pick-guide : [핀업] 을 길게 누르면 뜨는 안내 바 "지도 위 표시할 곳을 눌러 주세요" + [취소]
- *   · #screen-map.pin-pick-mode .map-wrap::after : 핀 놓기 모드 동안 지도 가장자리 금색 프레임(탭 위치 안내)
- *   · 2글자 라벨(제보·내비·핀업·위치·오류·관리)이 좁은 지도 버튼(52px) 안에서 넘치지 않게 정렬 보강
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 
 #map-pin-pick-guide {
   position: absolute;
@@ -59,7 +53,7 @@
 }
 #map-pin-pick-guide .mppg-cancel:active { background: rgba(245, 184, 46, .30); }
 
-/* 핀 놓기 모드 — 지도 가장자리 금색 프레임 + 크로스헤어 커서 · 안내 바가 있는 동안 기능 팁 띠는 숨김 */
+
 #screen-map.pin-pick-mode #map-feature-tips { visibility: hidden !important; opacity: 0 !important; }
 #screen-map.pin-pick-mode .map-wrap::after {
   content: "";
@@ -72,7 +66,7 @@
 }
 #screen-map.pin-pick-mode .leaflet-container { cursor: crosshair; }
 
-/* #64: 2글자 통일 라벨 — 지도 원형/사각 버튼 라벨 한 줄 보장 */
+
 #app #screen-map .map-ui .map-ctl .mc-lbl.fab-lbl {
   max-width: 100%;
   overflow: hidden;

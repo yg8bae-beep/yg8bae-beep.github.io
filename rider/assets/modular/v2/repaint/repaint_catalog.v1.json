@@ -374,11 +374,11 @@
  },
  "audit": {
   "trademark_banned_terms": 0,
-  "source": "scratch/v43114_real_rack_repaint_full/AUDIT_RESULT.txt"
+  "source": "asset-audit"
  },
  "integration": {
   "status": "static_assets_mapped",
   "visible_in_shop": false,
-  "reason": "Top 5 바이크 카탈로그 항목(scratch/v43114_bike_cowl_batch1)은 이번 배포 범위가 아니어서 샵 목록에 미등록 — 카탈로그 등록 시 이 JSON 의 layers/rack/box_anchor_px 를 그대로 연결하면 된다."
+  "reason": "Top 5 바이크 카탈로그 항목은 이번 배포 범위가 아니어서 샵 목록에 미등록 — 카탈로그 등록 시 이 JSON 의 layers/rack/box_anchor_px 를 그대로 연결하면 된다."
  }
 }

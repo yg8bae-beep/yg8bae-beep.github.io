@@ -1,42 +1,20 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * dash_rank_call_v43112.css — v4.3.112 드롭인 패치 (#4 현황판 슬림 · #5 랭킹 커뮤니티 이동 · #6 콜맵 버튼)
- *   실기기 로그 05:38:14 / 05:39:03 / 05:40:38 (v4.3.111 build 116) 대응.
- *   · 원본 공통 파일(app.js / index.html / map_chat_hud.* / aura_* / maxime_shop_*) 무수정.
- *   · index.html 에 이 파일 <link> 1줄 + dash_rank_call_v43112.js <script type="module"> 1줄만 추가.
- *   · 기존 polish_v43100.css / app.css 규칙을 이기기 위해 스코프 ID 를 4겹(#map-iocard x4) 사용.
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * 0) 탭 격리 (#74050 — 동네 탭 '맛집' 위에 현황판 '0원' 겹침 제보 대응)
- *   app.css 는 지도 화면 크기 유지를 위해 비활성 탭에서도 #screen-map 을
- *   display:block !important + visibility:hidden 으로 남겨 둔다.
- *   → 그 자식 중 하나라도 visibility:visible · position:fixed · 다른 z-index 로
- *     되살아나면 동네·커뮤니티 탭 위로 지도 현황판('0원' 등)이 비쳐 보인다.
- *   → 지도가 활성 탭(.active)이 아닐 때는 화면 전체와 하위 모든 요소를
- *     visibility:hidden + pointer-events:none !important 로 강제 격리한다.
- *     (display 는 건드리지 않음 — 지도 레이아웃 크기 유지 · 복귀 시 그대로)
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 #screens > .screen#screen-map:not(.active),
 #screens > .screen#screen-map:not(.active) *{
   visibility:hidden !important;
   pointer-events:none !important;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * #4 현황판(#map-iocard) 슬림화 — 129px → ~96px (360×780 기준)
- *   · Row1(날짜·운행·주행·차량·날씨·접기) 26px 유지
- *   · Row2(오늘 수익) : 금액 + 목표바 + MAX/RPM/샵 을 한 줄로 (44px → 31px)
- *   · Row3(배달 수치 6칸) : 기본은 얇은 한 줄(총 배차 · 수락 · 완료 + ▾),
- *     `#map-io-stage` 를 누르면 .drc-stage-open 이 붙어 원래 6칸 2줄 그리드로 펼쳐진다.
- *     (펼침 상태는 dash_rank_call_v43112.js 가 렌더 후에도 유지)
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* 카드 패딩 다이어트 */
+
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.io-folded){
   padding:8px 12px !important;
 }
 
-/* Row2 — 한 줄: [0원] ────목표바──── 15만원 남음   MAX RPM +0 샵 */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.io-folded) .mio-row2{
   padding:2px 0 !important;
   min-height:0 !important;
@@ -71,7 +49,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.
   align-self:center !important;
 }
 
-/* Row3(기본 = 얇은 한 줄) — 총 배차 · 수락 · 완료 만 노출 */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.drc-stage-open):not(.io-folded) .map-io-stage{
   position:relative !important;
   padding:3px 14px 0 0 !important;
@@ -132,9 +110,9 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.drc-stage-open):not(.io-folded) .map-stage-bar .mio-cell:first-child{
   border-left:0 !important;
 }
-/* 얇은 줄에서는 총 배차 · 수락 · 완료 3개 + 취소율 1칸 = 4칸 (진행·취소·거절은 눌러서 펼침) */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.drc-stage-open):not(.io-folded) .map-stage-bar > #drc-stage-rate.mio-cell{
-  flex:1.35 1 0 !important;   /* '취소율 20.0%' 같은 6자 값이 넘치지 않게 약간 넓게 */
+  flex:1.35 1 0 !important;   
 }
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.drc-stage-open):not(.io-folded) .map-stage-bar .mio-cell.s-progress,
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.drc-stage-open):not(.io-folded) .map-stage-bar .mio-cell.s-cancel,
@@ -155,15 +133,12 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.
   height:auto !important;
   line-height:1.1 !important;
 }
-/* 펼친 상태 — 원래 6칸 그리드(polish_v43100) 그대로 + ↑ 표시만 */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard.drc-stage-open:not(.io-folded) .map-io-stage{
   border-top:1px solid var(--pol-hairline) !important;
 }
 
-/* #4-b 취소율 칸(#drc-stage-rate, JS 주입) — #74153·#74169·#74179
- *  · 공식: (취소 + 거절) ÷ 총 배차 × 100, 소수 첫째 자리, 총 배차 0 → '—'
- *  · 색상 강조 없이 다른 통계 숫자와 같은 차분한 색 그대로 (값은 .mio-cell b 기본 스타일 상속)
- *  · 접힘(얇은 줄): 4번째 칸 · 펼침: 6칸 그리드 아래 전체폭 얇은 줄 */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard.drc-stage-open:not(.io-folded) .map-stage-bar > #drc-stage-rate.mio-cell{
   grid-column:1 / -1 !important;
   display:flex !important;
@@ -194,13 +169,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard.drc-s
   font-variant-numeric:tabular-nums !important;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * #5 랭킹 → 커뮤니티 탭 내부로 이동
- *   · 지도 우측 하단 [랭킹] 버튼(#map-rank-btn)은 JS 가 id 를 바꾸고 숨겨
- *     우측 세로 스택(길찾기·맞춤)이 자동 재배치되게 한다 (mapSideColLayout).
- *   · 커뮤니티 화면(#screen-chat #chat-community) 헤더 아래에
- *     전체 폭 [랭킹] 진입 카드(#drc-rank-entry)를 JS 가 주입한다 (data-action="open-rank").
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 #map-rank-btn.map-rank-btn,
 #drc-old-map-rank-btn{
   display:none !important;
@@ -209,7 +178,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard.drc-s
   display:none !important;
 }
 
-/* 커뮤니티 [랭킹] 진입 카드 */
+
 #screen-chat #chat-community > #drc-rank-entry.drc-rank-entry{
   flex:0 0 auto;
   display:flex;
@@ -291,17 +260,9 @@ html[data-theme="light"] #screen-chat #chat-community > #drc-rank-entry.drc-rank
   color:#7A5200;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * #6 콜맵(#fab-heat) 버튼 조작성 — 장갑 48px+ · 한 번에 누르기
- *   · 원인: 콜맵 버튼이 #map-fabs 메뉴 안에 묻혀 있어 [메뉴] → [콜맵] 2탭이고
- *           메뉴 펼침 행 높이가 40px(≤700px 화면 34px) 였다.
- *   · 해결: 메뉴가 접힌 상태(collapsed)에서도 #fab-heat 를 56×58px 상시 노출
- *           (메뉴 버튼 바로 위 · 배달 모드에서만) → 1탭 ON/OFF.
- *           메뉴를 펼쳤을 때의 [콜맵] 행도 48px+ 로 키운다.
- *           ON 이 되면 원래대로 필터 칩(전체/배민/쿠팡)이 옆에 뜨도록 JS 가 배치.
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* (1) 접힘 상태에서도 콜맵 버튼 노출 — 배달 모드 전용(일반 라이더는 원래 숨김 유지) */
+
+
 html:not([data-rider-mode="general"]) #app #screen-map .map-ui .map-mid>#map-fabs.collapsed>#fab-heat.map-ctl.fab.map-toggle{
   display:flex !important;
   opacity:1 !important;
@@ -366,7 +327,7 @@ html[data-theme="light"]:not([data-rider-mode="general"]) #app #screen-map .map-
   color:#111318 !important;
 }
 
-/* (2) 메뉴를 펼쳤을 때 [콜맵] 행 48px+ (기존 40 / ≤700px 34px) */
+
 html #app #screen-map .map-ui .map-mid>#map-fabs.open>#fab-heat.map-ctl{
   height:48px !important;
   min-height:48px !important;
@@ -375,9 +336,7 @@ html #app #screen-map .map-ui .map-mid>#map-fabs.open>#fab-heat.map-ctl{
   border-color:rgba(245,184,46,.55) !important;
 }
 
-/* (3) 접힘 상태에서 콜맵 ON → 필터 칩(#map-subpop)이 버튼 오른쪽(반대쪽 손이면 왼쪽)에 뜬다.
- *     앱 CSS 는 .collapsed>#map-subpop 를 display:none!important 로 숨기므로 표시만 풀고,
- *     left/top 은 JS(positionSubpop)가 인라인 !important 로 박는다. */
+
 html:not([data-rider-mode="general"]) #app #screen-map .map-ui #map-fabs.collapsed>#map-subpop:not(.hidden){
   display:block !important;
   position:fixed !important;
@@ -387,7 +346,7 @@ html:not([data-rider-mode="general"]) #app #screen-map .map-ui #map-fabs.collaps
   max-width:calc(100vw - 84px) !important;
 }
 
-/* (4) 롱프레스(약 500ms) 피드백 · 텍스트 선택 금지 (#73915 "콜맵도 롱프레스로 하야지") */
+
 #fab-heat,
 #fab-heat *{
   -webkit-user-select:none !important;
@@ -407,7 +366,7 @@ html #app #screen-map .map-ui #map-fabs>#fab-heat.map-ctl.drc-lp-fired{
   0%{ box-shadow:0 0 0 0 rgba(245,184,46,.55); }
   100%{ box-shadow:0 0 0 12px rgba(245,184,46,0); }
 }
-/* 롱프레스 세부 옵션 시트 하단 안내문 (app 의 .mlo-wrap 안) */
+
 html .drc-heat-note{
   font-size:calc(12px * var(--font-scale,1));
   line-height:1.45;
@@ -415,7 +374,7 @@ html .drc-heat-note{
   padding:2px 2px 0;
   letter-spacing:-.01em;
 }
-/* 선택된 칩(.on)이 다크 테마에서도 골드로 뚜렷하게 보이도록 (app.css 의 다크 .mlo-chip 배경이 .on 을 덮던 것 보정) */
+
 html[data-theme="dark"] .sheet .mlo-chip.mlo-chip.on{
   background:linear-gradient(135deg,#F5B82E,#FFD166) !important;
   border-color:#F5B82E !important;

@@ -1,15 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   MAXIMUM RIDER · v4.3.111 — 부팅 모드 선택 화면 리디자인 (대기업 바이브)
-   부팅 모드 선택(#boot-mode-picker) 전용 드롭인 CSS.
 
-   · 적용: index.html 의 polish_v43100.css 뒤(맨 마지막 <link>)에 이 파일을 추가.
-   · 모든 규칙을 `html #boot-mode-picker ...` 로 스코프해 polish_v43100.css
-     (html .boot-*) 규칙을 특이성으로 덮어쓴다. 다른 화면에는 영향 없음.
-   · DOM ID/클래스/이벤트 훅(boot-card · data-boot-role · boot-last-casual ·
-     boot-vehicle-summary · boot-go → ::before 셰브론)은 그대로 유지.
-   ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ── 0. 화면 캔버스 ─────────────────────────────────────────────────────── */
+
 html #boot-mode-picker{
   position:fixed; inset:0; z-index:9000;
   display:flex; flex-direction:column; justify-content:flex-start;
@@ -30,15 +21,15 @@ html[data-theme="light"] #boot-mode-picker{
   color:#111318;
 }
 
-/* ── 1. 세로 정중앙 정렬 컨테이너 ────────────────────────────────────────── */
-/* auto 마진 = 남는 공간이 있으면 세로·가로 정중앙, 모자라면 0 → 스크롤 안전 */
+
+
 html #boot-mode-picker .boot-in{
   width:100%; max-width:400px; margin:auto;
   display:flex; flex-direction:column; gap:28px;
   box-sizing:border-box;
 }
 
-/* ── 2. 히어로 — 공식 로고 + 타이틀 (상단 공백 제거) ─────────────────────── */
+
 html #boot-mode-picker .boot-hero{
   display:flex; flex-direction:column; align-items:center; text-align:center;
 }
@@ -68,7 +59,7 @@ html #boot-mode-picker .boot-logo img{
 html #boot-mode-picker .boot-brand{
   display:flex; flex-direction:column; align-items:center; gap:0; padding:0;
 }
-/* 로고에 MAXIMUM RIDER 워드마크가 내장돼 있어 eyebrow 는 시각적으로 제거(중복) */
+
 html #boot-mode-picker .boot-eyebrow{display:none;}
 html #boot-mode-picker .boot-title{
   margin:0;
@@ -85,7 +76,7 @@ html #boot-mode-picker .boot-sub{
 }
 html[data-theme="light"] #boot-mode-picker .boot-sub{color:#6A7280;}
 
-/* ── 3. 카드 2장 — 동일 높이·동일 패딩 (grid-auto-rows:1fr 로 균형) ─────── */
+
 html #boot-mode-picker .boot-cards{
   display:grid; grid-template-columns:minmax(0,1fr); grid-auto-rows:1fr;
   gap:12px;
@@ -140,7 +131,7 @@ html #boot-mode-picker .boot-card:focus-visible{
   html[data-theme="light"] #boot-mode-picker .boot-card.boot-card-delivery:hover{border-color:#D2A72C;}
 }
 
-/* 3-1. 아이콘 — 노란 정사각 박스 제거, 균일 46px 라운드 + 얇은 선형 아이콘 */
+
 html #boot-mode-picker .boot-ico{
   flex:0 0 46px; width:46px; height:46px; border-radius:15px;
   display:grid; place-items:center;
@@ -163,7 +154,7 @@ html[data-theme="light"] #boot-mode-picker .boot-card-delivery .boot-ico{
   background:#FFF5D8; border-color:#E7C362; color:#8A5C00;
 }
 
-/* 3-2. 텍스트 — 제목 + 핵심 1줄 (구 em 설명줄은 CSS 로도 숨김) */
+
 html #boot-mode-picker .boot-txt{
   flex:1 1 auto; min-width:0;
   display:flex; flex-direction:column; align-items:flex-start; gap:4px;
@@ -180,7 +171,7 @@ html #boot-mode-picker .boot-txt small{
 html[data-theme="light"] #boot-mode-picker .boot-txt small{color:#5E6673;}
 html #boot-mode-picker .boot-txt em{display:none;}
 
-/* 3-3. 인라인 태그 — "지난 선택 · 오토바이" 1줄 1태그 */
+
 html #boot-mode-picker .boot-veh{
   display:inline-flex; align-items:center; align-self:flex-start;
   height:22px; padding:0 8px; margin-top:2px;
@@ -205,7 +196,7 @@ html[data-theme="light"] #boot-mode-picker .boot-card:not(.boot-card-delivery) .
   background:#F3F1EA; border-color:#DFDACA; color:#4B5260;
 }
 
-/* 3-4. 우측 셰브론 — 글자(›) 대신 CSS 셰브론으로 수직 정중앙 광학 정렬 */
+
 html #boot-mode-picker .boot-go{
   flex:0 0 22px; width:22px; height:22px; display:grid; place-items:center;
   font-size:0; line-height:0; color:rgba(255,255,255,.34);
@@ -219,7 +210,7 @@ html #boot-mode-picker .boot-card-delivery .boot-go{color:rgba(255,209,102,.75);
 html[data-theme="light"] #boot-mode-picker .boot-go{color:#B4B9C1;}
 html[data-theme="light"] #boot-mode-picker .boot-card-delivery .boot-go{color:#C8961A;}
 
-/* ── 4. 하단 안내 — 1줄 12px muted ──────────────────────────────────────── */
+
 html #boot-mode-picker .boot-note{
   margin:-10px 0 0; padding:0 2px; text-align:center;
   font-size:calc(12px * var(--font-scale,1)); font-weight:600;
@@ -228,7 +219,7 @@ html #boot-mode-picker .boot-note{
 }
 html[data-theme="light"] #boot-mode-picker .boot-note{color:#8A9099;}
 
-/* ── 5. 작은 화면(360×640 등) — 살짝 조밀하게 ──────────────────────────── */
+
 @media (max-height:660px){
   html #boot-mode-picker .boot-in{gap:22px;}
   html #boot-mode-picker .boot-logo{width:66px; height:66px; border-radius:20px; margin-bottom:16px;}
@@ -237,7 +228,7 @@ html[data-theme="light"] #boot-mode-picker .boot-note{color:#8A9099;}
   html #boot-mode-picker .boot-note{margin-top:-6px;}
 }
 
-/* ── 6. 진입 모션 (모션 최소화 설정 존중) ──────────────────────────────── */
+
 @media (prefers-reduced-motion: no-preference){
   html #boot-mode-picker .boot-logo{animation:bpRise .42s cubic-bezier(.2,.7,.2,1) both;}
   html #boot-mode-picker .boot-brand{animation:bpRise .42s .04s cubic-bezier(.2,.7,.2,1) both;}
@@ -250,7 +241,7 @@ html[data-theme="light"] #boot-mode-picker .boot-note{color:#8A9099;}
   html #boot-mode-picker .boot-card{transition:none;}
 }
 
-/* ── 7. v4.3.111 — 실제 2.5D 맥시미 썸네일 (선형 SVG 대신 · sleek rounded plate) ── */
+
 html #boot-mode-picker .boot-ico.boot-ico-maxi{
   flex:0 0 68px; width:68px; height:68px; border-radius:16px; padding:2px;
   overflow:hidden;

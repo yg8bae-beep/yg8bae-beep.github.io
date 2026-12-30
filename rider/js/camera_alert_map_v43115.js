@@ -1,28 +1,16 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.115 — 지도 알림창 '맥시미 위로' 드롭인 (module · </body> 직전)
- *
- *  dg_my8mxhyy "알림창 맵상 맥시미 위로!"
- *   · 지도 화면에서 맥시미(내 아바타 .mk-rider-me)가 차지하는 실제 픽셀 영역(자손 박스 합집합)을
- *     실측해 CSS 변수(--mkavt 등)로 노출하고,
- *     ① 토스트(#toast-root)는 아바타 머리 위(GAP 8px)로 올려 띄운다.
- *        (위 공간이 다른 상단 위젯으로 꽉 차 있으면 자연 위치가 아바타와 겹치지 않을 때만 그대로 두고,
- *         겹치면 아바타 아래로 내린다)
- *     ② 단속 배너 · 콜 판정 · 퀘스트 칩 · 콜맵 범례 · 속도 표지판 · 기능 팁 띠 같은 지도 알림 위젯이
- *        아바타와 겹치면 위(아바타 위)로, 위가 막혀 있으면 아래로 비켜 놓는다.
- *   · 아바타가 없으면(정지·비주행) 아무것도 바꾸지 않는다.
- *   · 단속 배너가 떠 있는 동안의 보조 칩 숨김은 CSS(:has)가 담당.
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   if (window.__CAMMAP115) return;
   window.__CAMMAP115 = true;
 
   var VERSION = "4.3.115";
-  var GAP = 8;          /* 알림창 ↔ 아바타 간 최소 여백(px) */
-  var EDGE = 4;         /* 상단 스택과의 최소 간격(px) */
-  /* 아바타와 겹치면 비켜 놓을 '알림 팝업·단속 표지판' (기능 팁·퀘스트 칩 등은 CSS 숨김으로 처리) */
+  var GAP = 8;           
+  var EDGE = 4;          
+   
   var WIDGETS = ["#call-verdict", "#map-cam-sign"];
-  /* 아바타 위쪽을 차지할 수 있는 상단 스택(세로 점유 계산용) */
+   
   var STACK = ["#map-iocard", "#cam-big-alert", "#heat-legend", "#map-feature-tips", "#qr-hud", "#ql-hud", "#map-track-chip", "#map-cam-sign", "#center-rec"];
   var movedState = {};
   var STATS = { ticks: 0, toastAbove: 0, toastBelow: 0, toastNatural: 0, moved: {}, avatarSeen: 0 };
@@ -44,7 +32,7 @@
     try {
       var cs = getComputedStyle(el);
       if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return null;
-      if (cs.pointerEvents === "none" && el.id !== "map-feature-tips") { /* pointer-events:none 컨테이너도 시각적 위젯이면 포함 */ }
+      if (cs.pointerEvents === "none" && el.id !== "map-feature-tips") {   }
       var r = el.getBoundingClientRect();
       if (!(r.width > 1) || !(r.height > 1)) return null;
       return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height };
@@ -54,7 +42,7 @@
     return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
   }
 
-  /* ── 맥시미 아바타 실측 박스 ─────────────────────────────────────────────── */
+   
   function avatarRect() {
     if (!isMap()) return null;
     var icon = q("#screen-map .leaflet-marker-icon.mk-rider-me");
@@ -78,11 +66,11 @@
       } catch (e) {}
     }
     if (!n || !isFinite(t)) return null;
-    /* 화면 밖으로 크게 벗어난 박스는 버린다(대화 말풍선 등이 비정상일 때 대비) */
+     
     return { top: t, bottom: b, left: l, right: r, width: r - l, height: b - t };
   }
 
-  /* ── 인라인 !important 덮어쓰기/복원 ─────────────────────────────────────── */
+   
   var saved = new WeakMap();
   function saverestore(el) {
     if (!saved.has(el)) {
@@ -128,7 +116,7 @@
     return window.innerHeight;
   }
   function bottomEdgeLimit() {
-    /* 지도 화면의 하단 경계 = 탭바 상단 */
+     
     try {
       var tb = document.getElementById("tabbar");
       if (tb) { var r = tb.getBoundingClientRect(); if (r.height > 1) return r.top; }
@@ -136,7 +124,7 @@
     return window.innerHeight;
   }
 
-  /* 아바타 위쪽 상단 스택의 가장 아래 끝(아바타보다 위에 있는 것만) */
+   
   function stackBottomAbove(av, skipEl, skipSel) {
     var bot = 0;
     for (var i = 0; i < STACK.length; i++) {
@@ -157,7 +145,7 @@
     } catch (e) {}
   }
 
-  /* ── 토스트: 아바타 머리 위로 ────────────────────────────────────────────── */
+   
   function positionToast(av) {
     var root = document.getElementById("toast-root");
     if (!root) return;
@@ -174,10 +162,10 @@
     if (!r) { clearPos(root); setToastFlag(false); return; }
     var vh = window.innerHeight;
     var h = r.height;
-    /* 아바타 위로 올릴 때는 기능 팁 띠·퀘스트 칩을 잠시 내려 공간을 만든다(CSS) */
+     
     var sb = stackBottomAbove(av, root, ["#map-feature-tips", "#qr-hud", "#ql-hud"]);
 
-    /* 1) 아바타 위에 넣어본다: 토스트 밑변 = 아바타 윗변 - GAP */
+     
     var aboveBottomCss = vh - (av.top - GAP);
     var aboveTop = av.top - GAP - h;
     if (aboveTop >= sb + EDGE && aboveTop >= 4) {
@@ -188,26 +176,26 @@
       STATS.toastAbove += 1;
       return;
     }
-    /* 2) 자연 위치(CSS 기본)로 되돌려 아바타와 안 겹치면 그대로 */
+     
     clearPos(root);
     setToastFlag(false);
     var rn = rectOf(root);
     if (rn && !intersects(rn, av)) { STATS.toastNatural += 1; return; }
-    /* 3) 아바타 아래로 내린다 */
+     
     var wantTop = av.bottom + GAP;
     var belowCss = vh - (wantTop + h);
     if (wantTop + h <= bottomEdgeLimit() - EDGE) {
       applyPos(root, "below", belowCss);
       STATS.toastBelow += 1;
     } else if (rn) {
-      /* 하단도 막혀 있으면 아바타를 피하는 가장 가까운 위/아래로 강제 */
+       
       applyPos(root, "above", aboveBottomCss);
       setToastFlag(true);
       STATS.toastAbove += 1;
     }
   }
 
-  /* ── 알림 팝업·단속 표지판: 아바타와 겹치면 비켜 놓기 ─────────────────────── */
+   
   function placeWidget(el, sel, av, h, mode) {
     var opB = containerBottom(el);
     if (mode === "above") {
@@ -225,12 +213,12 @@
     if (!el) return;
     var st = movedState[sel];
     if (st && el.dataset.mkpos) {
-      /* 이미 비켜 놓은 상태: 아바타가 크게 움직이지 않았으면 같은 자리만 갱신 */
+       
       if (Math.abs(st.avTop - av.top) < 24 && Math.abs(st.avBottom - av.bottom) < 24 && st.h === rectOf(el)?.height) {
         placeWidget(el, sel, av, st.h, st.mode);
         return;
       }
-      /* 아바타가 크게 움직임 → 원래 자리로 되돌리고 다음 틱에 다시 판단 */
+       
       clearPos(el); delete movedState[sel]; delete STATS.moved[sel];
       return;
     }
@@ -246,7 +234,7 @@
     STATS.moved[sel] = "blocked";
   }
 
-  /* 카메라 빠른 설정 팝(#fab-cam-pop)이 화면 오른쪽으로 넘치면 안쪽으로 밀어 넣는다 */
+   
   function fixCamPop() {
     try {
       var pop = document.getElementById("fab-cam-pop");
@@ -285,7 +273,7 @@
   function schedule() {
     if (_pending) return;
     _pending = true;
-    /* rAF 가 백그라운드/헤드리스에서 멈춰도 반드시 한 번은 돌도록 타임아웃 폴백 */
+     
     try { requestAnimationFrame(tick); } catch (e) {}
     setTimeout(function () { if (_pending) tick(); }, 120);
   }
@@ -295,7 +283,7 @@
     movedState = {};
   }
 
-  /* ── 옵저버 (토스트 등장 즉시 · 화면 전환 · 리사이즈) ────────────────────── */
+   
   try {
     var appEl = document.getElementById("app");
     if (appEl && typeof MutationObserver !== "undefined") {

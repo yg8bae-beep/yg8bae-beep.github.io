@@ -1,21 +1,11 @@
-/* ═══════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.113 — 팀2 드롭인
- *   #52 프로필 칭호·배지 진열대 통합 + 매너 온도 고정 노출 + 장터 연동
- *   #54 익명 0% — 전 활동 작성자(채팅·커뮤니티·장터·가게 등록·영수증 후기·현장 확인·안전 제보)에
- *       `맥시미 미니 아바타 + 닉네임 + 대표 칭호 + 매너 온도` 공통 칩(renderAuthorChip) + 1탭 프로필 열람
- *
- *  · 원본 코드 무수정(0줄 훅) — DOM 관찰(MutationObserver) + 캡처 클릭 위임 + localStorage 읽기/자체 키.
- *  · 프로필 진열대: #econ-profile-host 최상단에 #ps-shelf 주입(내 프로필·타인 열람 프로필 공통).
- *  · 작성자 칩: [data-ps-ac] 클릭 → window.ECON.openMiniProfile(uid, name) → 진열대 프로필 열람.
- *  · 레거시(작성자 ID 없음) → '프로필 미연동' 안전 폴백(깨짐 0).
- *  · 자체 저장 키: rider_author_dir_v43113_v1 (작성자 uid↔닉네임·맥시미·대표칭호 캐시).
- * ═══════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   var VERSION = "4.3.113";
   if (window.__profileShelfV43113 && window.__profileShelfV43113.__v === VERSION) return;
 
-  /* ── 저장 키(읽기 전용: 앱 기존 키 그대로) ── */
+   
   var LS_DIR = "rider_author_dir_v43113_v1";
   var LS_GOODS = "rider_hl_goods_v1";
   var LS_STORES = "rider_hl_stores_v1";
@@ -33,7 +23,7 @@
   var LV_MIN = [40, 50, 60, 70, 80, 90];
   var TIME_BUCKET = ["새벽(05~08시)", "아침(08~11시)", "점심(11~14시)", "오후(14~17시)", "황혼(17~20시)", "저녁(20~22시)", "심야(22~05시)"];
 
-  /* ───────────────────────────── 공통 유틸 ───────────────────────────── */
+   
   function $(sel, root) { try { return (root || document).querySelector(sel); } catch (e) { return null; } }
   function $$(sel, root) { try { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); } catch (e) { return []; } }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
@@ -67,7 +57,7 @@
   }
   function initialOf(name) { var n = cleanName(name); return n ? n.slice(0, 1) : "?"; }
 
-  /* ───────────────────────────── 매너 통계 ───────────────────────────── */
+   
   function mannerOf(name) {
     var nm = cleanName(name) || "라이더";
     try {
@@ -77,7 +67,7 @@
         if (st && typeof st.temp === "number") return st;
       }
     } catch (e) { }
-    /* 폴백 — odo_manner 미로드 시 같은 공식(기본 36.5°C · 별점 델타 · Lv.1~7) */
+     
     var all = read(LS_REVIEWS_MANNER, {});
     var arr = Array.isArray(all && all[nm]) ? all[nm] : [];
     var delta = 0, starSum = 0;
@@ -93,8 +83,8 @@
     return { name: nm, temp: temp, level: lv, levelLabel: LV_LABELS[lv] || "", color: LV_COLORS[lv] || LV_COLORS[1], pct: Math.max(4, Math.min(100, Math.round((temp / 99) * 100))), reviews: arr.length, avg: arr.length ? Math.round((starSum / arr.length) * 10) / 10 : 0, sold: sold, listed: 0 };
   }
 
-  /* ───────────────────────────── 작성자 디렉터리 ─────────────────────────────
-   * 다른 사람의 닉네임·맥시미·대표 칭호를 presence(같은 방 멤버) · 친구 스냅샷 · 캐시에서 찾는다. */
+  
+
   function rememberAuthor(a) {
     if (!a || (!a.uid && !a.name)) return;
     try {
@@ -155,7 +145,7 @@
       rememberAuthor(mi);
       return mi;
     }
-    /* 친구 스냅샷 */
+     
     if (!hit || (!hit.fig && !hit.titleName)) {
       var frs = friendList();
       for (var i = 0; i < frs.length; i++) {
@@ -168,7 +158,7 @@
     }
     if (hit && (hit.uid || hit.name)) {
       hit.known = true;
-      /* 캐시에 uid 로만 있고 이름이 없을 때 이름 보강 */
+       
       if (!hit.name && nm) hit.name = nm;
     }
     return hit || null;
@@ -178,7 +168,7 @@
     return info && info.uid ? info.uid : "";
   }
 
-  /* ───────────────────────────── 공통 작성자 칩 ───────────────────────────── */
+   
   function avatarHTML(info, name, size) {
     var fig = info ? String(info.fig || "") : "";
     var url = figThumbUrl(fig);
@@ -187,11 +177,8 @@
     }
     return '<span class="ps-ac-av" aria-hidden="true">' + esc(initialOf(name)) + "</span>";
   }
-  /**
-   * 모든 작성자 영역 공통 렌더 — 맥시미 미니 아바타 + 닉네임 + 대표 칭호 + 매너 온도
-   * @param {{name?:string, uid?:string, size?:string, cls?:string}} o
-   * @returns {string} HTML
-   */
+  
+
   function renderAuthorChip(o) {
     o = o || {};
     var rawName = cleanName(o.name) || "라이더";
@@ -203,7 +190,7 @@
     var uid = String((info && info.uid) || uidIn || "").trim();
 
     if (!uid) {
-      /* 레거시: 작성자 ID·프로필 없음 → '프로필 미연동' 안전 폴백 */
+       
       return '<span class="ps-ac ps-ac-unlinked' + sizeCls + extra + '" data-ps-unlinked="1" data-name="' + esc(nm) + '" data-ps-name="' + esc(nm) + '" aria-label="' + esc(nm) + ' — 프로필 미연동">' +
         '<span class="ps-ac-av" aria-hidden="true">?</span>' +
         '<span class="ps-ac-tx"><b class="ps-ac-nm">' + esc(nm) + '</b>' +
@@ -223,7 +210,7 @@
       '<span class="ps-ac-temp" style="--ps-col:' + col + ';color:' + col + '">' + temp.toFixed(1) + '°C <em>Lv.' + lv + "</em></span></span></span></button>";
   }
 
-  /* ───────────────────────────── #52 프로필 진열대 ───────────────────────────── */
+   
   var profileCtx = null;
 
   function safeScoreOfMe() {
@@ -260,8 +247,8 @@
 
     var ownedTitleIds = $$("[data-cy-title-id]", host).map(function (el) { return String(el.dataset.cyTitleId || ""); }).filter(Boolean);
     var ownedBadgeCodes = $$("[data-cy-badge-code]", host).map(function (el) { return String(el.dataset.cyBadgeCode || ""); }).filter(Boolean);
-    /* 타인 프로필: 앱이 프레젠스 유실로 기본값(신입 라이더/tt_rookie)으로 폴백했으면
-     * 작성자 디렉터리 캐시(같은 방·친구·이전 조회)에서 대표 칭호·맥시미·보유 목록을 복원 */
+    
+
     if (!isMe) {
       try {
         var cached = resolveAuthor("", nm);
@@ -319,7 +306,7 @@
     var ownedTitles = (vm && Array.isArray(vm.items)) ? vm.items.filter(function (x) { return x && x.owned; }) : [];
     var ownedBadges = (vm && Array.isArray(vm.badges)) ? vm.badges.filter(function (b) { return b && b.unlocked; }) : [];
 
-    /* 진열대 슬롯 — 최대 6: [대표 칭호] + 보유 배지(최대 5) + 남으면 다른 보유 칭호 */
+     
     var slots = [];
     var repItem = titleOfVm(vm, d.titleId);
     slots.push({ kind: "title", id: d.titleId, name: d.repTitle || (repItem && repItem.name) || "대표 칭호", rep: true, icon: "♛" });
@@ -402,7 +389,7 @@
     return true;
   }
 
-  /* ── 획득 조건 팝업 ── */
+   
   function badgeCond(b) {
     var k = String((b && b.kind) || ""), n = fmtInt((b && b.need) || 0), u = (b && b.unit) || "";
     if (k === "deliveries") return "누적 배달 완료 " + n + u;
@@ -470,7 +457,7 @@
     document.body.appendChild(bg);
   }
 
-  /* ── 자랑 카드 공유 ── */
+   
   function shareTextOf(d) {
     var m = d.manner || {};
     var safeTxt = d.safe == null ? "—" : (Math.round(d.safe) + "점");
@@ -562,7 +549,7 @@
     document.body.appendChild(bg);
   }
 
-  /* ───────────────────────────── #54 작성자 칩 데코레이터 ───────────────────────────── */
+   
   function goodsMap() {
     var m = {}; var arr = read(LS_GOODS, []); if (Array.isArray(arr)) for (var i = 0; i < arr.length; i++) { var g = arr[i]; if (g && g.id != null) m[String(g.id)] = g; } return m;
   }
@@ -575,7 +562,7 @@
     return m;
   }
 
-  /* (1) 중고장터 글 카드 — 판매자 칩 */
+   
   function decorateMarketCards() {
     var list = document.getElementById("hl-used-list"); if (!list) return;
     var gm = goodsMap();
@@ -592,7 +579,7 @@
     });
   }
 
-  /* (2) 중고장터 거래 채팅방 — 판매자 · 구매자 칩 */
+   
   function decorateTradeChat() {
     var list = document.getElementById("chat-list"); if (!list) return;
     var head = $(".tc-head", list); if (!head) return;
@@ -616,7 +603,7 @@
     head.insertAdjacentElement("afterend", div);
   }
 
-  /* (3) 커뮤니티 글/상세 — 작성자 칩 */
+   
   function decorateCommunity() {
     var posts = listMap(read(LS_POSTS, []), "id");
     $$("#community-home .cm-card[data-cm-id]").forEach(function (card) {
@@ -650,7 +637,7 @@
     }
   }
 
-  /* (4) 동네 맛집 — 가게 등록 · 영수증 후기 · 현장 확인 작성자 칩 */
+   
   function decorateFood() {
     var list = document.getElementById("hl-food-list"); if (!list) return;
     var sm = storeMap();
@@ -661,7 +648,7 @@
       var sid = String(card.dataset.storeId || "");
       var st = sm[sid] || null;
 
-      /* 가게 등록자 */
+       
       var own = $(".hl-owner-line", card) || $(".hl-own-line", card);
       if (own && !own.querySelector(".ps-ac")) {
         var isMine = !!own.querySelector(".hl-mine-tag") || !!card.querySelector(".hl-mine-tag");
@@ -672,7 +659,7 @@
         own.innerHTML = '<span class="ps-owner-lbl">' + label + "</span>" + renderAuthorChip({ name: oName || "라이더", uid: oUid, size: "sm" });
       }
 
-      /* 영수증 후기 작성자 */
+       
       $$(".hl-review[data-hl-review-id]", card).forEach(function (rv) {
         if (rv.querySelector(".ps-ac")) return;
         var by = $(".hl-rv-by", rv); if (!by) return;
@@ -688,7 +675,7 @@
         by.remove();
       });
 
-      /* 현장 확인 참여 라이더 */
+       
       if (!$(".ps-voters", card)) {
         var rec = votes[sid]; var arr = (rec && typeof rec === "object") ? Object.keys(rec).map(function (k) { var v = rec[k] || {}; return { uid: k, name: v.name, v: v.v }; }) : [];
         if (arr.length) {
@@ -704,7 +691,7 @@
     });
   }
 
-  /* (5) 현장 확인(교차인증) 시트 — 투표 라이더 칩 */
+   
   var lastVoteStoreId = "";
   function decorateVoteSheet() {
     var wrap = $(".hw-vote-wrap"); if (!wrap) return;
@@ -730,7 +717,7 @@
     if (info) info.insertAdjacentElement("afterend", row); else wrap.insertBefore(row, wrap.firstChild);
   }
 
-  /* (6) 안전 제보(사건·사고·도로 위험) — 제보자 칩 */
+   
   function decorateHazard() {
     var list = document.getElementById("hazard-active-list"); if (!list) return;
     var hm = listMap(read(LS_HAZARDS, []), "id");
@@ -749,10 +736,10 @@
     });
   }
 
-  /* (7) 채팅 메시지 — 작성자 칩 */
+   
   function decorateChat() {
     var list = document.getElementById("chat-list"); if (!list) return;
-    if ($(".tc-head", list)) return; /* 거래 채팅방은 별도 처리 */
+    if ($(".tc-head", list)) return;  
     var S = myS(); var msgs = [];
     try { if (S && S.backend && Array.isArray(S.backend.messages)) msgs = S.backend.messages; } catch (e) { }
     var mmap = {}; for (var i = 0; i < msgs.length; i++) { var m = msgs[i]; if (m && m.id != null) mmap[String(m.id)] = m; }
@@ -762,7 +749,7 @@
       var mine = row.classList.contains("mine") || !!(m && m.mine);
       var nameEl = $(".msg-name", row);
       if (!nameEl && mine) {
-        /* 지역 글 전용 방: 앱이 내 메시지 명줄을 생략 → 작성자 칩 줄을 직접 붙인다 */
+         
         var col = $(".msg-col", row); if (!col) return;
         nameEl = document.createElement("div"); nameEl.className = "msg-name msg-my-name";
         col.insertBefore(nameEl, col.firstChild);
@@ -801,12 +788,12 @@
     try { decorateChat(); } catch (e) { }
   }
 
-  /* ───────────────────────────── 이벤트 위임 ───────────────────────────── */
+   
   function onDocClickCapture(e) {
     var t = e.target;
     if (!t || !t.closest) return;
 
-    /* 현장 확인 버튼 → 투표 시트 매칭용 store id 기억 */
+     
     try { var vb = t.closest("[data-hl-vote]"); if (vb) lastVoteStoreId = String(vb.getAttribute("data-hl-vote") || ""); } catch (er) { }
 
     var ac = t.closest("[data-ps-ac]");
@@ -827,7 +814,7 @@
     if (e && e.key === "Escape") { closeCondPop(); try { var s = document.getElementById("ps-share-bg"); if (s) s.remove(); } catch (er) { } }
   }
 
-  /* ───────────────────────────── 부팅 ───────────────────────────── */
+   
   var started = false, timer = null;
   function start() {
     if (started) return; started = true;
@@ -847,7 +834,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 
-  /* 테스트/디버그 노출 */
+   
   window.__profileShelfV43113 = {
     __v: VERSION, version: VERSION,
     renderAuthorChip: renderAuthorChip, resolveAuthor: resolveAuthor, mannerOf: mannerOf,

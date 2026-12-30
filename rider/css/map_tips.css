@@ -1,9 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════
- * 지도 기능 팁 롤링 띠 · 저장 핀 미니 마커 · 핀 저장 공개범위 미리보기
- *   · 지도 화면 전용 보조 요소 — 기존 지도 버튼/현황판/다른 마커는 건드리지 않는다.
- * ═══════════════════════════════════════════════════════════════════════════ */
 
-/* 1) 기능 팁 롤링 띠 — 현황판 카드 바로 아래에 가로로 길게 붙는다 */
+
+
 .map-feature-tips{
   position:absolute;
   left:0;
@@ -14,7 +11,7 @@
   justify-content:stretch;
   pointer-events:none;
 }
-/* 띠가 현황판 바로 아래 한 줄을 차지하므로 안전제보·메뉴는 그 아래로 내린다 */
+
 #app #screen-map .map-ui .map-mid{padding-top:42px !important;}
 .map-feature-tips.mft-off{display:none !important;}
 .map-feature-tips .mft-pill{
@@ -87,9 +84,9 @@ html[data-theme="light"] .map-feature-tips .mft-ico{
 }
 html[data-theme="light"] .map-feature-tips .mft-text{color:#14171C;}
 
-/* 오른손·왼손 모드 모두 현황판 아래 전체 폭을 그대로 쓴다 */
 
-/* 메뉴 펼침 · 지도 채팅 열림 상태에서는 지도 버튼과 겹치지 않게 잠시 숨김 */
+
+
 #screen-map.menu-open #map-feature-tips,
 #screen-map.map-chat-open #map-feature-tips{opacity:0;visibility:hidden;pointer-events:none;}
 #screen-map:not(.active) #map-feature-tips{display:none !important;}
@@ -99,7 +96,7 @@ html[data-theme="light"] .map-feature-tips .mft-text{color:#14171C;}
   .map-feature-tips .mft-pill{transition:none !important;}
 }
 
-/* 메뉴 펼침 목록의 '핀 표시' 토글 — 장갑 터치 44px 이상 확보 */
+
 #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>#fab-pins.map-ctl{
   height:44px !important;
   min-height:44px !important;
@@ -107,10 +104,7 @@ html[data-theme="light"] .map-feature-tips .mft-text{color:#14171C;}
   flex:0 0 44px !important;
 }
 
-/* 2) 저장 핀 미니 마커 — 지도 위에 아주 작은 원형 점 + 종류 픽토그램
- *    · 바깥 44px 투명 탭 영역 유지(눌러서 상세), 실제 점은 15px
- *    · 테두리·그림자·라벨 없음, 낮은 채도/불투명도로 지도에서 눈에 덜 띄게
- */
+
 .mk-zero-icon .mk-spin{
   position:absolute;
   left:0;
@@ -150,15 +144,15 @@ html[data-theme="light"] .map-feature-tips .mft-text{color:#14171C;}
   display:block;
   color:rgba(255,255,255,.95);
 }
-.mk-spin-restroom{--sp-c:#34D399;}   /* 화장실 — 초록 */
-.mk-spin-shelter{--sp-c:#38BDF8;}    /* 쉼터 — 하늘 */
-.mk-spin-parking{--sp-c:#A78BFA;}    /* 주차 — 보라 */
-.mk-spin-etc{--sp-c:#94A3B8;}        /* 기타 — 회색 */
+.mk-spin-restroom{--sp-c:#34D399;}   
+.mk-spin-shelter{--sp-c:#38BDF8;}    
+.mk-spin-parking{--sp-c:#A78BFA;}    
+.mk-spin-etc{--sp-c:#94A3B8;}        
 
-/* 예전 위험/정비 핀(기타로 보존)도 같은 미니 점 크기 */
+
 .mk-zero-icon.mk-z-spin{pointer-events:auto;}
 
-/* 3) 핀 저장 시트 — 저장 위치/공개 범위 미리보기 */
+
 .pin-scope-prev{
   display:flex;
   align-items:center;
@@ -188,7 +182,7 @@ html[data-theme="light"] .pin-scope-prev{background:rgba(180,134,36,.08);border-
 html[data-theme="light"] .pin-scope-prev .psp-ico{background:rgba(180,134,36,.14);color:#8A6A00;}
 html[data-theme="light"] .pin-scope-prev .psp-k{color:#8A6A00;}
 
-/* 4) 핀 카테고리 칩 — 작은 픽토그램 + 라벨 */
+
 .pin-cat-chip{display:inline-flex;align-items:center;justify-content:center;gap:5px;}
 .pin-cat-chip .pcc-ico{width:15px;height:15px;display:block;flex:0 0 auto;}
 .pin-cat-chip .pcc-ico svg{width:15px;height:15px;display:block;}

@@ -1,19 +1,5 @@
-/*!
- * MAXIMUM RIDER — 전국 라이더 투어 명소 74곳 GPS 스탬프 판정 · 카페레이서 6단계 칭호·배지
- * 위치: scratch/tour_mode_prep/ 전용 설계 모듈 (앱·서버·배포 미반영)
- *
- * 기준 데이터: scratch/rider_cafe_prep/rider_cafes_seed.json (74곳 · 2026-12-25 검증)
- * 규칙 요약
- *  - 인정 반경: 라이더 카페·투어 맛집 150m / 명소 300m (장소별 stamp_radius_m 우선)
- *  - 정차 확인: 속도 < 15km/h 가 연속 10초 이상 유지
- *  - 위치 정확도: 30m 이하만 인정, 30~50m는 "정확도 부족 — 3초 뒤 재측정", 50m 초과 불인정
- *  - 1곳당 KST 하루 1회, 하루 최대 8곳
- *  - 연속 스탬프: 직전 스탬프와 20분 이상 · 3km 이상 떨어진 다른 장소 (같은 장소는 다음 날 재스탬프 가능)
- *  - 기기 시각과 서버 시각 차 60초 초과 거부, 직전 스탬프 대비 250km/h 초과 순간이동 차단
- *  - 모의 위치(mock location) 차단
- *  - 칭호·배지 6단계는 성취 전용 → 0 RPM (현금 출혈 0원)
- *  - 이 모듈은 외부 요청을 만들지 않는다. 서버 재검증은 별도 Worker(미구현)에서 같은 규칙으로 수행한다.
- */
+
+
 (function (root, factory) {
   'use strict';
   if (typeof module === 'object' && module && module.exports) {
@@ -26,30 +12,29 @@
 
   var VERSION = '1.0.0';
 
-  /* =====================================================================
-   * 1. 규칙 상수
-   * ===================================================================== */
+  
+
   var STAMP_RULES = Object.freeze({
     cafeFoodRadiusM: 150,
     scenicRadiusM: 300,
     stopSpeedUnderKmh: 15,
-    stopHoldMs: 10000,             // <15km/h 연속 10초
-    stopSampleMaxGapMs: 5000,      // 측정이 5초 넘게 끊기면 '연속' 아님
-    accuracyGoodM: 30,             // 이하만 인정
-    accuracyMaxM: 50,              // 초과 불인정
-    retryAfterMs: 3000,            // 30~50m: 3초 뒤 재측정
+    stopHoldMs: 10000,             
+    stopSampleMaxGapMs: 5000,      
+    accuracyGoodM: 30,             
+    accuracyMaxM: 50,              
+    retryAfterMs: 3000,            
     maxPerSpotPerDay: 1,
     dailyMax: 8,
-    minGapMs: 20 * 60 * 1000,      // 직전 스탬프와 최소 20분
-    minGapMeters: 3000,            // 최소 3km 떨어진 다른 장소
-    clockSkewMaxMs: 60000,         // 기기 시각·서버 시각 ±60초
-    teleportKmh: 250,              // 직전 스탬프 대비 이동 속도 250km/h 초과 차단
+    minGapMs: 20 * 60 * 1000,      
+    minGapMeters: 3000,            
+    clockSkewMaxMs: 60000,         
+    teleportKmh: 250,              
     offlineResendMaxMs: 15 * 60 * 1000,
     kstOffsetMs: 9 * 60 * 60 * 1000,
-    rateLimitPerMin: 10,           // 서버 rate limit(참고값)
+    rateLimitPerMin: 10,           
     rateLimitPerDay: 30,
-    cpRewardAllowed: false,        // 스탬프는 RPM 보상 없음
-    couponFundedByPartner: true    // 제휴 쿠폰 비용은 제휴사 부담(회사 출혈 0원)
+    cpRewardAllowed: false,        
+    couponFundedByPartner: true    
   });
 
   var CATEGORY_LABEL = Object.freeze({
@@ -59,10 +44,10 @@
   });
 
   var ALL_REGIONS = Object.freeze(['서울', '경기', '인천', '강원', '충청', '경상', '전라', '제주']);
-  // 7개 핵심 권역 = 인천(1곳)을 뺀 나머지. 8개 권역 전부는 인천 포함.
+  
   var CORE_REGIONS = Object.freeze(['서울', '경기', '강원', '충청', '경상', '전라', '제주']);
   var YANGPYEONG_CITIES = Object.freeze(['양평군', '가평군', '남양주시']);
-  // 대표 성지(7곳 중 5곳 이상)
+  
   var HOLY_SITE_IDS = Object.freeze([
     'ss_yangmanjang', 'rc_rsg_seongsu', 'rc_dammanjang_damyang',
     'rc_chinbongsanjang_jeju', 'ss_jeongnyeongchi', 'ss_1100_road', 'ss_516_road'
@@ -98,9 +83,8 @@
   var TITLE_BY_KEY = {};
   TITLE_STAGES.forEach(function (t) { TITLE_BY_KEY[t.key] = t; });
 
-  /* =====================================================================
-   * 2. 공통 유틸
-   * ===================================================================== */
+  
+
   function isNum(v) {
     return typeof v === 'number' && isFinite(v);
   }
@@ -120,7 +104,7 @@
     return NaN;
   }
 
-  /** WGS84 두 점 사이 거리(m) — haversine. */
+   
   function haversineMeters(lat1, lng1, lat2, lng2) {
     var R = 6371008.8;
     var toRad = Math.PI / 180;
@@ -133,14 +117,14 @@
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
   }
 
-  /** KST 날짜 키 YYYY-MM-DD */
+   
   function kstDateString(ts) {
     var ms = toMs(ts);
     if (!isNum(ms)) return null;
     return new Date(ms + STAMP_RULES.kstOffsetMs).toISOString().slice(0, 10);
   }
 
-  /** KST 시(hour 0~23) */
+   
   function kstHour(ts) {
     var ms = toMs(ts);
     if (!isNum(ms)) return null;
@@ -149,7 +133,7 @@
 
   function isDawnHour(ts) {
     var h = kstHour(ts);
-    return h != null && (h >= 23 || h <= 4); // 23:00 ~ 04:59
+    return h != null && (h >= 23 || h <= 4); 
   }
 
   function spotRadius(spot) {
@@ -167,18 +151,14 @@
     return tags.indexOf('심야') !== -1 || tags.indexOf('24시간') !== -1;
   }
 
-  /* =====================================================================
-   * 3. 정차(속도 <15km/h · 10초) 판정
-   * ===================================================================== */
+  
+
   function createStopTracker() {
     return { stopSince: null, lastT: null, lastSpeed: null, heldMs: 0, stopped: false };
   }
 
-  /**
-   * 속도 샘플을 하나 넣고 연속 정차 시간을 갱신한다.
-   * @param {{stopSince:number|null,lastT:number|null,heldMs:number,stopped:boolean}} tracker
-   * @param {{t?:number|string, measuredAt?:number|string, speedKmh:number}} sample
-   */
+  
+
   function pushStopSample(tracker, sample) {
     if (!tracker || !sample) return { heldMs: 0, stopped: false, stopSince: null };
     var t = toMs(sample.t != null ? sample.t : sample.measuredAt);
@@ -190,7 +170,7 @@
       return { heldMs: 0, stopped: false, stopSince: null };
     }
     if (tracker.lastT != null && t - tracker.lastT > STAMP_RULES.stopSampleMaxGapMs) {
-      tracker.stopSince = null; // 측정이 끊기면 연속 아님
+      tracker.stopSince = null; 
     }
     if (sp < STAMP_RULES.stopSpeedUnderKmh) {
       if (tracker.stopSince == null) tracker.stopSince = t;
@@ -206,7 +186,7 @@
     return { heldMs: tracker.heldMs, stopped: tracker.stopped, stopSince: tracker.stopSince };
   }
 
-  /** 샘플 배열(시간 오름차순)에서 연속 정차 시간을 계산. */
+   
   function stopHoldFromSamples(samples) {
     var tracker = createStopTracker();
     var list = Array.isArray(samples) ? samples : [];
@@ -214,9 +194,8 @@
     return { heldMs: tracker.heldMs, stopped: tracker.stopped, stopSince: tracker.stopSince };
   }
 
-  /* =====================================================================
-   * 4. 스탬프 상태
-   * ===================================================================== */
+  
+
   function createStampState() {
     return { version: 1, nextId: 1, stamps: [], dailyCounts: {} };
   }
@@ -248,23 +227,16 @@
     return null;
   }
 
-  /* =====================================================================
-   * 5. 스탬프 판정
-   * ===================================================================== */
+  
+
   function fail(code, reason, extra) {
     var out = { ok: false, code: code, reason: reason };
     if (extra) Object.keys(extra).forEach(function (k) { out[k] = extra[k]; });
     return out;
   }
 
-  /**
-   * 스탬프 가능 여부 판정 (부수효과 없음).
-   * @param {object|string} spotOrId 시드 장소 또는 id
-   * @param {{lat:number,lng:number,speedKmh:number,accuracyM:number,measuredAt:number|string,isMock?:boolean}} reading
-   * @param {object} state createStampState()
-   * @param {{now?:number|string, stopHeldMs?:number, spotIndex?:object}} [opts]
-   *        now: 서버 시각(없으면 measuredAt). stopHeldMs: 연속 정차 시간(ms).
-   */
+  
+
   function evaluateStamp(spotOrId, reading, state, opts) {
     var o = opts || {};
     var spotIndex = o.spotIndex || null;
@@ -377,11 +349,10 @@
     };
   }
 
-  /* =====================================================================
-   * 6. 스탬프 확정 + 칭호·배지 판정
-   * ===================================================================== */
+  
+
   function stageProgress(stageKey, ctx) {
-    // ctx: {unique, cafe, food, scenic, regions Set, yangpyeong Set, dawn Set, holy Set}
+    
     function item(label, current, target) {
       return { label: label, current: Math.min(current, target), target: target, done: current >= target };
     }
@@ -418,16 +389,13 @@
     return [];
   }
 
-  /**
-   * 스탬프 배열에서 6단계 칭호·배지 해금 상태를 계산한다.
-   * @param {Array<{spotId:string, at:number}>} stamps
-   * @param {object} spotIndex id → 시드 장소
-   */
+  
+
   function evaluateTitles(stamps, spotIndex) {
     var index = spotIndex || {};
     var list = Array.isArray(stamps) ? stamps : [];
 
-    var unique = {};       // spotId → 첫 스탬프
+    var unique = {};       
     var cafe = {};
     var food = {};
     var scenic = {};
@@ -517,10 +485,8 @@
     };
   }
 
-  /**
-   * 판정 + 스탬프 기록을 한 번에. 실패하면 상태를 바꾸지 않는다.
-   * @returns {{ok:boolean, code:string, reason?:string, stamp?:object, titles?:object, newBadges?:Array, rewardRpm?:number}}
-   */
+  
+
   function confirmStamp(spotOrId, reading, state, opts) {
     var o = opts || {};
     var spotIndex = o.spotIndex || {};
@@ -535,7 +501,7 @@
       spotId: spot.id,
       at: measuredAt,
       day: evalRes.day,
-      distanceM: Math.round(evalRes.distanceM),   // 좌표 대신 반올림 거리만 저장
+      distanceM: Math.round(evalRes.distanceM),   
       accuracyM: isNum(evalRes.accuracyM) ? round(evalRes.accuracyM, 1) : null
     };
     state.nextId += 1;
@@ -584,9 +550,8 @@
     };
   }
 
-  /* =====================================================================
-   * 7. 시드 요약 · 엔진 팩토리
-   * ===================================================================== */
+  
+
   function summarizeSeed(seed) {
     var spots = Array.isArray(seed) ? seed : (seed && Array.isArray(seed.spots) ? seed.spots : []);
     var byCategory = { rider_cafe: 0, tour_food: 0, scenic_spot: 0 };
@@ -613,10 +578,8 @@
     };
   }
 
-  /**
-   * 시드(JSON 전체 또는 spots 배열)로 묶인 스탬프 엔진을 만든다.
-   * @param {object|Array} seed rider_cafes_seed.json 내용 또는 spots 배열
-   */
+  
+
   function createStampEngine(seed) {
     var spots = Array.isArray(seed) ? seed : (seed && Array.isArray(seed.spots) ? seed.spots : []);
     var spotIndex = {};
@@ -651,9 +614,8 @@
     };
   }
 
-  /* =====================================================================
-   * Export
-   * ===================================================================== */
+  
+
   return {
     VERSION: VERSION,
     STAMP_RULES: STAMP_RULES,

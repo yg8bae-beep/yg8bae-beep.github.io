@@ -1,14 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * font_ins_info_v43112.css — v4.3.112 #7 전역 최소 글씨 바닥선 · #8 보험 설명문 느낌표 버튼 (드롭인)
- *   · #7 바닥선: work/pages-repo/rider/ CSS 전수 스캔에서 font-size < 11px 선언 712건을
- *        같은 셀렉터로 덮어 font-size:max(11px|11.5px, calc(Npx * var(--font-scale,1))) !important
- *        (<10px → 11px 바닥 · 10~10.99px → 11.5px 바닥 · --font-scale 로 확대하면 그만큼 커짐)
- *   · #8 보험: 긴 설명문·각주·법령·카드별 보장/조건/출처는 기본 숨김 → 원형 ! / i 버튼 → 바텀시트
- *   · index.html: <link> 맨 끝(polish_v43111.css 뒤) + </body> 직전 <script> 맨 끝에 1줄씩 추가
- *   · 원본 파일 무수정 · localStorage/네트워크 쓰기 0
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ── #7 최소 글씨 바닥선 — 전수 스캔 자동 생성 (712개 셀렉터 · gen_css.py) ───────────── */
+
+
 #screen-map .mt-card .map-live-badge .lb-plat{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
 #screen-map .mt-fit{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
 #screen-map .fab-map-btn .fab-lbl,#screen-map .fl-btn .fab-lbl{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !important;}
@@ -723,14 +715,9 @@ html .insv-sum-k{font-size:max(11.5px, calc(11.5px * var(--font-scale,1))) !impo
 .sd-footnote{font-size:max(11px, calc(11px * var(--font-scale,1))) !important;}
 
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * #8 시간제 보험 비교 — 긴 설명문·법령·각주·카드별 보장/조건/출처는 기본 숨김
- *    → 제목·항목 옆 원형 ! (또는 i) 버튼(터치 44px · 원 30px) → 깔끔한 바텀시트
- *    DOM 은 font_ins_info_v43112.js 가 #ins-card 에 .fii-on · .fii-trow ·
- *    .fii-cw(카드 래퍼) + [data-fii-open] / [data-fii-prod] 버튼을 붙인다.
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ── 기본 숨김 (설명문·법령·운송수단 안내·과금 기준·유의사항·출처 할인문구·카드별 상세) ── */
+
+
 html #ins-card.fii-on .insv-desc,
 html #ins-card.fii-on .insv-law,
 html #ins-card.fii-on .insv-vnote,
@@ -742,7 +729,7 @@ html #ins-card.fii-on .insv-foot{
   display:none !important;
 }
 
-/* ── 원형 정보 버튼 — 레이아웃 상자 36×36, 보이는 원 30px, 터치 영역 44×44(::after) ── */
+
 html .fii-info{
   position:relative;
   flex:0 0 auto;
@@ -756,7 +743,7 @@ html .fii-info{
   -webkit-tap-highlight-color:transparent;
   font-family:inherit;
 }
-/* 터치 영역 44×44 (보이는 원 30px 밖으로 4px 씩 여유) */
+
 html .fii-info::after{
   content:"";
   position:absolute;inset:-4px;border-radius:50%;
@@ -780,7 +767,7 @@ html .fii-info > b{
 html .fii-info:active::before{transform:scale(.9);background:var(--gold);}
 html .fii-info:focus-visible{outline:2px solid var(--gold);outline-offset:-5px;}
 
-/* ── 제목 줄에 ! 버튼 ────────────────────────────────────────────────────── */
+
 html .fii-trow{
   display:flex;align-items:center;justify-content:space-between;gap:4px;
   min-width:0;margin-top:8px;margin-right:-6px;
@@ -789,16 +776,16 @@ html .fii-trow > .insv-title{flex:1 1 auto;min-width:0;margin-top:0 !important;}
 html #ins-card.insv-polished:not(.insv-open) .fii-trow{margin-top:6px;}
 html #ins-card.insv-polished:not(.insv-open) .fii-trow > .insv-title{margin-top:0 !important;}
 
-/* ── 보험사 카드 래퍼 + 우상단 i 버튼 ──────────────────────────────────────── */
+
 html .fii-cw{position:relative;display:block;min-width:0;}
 html .fii-cw > .insv-card{width:100%;}
 html .fii-cw > .insv-card .insv-card-top{padding-right:34px;}
 
-/* 카드 i 버튼은 40px 상자 + 2px 여유 = 44×44 터치 영역 */
+
 html .fii-cw > .fii-prod{position:absolute;width:40px;height:40px;min-width:40px;top:2px;right:2px;}
 html .fii-cw > .fii-prod::after{inset:-2px;}
 
-/* ── 바텀시트 ──────────────────────────────────────────────────────────────── */
+
 html .fii-root{position:fixed;inset:0;z-index:9300;display:none;}
 html .fii-root.fii-show{display:block;}
 html .fii-scrim{
@@ -891,11 +878,7 @@ html .fii-foot{
   color:var(--dim);line-height:1.5;word-break:keep-all;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * #73904 롱프레스 텍스트 선택·네이티브 메뉴(복사 / 모두 선택 / 공유 / 웹 검색) 차단
- *   · 전역 UI(버튼·바텀시트·지도 HUD·카드)는 선택 불가
- *   · 입력칸·복사 허용 영역은 그대로 선택 가능 (직식·메모·복사 전용 블록)
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 html, body,
 body *:not(input):not(textarea):not([contenteditable="true"]):not([contenteditable=""]):not(.allow-select):not(pre.copyable):not(code.copyable){
   -webkit-user-select:none;

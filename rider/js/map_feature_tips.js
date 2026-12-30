@@ -1,19 +1,14 @@
-/* ═══════════════════════════════════════════════════════════════════════════
- * 지도 기능 팁 롤링 띠 — 지도 화면(안전제보 오른쪽 · 현황판 아래)에서만 보인다.
- *   · 문장은 모두 이 앱에 실제로 있는 조작/기능만 근거로 쓴다.
- *   · 5초마다 다음 문장으로 잔잔하게 넘어가고, 지도 화면이 아니거나 앱이
- *     뒤로 가 있거나(prefers-reduced-motion 포함)이면 타이머를 멈춘다.
- *   · act 가 있는 팁은 누르면 기존 기능(버튼 클릭·기존 시트 함수)을 그대로 연다.
- * ═══════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
 
-  /* v4.3.119 #79632 — "롤링 좀 천천히 다 못읽는 사람들 있음": 5,000ms → 8,000ms · 페이드 240 → 320ms · 누르는 동안 일시정지 */
+   
   var TIP_INTERVAL_MS = 8000;
   var FADE_MS = 320;
-  var MFT_DISMISS_KEY = "mft_dismissed_v1"; /* 세션(앱 실행) 동안만 닫힘 — 다음 실행에서 다시 보임 */
+  var MFT_DISMISS_KEY = "mft_dismissed_v1";  
 
-  /* 새 문장은 { t: "문장", act: "동작키(선택)" } 형태로 여기에 추가 */
+   
   var MAP_FEATURE_TIPS = [
     { t: "지도를 꾹 누르면 그 자리에 핀 저장 창이 열려요", act: "pinSave" },
     { t: "지도 위 작은 핀을 누르면 이름과 메모를 보고 삭제해요" },
@@ -36,7 +31,7 @@
     { t: "현황판의 날짜·운행 줄을 누르면 오늘 운행 장부가 열려요" },
     { t: "운행 시작을 누르면 주행 거리와 정산이 자동으로 기록돼요" },
     { t: "배달앱 알림 읽기를 켜면 배민·쿠팡을 자동으로 알아채요" },
-    { t: "설정에서 글씨 크기를 소·중·대로 바꿀 수 있어요" },
+    { t: "설정에서 글씨 크기를 큰 글씨·보통·작은 글씨로 바꿀 수 있어요" },
     { t: "메뉴 버튼의 숫자는 지금 켜져 있는 지도 레이어 개수예요" },
     { t: "지도 빈 곳을 톡 누르면 열려 있던 창이 닫혀요" }
   ];
@@ -125,7 +120,7 @@
     }, TIP_INTERVAL_MS);
     try { var r = rootEl(); if (r) r.dataset.rotating = "1"; } catch (e) {}
   }
-  /* v4.3.119 #79632 — 손가락/포인터로 누르고 있는 동안 롤링 일시정지 · 떼면 8초 처음부터 */
+   
   function pauseByUser() {
     userPaused = true;
     if (timer) { clearInterval(timer); timer = null; }
@@ -251,7 +246,7 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
   else bind();
-  /* app.js 모듈이 화면을 그린 뒤 한 번 더 맞춘다 */
+   
   window.addEventListener("load", function () { try { bind(); } catch (e) {} });
   document.addEventListener("rider:equipped-changed", function () {});
 })();

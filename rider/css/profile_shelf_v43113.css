@@ -1,11 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.113 — 팀2: #52 프로필 진열대 · 매너 온도 고정 노출 · 장터 연동
- *                         #54 익명 0% — 전 활동 작성자 칩(맥시미 미니 + 닉네임 + 대표 칭호 + 매너 온도)
- *  · 드롭인(원본 무수정) · 다크/라이트 토큰 자동 · 최소 폰트 11px+
- *  · 360×640 · 360×780 가로 넘침 0 · 겹침 0
- * ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ───────────────────────── 1) 프로필 진열대 (#ps-shelf) ───────────────────────── */
+
+
 .ps-shelf {
   margin: 0 0 9px;
   padding: 10px 10px 9px;
@@ -75,10 +70,7 @@ html[data-theme="light"] .ps-slot.ps-slot-badge i { color: #3d6fd6; }
 html[data-theme="light"] .ps-btn.ps-btn-share { color: var(--gold-ink, #4A3800); }
 .ps-btn:active { transform: scale(.985); }
 
-/* ───────────────────────── 2) 공통 작성자 칩 (.ps-ac) ─────────────────────────
- *  맥시미 미니 아바타 + 닉네임 + 대표 칭호 + 매너 온도 · 1탭 → 프로필 진열대
- *  · sm = 장터 카드 · 가게 등록 · 후기 · 현장 확인 · 커뮤니티 글
- *  · xs = 채팅 메시지 · 안전 제보 · 투표자 */
+
 .ps-ac { position: relative; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-width: 0; vertical-align: middle;
   padding: 3px 8px 3px 3px; border-radius: 999px; border: 1px solid var(--line-2, #3A404A); background: var(--surface-2, #1E2228);
   color: var(--text, #F5F3EC); font-size: calc(11px * var(--font-scale, 1)); line-height: 1.15; text-align: left; font-weight: 800; }
@@ -111,12 +103,12 @@ html[data-theme="light"] .ps-ac-tt { color: var(--gold-ink, #4A3800); }
 .ps-ac.ps-ac-unlinked::after { display: none; }
 .ps-ac-cap { font-size: calc(11px * var(--font-scale, 1)); font-weight: 800; color: var(--muted, #A8ABB2); margin-right: 2px; white-space: nowrap; }
 
-/* 채팅 메시지 명줄 안에서 */
+
 .msg-name { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 4px; }
 .msg-name .ps-ac { margin: 0; }
 .msg-row.mine .msg-name { justify-content: flex-end; }
 
-/* ───────────────────────── 3) 장터 거래 채팅 · 상대 칩 ───────────────────────── */
+
 .ps-tc-parties { display: flex; align-items: stretch; gap: 5px; padding: 6px 8px 8px; }
 .ps-party { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 5px 4px 6px; border-radius: 12px;
   border: 1px solid var(--line, #2A2F37); background: var(--surface-2, #1E2228); }
@@ -128,7 +120,7 @@ html[data-theme="light"] .ps-ac-tt { color: var(--gold-ink, #4A3800); }
 .ps-party .ps-ac-tt { max-width: 100%; }
 .ps-party .ps-ac-temp { white-space: nowrap; }
 
-/* ───────────────────────── 4) 동네: 가게 등록 · 후기 · 현장 확인 ───────────────────────── */
+
 .hl-owner-line, .hl-own-line { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .ps-owner-lbl { font-size: calc(11px * var(--font-scale, 1)); font-weight: 800; color: var(--muted, #A8ABB2); white-space: nowrap; }
 .hl-rv-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
@@ -139,13 +131,13 @@ html[data-theme="light"] .ps-ac-tt { color: var(--gold-ink, #4A3800); }
 .ps-voters-more { font-size: calc(11px * var(--font-scale, 1)); font-weight: 900; color: var(--muted, #A8ABB2); padding: 0 4px; white-space: nowrap; }
 .hw-vote-wrap .ps-voters { margin-top: 8px; }
 
-/* ───────────────────────── 5) 커뮤니티 글 · 안전 제보 ───────────────────────── */
+
 .cm-card-sub, .cm-card-meta, .cm-detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .ps-cm-rest { font-size: inherit; color: inherit; }
 .hazard-row .tr-main > small { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .ps-hz-rest { font-size: inherit; color: inherit; opacity: .9; }
 
-/* ───────────────────────── 6) 획득 조건 팝업 · 자랑 카드 ───────────────────────── */
+
 .ps-pop-bg, .ps-share-bg { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 18px;
   background: rgba(5, 7, 10, .66); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .ps-pop { width: 100%; max-width: 322px; max-height: 82vh; overflow-y: auto; border-radius: 20px; padding: 16px 15px 14px;
@@ -170,7 +162,7 @@ html[data-theme="light"] .ps-pop-rpm { color: var(--gold-ink, #4A3800); }
 .ps-pop-btns .ps-btn { min-height: 44px; }
 .ps-pop-btns .ps-btn-ghost { background: var(--surface-2, #1E2228); color: var(--muted, #A8ABB2); border-color: var(--line, #2A2F37); flex: 0 0 84px; }
 
-/* 자랑 카드 */
+
 .ps-share-card { width: 100%; max-width: 322px; max-height: 86vh; overflow-y: auto; border-radius: 22px; padding: 16px 14px 13px; text-align: center;
   background: linear-gradient(165deg, #1b2029 0%, #101319 62%, #15181e 100%); color: #F5F3EC; border: 1px solid rgba(245, 184, 46, .55);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .4), 0 22px 50px rgba(0, 0, 0, .62); }
@@ -197,7 +189,7 @@ html[data-theme="light"] .ps-pop-rpm { color: var(--gold-ink, #4A3800); }
 .ps-share-btns .ps-btn.ps-share-go { background: linear-gradient(135deg, #F5B82E, #FFD166); color: #0F1114; border-color: transparent; }
 .ps-share-btns .ps-btn.ps-share-close { flex: 0 0 78px; }
 
-/* ───────────────────────── 7) 360px 좁은 화면 보정 ───────────────────────── */
+
 @media (max-width: 370px) {
   .ps-shelf { padding: 9px 8px 8px; }
   .ps-slot { min-height: 52px; }

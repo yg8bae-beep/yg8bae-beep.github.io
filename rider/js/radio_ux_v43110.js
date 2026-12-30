@@ -1,18 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.111 — 라디오 UX 독립 모듈 (EQ 버튼 단일화)
- *  0) 지도 위 큰 라디오 미니바 카드 제거 — 채팅 HUD 위 2층 적재 0.
- *     대신 **상단 헤더 고정 바(#topbar)의 [● 대기 / ● 운행 중] 배지 바로 옆**에
- *     작은 이퀄라이저(EQ) 아이콘 버튼 하나(44×44 장갑 터치)만 둔다.
- *     · 재생 중: EQ 막대 애니메이션 + 골드 보더 · 미재생/백그라운드: 정지(짧은 막대)
- *     · 자동 볼륨 덕킹 중: 주황 보더(자동 볼륨↓)
- *     · 탭하면 그때만 라디오 컨트롤 시트(재생/이전/다음 · 볼륨 · 5칩 · 102채널)가 열린다.
- *  1) 라디오 시트 5칩 분류 — [인기 FM | 가요/트로트 | 힙합/팝 | 심야 토크 | 즐겨찾기]
- *     · 채널별 즐겨찾기 토글(rider_radio_favs_v1) · 마지막 재생 채널(rider_radio_last_v1) 기억
- *  2) 자동 볼륨 덕킹 — sound.js 의 mxm:soundplay 이벤트(단속 경고음·알림/벨) 수신 → radio.js setDuck(0.27) → 부드럽게 복귀
- *  3) 이퀄라이저 실제 재생 상태 동기화 — rs_playing / ms_playing / extM + visibilitychange
- *     · 미재생·백그라운드에서는 .rqu-eq / #map-media-fab .mmf-eq 애니메이션 완전 정지
- *  · 기존 app.js 는 건드리지 않는다 — window.__rider 공개 API + 캡처 클릭 가로채기만 사용
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 import { RADIO_CHANNELS, RADIO_TOP_IDS } from "./radio-data.js";
 
 const MODULE_VERSION = "4.3.111";
@@ -20,9 +7,9 @@ const LS_FAVS = "rider_radio_favs_v1";
 const LS_LAST = "rider_radio_last_v1";
 const LS_UX = "rider_radio_ux_v43110";
 
-const DUCK_FACTOR = 0.27;          /* 경고음·알림 재생 중 라디오 출력 배율(약 27%) */
-const DUCK_HOLD_PAD_MS = 180;      /* 소리 길이 + 여유 */
-const DUCK_RETURN_MS = 650;        /* 복귀 램프(부드럽게) */
+const DUCK_FACTOR = 0.27;           
+const DUCK_HOLD_PAD_MS = 180;       
+const DUCK_RETURN_MS = 650;         
 const DUCK_KINDS = {
   camera: 680, camWarn: 900, rear_cam: 680, alert: 680, safety: 680, sos: 680,
   ring: 840, chime2: 420, delivery_call: 1200,
@@ -47,7 +34,7 @@ const byId = new Map(RADIO_CHANNELS.map((c) => [c.id, c]));
 const IN_APP = RADIO_CHANNELS.filter((c) => c.playMode !== "external_link" && !!c.streamUrl);
 const EXT = RADIO_CHANNELS.filter((c) => c.playMode === "external_link");
 
-/* 102개 in_app 채널을 3개 음악 칩에 빠짐없이 1:1 배분 (+ 외부 공식앱 채널도 같은 칩에) */
+ 
 const GENRE_BUCKET = {
   "K-Pop / 가요 / 한국 음악": "kr",
   "힙합 / R&B / 소울": "hiphop",
@@ -67,7 +54,7 @@ function sortChip(a, b) {
     || String(a.name).localeCompare(String(b.name));
 }
 
-/* ── 저장소 헬퍼 ─────────────────────────────────────────────── */
+ 
 function readJson(key, fb) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
 function writeJson(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; } }
 function favs() { const a = readJson(LS_FAVS, []); return Array.isArray(a) ? a.filter((x) => typeof x === "string" && byId.has(x)) : []; }
@@ -88,7 +75,7 @@ const ui = { chip: "popular" };
 })();
 function persistUi() { writeJson(LS_UX, { chip: ui.chip }); }
 
-/* ── 상태 접근 (app.js 내부를 건드리지 않고 공개 API만) ───────── */
+ 
 function riderState() { try { return (window.__rider && window.__rider.state) || null; } catch (e) { return null; } }
 function station() { const S = riderState(); return S && S.radioStation ? S.radioStation : null; }
 function nowState() {
@@ -128,7 +115,7 @@ function openExternal(ch) {
   try { location.href = url; return true; } catch (e) {}
   return false;
 }
-/* 지역 채팅방(글 전용)에서는 라디오를 열 수 없다 — 기존 app.js openRadioSheet 규칙 유지 */
+ 
 function regionTextOnlyNow() {
   const S = riderState();
   if (!S || !S.room) return false;
@@ -136,7 +123,7 @@ function regionTextOnlyNow() {
   return !(S.chatMode === "group" && !S.room.regionId);
 }
 
-/* ── 아이콘 ──────────────────────────────────────────────────── */
+ 
 const SVG_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.22.68l10.4-6.8a.8.8 0 0 0 0-1.36L9.22 4.52A.8.8 0 0 0 8 5.2Z"/></svg>';
 const SVG_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4.2" height="14" rx="1.3"/><rect x="13.3" y="5" width="4.2" height="14" rx="1.3"/></svg>';
 const SVG_PREV = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.6 5h2.2v14H5.6z"/><path d="M19.4 5.6v12.8a.7.7 0 0 1-1.1.6l-8.3-6.4a.7.7 0 0 1 0-1.2l8.3-6.4a.7.7 0 0 1 1.1.6Z"/></svg>';
@@ -146,7 +133,7 @@ function eqHTML(small) {
   return `<span class="rqu-eq${small ? " rqu-eq-sm" : ""}" aria-hidden="true"><i></i><i></i><i></i>${small ? "" : "<i></i>"}</span>`;
 }
 
-/* ═══════════════════════ 0) 상단 헤더 EQ 버튼 단일화 ═══════════════════════ */
+ 
 let elEq = null;
 let lastEqSig = "";
 let eqBuildTries = 0;
@@ -163,7 +150,7 @@ function buildEqButton() {
   elEq.setAttribute("aria-label", "라디오 · 음악 컨트롤 열기");
   elEq.setAttribute("aria-pressed", "false");
   elEq.innerHTML = `<span class="rqu-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
-  /* 자리: [로고 · 이름 · ● 대기/운행 중] 바로 오른쪽, [테마 · 설정] 왼쪽 */
+   
   const brand = row.querySelector(".brand");
   if (brand && brand.parentNode === row) row.insertBefore(elEq, brand.nextSibling);
   else row.insertBefore(elEq, row.firstChild);
@@ -182,8 +169,8 @@ function renderEqBtn() {
   if (!elEq) return;
   const s = nowState();
   const hidden = !!document.hidden;
-  const playing = isPlaying();                 /* 라디오 실제 재생 중 */
-  const live = playing && !hidden;             /* 백그라운드에서는 막대 정지 */
+  const playing = isPlaying();                  
+  const live = playing && !hidden;              
   const ducked = duckLevel < 0.92;
   const ch = byId.get(currentId());
   const eq = elEq.querySelector(".rqu-eq");
@@ -200,7 +187,7 @@ function renderEqBtn() {
   applyEq(true);
 }
 
-/* ── 재생 제어 ─────────────────────────────────────────────── */
+ 
 function doPlay(id) {
   const a = radioApi(); const ch = byId.get(id);
   if (!a || !ch) return false;
@@ -240,7 +227,7 @@ function doSkip(dir) {
   doPlay(nextId);
 }
 
-/* ═══════════════════════ 1) 5칩 분류 목록 ═══════════════════════ */
+ 
 function chipInAppIds(chip) {
   if (chip === "fav") return favs().map((id) => byId.get(id)).filter((c) => c && c.playMode !== "external_link" && c.streamUrl).map((c) => c.id);
   if (chip === "popular") return IN_APP.filter((c) => c.top).sort((a, b) => a.top - b.top).map((c) => c.id);
@@ -317,7 +304,7 @@ function sheetHTML(s, id) {
     <button class="rqu-more-btn" type="button" data-rqu-act="more">전체 채널 · 장르 · 공식 앱 · 내 링크 더보기 ›</button>`;
 }
 
-/* ── 라디오 시트 ─────────────────────────────────────────────── */
+ 
 let sheetRoot = null, sheetEl = null, sheetOpen = false, lastSheetSig = "", lastSheetHtml = "", lastVolAt = 0;
 function volBusy() {
   const ae = document.activeElement;
@@ -414,7 +401,7 @@ function renderSheet(force) {
   applyEq(true);
 }
 
-/* ═══════════════════════ 2) 자동 볼륨 덕킹 ═══════════════════════ */
+ 
 let duckLevel = 1, lastDuckAt = 0, lastDuckKind = "";
 const duckTimers = { hold: 0, raf: 0 };
 function setDuckLevel(level) {
@@ -469,7 +456,7 @@ try {
   });
 } catch (e) {}
 
-/* ═══════════════════════ 3) EQ 실제 재생 상태 동기화 ═══════════════════════ */
+ 
 function eqState() {
   const S = riderState() || {};
   const rs = !!(S.radioStation && S.radioStation.state && S.radioStation.state.playing === true);
@@ -509,7 +496,7 @@ function applyEq(force) {
   return s;
 }
 
-/* ═══════════════════════ 4) 진입점 가로채기 + 루프 ═══════════════════════ */
+ 
 let origOpenRadioSheet = null;
 function wrapNativeNoti() {
   try {
@@ -544,7 +531,7 @@ function bindCapture() {
     if (!openBtn && !mediaFab) return;
     if (mediaFab) {
       let msOn = false; try { msOn = !!(window.__mapMediaState && window.__mapMediaState.ms); } catch (_) {}
-      if (msOn) return; /* 유튜브 같이듣기는 기존 음악 시트 유지 */
+      if (msOn) return;  
     }
     if (sheetOpen) return;
     e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
@@ -580,7 +567,7 @@ function boot() {
   renderEqBtn();
   applyEq(true);
   setInterval(tick, 250);
-  /* 헤더가 늦게 그려지는 경우(재마운트 등) 대비 — 버튼이 사라지면 다시 붙인다 */
+   
   try {
     if (typeof MutationObserver !== "undefined" && document.body) {
       const mo = new MutationObserver(() => {
@@ -592,7 +579,7 @@ function boot() {
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
-/* ── 공개 진단/검증 API ───────────────────────────────────────── */
+ 
 try {
   window.__riderRadioUx = {
     version: MODULE_VERSION,
@@ -627,7 +614,7 @@ try {
         nextSibling: elEq.nextElementSibling ? (elEq.nextElementSibling.className || elEq.nextElementSibling.id) : "",
       };
     },
-    /* v4.3.111: 지도 미니바 제거 — 하위 호환용(항상 null/removed) */
+     
     barRect: () => null,
     ui: () => ({ ...ui }),
     totalChannels: RADIO_CHANNELS.length,

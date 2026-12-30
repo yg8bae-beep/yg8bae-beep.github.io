@@ -1,12 +1,4 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * maxime_shop_v43112.css — v4.3.112
- *
- * ① 실기기 #2 (05:36:02 "맥시미샵이 왜 나왔지 메인에???") — 메인 지도 [맥시미 샵] pill 제거
- *     · v4.3.112 #39-B 로 지도 좌측 상단에 상시 노출했던 #map-shop-hub(맥시미 샵 ›)를
- *       메인 지도에서 완전히 숨긴다. 지도 채팅 HUD 장애물 계산에서도 빠진다(display:none).
- *     · 기존 진입점은 그대로 유지: 프로필·현황판 row2 [샵](#map-econ-shop) · 프로필 등.
- *     · index.html 의 <button id="map-shop-hub"> 노드는 통합 시 삭제 가능(이 CSS 만으로 0px 노출).
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 #map-shop-hub,
 #map-shop-hub.map-shop-hub,
 html[data-theme] #map-shop-hub.map-shop-hub,
@@ -18,7 +10,7 @@ html[data-hand-side="right"] #map-shop-hub.map-shop-hub{
   padding:0 !important; margin:0 !important; border:0 !important;
 }
 
-/* 설정 [라이더 유형] 카드 — [모드 바꾸기] 버튼 (부팅 모드 선택 화면 다시 열기) */
+
 #st-role-card .st-role-change{
   margin-top:8px;
   min-height:40px;
@@ -28,23 +20,13 @@ html[data-hand-side="right"] #map-shop-hub.map-shop-hub{
   letter-spacing:-.01em;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * v4.3.112 (#72919/#72921 "내꺼에 오류랑 관리자 버튼 메뉴쪽으로") — 메뉴 안 관리자 전용 항목
- *   지도 화면에 있던 [오류] · [관리자] 버튼을 #map-fabs(메뉴) 안으로 옮겼다.
- *   관리자(마스터 계정)에서만 메뉴에 노출 — 일반 라이더는 버튼 자체가 없음
- *   (지도 하단 중앙 버튼이 사라져 채팅 HUD 가 하단 탭바 위 8px 에 밀착).
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 #map-fabs .menu-admin-only.hidden,
 #map-fabs .menu-admin-only[hidden],
 #app #screen-map .map-ui .map-mid>#map-fabs.open>.map-ctl.menu-admin-only.hidden,
 #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl.menu-admin-only.hidden{display:none !important;}
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * v4.3.112 (#73980·#73989) — 관리자 메뉴 통합 [관리] 1버튼 (관리자 계정 전용)
- *   · 메뉴의 [오류 신고](=#map-log-btn) 버튼은 숨기고 [관리](=#map-admin-btn, JS 라벨) 하나만 노출.
- *   · 누르면 열리는 관리 시트 안에 [오류 제보 · 로그 제출] + 받은 제보 조회 + 지급·로그·메모 전부.
- *   · 일반 라이더: 둘 다 hidden(refreshAdminLogBtn) → 비노출.
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 html #app #screen-map .map-ui .map-mid>#map-fabs #map-log-btn,
 html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl#map-log-btn.map-toggle{
   display:none !important; visibility:hidden !important; pointer-events:none !important;
@@ -52,10 +34,7 @@ html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl#map-log
   margin:0 !important; padding:0 !important; border:0 !important; overflow:hidden !important;
 }
 
-/* 메뉴(더보기) 펼침 — 관리자 항목 2개(오류 신고 · 관리자) 추가로 목록이 길어져도
- * ① [닫기] 행은 스크롤과 무관하게 목록 바닥에 고정(sticky)
- * ② v4.3.112 메뉴 전수검수(장갑 터치 ≥44px): 행 높이를 40px(≤700px 에서는 34px)로 줄이던 규칙을
- *    전 화면 44px 로 통일 — 44px 미만이던 행(40/34px)이 메뉴 스크롤로 덮어진다. */
+
 html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl,
 html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>#fab-menu-toggle.map-ctl.fab-map-btn{
   height:44px !important; min-height:44px !important; max-height:44px !important; flex:0 0 44px !important;

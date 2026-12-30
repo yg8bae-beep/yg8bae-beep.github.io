@@ -1,21 +1,5 @@
-/*!
- * MAXIMUM RIDER — 외부 내비게이션 1탭 딥링크 헬퍼 (카카오내비 · 티맵 · 네이버지도)
- * 위치: scratch/tour_mode_prep/ 전용 설계 모듈 (앱·서버·배포 미반영)
- *
- * 기능
- *  - 1탭으로 외부 내비 앱의 공식/레거시 URL 스킴을 열기 (목적지 + 경유지 최대 8곳)
- *  - 앱 미설치·스킴 실패 시 웹 지도 → Play 스토어(또는 App Store) 자동 폴백 체인
- *  - 이륜차 옵션 (카카오내비 vehicle_type=7 · 티맵 carType=7/rSOpt=6 · 네이버지도는 앱 내 차종 설정 안내)
- *  - 메인 [길찾기] 허브 버튼 + 공통 buildNaviTarget() (상점 / 제휴업체(정비소·타이어·리스/렌탈) / 카페 74곳 / 화장실 / 투어 코스)
- *  - 내비 앱 선택 시트 명세: 버튼 48px+ · 상단 가운데 불투명 닫기 바 · Android 뒤로가기 닫기
- *  - 비용 0원 · API 키 0개 · 서버 호출 0회 (URL 문자열만 조립)
- *
- * 스킴 확인 상태 (2026-12-25)
- *  - 네이버지도: 공식 문서(nmap://route/car, v1~v5 경유지, appname 필수) 확인.
- *  - 카카오내비: 카카오는 공개 URL Scheme 미지원 안내(2025-05) — 레거시 kakaonavi://navigate?param= 사용 + 실패 시 웹/스토어 폴백.
- *  - 티맵: 공개 공식 문서 없음 — 커뮤니티 검증 tmap://route?goalname=&goalx=&goaly= 사용(Android) / iOS rGo* 변형.
- *  - 경유지 한도: 카카오내비 3 · 티맵 2 · 네이버지도 5 → 초과분은 planNaviLegs()로 구간 분할.
- */
+
+
 (function (root, factory) {
   'use strict';
   if (typeof module === 'object' && module && module.exports) {
@@ -28,11 +12,10 @@
 
   var VERSION = '1.0.0';
 
-  /* =====================================================================
-   * 0. 정책 · 상수
-   * ===================================================================== */
-  var DEFAULT_APP_NAME = 'com.maximummobility.rider'; // 네이버지도 appname 파라미터 (Android applicationId)
-  var MAX_WAYPOINTS = 8;                              // 목적지 제외 경유지 최대 8곳
+  
+
+  var DEFAULT_APP_NAME = 'com.maximummobility.rider'; 
+  var MAX_WAYPOINTS = 8;                              
 
   var NAVI_POLICY = Object.freeze({
     costKRW: 0,
@@ -43,7 +26,7 @@
   });
 
   var KOREA_BOUNDS = Object.freeze({
-    latMin: 31.43, latMax: 44.35,   // 네이버지도 URL Scheme 문서의 좌표 입력 범위
+    latMin: 31.43, latMax: 44.35,   
     lngMin: 122.37, lngMax: 132.00
   });
 
@@ -59,7 +42,7 @@
       iosAppId: '417698849',
       storeUrl: 'https://play.google.com/store/apps/details?id=com.locnall.KimGiSa',
       iosStoreUrl: 'https://apps.apple.com/kr/app/id417698849',
-      maxWaypoints: 3,                 // Kakao SDK viaPoints 최대 3
+      maxWaypoints: 3,                 
       supportsMotorcycleParam: true,
       motorcycleParam: 'option.vehicle_type=7',
       officialScheme: false,
@@ -75,7 +58,7 @@
       iosAppId: '431589174',
       storeUrl: 'https://play.google.com/store/apps/details?id=com.skt.tmap.ku',
       iosStoreUrl: 'https://apps.apple.com/kr/app/id431589174',
-      maxWaypoints: 2,                 // 구형 TMap SDK 헤더의 rV1/rV2 기준
+      maxWaypoints: 2,                 
       supportsMotorcycleParam: true,
       motorcycleParam: 'carType=7&rSOpt=6',
       officialScheme: false,
@@ -91,7 +74,7 @@
       iosAppId: '311867728',
       storeUrl: 'https://play.google.com/store/apps/details?id=com.nhn.android.nmap',
       iosStoreUrl: 'https://apps.apple.com/kr/app/id311867728',
-      maxWaypoints: 5,                 // 공식 문서 v1~v5
+      maxWaypoints: 5,                 
       supportsMotorcycleParam: false,
       motorcycleParam: null,
       officialScheme: true,
@@ -129,9 +112,8 @@
     fallbackNote: '앱이 없으면 웹 지도 · Play 스토어로 자동 연결돼요'
   });
 
-  /* =====================================================================
-   * 1. 유틸
-   * ===================================================================== */
+  
+
   function isNum(v) {
     return typeof v === 'number' && isFinite(v);
   }
@@ -170,9 +152,8 @@
     return 'other';
   }
 
-  /* =====================================================================
-   * 2. 공통 길찾기 대상 (buildNaviTarget)
-   * ===================================================================== */
+  
+
   function normalizeWaypoints(list) {
     var out = { list: [], droppedInvalid: 0, droppedLimit: 0 };
     if (!Array.isArray(list)) return out;
@@ -196,12 +177,8 @@
     return out;
   }
 
-  /**
-   * 상점·제휴업체·카페·화장실·투어 코스 어디서든 같은 모양의 길찾기 대상을 만든다.
-   * @param {{type?:string,id?:string,name?:string,address?:string,lat:number,lng:number,
-   *          waypoints?:Array<{name?:string,lat:number,lng:number}>,destinationName?:string,
-   *          kind?:string,partnerKind?:string,source?:string,sourceCategory?:string}} input
-   */
+  
+
   function buildNaviTarget(input) {
     var src = input || {};
     var type = src.type == null ? 'custom' : src.type;
@@ -236,7 +213,7 @@
     return { ok: true, target: target };
   }
 
-  /** 전국 라이더 투어 시드 74곳 → 길찾기 대상 (카페·맛집·명소 공통). */
+   
   function buildNaviTargetFromSpot(spot) {
     var s = spot || {};
     return buildNaviTarget({
@@ -252,7 +229,7 @@
     });
   }
 
-  /** 상점(매장) → 길찾기 대상 */
+   
   function buildNaviTargetFromShop(shop) {
     var s = shop || {};
     return buildNaviTarget({
@@ -261,7 +238,7 @@
     });
   }
 
-  /** 제휴업체(정비소·타이어·리스/렌탈) → 길찾기 대상 */
+   
   function buildNaviTargetFromPartner(partner) {
     var p = partner || {};
     var kind = normalizePartnerKind(p.kind != null ? p.kind : p.partnerKind);
@@ -273,7 +250,7 @@
     });
   }
 
-  /** 화장실(공공 화장실 또는 개인 화장실 핀) → 길찾기 대상 */
+   
   function buildNaviTargetFromToilet(toilet) {
     var t = toilet || {};
     var name = trimStr(t.name, 80) || trimStr(t.memo, 80) || '화장실';
@@ -283,11 +260,8 @@
     });
   }
 
-  /**
-   * 투어 코스(경유지 ≤8 + 도착지) → 길찾기 대상.
-   * 입력은 {name, waypoints, destination} 또는 {name, stops:[...]} 둘 다 허용.
-   * stops가 있으면 마지막 정류소가 도착지, 앞의 정류소들이 경유지(최대 8곳).
-   */
+  
+
   function buildNaviTargetFromTourCourse(course) {
     var c = course || {};
     var stops = Array.isArray(c.stops) ? c.stops : null;
@@ -317,9 +291,8 @@
     return buildNaviTarget(arg);
   }
 
-  /* =====================================================================
-   * 3. 앱별 URL 스킴 빌더
-   * ===================================================================== */
+  
+
   function buildNaverScheme(target, opts) {
     var o = opts || {};
     var appName = o.appName || DEFAULT_APP_NAME;
@@ -388,7 +361,7 @@
         q.push('rV' + n + 'X=' + fmtCoord(w.lng));
         q.push('rV' + n + 'Y=' + fmtCoord(w.lat));
       } else {
-        // 구형 TMap SDK 헤더 기준 이름 — 앱 버전에 따라 무시될 수 있음
+        
         q.push('v' + n + 'name=' + enc(w.name));
         q.push('v' + n + 'x=' + fmtCoord(w.lng));
         q.push('v' + n + 'y=' + fmtCoord(w.lat));
@@ -429,7 +402,7 @@
         rpoption: String(o.rpOption || 100)
       }
     };
-    if (moto) param.option.vehicle_type = '7'; // Kakao SDK 차종 7 = 이륜차
+    if (moto) param.option.vehicle_type = '7'; 
     if (vias.length) {
       param.via_list = vias.map(function (w) {
         return { name: w.name, x: round6(w.lng), y: round6(w.lat) };
@@ -456,7 +429,7 @@
       return 'https://map.naver.com/v5/search/' + encodeURIComponent(name) +
         '?c=' + fmtCoord(target.lng) + ',' + fmtCoord(target.lat) + ',16,0,0,0,dh';
     }
-    // 티맵: 키 없는 웹 길찾기 주소 없음 → 스토어 폴백
+    
     return null;
   }
 
@@ -472,13 +445,8 @@
     return app ? 'market://details?id=' + app.packageId : null;
   }
 
-  /**
-   * 앱 하나에 대한 모든 링크 묶음.
-   * @param {'kakaonavi'|'tmap'|'navermap'} appId
-   * @param {object} targetOrInput buildNaviTarget() 결과 또는 원시 대상
-   * @param {{platform?:'android'|'ios'|'web', motorcycle?:boolean, appName?:string,
-   *          start?:{lat:number,lng:number,name?:string}, rpOption?:number}} [opts]
-   */
+  
+
   function buildNaviLinks(appId, targetOrInput, opts) {
     var app = NAVI_APPS[appId];
     if (!app) return { ok: false, code: 'unknown_app', allowed: NAVI_APP_ORDER.slice() };
@@ -522,10 +490,8 @@
     };
   }
 
-  /**
-   * 폴백 체인: 앱 스킴 시도 → 웹 지도 → Play 스토어(또는 App Store).
-   * appInstalled=true → 앱만, false → 웹/스토어만, 미지정 → 앱 → 웹 → 스토어.
-   */
+  
+
   function buildFallbackChain(appId, targetOrInput, opts) {
     var o = opts || {};
     var platform = o.platform || 'android';
@@ -560,11 +526,8 @@
     return { ok: true, appId: appId, links: links, steps: steps, initial: steps[0] };
   }
 
-  /**
-   * 1탭 실행. env.openUrl(url, step) 이 true를 반환하면 성공으로 보고 멈춘다.
-   * (Android WebView/네이티브 브리지에서 인텐트 처리 가능 여부를 돌려주도록 연결)
-   * openUrl이 없으면 첫 단계를 그대로 반환한다(테스트·미리보기용).
-   */
+  
+
   function launchNavi(appId, targetOrInput, env) {
     var e = env || {};
     var chain = buildFallbackChain(appId, targetOrInput, {
@@ -597,10 +560,8 @@
     return { ok: false, code: 'no_fallback_succeeded', opened: tried, steps: chain.steps, links: chain.links };
   }
 
-  /**
-   * 경유지가 앱 한도(카카오 3 · 티맵 2 · 네이버 5)를 넘으면 구간을 나눈다.
-   * 각 구간은 경유지 ≤ 한도 + 도착지 1곳.
-   */
+  
+
   function planNaviLegs(appId, targetOrInput, opts) {
     var app = NAVI_APPS[appId];
     if (!app) return { ok: false, code: 'unknown_app', allowed: NAVI_APP_ORDER.slice() };
@@ -657,9 +618,8 @@
     };
   }
 
-  /* =====================================================================
-   * 4. 메인 [길찾기] 허브 · 내비 선택 시트 모델 · 매니페스트 스니펫
-   * ===================================================================== */
+  
+
   function getNaviHubSections() {
     return [
       { type: 'shop', label: '상점', subtitle: '매장 · 상점으로 길찾기' },
@@ -675,7 +635,7 @@
     ];
   }
 
-  /** 메인 화면 [길찾기] 허브 버튼 모델 */
+   
   function getNaviHubModel() {
     return {
       id: 'main_navi_hub',
@@ -688,7 +648,7 @@
     };
   }
 
-  /** 앱 선택 시트 모델 (버튼 48px+ · 상단 가운데 불투명 닫기 바 · Android 뒤로가기 닫기) */
+   
   function getNaviSelectSheetModel(targetOrInput, opts) {
     var norm = normalizeTargetArg(targetOrInput);
     if (!norm.ok) return norm;
@@ -787,9 +747,8 @@
     });
   }
 
-  /* =====================================================================
-   * Export
-   * ===================================================================== */
+  
+
   return {
     VERSION: VERSION,
     DEFAULT_APP_NAME: DEFAULT_APP_NAME,

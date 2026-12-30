@@ -1,59 +1,39 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.113 — 팀 4 드롭인: #41 커뮤니티 모드 완전 분리 + #42 채팅 도배·스팸 방어
- *
- *  위치(통합 시): work/pages-repo/rider/js/community_spam_v43113.js (index.html 에 module 1줄)
- *  · 원본 rider/ 파일은 읽기만 — 이 파일은 독립 드롭인이다(app.js 내부 클로저 미수정).
- *  · #41
- *      일반 라이더(data-rider-mode="general") — 공개 커뮤니티 4탭(피드 | 크루·동호회 | 지역방 | 랭킹) 정상 노출
- *        · 기존 [친구|채팅|게시판] 화면 위에 4탭 바로가기 #mxcs-gtabs 를 얹는다(기존 UI 보존, 기능 0 삭제).
- *      배달 라이더(data-rider-mode="delivery") — 공개 커뮤니티(게시판·동호회·공개 랭킹·지역 채팅·공개방·검색) 전면 제외.
- *        · 남는 것: 친구 신청/친구 목록 + 초대 코드·초대 링크로만 가입하는 지인 비공개 크루방(savedGroupRooms).
- *        · 지도 채팅 HUD 도 배달 모드에서는 비공개 크루방만(없으면 HUD 숨김).
- *  · #42 (클라 1차 필터 · 서버는 별도 참고 패치 worker/moderation-spam-v43113.js)
- *      ① 신규 가입 계정 초반 쿨다운 강화(가입 1분 그레이스 · 8초 간격 · 1분 5건 · 시간당 20건)
- *      ② 연속 전송 / 동일·유사 문장 도배 차단(정규화 비교 + bigram Dice 0.8)
- *      ③ 3단계 자동 잠금 15초 → 1분 → 5분 → 임시 정지(30분)
- *      ④ 외부 링크·오픈채팅·카톡 ID·전화번호·지사 홍보 키워드 차단(정규화 우회 대응)
- *      ⑤ 신고 3회 즉시 자동 블라인드(메시지·작성자 로컬 원장 + 메시지 UI 가림 + 신고 버튼)
- *      · 관리자 계정(S.isAdmin · window.__rider.actions.isMasterEmailUser())은 전부 예외(한도·잠금·신고 원장 0).
- *        (P1-01 보안 보완 — 공개 번들에 개인 이메일 하드코딩 0 · MASTER_EMAIL 1곳(app.js)만 유지)
- *
- *  · Node 테스트용 순수 함수는 named export 로도 제공한다(DOM 없으면 부트하지 않음).
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 
 export const MXSP_VERSION = "4.3.113";
 
-/* ─────────────────────────── 정책 상수 ─────────────────────────── */
+ 
 export const SPAM_POLICY = Object.freeze({
-  /* v4.3.117 #78435 "같은말 아니면 도배방지 걸지마" — 기존 계정은 연속 간격(cooldownMs 0)·창 도배(windowMax 0) 해제. 완전히 같은 문장(duplicate)만 차단한다. 신규 가입 계정(newAccount) 초반 가드는 유지. */
+   
   base: Object.freeze({ cooldownMs: 0, windowMs: 10000, windowMax: 0, perMinuteMax: 20, hourlyMax: 120 }),
   newAccount: Object.freeze({ youngHours: 24, graceMs: 60000, cooldownMs: 8000, windowMs: 60000, windowMax: 5, perMinuteMax: 5, hourlyMax: 20 }),
-  lockStepsSec: Object.freeze([15, 60, 300]),   /* 15초 → 1분 → 5분 → (다음은 임시 정지) */
-  suspendSec: 30 * 60,                           /* 임시 정지 30분 (만료 시 자동 해제) */
-  violationDecayMs: 10 * 60 * 1000,             /* 10분 조용하면 잠금 단계 초기화 */
+  lockStepsSec: Object.freeze([15, 60, 300]),    
+  suspendSec: 30 * 60,                            
+  violationDecayMs: 10 * 60 * 1000,              
   dupWindowMs: 5 * 60 * 1000,
   dupHistoryMax: 6,
   similarThreshold: 0.8,
-  reportNeed: 3,                                 /* 신고 3회 즉시 자동 블라인드 */
+  reportNeed: 3,                                  
   reportDecayMs: 24 * 60 * 60 * 1000,
 });
 export const LOCK_STEPS_SEC = SPAM_POLICY.lockStepsSec;
 
-/* ─────────────────────────── ① 정규화 · 유사도 ─────────────────────────── */
+ 
 const ZERO_WIDTH_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF\u00AD\u180E]/g;
 
 export function normalizeText(raw) {
   let t = String(raw == null ? "" : raw);
-  try { t = t.normalize("NFKC"); } catch (e) { /* 구형 런타임 */ }
+  try { t = t.normalize("NFKC"); } catch (e) {   }
   t = t.replace(ZERO_WIDTH_RE, "").toLowerCase();
-  /* 한글 치환 우회 — 닷컴/점kr */
+   
   t = t.replace(/닷컴/g, ".com").replace(/닷넷/g, ".net").replace(/닷오알지/g, ".org");
   t = t.replace(/점\s*(kr|com|net|me|io|ly|gg|xyz|org|co|app|site|shop|link|club|top|tv|cc)\b/g, ".$1");
-  /* 전각/특수 공백 통일 */
+   
   t = t.replace(/[\u00A0\u3000\u2000-\u200A\u202F\u205F]/g, " ");
   return t;
 }
-/* 비교용: 공백·문장부호·기호 제거 + 반복 문자 축약(ㅋㅋㅋㅋ → ㅋㅋ) */
+ 
 export function compactText(t) {
   let x = String(t == null ? "" : t).replace(/\s+/g, "")
     .replace(/[.,!?~^'"`·_\-=+*\/\\|:;()\[\]{}<>]/g, "");
@@ -61,12 +41,12 @@ export function compactText(t) {
   return x;
 }
 export function bareOf(raw) { return compactText(normalizeText(raw)); }
-/* v4.3.117 #78435: "완전히 같은 문장" 판정 — 공백·대소문자 정규화 일치만 (문장부호 제거·반복 축약·유사도 없음) */
+ 
 export function sameTextKey(raw) {
   return String(raw == null ? "" : raw).toLowerCase().replace(/\s+/g, "").trim();
 }
 
-/* bigram Dice 계수 (0~1) — 짧은 문장도 안정적 */
+ 
 export function similarity(a, b) {
   const x = bareOf(a), y = bareOf(b);
   if (!x && !y) return 1;
@@ -88,27 +68,27 @@ export function similarity(a, b) {
   return total > 0 ? (2 * inter) / total : 0;
 }
 
-/* 같은 글자 반복 도배: "ㅋㅋㅋㅋㅋㅋㅋㅋ" · "!!!!!!!!" · "aaaaaaa" */
+ 
 export function isFloodPattern(raw) {
-  /* 반복 축약 전(공백·문장부호만 제거) 원문으로 판정한다 — bareOf 는 "ㅋㅋㅋㅋ" → "ㅋㅋ" 로 접히므로 따로 만든다 */
+   
   const b = String(normalizeText(raw)).replace(/\s+/g, "").replace(/[.,!?~^'"`·_\-=+*\/\\|:;()\[\]{}<>]/g, "");
   if (b.length < 8) return false;
   const uniq = new Set(Array.from(b));
   if (uniq.size <= 2) return true;
-  /* 2~4글자 패턴 반복(예: "ㅋㅎㅋㅎㅋㅎㅋㅎ" · "와와와와와와와와") */
+   
   const short = b.slice(0, 4);
   if (b.length >= 12 && b === short.repeat(Math.ceil(b.length / short.length)).slice(0, b.length) && new Set(Array.from(short)).size <= 3) return true;
   return false;
 }
 
-/* ─────────────────────────── ④ 내용 필터 (링크·오픈채팅·카톡ID·전화·지사홍보) ─────────────────────────── */
+ 
 const LINK_RE = /(https?:\/\/|www\.|open\.?kakao|kakaoopen|kakaotalk|t\.me\/|telegram\.me|band\.us|naver\.me|youtu\.be|youtube\.com|bit\.ly|tinyurl|goo\.gl|is\.gd|linktr\.ee|t\.co\/|cutt\.ly|han\.gl|vo\.la|ow\.ly|buly\.kr|linkbio|link\.kr|discord\.gg|discord\.com|\.me\/)/i;
 const DOMAIN_RE = /(?:[a-z0-9가-힣-]{2,})\.(com|kr|net|io|co|me|ly|gg|xyz|app|site|shop|link|club|top|org|tv|cc|info|biz|live|pro|store|online|pm)(?![a-z0-9])/i;
 const OPENCHAT_RE = /(오픈\s*채팅|오픈\s*카톡|오픈카톡|오픈\s*카카오|카카오\s*오픈|오픈\s*톡|오픈톡|단톡방|카톡\s*방|오픈\s*방\s*(?:들어|오|링크|초대)|텔레그램\s*방|텔레\s*방)/;
-/* "카톡 ID: xxx" · "텔레 @rider2026" · "인스타 아이디 abc_123" — 아이디 형태가 붙을 때만 */
+ 
 const KAKAOID_RE = /(?:카톡|카카오톡|카카오|톡|오픈채팅|오픈톡|텔레그램|텔레|텔그|라인|밴드|인스타(?:그램)?|디엠|dm)\s*(?:아이디|id|아뒤)?\s*(?:은|는|이|가|좀|을|를)?\s*[:：=→>]*\s*@?[a-z0-9_.]{4,}/i;
-const KAKAOID_AT_RE = /(?:^|\s)@[a-z][a-z0-9_.]{3,}/i;   /* 텔레그램 @handle */
-/* "카톡으로 연락/문의/추가/주세요" 같은 연락 유도 */
+const KAKAOID_AT_RE = /(?:^|\s)@[a-z][a-z0-9_.]{3,}/i;    
+ 
 const KAKAO_CONTACT_RE = /(카톡|카카오톡|카카오|텔레그램|텔레|인스타|인스타그램|디엠|dm|라인|밴드)\s*(?:으로|로|에|쪽|한테)?\s*(?:연락|문의|주세요|추가|채팅|톡|친구\s*추가|팔로우|검색|보내)/;
 const PHONE_RE = /(^|[^0-9])(?:01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}|01[016789]\d{7,8}|0[2-6]\d?[-.\s]?\d{3,4}[-.\s]?\d{4})([^0-9]|$)/;
 const AGENCY_RE = /(지사\s*(모집|홍보|소개|문의|오픈|지원|설명|대모집|개설)|기사\s*모집|라이더\s*모집|팀장\s*모집|센터\s*(모집|오픈|대모집)|수수료\s*(0\s*보장|지원|면제|0원)|고수익\s*보장|초기\s*정착금|정착금|지원금\s*(지급|안내|드립|받|줍)|프로모션\s*지급|가입\s*코드|추천인\s*(코드|등록|입력)|영업\s*(활동|모집)|대모집|스카우트|지사\s*설명회)/;
@@ -126,14 +106,14 @@ const CONTENT_LABEL = Object.freeze({
   kakaoid: "카톡·메신저 ID", phone: "전화번호", agency: "지사 홍보·모집",
 });
 
-/* 반환: { code, label, msg } | null */
+ 
 export function detectContent(raw) {
   const text = String(raw == null ? "" : raw);
   if (!text.trim()) return null;
   const norm = normalizeText(text);
   const tight = norm.replace(/\s+/g, "");
   const variants = [norm, tight];
-  /* NFKC 로 자모가 결합 자모로 바뀌는 경우(ㅅㅂ → ᄉᄇ) 대비 — 원문도 그대로 한 번 더 본다 */
+   
   const rawLow = text.replace(ZERO_WIDTH_RE, "").toLowerCase();
   const rawTight = rawLow.replace(/\s+/g, "");
   variants.push(rawLow, rawTight);
@@ -151,18 +131,18 @@ export function detectContent(raw) {
   return null;
 }
 export function checkContent(raw) { const c = detectContent(raw); return c ? c.code : ""; }
-/* 수신 표시용 판정 — 이미 도착한 남의 메시지도 같은 규칙으로 가린다(실기기 캡처 #74745: HUD '지사 홍보 합니다' 통과) */
+ 
 export function isSpamForDisplay(raw) {
   const t = String(raw == null ? "" : raw);
   if (!t.trim()) return "";
-  if (/\[라이더 뉴스\]/.test(t)) return "";     /* 공식 라이더 뉴스 카드 공유는 예외 */
+  if (/\[라이더 뉴스\]/.test(t)) return "";      
   const c = detectContent(t);
   if (c) return c.code;
   if (isFloodPattern(t)) return "flood";
   return "";
 }
 
-/* ─────────────────────────── ②③ 송신 상태 머신 ─────────────────────────── */
+ 
 export function emptyGuardState() {
   return { v: 1, step: 0, lockUntil: 0, suspendUntil: 0, lastAt: 0, lastText: "", recent: [], hourly: [], dupHistory: [], violations: [], lastViolationAt: 0, updatedAt: 0 };
 }
@@ -185,9 +165,8 @@ export function fmtWait(sec) {
 }
 function policyFor(ctx) { return ctx && ctx.isNewAccount ? SPAM_POLICY.newAccount : SPAM_POLICY.base; }
 
-/* 반환: { ok, code, violation, waitSec?, lockSec?, suspendSec?, retryAfterSec?, msg }
- *  · violation=true 인 차단만 escalate(3단계 잠금) 대상.
- *  · soft 차단(locked/suspended/new_account_grace)은 상태만 확인한다. */
+
+
 export function evaluateSend(stateIn, text, ctx) {
   const st = normGuardState(stateIn);
   const now = ctx && typeof ctx.now === "number" ? ctx.now : Date.now();
@@ -201,7 +180,7 @@ export function evaluateSend(stateIn, text, ctx) {
     const waitSec = Math.ceil((st.lockUntil - now) / 1000);
     return { ok: false, code: "locked", violation: false, waitSec, retryAfterSec: waitSec, msg: `도배 방지 — ${fmtWait(waitSec)} 후에 다시 보낼 수 있어요` };
   }
-  /* ① 신규 가입 직후 1분 그레이스 (위반 단계 아님) */
+   
   if (ctx && ctx.isNewAccount && typeof ctx.accountAgeMs === "number" && ctx.accountAgeMs < SPAM_POLICY.newAccount.graceMs) {
     const waitSec = Math.max(1, Math.ceil((SPAM_POLICY.newAccount.graceMs - ctx.accountAgeMs) / 1000));
     return { ok: false, code: "new_account_grace", violation: false, waitSec, retryAfterSec: waitSec, msg: `가입 직후 ${fmtWait(waitSec)} 동안은 채팅을 잠시 쉬어요` };
@@ -209,20 +188,20 @@ export function evaluateSend(stateIn, text, ctx) {
   const raw = String(text == null ? "" : text);
   if (!raw.trim()) return { ok: false, code: "empty", violation: false, msg: "" };
 
-  /* ④ 내용 필터 */
+   
   const content = detectContent(raw);
   if (content) return { ok: false, code: content.code, violation: true, msg: content.msg };
 
-  /* v4.3.117 #78435: 반복 문자(ㅋㅋㅋㅋ)·연속 간격·창 도배 차단 해제 — 같은 말이 아니면 막지 않는다. (반복 문자 도배 isFloodPattern 은 수신 표시 필터 전용으로만 유지)
-     신규 가입 계정(newAccount)의 초반 cooldown·window 가드만 policyFor(ctx) 값이 0이 아닐 때 작동한다. */
+  
+
   const pol = policyFor(ctx);
-  /* ② 연속 전송 쿨다운 (신규 계정만 · 기존 계정 cooldownMs 0 = 해제) */
+   
   if (pol.cooldownMs > 0 && st.lastAt && now - st.lastAt < pol.cooldownMs) {
     const remainMs = pol.cooldownMs - (now - st.lastAt);
     const waitSec = Math.max(1, Math.ceil(remainMs / 1000));
     return { ok: false, code: "cooldown", violation: true, waitSec, retryAfterSec: waitSec, msg: `연속 전송은 ${fmtWait(Math.ceil(pol.cooldownMs / 1000))} 간격으로 — ${waitSec}초 후에 다시 보낼 수 있어요` };
   }
-  /* ② 창(window) 도배 (신규 계정만 · 기존 계정 windowMax 0 = 해제) */
+   
   const recent = st.recent.filter((t) => now - t < pol.windowMs);
   if (pol.windowMax > 0 && recent.length >= pol.windowMax) {
     return { ok: false, code: "window", violation: true, retryAfterSec: Math.ceil(pol.windowMs / 1000), msg: `${Math.round(pol.windowMs / 1000)}초 안에 ${pol.windowMax}건을 넘었어요 — 도배 방지` };
@@ -235,7 +214,7 @@ export function evaluateSend(stateIn, text, ctx) {
   if (hour.length >= pol.hourlyMax) {
     return { ok: false, code: "hourly", violation: true, retryAfterSec: 60, msg: `한 시간에 ${pol.hourlyMax}건까지 보낼 수 있어요 — 잠시 후 다시 시도해 주세요` };
   }
-  /* ② 동일 문장만 차단 (공백·대소문자 정규화 일치 · 5분 내 동일 문장) — v4.3.117 #78435 유사 문장(similar) 차단 해제 */
+   
   const sameKey = sameTextKey(raw);
   for (const h of st.dupHistory) {
     if (now - h.t > SPAM_POLICY.dupWindowMs) continue;
@@ -246,7 +225,7 @@ export function evaluateSend(stateIn, text, ctx) {
   return { ok: true, code: "ok", violation: false, msg: "" };
 }
 
-/* ③ 위반 1회 → 15초 → 1분 → 5분 → 임시 정지(30분) */
+ 
 export function escalateState(stateIn, now) {
   const st = normGuardState(stateIn);
   const t = typeof now === "number" ? now : Date.now();
@@ -283,7 +262,7 @@ export function recordSendState(stateIn, text, now) {
   return st;
 }
 
-/* 반환: { state, result } — result 에 lockSec/suspendSec/lockUntil/suspendUntil 를 채워 준다 */
+ 
 export function applySendResult(stateIn, text, ctx) {
   const now = ctx && typeof ctx.now === "number" ? ctx.now : Date.now();
   const res = evaluateSend(stateIn, text, ctx);
@@ -309,7 +288,7 @@ export function applySendResult(stateIn, text, ctx) {
   return { state: st, result: res };
 }
 
-/* ─────────────────────────── ⑤ 신고 3회 즉시 자동 블라인드 (로컬 원장) ─────────────────────────── */
+ 
 export function emptyReportState() { return { v: 1, messages: {}, authors: {} }; }
 export function authorKeyOf(authorId, authorName) {
   const id = String(authorId == null ? "" : authorId).trim();
@@ -317,7 +296,7 @@ export function authorKeyOf(authorId, authorName) {
   return "name:" + String(authorName == null ? "라이더" : authorName).trim();
 }
 const IMMEDIATE_REASONS = ["promo", "link", "agency"];
-/* 반환: { ok, reason?, count, need, blinded, authorBlinded, immediate } */
+ 
 export function addReport(stateIn, opts) {
   const o = opts || {};
   const st = stateIn && typeof stateIn === "object" ? cloneState(stateIn) : emptyReportState();
@@ -350,21 +329,20 @@ export function addReport(stateIn, opts) {
   return { ok: true, state: st, count: m.count, need: SPAM_POLICY.reportNeed, blinded: !!m.blinded || authorBlinded, authorBlinded, immediate };
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- *  아래부터는 브라우저 런타임(DOM·localStorage·window.__rider) — Node 테스트에서는 실행 안 된다
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 const IS_BROWSER = typeof window !== "undefined" && typeof document !== "undefined";
 const LS_GUARD = "mxm_chat_guard_v43113";
 const LS_REPORT = "mxm_chat_report_guard_v43113";
 const LS_PREF = "mxm_community_mode_v43113";
 
 let _booted = false;
-let _savedTab = null;        /* 배달 모드로 들어가기 전 일반 모드 탭 */
+let _savedTab = null;         
 let _savedTabValid = false;
 let _applyingDom = false;
 let _rafPending = false;
 let _lastModeSeen = null;
-let _testOverride = null;    /* { isAdmin?, createdAt?, now? } 테스트용 */
+let _testOverride = null;     
 
 function lsGet(key, def) { try { const raw = localStorage.getItem(key); return raw == null ? def : JSON.parse(raw); } catch (e) { return def; } }
 function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
@@ -372,9 +350,8 @@ function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val));
 function appState() { try { return (window.__rider && window.__rider.state) || null; } catch (e) { return null; } }
 function appActions() { try { return (window.__rider && window.__rider.actions) || null; } catch (e) { return null; } }
 function isMasterUser() {
-  /* P1-01 — 이메일 하드코딩 0. 앱(app.js)의 단일 판정 두 곳만 신뢰한다:
-    ① S.isAdmin (서버 /api/auth/me 가 내려준 관리자 여부)
-    ② window.__rider.isMasterEmailUser() (app.js MASTER_EMAIL 단일 보관소 · 로그인 세션 확인 포함) */
+  
+
   if (_testOverride && typeof _testOverride.isAdmin === "boolean") return _testOverride.isAdmin;
   try {
     const S = appState() || {};
@@ -429,11 +406,11 @@ function toastUi(msg, kind) {
 function sfxSafe(kind) { try { const A = appActions(); if (A && typeof A.sfx === "function") A.sfx(kind || "tick"); } catch (e) {} }
 function hapticSafe(ms) { try { if (navigator.vibrate && window.__rider && window.__rider.state && window.__rider.state.settings && window.__rider.state.settings.haptics !== false) navigator.vibrate(ms || 12); } catch (e) {} }
 
-/* ─────────────────────────── 모드 판정 ─────────────────────────── */
+ 
 export function isDeliveryMode() {
   try {
     const de = document.documentElement.dataset;
-    /* data-rider-mode 는 앱 applyModeVisibility 가 세우는 원본 값 — mxcsMode 캐시보다 항상 우선한다 */
+     
     if (de.riderMode === "delivery" || de.riderMode === "general") return de.riderMode === "delivery";
     if (window.DualMode77 && typeof window.DualMode77.mode === "function") return window.DualMode77.mode() === "delivery";
     if (de.mxcsMode === "delivery" || de.mxcsMode === "general") return de.mxcsMode === "delivery";
@@ -441,7 +418,7 @@ export function isDeliveryMode() {
   } catch (e) { return false; }
 }
 
-/* ─────────────────────────── UI: 잠금 배너 ─────────────────────────── */
+ 
 function ensureBanner() {
   let b = document.getElementById("mxsp-guard-banner");
   if (b) return b;
@@ -483,7 +460,7 @@ function syncBanner() {
   if (b.textContent !== text) b.textContent = text;
 }
 
-/* ─────────────────────────── #42 UI 게이트 (송신 직전 클라이언트 필터) ─────────────────────────── */
+ 
 let _lastUiGate = { text: "", at: 0, ok: false };
 export function uiGate(text, source) {
   const raw = String(text == null ? "" : text).trim();
@@ -504,7 +481,7 @@ export function uiGate(text, source) {
   return { ok: true, code: res.code };
 }
 
-/* ─────────────────────────── ⑤ 신고 UI ─────────────────────────── */
+ 
 function reportsBlindState() { return loadReports(); }
 export function isMessageBlinded(msgId) {
   const st = loadReports();
@@ -535,7 +512,7 @@ export function reportMessage(opts) {
   const o = Object.assign({}, opts || {});
   const S = appState() || {};
   if (!o.by) o.by = myReporterKey();
-  /* 관리자 계정은 신고 원장에서 예외 — 다만 신고 자체를 막지는 않는다(관리자가 신고 버튼을 눌러도 1회 기록은 남지 않음) */
+   
   if (isMasterUser()) return { ok: false, reason: "admin", count: 0, need: SPAM_POLICY.reportNeed, blinded: false, authorBlinded: false, immediate: false };
   const st = loadReports();
   const out = addReport(st, o);
@@ -590,7 +567,7 @@ function _applyBlindUiNow() {
       return;
     }
     if (row.hasAttribute("data-auto-filtered") || row.hasAttribute("data-blinded")) return;
-    if (row.querySelector(".msg-report")) return;   /* 지역방은 앱 기본 신고 버튼이 이미 있다 */
+    if (row.querySelector(".msg-report")) return;    
     if (row.querySelector("[data-mxcs-rep]")) return;
     if (!m) return;
     const timeEl = row.querySelector(".msg-time") || row.querySelector(".msg-col");
@@ -606,7 +583,7 @@ function _applyBlindUiNow() {
   try { _applyIncomingChatFilterNow(); } catch (e) {}
 }
 
-/* ─────────────────────────── #42 수신 필터 (지도 HUD · 채팅 목록) ─────────────────────────── */
+ 
 const FILTERED_LABEL = "자동 필터로 가려진 메시지 (스팸·광고·외부 링크)";
 let _incomingRaf = 0;
 function scheduleIncomingFilter() {
@@ -706,7 +683,7 @@ function openOurReportSheet(msgId) {
   } catch (e) {}
 }
 
-/* 앱 기본 신고 시트(지역방)에서 사유를 누를 때도 로컬 원장에 반영 — 3명 누적 시 작성자 숨김 */
+ 
 let _lastAppReportMsgId = "";
 let _reportDelegationInstalled = false;
 function installReportDelegation() {
@@ -716,7 +693,7 @@ function installReportDelegation() {
   if (!IS_BROWSER) return;
   const t = e.target && e.target.closest ? e.target : null;
   if (!t) return;
-  // spa 안전: 아직 부트 전이면 무시
+  
   if (!_booted) return;
   const repBtn = t.closest('[data-action="report-chat-msg"]');
   if (repBtn) { _lastAppReportMsgId = repBtn.getAttribute("data-id") || ""; return; }
@@ -734,7 +711,7 @@ function installReportDelegation() {
 }, true);
 }
 
-/* ─────────────────────────── #41 커뮤니티 모드 분리 ─────────────────────────── */
+ 
 const GENERAL_TABS = [
   { key: "feed", label: "피드" },
   { key: "crew", label: "크루·동호회" },
@@ -900,7 +877,7 @@ function enforceModeState() {
   }
 }
 
-/* 지도 채팅 HUD — 배달 모드에서는 비공개 크루방(초대 group)만 남긴다 */
+ 
 function hudRoomsAll() {
   try {
     const br = window.__mapChatHudBridge;
@@ -946,7 +923,7 @@ function installHudBridgeWrap() {
   refreshHudMode();
 }
 
-/* ─────────────────────────── 배달 모드 차단 래퍼(action.js exports) ─────────────────────────── */
+ 
 function wrapAction(name, build) {
   const A = appActions(); if (!A) return;
   if (typeof A[name] !== "function") return;
@@ -1001,7 +978,7 @@ function installActionGuards() {
   });
 }
 
-/* ─────────────────────────── 모드 변경 반영 ─────────────────────────── */
+ 
 function onModeMaybeChanged() {
   const del = isDeliveryMode();
   if (_lastModeSeen !== (del ? "delivery" : "general")) {
@@ -1020,14 +997,14 @@ function afterDeliveryCleanup() {
     const b = document.getElementById("mxsp-guard-banner");
     if (b) b.remove();
   } catch (e) {}
-  /* 열려 있는 공개 커뮤니티 시트(정책·호스트·랭킹·방만들기)가 있으면 닫는다 */
+   
   try {
     const sheet = document.querySelector(".sheet.sheet-cm-policy, .sheet.sheet-cm-clubs, .sheet.sheet-cm-write, .sheet.sheet-cm-report, .sheet.sheet-rank, .sheet.sheet-cc-create, .sheet.sheet-host-center");
     if (sheet) { try { window.__rider.closeSheet(); } catch (e) {} }
   } catch (e) {}
 }
 
-/* ─────────────────────────── 배달 모드 안내 시트(ⓘ) ─────────────────────────── */
+ 
 function openDeliveryInfoSheet() {
   const body = '<div class="mxcs-info-sheet">' +
     '<p><b>배달 커뮤니티 이용규칙 — 배달 지사·협력사 모집·홍보는 즉시 삭제 + 계정 영구 정지</b></p>' +
@@ -1043,7 +1020,7 @@ function openDeliveryInfoSheet() {
   } catch (e) {}
 }
 
-/* ─────────────────────────── 문서 캡처 리스너 (#42 송신 게이트 + #41 차단) ─────────────────────────── */
+ 
 function deliveryBlockClick(t, e) {
   if (!isDeliveryMode()) return false;
   if (t.closest('[data-action="open-rank"]') || t.closest("#drc-rank-entry") || t.closest("#map-rank-btn")) {
@@ -1084,7 +1061,7 @@ function onDocClickCapture(e) {
   const t = e.target && e.target.closest ? e.target : null;
   if (!t) return;
   if (deliveryBlockClick(t, e)) return;
-  /* #42 송신 */
+   
   let inp = null;
   if (t.closest("#btn-chat-send")) inp = document.getElementById("chat-input");
   else if (t.closest("#mch-send")) inp = document.getElementById("mch-input");
@@ -1107,7 +1084,7 @@ function onDocKeydownCapture(e) {
   if (!res.ok) { e.preventDefault(); e.stopImmediatePropagation(); }
 }
 
-/* ─────────────────────────── 부트 ─────────────────────────── */
+ 
 function installObservers() {
   try {
     const mo = new MutationObserver(() => { onModeMaybeChanged(); });
@@ -1116,7 +1093,7 @@ function installObservers() {
   try {
     const cc = document.getElementById("chat-community");
     if (cc) {
-      /* 재렌더 직후(마이크로태스크) 바로 후처리 — 4탭·동호회 입구·빈 안내가 잠깐 사라지는 틈을 없앤다 */
+       
       const mo2 = new MutationObserver(() => { if (_applyingDom) return; try { afterCommunityDom(); } catch (e) {} });
       mo2.observe(cc, { childList: true, subtree: true });
     }
@@ -1178,7 +1155,7 @@ function boot() {
   try { applyIncomingFiltersNow(); } catch (e) {}
 }
 
-/* ─────────────────────────── window API (E2E·진단용) ─────────────────────────── */
+ 
 if (IS_BROWSER) {
   window.__mxmSpamFilter = {
     version: MXSP_VERSION,
@@ -1188,7 +1165,7 @@ if (IS_BROWSER) {
     detectContent, checkContent, isSpamForDisplay,
     evaluateSend, applySendResult, escalateState, recordSendState, emptyGuardState, fmtWait,
     addReport, emptyReportState, authorKeyOf,
-    /* live */
+     
     isAdmin: isMasterUser,
     isDelivery: isDeliveryMode,
     liveContext: () => liveContext(Date.now()),
@@ -1211,7 +1188,7 @@ if (IS_BROWSER) {
     reportMessage, getReportState: loadReports, resetReports: () => { saveReports(emptyReportState()); return loadReports(); },
     applyBlindUI, isMessageBlinded, isAuthorBlinded, applyIncomingFiltersNow,
     setTestContext: (o) => { _testOverride = o || null; return _testOverride; },
-    /* #41 진단 */
+     
     community: {
       mode: () => (isDeliveryMode() ? "delivery" : "general"),
       tabs: () => GENERAL_TABS.map((t) => t.label),

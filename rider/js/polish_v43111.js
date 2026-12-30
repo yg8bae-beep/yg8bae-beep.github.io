@@ -1,15 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * polish_v43111.js — v4.3.111 여백·스크롤 압축 · P1/P2 패치팩 (드롭인 · 원본 무수정)
- *   · 짝: css/polish_v43111.css (마지막 <link> 뒤)
- *   · index.html 마지막 </body> 직전, 기존 <script> 들 뒤에 1줄: <script src="js/polish_v43111.js"></script>
- *   · 하는 일 (전부 앱 원본 코드를 건드리지 않고 DOM 을 후처리 · 멱등):
- *       1) 장부(배달) 시간제 보험 비교 → 요약 1카드 + [N개 보험사 전체 비교 펼치기] 접힘 아코디언
- *       2) 장착창 바이크 슬롯 원시 ID(kit_touring_gt) → 한글 라벨(투어링 GT)
- *       3) 커뮤니티 채팅방 목록 헤더 문구 중복 제거(최근 대화 ×2) + "2개 방" → "방 2개"
- *       4) 맥시미샵 장착창 진입 버튼 1글자 축약 라벨(프 말 핀 네) → "N부위 착용" 칩
- *       5) 동네>장터 빈 상태에서 FAB 숨김 보강(:has() 미지원 WebView 용 hl-fab-off 클래스)
- *   · 앱의 전역 함수/데이터는 읽기만 한다. 저장소(localStorage)·네트워크 접근 0.
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   if (window.__polishV43111) return;
@@ -21,11 +11,11 @@
   function qs(sel, root) { try { return (root || document).querySelector(sel); } catch (e) { return null; } }
   function qsa(sel, root) { try { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); } catch (e) { return []; } }
 
-  /* ── 1) 시간제 보험 비교 — 요약 카드 + 접힘 아코디언 ─────────────────────── */
+   
 
   function insBuild() {
     var card = qs("#lg-insure-card #ins-card");
-    if (!card || !card.querySelector("#insv-list")) return false;   /* 로딩·오류 카드는 그대로 둠 */
+    if (!card || !card.querySelector("#insv-list")) return false;    
     if (card.getAttribute("data-polish-acc") === "1") return true;
     var sec = card.querySelector(".insv-sec");
     if (!sec) return false;
@@ -86,7 +76,7 @@
     var btnTxt = open ? "보험 비교 접기" : (n + "개 보험사 전체 비교 펼치기");
 
     var sig = [open, ins, price, unit, prod, pd, dy, cost, bv, bs, n].join("|");
-    if (card.getAttribute("data-polish-sig") === sig) return;   /* 변화 없음 → DOM 안 건드림(루프 방지) */
+    if (card.getAttribute("data-polish-sig") === sig) return;    
     card.setAttribute("data-polish-sig", sig);
 
     card.classList.toggle("insv-open", open);
@@ -121,7 +111,7 @@
     if (beSub && beSub.textContent !== beTxt) beSub.textContent = beTxt;
   }
 
-  /* 접기/펼치기 — 캡처 단계(앱 델리게이트보다 먼저) */
+   
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target.closest("[data-insv-toggle]") : null;
     if (!t) return;
@@ -136,13 +126,13 @@
     }
   }, true);
 
-  /* 입력·상품 선택 후 앱의 insReflect() 가 끝난 뒤 요약을 다시 읽는다 (버블 단계 = 앱 핸들러 뒤) */
+   
   function insResync() { try { insUpdate(); } catch (e) {} }
   document.addEventListener("click", insResync, false);
   document.addEventListener("input", insResync, false);
   document.addEventListener("change", insResync, false);
 
-  /* ── 2) 장착창 바이크 슬롯 원시 ID → 한글 라벨 ──────────────────────────── */
+   
   var TOURING_ALIAS = { kit_touring_gt: "bike_touring_gt" };
   function touringLabel(id) {
     var alias = TOURING_ALIAS[id] || id;
@@ -159,13 +149,13 @@
   function polishSlots() {
     qsa(".v77-slot-txt b").forEach(function (b) {
       var t = (b.textContent || "").trim();
-      if (!/^[a-z][a-z0-9_]*$/.test(t)) return;   /* 이미 한글 라벨이면 그대로 */
+      if (!/^[a-z][a-z0-9_]*$/.test(t)) return;    
       var lab = touringLabel(t);
       if (lab) b.textContent = lab;
     });
   }
 
-  /* ── 3) 채팅방 목록 헤더 — 탭 "최근 대화" 와 섹션헤더 "최근 대화" 중복 제거 ── */
+   
   function polishChat() {
     var list = $("cc-list");
     if (!list) return;
@@ -189,7 +179,7 @@
     }
   }
 
-  /* ── 4) 장착창 진입 버튼 · 24px 1글자 축약(프 말 핀 네) → "N부위 착용" 칩 ──── */
+   
   function polishEquipEntry() {
     qsa(".fs-equip-entry .fse-minis").forEach(function (m) {
       if (m.getAttribute("data-polish-mini") === "1") return;
@@ -203,7 +193,7 @@
     });
   }
 
-  /* ── 5) 장터 빈 상태에서 FAB 숨김 보강(:has 미지원 WebView) ──────────────── */
+   
   function polishMarket() {
     var p = $("hl-panel-used");
     if (!p) return;
@@ -211,7 +201,7 @@
     if (p.classList.contains("hl-fab-off") !== on) p.classList.toggle("hl-fab-off", on);
   }
 
-  /* ── 공통 패스 — DOM 변경을 rAF 로 몰아서 한 번씩, 멱등 ─────────────────── */
+   
   var pending = false;
   function polishPass() {
     try { insBuild(); } catch (e) {}
@@ -235,12 +225,12 @@
         mo.observe(document.documentElement, { childList: true, subtree: true });
       } catch (e) {}
     }
-    /* 화면 전환·시트 열림 직후 한 번 더 */
+     
     document.addEventListener("click", schedule, false);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 
-  /* 검증용 읽기 전용 핸들 (디버그·테스트) */
+   
   try { window.__polishV43111Api = { pass: polishPass, state: P }; } catch (e) {}
 })();

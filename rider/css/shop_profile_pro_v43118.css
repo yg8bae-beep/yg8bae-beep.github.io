@@ -1,13 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.120 — 아이템샵 · 프로필 「대기업 게임 상점」 리디자인 (짝: js/shop_profile_pro_v43118.js)
- *   · 스코프: #spp-shop (아이템샵) · .sheet.sheet-spp-detail (상세 하단시트) · #p115.p118 (멤버십 프로필)
- *             · .sheet.sheet-v77-equip (맥시미 장착 로비) · #econ-shop-host(간편 상점) 미세 정리
- *   · 썸네일 스테이지 위 뱃지·가격 오버레이 0개 · 2px 희귀도 라인 + 작은 단색 등급 텍스트
- *   · 가격/상태는 카드 하단 라인(오른쪽 숫자 타이포) · 번들 = 실제 구성품 2×2 콜라주
- *   · 본문 대비 WCAG AA(4.5:1+) · 글씨 11px 바닥 · 터치 44px+ · 가로 넘침 0
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ── 0) 시트 셸 — 드롭인 샵이 열렸을 때만 기존 호스트를 숨김 ── */
+
+
 html .sheet.sheet-fs #econ-panel-rpm > .es-host.spp-hidden { display: none !important; }
 html .sheet.sheet-fs #econ-panel-rpm > #spp-shop.spp-off { display: none !important; }
 html .sheet.sheet-fs #econ-panel-rpm { padding: 0 !important; }
@@ -15,7 +8,7 @@ html .sheet.sheet-fs .sheet-body { overflow: hidden !important; }
 html #modal-root .sheet.sheet-econ.sheet-fs > .sheet-head,
 html #modal-root .sheet.sheet-econ.sheet-fs > .sheet-desc { display: none !important; }
 
-/* ═══════════════════════ 1) 아이템샵 (#spp-shop) ═══════════════════════ */
+
 html #spp-shop {
   --spp-bg0: #0B0D12; --spp-bg1: #141920;
   --spp-card: #151A22; --spp-card2: #1B212B;
@@ -40,7 +33,7 @@ html[data-theme="light"] #spp-shop {
 html #spp-shop *, html #spp-shop *::before, html #spp-shop *::after { box-sizing: border-box; }
 html #spp-shop button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
-/* 1-1) 헤더 — 간결한 제목 + 미니멀 1줄 지갑 */
+
 html #spp-shop .spp-head { flex: 0 0 auto; padding: 12px 16px 8px; background: var(--spp-bg1); border-bottom: 1px solid var(--spp-line); }
 html #spp-shop .spp-titlerow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
 html #spp-shop .spp-title { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -.03em; line-height: 1.2; color: var(--spp-ink); white-space: nowrap; }
@@ -62,7 +55,7 @@ html #spp-shop .spp-coin { display: inline-block; width: 12px; height: 12px; bor
 html #spp-shop .spp-coin.rpm { background: radial-gradient(circle at 35% 30%, #9FE3B4, #35A866 70%); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .28); }
 html #spp-shop .spp-coin.max { background: radial-gradient(circle at 35% 30%, #FFE4A6, #D9A63A 70%); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .3); }
 
-/* 1-2) 스크롤 본문 — 하단 여백 + 안전영역 */
+
 html #spp-shop .spp-scroll {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
   padding: 12px 14px calc(36px + env(safe-area-inset-bottom, 0px));
@@ -70,7 +63,7 @@ html #spp-shop .spp-scroll {
 }
 html #spp-shop .spp-scroll::-webkit-scrollbar { display: none; }
 
-/* 1-3) 히어로 — 컴팩트 추천 배너 */
+
 html #spp-shop .spp-hero {
   position: relative; display: flex; align-items: center; gap: 4px; min-height: 104px;
   padding: 12px 8px 12px 16px; border-radius: 16px; overflow: hidden;
@@ -97,7 +90,7 @@ html #spp-shop .spp-hero-art::before { content: ""; position: absolute; inset: 6
 html #spp-shop .spp-hero-art img { position: relative; width: 100%; height: auto; max-height: 92px; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .35)); }
 html[data-theme="light"] #spp-shop .spp-hero-art img { filter: drop-shadow(0 8px 8px rgba(70, 55, 15, .20)); }
 
-/* 1-4) 카테고리 탭 — 스크롤 페이드 + 액티브 밑줄 */
+
 html #spp-shop .spp-catwrap {
   position: sticky; top: 0; z-index: 6; margin: 12px -14px 0; background: var(--spp-bg0);
 }
@@ -121,7 +114,7 @@ html #spp-shop .spp-catfade.r { right: 0; background: linear-gradient(270deg, va
 html #spp-shop .spp-catwrap.can-l .spp-catfade.l { opacity: 1; }
 html #spp-shop .spp-catwrap.can-r .spp-catfade.r { opacity: 1; }
 
-/* 1-5) 서브칩 (슬롯 · 칭호 필터) */
+
 html #spp-shop .spp-subchips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
 html #spp-shop .spp-subchips::-webkit-scrollbar { display: none; }
 html #spp-shop .spp-sub {
@@ -131,12 +124,12 @@ html #spp-shop .spp-sub {
 }
 html #spp-shop .spp-sub.on { border-color: var(--spp-gold); background: var(--spp-gold-soft); color: var(--spp-gold-ink); font-weight: 900; }
 
-/* 1-6) 섹션 제목 */
+
 html #spp-shop .spp-secttl { display: flex; align-items: baseline; gap: 6px; margin: 12px 2px 8px; }
 html #spp-shop .spp-secttl b { font-size: 13.5px; font-weight: 900; letter-spacing: -.02em; color: var(--spp-ink); }
 html #spp-shop .spp-secttl small { font-size: 11px; font-weight: 700; color: var(--spp-ink3); }
 
-/* 1-7) 2열 제품 카드 — 스테이지(오버레이 0) + 텍스트 정보 + 2px 희귀도 라인 */
+
 html #spp-shop .spp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 html #spp-shop .spp-card {
   position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; width: 100%;
@@ -156,14 +149,14 @@ html #spp-shop .spp-stage-in { position: absolute; inset: 9px 9px 7px; display: 
 html #spp-shop .spp-art-img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 6px 7px rgba(0, 0, 0, .32)); }
 html[data-theme="light"] #spp-shop .spp-art-img { filter: drop-shadow(0 6px 6px rgba(60, 45, 10, .16)); }
 html #spp-shop .spp-art-sheet { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; filter: none; }
-/* 번들 — 실제 구성품 2×2 콜라주 */
+
 html #spp-shop .spp-bcol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px; width: 100%; height: 100%; }
 html #spp-shop .spp-bcol.n1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
 html #spp-shop .spp-bcol.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr; }
 html #spp-shop .spp-bc { display: grid; place-items: center; min-width: 0; min-height: 0; border-radius: 8px; background: rgba(255, 255, 255, .05); overflow: hidden; }
 html[data-theme="light"] #spp-shop .spp-bc { background: rgba(16, 24, 40, .05); }
 html #spp-shop .spp-bc img { max-width: 86%; max-height: 86%; width: auto; height: auto; object-fit: contain; }
-/* 아이콘 프리뷰 (기능·폴백) */
+
 html #spp-shop .spp-uic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; background: rgba(255, 255, 255, .06); color: var(--spp-ink2); }
 html[data-theme="light"] #spp-shop .spp-uic { background: rgba(16, 24, 40, .05); }
 html #spp-shop .spp-uic-svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -213,7 +206,7 @@ html #spp-shop .spp-legacy {
   color: var(--spp-ink3); font-size: 11.5px; font-weight: 700;
 }
 
-/* 1-8) 희귀도 컬러 (2px 라인 · 작은 등급 텍스트 · 진행 바) */
+
 html #spp-shop .spp-card[data-tier="common"], html .sheet-spp-detail .spp-detail[data-tier="common"] { --tier: #AEB6C2; }
 html #spp-shop .spp-card[data-tier="advanced"], html .sheet-spp-detail .spp-detail[data-tier="advanced"] { --tier: #4CCFA9; }
 html #spp-shop .spp-card[data-tier="rare"], html .sheet-spp-detail .spp-detail[data-tier="rare"] { --tier: #55A8FF; }
@@ -239,7 +232,7 @@ html[data-theme="light"] #spp-shop .spp-card[data-tier="imperial"], html[data-th
 html[data-theme="light"] #spp-shop .spp-card[data-tier="eternal"], html[data-theme="light"] .sheet-spp-detail .spp-detail[data-tier="eternal"] { --tier: #3F6C8C; }
 html[data-theme="light"] #spp-shop .spp-card[data-tier="maximum_black"], html[data-theme="light"] .sheet-spp-detail .spp-detail[data-tier="maximum_black"] { --tier: #7A5A00; }
 
-/* ═══════════════════════ 2) 상세 미리보기 하단 시트 (.sheet-spp-detail) ═══════════════════════ */
+
 html .sheet.sheet-spp-detail {
   --dline: rgba(255, 255, 255, .12); --dline2: rgba(255, 255, 255, .2);
   --dcard: #151A22; --dink: #F5F6F8; --dink2: #C3C9D3; --dink3: #9AA3B0;
@@ -281,7 +274,7 @@ html .sheet.sheet-spp-detail .spp-d-nm { margin: 0; min-width: 0; font-size: 17p
 html .sheet.sheet-spp-detail .spp-d-kind { flex: 0 1 auto; font-size: 11px; font-weight: 700; color: var(--dink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52%; }
 html .sheet.sheet-spp-detail .spp-d-desc { margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.5; color: var(--dink2); }
 
-/* 칭호 3단 해금 조건 카드 (상세) */
+
 html .sheet.sheet-spp-detail .spp-d-cond { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--dline); background: var(--dcard); }
 html .sheet.sheet-spp-detail .spp-d-condrow { display: flex; align-items: center; gap: 8px; min-width: 0; }
 html .sheet.sheet-spp-detail .spp-d-tag { flex: 0 0 auto; font-size: 11px; font-weight: 800; line-height: 1.2; color: var(--dgold-ink); border: 1px solid rgba(233, 190, 92, .4); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
@@ -347,7 +340,7 @@ html .sheet.sheet-spp-detail .spp-d-act[disabled] {
 html[data-theme="light"] .sheet.sheet-spp-detail .spp-d-act.is-eq,
 html[data-theme="light"] .sheet.sheet-spp-detail .spp-d-act[disabled] { background: #EAE7DD; color: #4A505B; border: 1px solid rgba(16, 24, 40, .12); }
 
-/* ═══════════════════════ 3) 멤버십 프로필 (#p115.p118) ═══════════════════════ */
+
 html #modal-root #p115.p118 {
   position: relative; gap: 10px; padding: 14px 13px 12px !important; border-radius: 24px;
   border: 1px solid rgba(233, 190, 92, .34);
@@ -363,7 +356,7 @@ html[data-theme="light"] #modal-root #p115.p118 {
     linear-gradient(180deg, #FFFFFF 0%, #FBF8F0 55%, #F3EEE1 100%);
   box-shadow: inset 0 1px 0 #FFFFFF, 0 12px 28px rgba(60, 45, 10, .12);
 }
-/* 3-1) 스튜디오 백플레이트 아바타 */
+
 html #modal-root #p115.p118 .p115-thumb {
   flex: 0 0 62px; width: 62px; height: 62px; border-radius: 18px;
   border: 1px solid rgba(233, 190, 92, .38);
@@ -375,17 +368,17 @@ html[data-theme="light"] #modal-root #p115.p118 .p115-thumb {
   background: radial-gradient(120% 95% at 50% 14%, #FFFFFF 0%, #F4F0E5 62%, #E9E3D5 100%);
 }
 html #modal-root #p115.p118 .p115-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 2px; }
-/* 3-2) 매너 온도 미니 게이지 바 */
+
 html #modal-root #p115.p118 .p118-gauge {
   display: block; width: 66px; height: 5px; margin-top: 3px; border-radius: 3px; overflow: hidden;
   background: rgba(255, 255, 255, .14);
 }
 html[data-theme="light"] #modal-root #p115.p118 .p118-gauge { background: rgba(20, 22, 26, .14); }
 html #modal-root #p115.p118 .p118-gauge u { display: block; height: 100%; border-radius: 3px; background: var(--p115-temp, var(--gold, #F5B82E)); }
-/* 라이트 테마 온도 수치 — 고대비 고정 잉크 */
+
 html[data-theme="light"] #modal-root #p115.p118 .p115-manner b { color: #1C1E24 !important; }
 html #modal-root #p115.p118 .p115-manner b { font-variant-numeric: tabular-nums; }
-/* 3-3) 대표 진열대 1줄 */
+
 html #modal-root #p115.p118 .p115-show { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 html #modal-root #p115.p118 .p118-shelf { display: grid; grid-template-columns: 1.2fr 1fr 1fr 46px; gap: 5px; min-width: 0; }
 html #modal-root #p115.p118 .p118-tile {
@@ -411,12 +404,12 @@ html[data-theme="light"] #modal-root #p115.p118 .p118-ico { color: #8A6300; back
 html #modal-root #p115.p118 .p118-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; width: 100%; }
 html #modal-root #p115.p118 .p118-tx small { font-size: 11px; font-weight: 800; line-height: 1.25; color: var(--muted, #A8ABB2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html #modal-root #p115.p118 .p118-tx b { font-size: 11.5px; font-weight: 900; letter-spacing: -.01em; line-height: 1.3; color: var(--text, #F5F3EC); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* 3-4) 핵심 지표 3칸 — 구분선 + 큰 tabular 숫자 */
+
 html #modal-root #p115.p118 .p115-stats { gap: 0; border: 1px solid var(--line, #2A2F37); border-radius: 16px; background: var(--surface-2, #1E2228); overflow: hidden; }
 html #modal-root #p115.p118 .p115-stat { border: 0; border-radius: 0; background: transparent; padding: 8px 4px 8px; }
 html #modal-root #p115.p118 .p115-stat + .p115-stat { border-left: 1px solid var(--line, #2A2F37); }
 html #modal-root #p115.p118 .p115-stat b { font-size: 17px; }
-/* 3-5) 액션 1줄 · 더보기 — 터치 44px */
+
 html #modal-root #p115.p118 .p115-btn { height: 44px; min-height: 44px; border-radius: 14px; padding: 0 6px; font-size: max(11.5px, calc(12.5px * var(--font-scale, 1))); }
 html #modal-root #p115.p118 .p115-btn-main {
   border-color: transparent; color: #1A1408; background: linear-gradient(180deg, #F4CE72 0%, #E0AC40 100%);
@@ -426,8 +419,8 @@ html #modal-root #p115.p118 .p115-more > summary { min-height: 44px; }
 html #modal-root #p115.p118 .p115-link, html #modal-root #p115.p118 .p115-links a { min-height: 44px; }
 html #modal-root #p115.p118 .p115-title { min-height: 44px; align-items: center; }
 
-/* ═══════════════════════ 4) 맥시미 장착 로비 (.sheet-v77-equip) — 디아블로식 다크 스포트라이트 ═══════════════════════ */
-/* 군더더기 제거: 영문 eyebrow · '공유' 태그 · 중복 모드 탭(하단) · 프리셋 kicker · 긴 안내문 · 부제 한 줄 */
+
+
 html .sheet.sheet-v77-equip .v77-equip .v77-title small { display: none; }
 html .sheet.sheet-v77-equip .v77-equip .v77-wallet i { display: none; }
 html .sheet.sheet-v77-equip .v77-equip .v77-presets { display: none; }
@@ -441,7 +434,7 @@ html .sheet.sheet-v77-equip .v77-equip .v77-close { width: 40px; height: 40px; }
 html .sheet.sheet-v77-equip .v77-equip .v77-title b { font-size: 18px; }
 html .sheet.sheet-v77-equip .v77-equip .v77-wallet { height: 36px; box-shadow: none; }
 
-/* 좌/우 미니멀 슬롯 + 썸네일 */
+
 html .sheet.sheet-v77-equip .v77-equip .v77-slotcol { top: 44px; width: 120px; gap: 6px; }
 html .sheet.sheet-v77-equip .v77-equip .v77-slotcol.left { left: 8px; }
 html .sheet.sheet-v77-equip .v77-equip .v77-slotcol.right { right: 8px; }
@@ -457,7 +450,7 @@ html .sheet.sheet-v77-equip .v77-equip .v77-slot-txt small { font-size: 9.5px; }
 html .sheet.sheet-v77-equip .v77-equip .v77-slot-txt b { font-size: 10.5px; }
 html .sheet.sheet-v77-equip .v77-equip .v77-slot-go { top: 4px; right: 4px; font-size: 10px; }
 
-/* 무대 — 캐릭터 스포트라이트 */
+
 html .sheet.sheet-v77-equip .v77-equip .v77-lobby { margin: 6px 12px 0; }
 html .sheet.sheet-v77-equip .v77-equip .v77-hero-btn { width: 122px; height: 164px; bottom: 104px; }
 html .sheet.sheet-v77-equip .v77-equip .v77-hero-btn .v77-hero { width: 122px; height: 164px; }
@@ -465,7 +458,7 @@ html .sheet.sheet-v77-equip .v77-equip .v77-plate { bottom: 34px; }
 html .sheet.sheet-v77-equip .v77-equip .v77-lobbyfoot { margin-top: 2px; }
 html .sheet.sheet-v77-equip .v77-equip .v77-btn.ghost { flex: 0 0 96px; }
 
-/* ═══════════════════════ 5) 시즌 한정 상세 — 퀘스트 창(.qrpg-detail) 시즌 쇼케이스 · 라이브 이동 버튼 (v4.3.120 #82598) ═══════════════════════ */
+
 html .qrpg-detail .qrpg-d-ic-season {
   background: linear-gradient(180deg, rgba(233, 190, 92, .22), rgba(233, 190, 92, .06));
   color: var(--gold-ink, #F6D98C); border: 1px solid rgba(233, 190, 92, .42);
@@ -490,8 +483,8 @@ html .qrpg-detail .qrpg-d-act .qrpg-season-go {
 }
 html .qrpg-detail .qrpg-d-act .qrpg-season-go:active { transform: scale(.99); }
 
-/* 시즌 → 아이템샵 이동 시 해당 카드 하이라이트 */
+
 html #spp-shop .spp-card.is-focus { border-color: var(--spp-gold); box-shadow: 0 0 0 2px rgba(233, 190, 92, .55), 0 0 22px rgba(233, 190, 92, .30); transition: box-shadow .2s ease; }
 
-/* 라이트 테마 이펙트 이름 프리뷰 — 밝은 스테이지에서 효과별 밝은 색 글자(WCAG 미달) → 잉크색 고정 */
+
 html[data-theme="light"] #spp-shop .spp-prev-eff .es-effectprev { color: var(--spp-ink2) !important; }

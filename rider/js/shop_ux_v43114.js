@@ -1,19 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.114 — 맥시미샵 UX 개편 드롭인 JS (짝: shop_ux_v43114.css)
- *
- *  위치(통합 시): work/pages-repo/rider/js/shop_ux_v43114.js  (index.html <script> 1줄, 맨 끝)
- *  원본 rider/ 파일 수정 0 — DOM 후처리(MutationObserver) + 캡처 클릭만 사용.
- *
- *  ① 도색 컬러 상시 띠(#bp-pick)는 CSS 로 숨김 → 바이크 카드를 탭하면 '색상 선택 시트'가 열린다
- *  ② 상단 무대: 큰 프리뷰(hero 200px) — CSS 담당. 이 스크립트는 무대의 바이크 레이어에만
- *     카울 알파 마스크(assets/modular/v2/cowl_masks/<id>.png) 기반 도색 캔버스를 끼워 넣는다.
- *  ③ 도색 방식 = 전역 CSS filter/tint 금지. 마스크 알파 가중합(명암·하이라이트 보존)만 사용.
- *  ④ 색상 선택 시트: 순정 색상(무료 · 출고 색만) / 사제·커스텀 도색(RPM 잠금 해제) 2구역
- *     + 부위 선택 칩(전체 카울 | 부위별 → 프론트 카울·사이드 카울·프론트 휀더)
- *  ⑤ paintByPart 구조(바이크/헬멧/배달통 각각 독립) — 지금은 bike 만 사용, 나머지 자리만 확보
- *  ⑥ ^ 올리기/내리기 토글: 스크롤 접힘(data-fs-sc=1) 상태에서도 반드시 화면이 바뀌도록
- *     스크롤 Top=0 리셋(경제 모듈의 fsXL 토글 클릭 뒤 후처리)
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   if (window.__MXM114__ && window.__MXM114__.version) return;
@@ -29,8 +15,8 @@
 
   var BP_STOPS = [0, .18, .40, .66, .86, 1], BP_MULT = [0, .05, .35, .85, 1, 1];
 
-  /* ───────────────────────── 색 표 (FACTORY_COLORS_MAP) ───────────────────────── */
-  var COLOR = {};          /* id -> {id,name,hex} */
+   
+  var COLOR = {};           
   (function buildColorIndex() {
     if (!FACTORY) return;
     Object.keys(FACTORY.archetypes || {}).forEach(function (k) {
@@ -66,7 +52,7 @@
   }
   function rpmOf(id) { try { return +COLOR[id].rpm || 0; } catch (e) { return 0; } }
 
-  /* ───────────────────────── 상태 (paintByPart) ───────────────────────── */
+   
   function defState() {
     return { v: 1, owned: {}, paintByPart: {
       bike: { base: "bp_stock", area: "all", zones: { front: "", side: "", fender: "" } },
@@ -89,7 +75,7 @@
   function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
   function bikePaint() { return S.paintByPart.bike; }
 
-  /* ───────────────────────── 도색 수학 (BP 17단 LUT · 마스크 알파 가중합) ───────────────────────── */
+   
   function lutOfHex(hex) {
     var m = /^#?([0-9a-fA-F]{6})$/.exec(String(hex || "").trim());
     if (!m) return null;
@@ -127,7 +113,7 @@
     return imgCache[url];
   }
   function maskURL(bikeId) { return MASK_DIR + bikeId + ".png"; }
-  function masked(bikeId) { return false; }   /* placeholder — Promise 기반으로 대체 */
+  function masked(bikeId) { return false; }    
 
   function hasActivePaint(spec) {
     if (!spec) return false;
@@ -141,7 +127,7 @@
   }
   function specKey(spec) { return [spec.base || "", (spec.zones || {}).front || "", (spec.zones || {}).side || "", (spec.zones || {}).fender || ""].join("~"); }
 
-  /* 마스크 알파 + 라이트닝 보존 듀오톤 합성. 반환: Promise<blobURL|null> */
+   
   function composePainted(bikeId, spec, size) {
     size = size || 256;
     var key = bikeId + "|" + specKey(spec) + "|" + size;
@@ -162,7 +148,7 @@
             var md = mx.getImageData(0, 0, size, size).data;
             var idata = cx.getImageData(0, 0, size, size); var d = idata.data;
 
-            /* 마스크 bbox → 부위 구역(휴리스틱 자리: 부위별 마스크 자산이 오면 그 마스크로 대체) */
+             
             var x0 = size, x1 = 0, y0 = size, y1 = 0;
             for (var yy = 0; yy < size; yy += 1) for (var xx = 0; xx < size; xx += 1) {
               if (md[(yy * size + xx) * 4 + 3] > 24) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
@@ -205,7 +191,7 @@
     return urlPending[key];
   }
 
-  /* ───────────────────────── 무대/카드 후처리 ───────────────────────── */
+   
   function bikeIdFromSrc(src) {
     var m = /(?:side256|side)\/bike\/(mk_bike_[a-z0-9_]+)\.webp/.exec(String(src || ""));
     return m ? m[1] : "";
@@ -229,7 +215,7 @@
     if (!img.getAttribute("data-mx-orig")) { img.setAttribute("data-mx-orig", orig); }
     var bikeId = bikeIdFromSrc(orig);
     if (!bikeId) return;
-    /* 전역 CSS 필터 도색 금지 — 인라인 filter 제거 */
+     
     if (img.style.filter) { img.style.removeProperty("filter"); }
     if (img.getAttribute("data-mk-paint")) img.removeAttribute("data-mk-paint");
 
@@ -276,7 +262,7 @@
     chip.setAttribute("aria-label", "도색 컬러 " + lbl);
   }
 
-  /* ───────────────────────── 경제 동기화 (RPM 차감 · E.bikePaint) ───────────────────────── */
+   
   function econPaintId(id) {
     if (!id || id === "bp_stock") return "bp_stock";
     if (COLOR[id] && COLOR[id].kind === "custom") return id;
@@ -307,7 +293,7 @@
     return { ok: true };
   }
 
-  /* ───────────────────────── 색상 선택 시트 ───────────────────────── */
+   
   var sheetEl = null, sheetBike = "", confirmId = "";
 
   function lockIco() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'; }
@@ -411,7 +397,7 @@
     sheetEl.querySelectorAll("[data-mxp-zone]").forEach(function (b) {
       b.classList.toggle("on", bikePaint().area === b.dataset.mxpZone);
     });
-    /* 미리보기 이미지 */
+     
     var pv = sheetEl.querySelector("#mxp-prev-img");
     if (pv) {
       var spec = specOf(bikeId);
@@ -419,7 +405,7 @@
         composePainted(bikeId, spec, 256).then(function (url) { if (url && pv) pv.src = url; else if (pv) pv.src = THUMB_ITEM + bikeId + ".webp"; });
       } else pv.src = THUMB_ITEM + bikeId + ".webp";
     }
-    /* 스테이지 버튼(구매/장착) */
+     
     var stBtn = sheetEl.querySelector("#mxp-stage");
     if (stBtn) {
       var act = document.querySelector('#fs-actionbar [data-fs-act]');
@@ -428,7 +414,7 @@
       else if (k === "equip") { stBtn.hidden = false; stBtn.textContent = "장착"; }
       else { stBtn.hidden = true; }
     }
-    /* 잠금 해제 확인 바 */
+     
     var cf = sheetEl.querySelector("#mxp-confirm");
     if (cf) {
       if (confirmId && !S.owned[confirmId]) {
@@ -525,10 +511,8 @@
     }
   }
 
-  /* ───────────────────────── 지도 아바타(184px) — 마스크 도색 합성 ─────────────────────────
-   * modular_avatar.js drawMap 은 바이크 레이어 '전체 픽셀'에 듀오톤(LUT)을 씌운다 → 타이어·휠까지 물든다.
-   * → 내부 LUT(BP.table)을 null 로 만들어 종전 전역 픽셀 도색을 끄고(원본 폴백),
-   *    도색이 걸린 경우에만 이 스크립트가 drawMap 과 같은 좌표로 다시 합성해(바이크 레이어만 마스크 도색) img 를 바꾼다. */
+  
+
   var MAP_SIZE = 184, MAP_ANCHOR = { x: 46, y: 83.375 };
   var mapCache = {}, mapPending = {};
   function mapKeyOf(ld) { return [ld.bike || "", ld.box || "", ld.jacket || "", ld.helmet || "", ld.base || "", ld.pants || "", ld.shoes || "", ld.gloves || "", ld.mount || "", ld.cupholder || "", ld.bluetooth || "", ld.carHead ? 1 : 0, specKey(specOf(ld.bike))].join("|"); }
@@ -560,7 +544,7 @@
           var cx = cv.getContext("2d"); cx.imageSmoothingEnabled = true;
           function put(img, dx, dy) { if (img) cx.drawImage(img, ox + (dx || 0) * k, oy + (dy || 0) * k, full, full); }
           if (im.shadow) cx.drawImage(im.shadow, ox, oy, full, full);
-          if (ld.carHead) { delete mapPending[key]; return ""; } /* 차량(사륜)은 마스크 없음 — 원본 경로 폴백 */
+          if (ld.carHead) { delete mapPending[key]; return ""; }  
           var dy = MA.boxDy ? MA.boxDy(ld.bike) : 0;
           var mo = MA.mountOff ? MA.mountOff(ld.bike) : [0, 0];
           var go = MA.gripOff ? MA.gripOff(ld.bike) : [0, 0];
@@ -591,7 +575,7 @@
     var MA = window.ModularAvatar; if (!MA || MA.__mx114Hooked) return;
     try {
       var BP = window.__BIKE_PAINT__;
-      if (BP && BP.table) BP.table = function () { return null; };   /* 종전 전역 픽셀 듀오톤 OFF */
+      if (BP && BP.table) BP.table = function () { return null; };    
     } catch (e0) {}
     try {
       var origUrl = MA.mapUrlFor, origEnsure = MA.ensureMap;
@@ -616,12 +600,12 @@
     } catch (e1) {}
   }
 
-  /* ───────────────────────── 이벤트 훅 ───────────────────────── */
+   
   var pendingCard = null;
 
   document.addEventListener("click", function (e) {
     var t = e.target; if (!t || !t.closest) return;
-    /* 상단 '닫기' 바 폴백 — 다른 캡처 리스너가 전파를 끊어도 1탭으로 닫히게 (정상 동작 시 bd 가 이미 사라져 무동작) */
+     
     if (t.closest("#sheet-top-close")) {
       var bd = t.closest(".sheet-backdrop");
       setTimeout(function () {
@@ -631,7 +615,7 @@
     }
     if (t.closest("#mxp")) return;
     if (t.closest("#fs-xtoggle")) {
-      /* ^ 올리기/내리기: 경제 모듈이 fsXL 토글·renderShop 한 뒤 → 스크롤 Top 0 으로 리셋(sc=0) */
+       
       setTimeout(function () {
         try {
           var g = document.getElementById("fs-grid"); if (g) g.scrollTop = 0;
@@ -652,13 +636,13 @@
     }
   }, true);
 
-  /* DOM 변경 감시 → apply() */
+   
   var raf = 0;
   function schedule() {
     if (raf) return;
     raf = (window.requestAnimationFrame || setTimeout)(function () { raf = 0; try { apply(); } catch (e) {} });
   }
-  /* 기존 v4.3.109 도색 사용자 이행: LS 없음 + E.equipped.bikePaint != 순정 → 그 색을 '보유' 처리해 그대로 유지 */
+   
   var _migrated = false;
   function migrateLegacy() {
     if (_migrated) return;
@@ -672,7 +656,7 @@
     } catch (e) {}
   }
 
-  /* v4.3.114 (#76679 깜빡임): 지도 맥시미 합성이 늦게 끝나 기본 스프라이트 → 합성본으로 '한 번 바뀌는' 현상 방지 — 부팅 직후 미리 합성해 캐시 적중 */
+   
   function modularLoadoutNow() {
     try {
       var st = (window.ECON && typeof window.ECON.getState === "function") ? window.ECON.getState() : null;
@@ -707,7 +691,7 @@
       new MutationObserver(schedule).observe(mr, { childList: true, subtree: true });
     } catch (e) {}
     try { apply(); } catch (e2) {}
-    /* 파트너 시트(장착창) 히어로 등 전역 필터 잔존 제거 보조 */
+     
     setInterval(function () { try { stripStrayFilters(); } catch (e3) {} }, 1200);
   }
   function stripStrayFilters() {

@@ -1,26 +1,13 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.114 — 📷 인증 크루방 사진(24시간 자동 삭제) 드롭인
- *
- *  위치(통합 시): work/pages-repo/rider/js/crew_photo_v43114.js (index.html module 1줄)
- *  · 원본 rider/ 파일은 읽기만 — 이 파일은 독립 드롭인이다(app.js 내부 클로저 미수정).
- *  · 원칙 (#73678 · #41):
- *      - 지역 공용 채팅방 = 계속 100% 글 전용. 사진 버튼 0개 (3중 차단).
- *      - 인증 크루방(초대 코드·인증번호로 들어온 group 방)에서만:
- *          입력창 옆 44×44 사진 첨부 버튼
- *          → 캔버스 리사이즈 + WebP 압축 (≤100KB · 긴 변 ≤1080px · EXIF/GPS 자동 제거)
- *          → 전송 확인 미리보기 시트
- *          → 메시지 안 `24h 자동 삭제 · 잔여 시간` 배지 + 1탭 [저장]
- *      - 서버 저장은 Cloudflare Worker + R2(24h TTL) — worker_patch/crew_photo.js 참조.
- *  · Node 테스트용 순수 함수는 named export 로도 제공한다(DOM 없으면 부트하지 않음).
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 
 export const CP24_VERSION = "4.3.114";
 
 export const CP24_LIMITS = Object.freeze({
-  maxBytes: 100 * 1024,        /* 100KB 이하 WebP */
-  maxDim: 1080,                /* 긴 변 ≤ 1080px */
+  maxBytes: 100 * 1024,         
+  maxDim: 1080,                 
   minDim: 160,
-  ttlMs: 24 * 60 * 60 * 1000,  /* 24시간 후 자동 삭제 */
+  ttlMs: 24 * 60 * 60 * 1000,   
   ttlHours: 24,
   qualityStart: 0.82,
   qualityMin: 0.36,
@@ -28,20 +15,20 @@ export const CP24_LIMITS = Object.freeze({
   shrinkStep: 0.82,
   maxAttempts: 16,
   sourceMaxBytes: 30 * 1024 * 1024,
-  syncEveryMs: 8000,           /* 크루방 사진함 폴링 간격 */
+  syncEveryMs: 8000,            
   expireCheckMs: 5000,
   remainTickMs: 1000,
 });
 
-/* ─────────────────────────── 순수 함수(테스트 가능) ─────────────────────────── */
+ 
 
 export function hasWebpMagic(u8) {
   if (!u8 || u8.length < 16) return false;
-  return u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46 /* RIFF */
-    && u8[8] === 0x57 && u8[9] === 0x45 && u8[10] === 0x42 && u8[11] === 0x50;    /* WEBP */
+  return u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46  
+    && u8[8] === 0x57 && u8[9] === 0x45 && u8[10] === 0x42 && u8[11] === 0x50;     
 }
 
-/* WebP 컨테이너 헤더에서 실제 픽셀 크기(VP8X / VP8L / VP8 )를 읽는다. 서버·클라 동일 규칙. */
+ 
 export function readWebpSize(u8) {
   if (!hasWebpMagic(u8) || u8.length < 30) return null;
   const fourcc = String.fromCharCode(u8[12], u8[13], u8[14], u8[15]);
@@ -64,7 +51,7 @@ export function readWebpSize(u8) {
       const h = (u8[28] | (u8[29] << 8)) & 0x3fff;
       return { w, h, chunk: "VP8" };
     }
-  } catch (e) { /* ignore */ }
+  } catch (e) {   }
   return null;
 }
 
@@ -107,18 +94,18 @@ export function bytesToB64(u8) {
   return btoa(s);
 }
 
-/* 방 판정(이중 차단의 '자체' 판정) — 창 밖(순수 함수)에서도 호출 가능 */
+ 
 export function crewRoomOf(S) {
   if (!S || !S.room) return null;
-  if (S.room.regionId) return null;                       /* ① 지역 공용방 = 항상 차단 */
+  if (S.room.regionId) return null;                        
   if (S.room.community) {
     const cat = String(S.room.category || (S.room.topic === "region" ? "region" : "personal"));
-    if (cat === "region") return null;                    /* ② 커뮤니티 지역방 = 글 전용(차단) */
-    /* v4.3.117 (#78266): 커뮤니티 '크루'방·개인(category !== 'region')은 사진 허용 —
-       chatMode 저장값과 무관하게 isRegionTextOnlyRoom() 과 같은 카테고리 판정만 사용 */
+    if (cat === "region") return null;                     
+    
+
     return S.room;
   }
-  if (S.chatMode !== "group") return null;                /* ③ 인증 크루방(초대코드)은 chatMode=group */
+  if (S.chatMode !== "group") return null;                 
   return S.room;
 }
 
@@ -128,7 +115,7 @@ export function badgeTextFor(remainMs) {
   return `24h 자동 삭제 · ${fmtRemain(r)} 남음`;
 }
 
-/* 메시지 객체(앱의 img 렌더러 mediaMessageHTML 과 호환) — 사용자 입력은 전부 길이 제한 */
+ 
 export function buildPhotoMessage(photo, extra = {}) {
   const at = Math.max(0, Number(photo && photo.createdAt) || Date.now());
   const exp = Math.max(at, Number(photo && photo.expiresAt) || (at + CP24_LIMITS.ttlMs));
@@ -162,7 +149,7 @@ export function buildPhotoMessage(photo, extra = {}) {
   };
 }
 
-/* ─────────────────────────── 브라우저 런타임 ─────────────────────────── */
+ 
 const IS_BROWSER = typeof window !== "undefined" && typeof document !== "undefined";
 
 let _booted = false;
@@ -172,14 +159,14 @@ let _expireTimer = null;
 let _tickTimer = null;
 let _syncBusy = false;
 let _rafQueued = false;
-let _lastResult = null;            /* 마지막 압축 결과(테스트·디버그) */
-const _blobs = new Map();          /* photoId -> { blob, url } */
-const _joinedRooms = new Set();    /* /crew/photo/room 멤버 등록 캐시 (방 코드) */
+let _lastResult = null;             
+const _blobs = new Map();           
+const _joinedRooms = new Set();     
 const _peerNameCache = new Map();
-/* v4.3.114 (v1.0.32): R2 저장소 미연결(503 photo_storage_unavailable) — 5분 백오프 + 친절 안내(요청 폭주 0) */
+ 
 let _storageUnavailUntil = 0;
 const STORAGE_UNAVAIL_MSG = "크루방 사진은 아직 준비 중이에요 — 저장소가 연결되면 열려요 (사진은 전송되지 않았어요)";
-function isStorageUnavailable(e) { return !!(e && e.code === "photo_storage_unavailable"); }
+function isStorageUnavailable(e) { return !!(e && (e.code === "photo_storage_unavailable" || e.code === "http_503" || +e.status === 503)); }
 
 function appState() { try { return (window.__rider && window.__rider.state) || null; } catch (e) { return null; } }
 function appActions() { try { return (window.__rider && window.__rider.actions) || null; } catch (e) { return null; } }
@@ -201,7 +188,7 @@ function apiBase() {
   return "";
 }
 
-/* 3중 차단 — ① 앱 원본 isRegionTextOnlyRoom() ② 자체 방 판정 ③ DOM .chat-textonly */
+ 
 export function regionTextOnlyNow() {
   const A = appActions();
   try { if (A && typeof A.isRegionTextOnlyRoom === "function" && A.isRegionTextOnlyRoom() === true) return true; } catch (e) {}
@@ -212,7 +199,7 @@ export function regionTextOnlyNow() {
   if (S.room && S.room.community) {
     const cat = String(S.room.category || (S.room.topic === "region" ? "region" : "personal"));
     if (cat === "region") return true;
-    /* v4.3.117 (#78266): 커뮤니티 비region 방은 글 전용 아님 — chatMode 검사로 떨어지지 않게 즉시 허용 */
+     
     communityCrew = true;
   }
   if (!communityCrew && S.chatMode !== "group") return true;
@@ -238,7 +225,7 @@ function renderChatSafe() { try { const A = appActions(); if (A && typeof A.rend
 function refreshPointsSafe() { try { if (window.__rider && typeof window.__rider.refreshPointsUi === "function") window.__rider.refreshPointsUi(); } catch (e) {} }
 function escName(s) { return String(s == null ? "" : s).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 20) || "라이더"; }
 
-/* ─────────────────────────── 파일 → WebP 압축 ─────────────────────────── */
+ 
 async function decodeImageSource(file) {
   if (typeof createImageBitmap === "function") {
     try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) {}
@@ -255,8 +242,8 @@ async function decodeImageSource(file) {
   } catch (e) { throw e; } finally { setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_e) {} }, 1500); }
 }
 
-/* 캔버스에 다시 그려 WebP 로 재인코딩 = 픽셀만 남기고 EXIF/GPS/기기정보 전부 제거.
- * 긴 변 ≤1080px · ≤100KB 가 될 때까지 품질 → 크기 순으로 줄인다. */
+
+
 export async function compressToWebp(file, opts = {}) {
   const L = Object.assign({}, CP24_LIMITS, opts || {});
   if (!file) return { ok: false, code: "no_file", msg: "사진 파일이 없어요" };
@@ -313,10 +300,11 @@ export async function compressToWebp(file, opts = {}) {
   };
 }
 
-/* ─────────────────────────── Worker 통신 ─────────────────────────── */
+ 
 async function ensureMember(roomCode) {
   const code = String(roomCode || "").toUpperCase();
   if (_joinedRooms.has(code)) return { ok: true, cached: true };
+  if (Date.now() < _storageUnavailUntil) throw Object.assign(new Error("사진 보관함을 지금 사용할 수 없어요"), { code: "photo_storage_unavailable" });
   const a = authObj();
   if (!a || !signedIn()) throw Object.assign(new Error("크루방 사진은 로그인 후 사용할 수 있어요"), { code: "auth_required" });
   let r;
@@ -358,7 +346,7 @@ async function fetchPhotoBlob(photoId) {
   } catch (e) { return { expired: false, error: String((e && e.code) || (e && e.message) || e) }; }
 }
 
-/* ─────────────────────────── 미리보기 시트 ─────────────────────────── */
+ 
 function openPreviewSheet(res, room) {
   const url = URL.createObjectURL(res.blob);
   const kb = Math.max(1, Math.round(res.size / 1024));
@@ -421,7 +409,7 @@ function openPreviewSheet(res, room) {
 function deliverOwnPhoto(photo, res) {
   try {
     const S = appState();
-    /* 미리보기 시트가 닫힐 때 미리보기용 URL 은 revoke 되므로, 메시지용 blob URL 을 따로 만든다 */
+     
     const url = URL.createObjectURL(res.blob);
     const msg = buildPhotoMessage({ ...photo, mine: true, uploaderName: (S && S.profile && S.profile.name) || photo.uploaderName || "라이더" }, { url, meId: (S && S.profile && S.profile.id) || "" });
     _blobs.set(photo.id, { blob: res.blob, url });
@@ -431,7 +419,7 @@ function deliverOwnPhoto(photo, res) {
   } catch (e) {}
 }
 
-/* ─────────────────────────── 사진함 동기화(다른 크루원 사진) ─────────────────────────── */
+ 
 export async function syncNow(force = false) {
   if (!IS_BROWSER) return { ok: false, reason: "no_dom" };
   const S = appState();
@@ -455,12 +443,12 @@ export async function syncNow(force = false) {
     for (const p of photos) {
       if (!p || !isSafePhotoId(p.id)) continue;
       const exp = Number(p.expiresAt) || 0;
-      if (exp && exp <= now) continue;                    /* 만료분은 목록에서도 무시 */
+      if (exp && exp <= now) continue;                     
       const id = "cp24_" + p.id;
       const list = (appState().backend && appState().backend.messages) || [];
       const existing = list.find((m) => m && (m.id === id || m.photoId === p.id));
       if (existing) {
-        /* TTL 은 업로드 시점 + 24h 로 고정 — 이미 있는 만료 시각을 서버 값으로 되돌리지 않는다 */
+         
         if (exp && !existing.expiresAt) existing.expiresAt = exp;
         existing.cp24 = true;
         if (!(Number(existing.expiresAt || 0) <= now) && (!existing.url || !_blobs.has(p.id))) {
@@ -493,7 +481,7 @@ export async function syncNow(force = false) {
   } finally { _syncBusy = false; }
 }
 
-/* ─────────────────────────── 만료 정리 · 배지 ─────────────────────────── */
+ 
 export function pruneExpired(now = Date.now()) {
   const S = appState();
   const list = (S && S.backend && S.backend.messages) || [];
@@ -527,7 +515,7 @@ function updateRemainTick(now = Date.now()) {
   });
 }
 
-/* 메시지 행 꾸밈: 배지 + [저장] 1탭 — innerHTML 로 사용자 문자열을 넣지 않는다(textContent 만) */
+ 
 let _decBusy = false;
 export function decorate() {
   if (!IS_BROWSER) return;
@@ -595,7 +583,7 @@ function _decorateNow() {
   });
 }
 
-/* ─────────────────────────── 1탭 [저장] ─────────────────────────── */
+ 
 export async function savePhoto(mid) {
   const S = appState();
   const msgs = (S && S.backend && S.backend.messages) || [];
@@ -635,7 +623,7 @@ export async function savePhoto(mid) {
   }
 }
 
-/* ─────────────────────────── 버튼 · 파일 선택 ─────────────────────────── */
+ 
 function isRegionToast() { toastUi("지역 채팅방은 글만 — 사진은 인증 크루방에서만 보낼 수 있어요", "err"); }
 
 function ensureButton() {
@@ -646,7 +634,7 @@ function ensureButton() {
   let btn = document.getElementById("cp24-btn");
   let inp = document.getElementById("cp24-input");
   if (!ok) {
-    /* 지역 공용방·비크루 방: 사진 버튼 0개 — 버튼·입력 모두 제거 */
+     
     if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
     if (inp && inp.parentNode) inp.parentNode.removeChild(inp);
     return null;
@@ -695,9 +683,8 @@ function onPickClick() {
   return { ok: false, code: "no_input" };
 }
 
-/* v4.3.119 #79589 — 지도 미니 채팅 [카메라] 버튼용: capture="environment" 로 후면 카메라를 바로 연다.
- *   사진 선택([#cp24-btn] · __CP24.pick) 과 같은 검증·압축·미리보기 시트(handlePickedFile)를 공유한다.
- *   지역 공용방·비크루 방에서는 절대 동작하지 않는다(3중 차단 동일). */
+
+
 export function pickCamera() {
   if (regionTextOnlyNow()) { isRegionToast(); return { ok: false, code: "region_text_only" }; }
   if (!canPhotoNow()) { toastUi("인증 크루방에서만 사진을 보낼 수 있어요", "err"); return { ok: false, code: "not_crew_room" }; }
@@ -736,7 +723,7 @@ export async function handlePickedFile(file) {
   return { ok: true, preview: true, w: res.w, h: res.h, size: res.size, quality: res.quality };
 }
 
-/* ─────────────────────────── 부트 · 관찰자 ─────────────────────────── */
+ 
 function tickUi() {
   ensureButton();
   const sc = document.getElementById("screen-chat");
@@ -752,8 +739,8 @@ function tickUi() {
 
 let _tickBusy = false;
 function scheduleSyncUi() {
-  /* 앱은 1초마다 채팅을 다시 그린다 — MutationObserver 콜백(마이크로태스크) 안에서 즉시 꾸며서
-     재렌더와 꾸밈 사이에 배지·[저장] 이 빠진 틈(뷸㱘)을 0에 가깝게 만든다. */
+  
+
   if (_tickBusy) { _rafQueued = true; return; }
   _tickBusy = true;
   try { tickUi(); } catch (e) {} finally { _tickBusy = false; }
@@ -836,12 +823,12 @@ function exposeDebug() {
           blobs: Array.from(_blobs.keys()),
         };
       },
-      /* 테스트 전용: 사진 만료 시각을 과거로 당겨 만료 UI·정리 검증 */
+       
       _debugExpire: (mid, agoMs = 1000) => {
         const S = appState(); const list = (S && S.backend && S.backend.messages) || [];
         const m = list.find((x) => x && x.id === String(mid));
         if (!m) return false;
-        /* 테스트 중 5초 만료 정리 타이머가 먼저 지워버리지 않도록 잠시 정지 */
+         
         try { window.__cp24PauseExpire = Date.now() + 2500; } catch (e) {}
         m.expiresAt = Date.now() - Math.max(0, Number(agoMs) || 0);
         try { _decorateNow(); } catch (e) {}
@@ -860,7 +847,7 @@ function boot() {
   startObservers();
   startTimers();
   scheduleSyncUi();
-  /* SPA 렌더가 끝난 뒤 늦게 붙는 DOM(모달·시트) 대비 안전망 */
+   
   setTimeout(() => { try { tickUi(); } catch (e) {} }, 900);
 }
 

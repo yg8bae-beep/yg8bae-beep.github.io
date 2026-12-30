@@ -1,15 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.118 — 아이템샵 · 프로필 「대기업화」 + 맥시미 전 구역 단일 연동 (드롭인)
- *   짝 CSS: css/shop_profile_pro_v43118.css
- *   · 원본 파일 무수정 — index.html 에 <link> 1줄 + <script type="module"> 1줄만 추가
- *   · 아이템샵  : 드롭인으로 새 쇼케이스 뷰(#spp-shop)를 #econ-panel-rpm 안에 마운트
- *                 (히어로 쇼케이스 배너 · 재화 지갑 바 · 카테고리 탭 · 2열 럭셔리 카드 · 상세 하단시트)
- *   · 프로필    : #p115(미니멀 프로필)를 유지한 채 멤버십 히어로 카드로 격상 (#p115.p118)
- *   · 단일 연동 : window.__MXM_LOOK__ (Single Source of Truth)
- *                 rider_econ_v1(장착) + rider_repaint115_v1(리페인트 4색·짐대) 를 한 번에 읽어
- *                 샵 · 내 프로필 · 지도 아바타 · 작성자 칩/미니 아바타 · 재부팅까지 동일 값 반영
- *   · 0원 출혈: 신규 결제·재화 0 — 기존 ECON 구매·장착·spendRpm 경로만 그대로 호출
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } from "./economy.js";
 
 (function () {
@@ -23,9 +13,51 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   var MAP_SIZE = 184, MAP_ANCHOR = { x: 46, y: 83.375 };
   var SLOT_LABEL = { bike: "바이크", box: "배달통", jacket: "재킷", helmet: "헬멧", gloves: "장갑", pants: "바지", shoes: "신발", mount: "거치대", cupholder: "물병거치대", bluetooth: "블루투스", base: "캐릭터" };
   var SLOT_ORDER = ["bike", "box", "jacket", "helmet", "gloves", "pants", "shoes", "mount", "cupholder", "bluetooth", "base"];
+  var BIKE_CC_CHIPS = [{ k: "all", l: "전체" }, { k: "ev", l: "전기" }, { k: "le125", l: "125cc 이하" }, { k: "cc250", l: "250~500cc" }, { k: "cc500", l: "500cc+" }];
+  var BIKE_GENRE_CHIPS = [{ k: "all", l: "전체" }, { k: "scooter", l: "스쿠터" }, { k: "naked", l: "네이키드" }, { k: "replica", l: "레플리카" }, { k: "cruiser", l: "크루저" }, { k: "adventure", l: "어드벤처" }, { k: "tourer", l: "투어러" }];
+  var BIKE_CLASS = {
+    mk_bike_pulse_white: ["le125", "scooter"], mk_bike_retro_mint: ["le125", "scooter"], mk_bike_cafe_amber: ["cc250", "naked"],
+    mk_bike_trail_olive: ["le125", "adventure"], mk_bike_adv_sand: ["cc250", "adventure"], mk_bike_maxi_obsidian: ["cc250", "tourer"],
+    mk_bike_s1_obsidian_gold: ["cc250", "tourer"], mk_bike_metro_pearl: ["le125", "scooter"], mk_bike_cub_cream: ["le125", "scooter"],
+    mk_bike_eco_swap_white: ["ev", "scooter"], mk_bike_step_blue: ["le125", "scooter"], mk_bike_cargo_yellow: ["le125", "scooter"],
+    mk_bike_sport_crimson: ["cc250", "replica"], mk_bike_cruiser_matte: ["cc250", "cruiser"], mk_bike_electric_lime: ["ev", "scooter"],
+    mk_bike_tourer_cobalt: ["cc250", "tourer"], mk_bike_scrambler_bronze: ["cc250", "naked"], mk_bike_bobber_cream: ["cc250", "cruiser"],
+    mk_bike_trike_silver: ["", "scooter"], mk_bike_underbone_mint: ["le125", "scooter"], mk_bike_supermoto_orange: ["cc250", "naked"],
+    mk_bike_longtail_ev_teal: ["ev", ""], mk_bike_plum_classic_scooter: ["le125", "scooter"], mk_bike_wine_cafe_racer: ["cc250", "naked"],
+    mk_bike_pas_fat_ebike: ["ev", ""], mk_bike_throttle_ev_mini: ["ev", ""], mk_bike_city_hybrid_cycle: ["", ""],
+    mk_bike_car_kei_mint: ["", ""], mk_bike_fold_minivelo_ebike: ["ev", ""], mk_bike_stepthru_city_ebike: ["ev", ""],
+    mk_bike_fullsup_moped_ebike: ["ev", "scooter"], mk_bike_trekking_mtb_ebike: ["ev", ""], mk_bike_cargo_longtail_ebike: ["ev", ""],
+    mk_bike_micro_fold_ebike: ["ev", ""], mk_bike_car_sedan_pearl: ["", ""], mk_bike_car_suv_charcoal: ["", ""],
+    mk_bike_tk_luxe_commuter_125: ["le125", "scooter"], mk_bike_tk_sport_scooter_155: ["le125", "scooter"], mk_bike_tp_flat_utility_125: ["le125", "scooter"],
+    mk_bike_bv_urban_adv_scooter_400: ["cc250", "adventure"], mk_bike_ev_swap_scooter_68: ["ev", "scooter"]
+  };
+  function bikeClassOf(id) { var c = BIKE_CLASS[id]; return c ? { cc: c[0], genre: c[1] } : { cc: "", genre: "" }; }
+  function bikeSlotAll() { try { var st = econState(); var items = (st && st.items) || []; return items.filter(function (it) { return it.type === "bike" && isMk(it.id); }); } catch (e) { return []; } }
+  function bikeFilterCounts() { var all = bikeSlotAll(); var cc = {}, g = {}; all.forEach(function (it) { var c = bikeClassOf(it.id); if (c.cc) cc[c.cc] = (cc[c.cc] || 0) + 1; if (c.genre) g[c.genre] = (g[c.genre] || 0) + 1; }); return { cc: cc, genre: g, total: all.length }; }
+  function applyBikeFilters(list) { var cc = UI.cc || "all", g = UI.genre || "all"; if (cc === "all" && g === "all") return list; return list.filter(function (it) { var c = bikeClassOf(it.id); if (cc !== "all" && c.cc !== cc) return false; if (g !== "all" && c.genre !== g) return false; return true; }); }
+  function bikeFilterChipsHTML() {
+    if ((UI.slot || "bike") !== "bike") return "";
+    var cnt = bikeFilterCounts();
+    var h = '<div class="spp-subchips spp-bf-row" id="spp-bf-cc" role="tablist" aria-label="배기량(cc) 필터">';
+    BIKE_CC_CHIPS.forEach(function (c) {
+      var n = c.k === "all" ? cnt.total : (cnt.cc[c.k] || 0);
+      if (c.k !== "all" && n <= 0) return;
+      var on = (UI.cc || "all") === c.k;
+      h += '<button class="spp-sub spp-bf' + (on ? " on" : "") + '" type="button" role="tab" aria-selected="' + on + '" data-spp-cc="' + esc(c.k) + '">' + esc(c.l) + ' <i class="spp-bf-n">' + n + "</i></button>";
+    });
+    h += '</div><div class="spp-subchips spp-bf-row" id="spp-bf-genre" role="tablist" aria-label="장르별 필터">';
+    BIKE_GENRE_CHIPS.forEach(function (c) {
+      var n = c.k === "all" ? cnt.total : (cnt.genre[c.k] || 0);
+      if (c.k !== "all" && n <= 0) return;
+      var on = (UI.genre || "all") === c.k;
+      h += '<button class="spp-sub spp-bf' + (on ? " on" : "") + '" type="button" role="tab" aria-selected="' + on + '" data-spp-genre="' + esc(c.k) + '">' + esc(c.l) + ' <i class="spp-bf-n">' + n + "</i></button>";
+    });
+    return h + "</div>";
+  }
+
   var RAR_ORDER = ["common", "advanced", "rare", "epic", "unique", "legend", "mythic", "master", "grand", "imperial", "eternal", "maximum_black"];
 
-  /* ───────────────────────── 공통 유틸 ───────────────────────── */
+   
   function $(sel, root) { try { return (root || document).querySelector(sel); } catch (e) { return null; } }
   function $$(sel, root) { try { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); } catch (e) { return []; } }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
@@ -94,7 +126,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   function myName() { try { var S = window.__rider && window.__rider.state; return String((S && S.profile && S.profile.name) || "").trim(); } catch (e) { return ""; } }
   function cleanName(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
 
-  /* ═══════════════════════ 1) LOOK — 단일 상태(Single Source of Truth) ═══════════════════════ */
+   
   var LOOK = { look: null, sig: "", subs: [] };
 
   function lookSig(l) {
@@ -149,12 +181,12 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     return l;
   }
 
-  /* 바이크 썸네일(단독 컷 + 리페인트 색/짐대 반영). 문자열(즉시) 또는 {comp:true} 안내용으로 data 속성 반환 */
+   
   function bikeThumbFor(bikeId, ch, t5) {
     if (!t5) return modThumb(bikeId);
     ch = ch || repChoice(bikeId);
     if (ch.color === "stock") return ch.rack ? repRackFile(bikeId) : modThumb(bikeId);
-    return repLayerFile(bikeId, ch.color); /* color+rack 합성은 fillRepComp 가 blobURL 로 보정 */
+    return repLayerFile(bikeId, ch.color);  
   }
   function bikeThumbHTML(bikeId, ch, t5, cls, alt) {
     ch = ch || repChoice(bikeId);
@@ -177,7 +209,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     });
   }
 
-  /* ── 맥시미 로드아웃(모듈러) ── */
+   
   function lookLoadout() {
     var st = econState(); if (!st) return null;
     var eq = st.equipped || {};
@@ -194,7 +226,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     };
   }
 
-  /* ── 지도 184px 합성(리페인트 색 + 짐대 반영) ── */
+   
   var imgCache = {}, mapCache = {}, mapPending = {};
 
   function loadImg(url) {
@@ -280,7 +312,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     return "";
   }
 
-  /* 지도 아바타 훅 — 리페인트 색·짐대가 걸린 Top5 바이크일 때만 합성본을 사용 */
+   
   function hookMapAvatar() {
     var MA = window.ModularAvatar; if (!MA || MA.__mx118Hooked) return;
     var origUrl = MA.mapUrlFor, origEnsure = MA.ensureMap;
@@ -302,7 +334,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   }
 
   function onLookArtReady() {
-    /* 합성 완료 → 지도 마커 갱신 + 프로필/칩 아바타 갱신 */
+     
     try { if (window.__mxmAvatar && typeof window.__mxmAvatar.refresh === "function") window.__mxmAvatar.refresh(); } catch (e) { }
     try { decorateProfile(); } catch (e) { }
     try { syncMyAvatarSurfaces(); } catch (e) { }
@@ -337,7 +369,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     } catch (e) { }
   }
 
-  /* __syncAllEquippedSurfaces 래핑 — 장착·구매 직후 즉시 단일 연동 */
+   
   function hookSyncSurfaces() {
     var orig = window.__syncAllEquippedSurfaces;
     if (typeof orig !== "function" || orig.__mx118) return false;
@@ -352,8 +384,8 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     return true;
   }
 
-  /* ═══════════════════════ 2) 아이템샵 — 쇼케이스 뷰 ═══════════════════════ */
-  var UI = { cat: "all", slot: "bike", titleOwned: false, page: 1, legacy: false };
+   
+  var UI = { cat: "all", slot: "bike", titleOwned: false, page: 1, legacy: false, cc: "all", genre: "all" };
   var shopDirty = true;
 
   var CATS = [
@@ -412,7 +444,9 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     var items = st.items || []; var byId = mapById(st);
     if (cat === "bike") {
       var slot = UI.slot || "bike";
-      return sortMod(items.filter(function (it) { return it.type === slot && isMk(it.id); }));
+      var bl = items.filter(function (it) { return it.type === slot && isMk(it.id); });
+      if (slot === "bike") bl = applyBikeFilters(bl);
+      return sortMod(bl);
     }
     if (cat === "theme") return sortTheme(items.filter(function (it) { return it.type === "set"; }));
     if (cat === "title") {
@@ -423,7 +457,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     if (cat === "rack") { return top5().map(function (id) { return byId[id]; }).filter(Boolean); }
     if (cat === "fig") return sortFig(items.filter(function (it) { return it.type === "figurine"; }));
     if (cat === "fx") return sortFx(items.filter(function (it) { return it.type === "effect" && it.id !== "ef_none"; }));
-    /* 전체 — 쇼케이스 → 테마 → 바이크 → 피규어 → 칭호 → 이펙트 → 파츠 → 기능 */
+     
     var out = [];
     top5().forEach(function (id) { if (byId[id]) out.push(byId[id]); });
     out = out.concat(sortTheme(items.filter(function (it) { return it.type === "set"; })));
@@ -436,13 +470,8 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     return out;
   }
 
-  /* ═══════════════════════ v4.3.120 — 기업형 샵 · 칭호 3단 해금 매핑 ═══════════════════════
-   *  · economy.js 무수정. 이 드롭인에서 '조건·진행도·구매 게이트'만 계산·표시한다.
-   *  · 기본 보유 칭호 = 신입 라이더(tt_rookie) 1개만 (economy 데이터의 default:true 도 그 1개뿐)
-   *  · 성과 해금(perf)  : 누적 거리·운행 시간·연속 운행·출석·배달·시간대·날씨·스탬프 등 운행 실적
-   *  · 활동 해금(act)   : 후기·안전 제보·교차인증·응원·방명록·친구·초대·기록 등 앱 활동
-   *  · 조건 구매(cond)  : 기존에 그냥 RPM으로 사던 칭호 — 누적 운행 거리 조건 달성 시에만 구매 버튼 활성화
-   */
+  
+
   var T3_BANDS = [[250, 30], [500, 60], [900, 120], [1700, 250], [2500, 400], [8000, 700], [20000, 1000], [85000, 2000], [1e15, 3000]];
   var PERF_KINDS = { totalKm: 1, totalAllKm: 1, tripTimeHours: 1, maxDayKm: 1, streak: 1, deliveries: 1, attendance: 1, maxSpeed: 1, weekend: 1, time0: 1, time1: 1, time2: 1, time3: 1, time4: 1, time5: 1, time6: 1, rainRides: 1, snowRides: 1, heatRides: 1, coldRides: 1, stampUnique: 1, stampCafe: 1, stampScenic: 1, stampFood: 1, stampRegion: 1, stampHoly: 1, stampDawn: 1, stampYangpyeong: 1 };
 
@@ -548,7 +577,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       if (set && set.items) {
         return '<span class="spp-tprev" aria-hidden="true"><span class="es-ring bd-' + esc(set.items.border) + '"><i></i></span><span class="es-skin sk-' + esc(set.items.skin) + '"></span></span>';
       }
-      /* 파츠 번들 — 실제 구성품 2×2 쇼케이스 콜라주 (한 글자 placeholder 0건) */
+       
       var col = bundleCollage(def);
       if (col) return col;
       return '<span class="spp-uic" aria-hidden="true">' + SVG_GEM + "</span>";
@@ -625,7 +654,9 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       SLOT_ORDER.forEach(function (k) {
         h += '<button class="spp-sub' + (UI.slot === k ? " on" : "") + '" type="button" role="tab" aria-selected="' + (UI.slot === k) + '" data-spp-slot="' + esc(k) + '">' + esc(SLOT_LABEL[k]) + "</button>";
       });
-      return h + "</div>";
+      h += "</div>";
+      if ((UI.slot || "bike") === "bike") h += bikeFilterChipsHTML();
+      return h;
     }
     if (UI.cat === "title") {
       return '<div class="spp-subchips" id="spp-subchips" role="tablist" aria-label="칭호 필터">' +
@@ -662,7 +693,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     cats += '</nav><i class="spp-catfade l" aria-hidden="true"></i><i class="spp-catfade r" aria-hidden="true"></i></div>';
 
     var grid = slice.map(function (it) { return cardHTML(it, st); }).join("");
-    if (!slice.length) grid = '<div class="spp-empty">조건에 맞는 아이템이 없어요.</div>';
+    if (!slice.length) grid = '<div class="spp-empty">조건에 맞는 아이템이 없어요.' + (UI.cat === "bike" && UI.slot === "bike" && ((UI.cc || "all") !== "all" || (UI.genre || "all") !== "all") ? '<br><button class="spp-sub" type="button" data-spp-cc="all" data-spp-genre="all" style="margin-top:10px">필터 초기화</button>' : "") + "</div>";
 
     var rpm = look ? look.rpm : (+st.rpm || 0), mx = look ? look.max : (+st.max || 0);
     var eqN = look ? look.equippedCount : 0, ownN = look ? look.ownedCount : 0;
@@ -724,13 +755,19 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
 
   function bindShopEvents(root) {
     root.addEventListener("click", function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest("[data-spp-act],[data-spp-cat],[data-spp-slot],[data-spp-titlef],[data-spp-item],[data-spp-more]") : null;
+      var t = ev.target && ev.target.closest ? ev.target.closest("[data-spp-act],[data-spp-cat],[data-spp-slot],[data-spp-cc],[data-spp-genre],[data-spp-titlef],[data-spp-item],[data-spp-more]") : null;
       if (!t || !root.contains(t)) return;
       if (t.hasAttribute("data-spp-cat")) {
         ev.preventDefault(); sfx("tick");
         UI.cat = t.getAttribute("data-spp-cat") || "all"; UI.page = 1;
         if (UI.cat === "bike" && SLOT_ORDER.indexOf(UI.slot) < 0) UI.slot = "bike";
         renderShopAll(true); return;
+      }
+      if (t.hasAttribute("data-spp-cc")) {
+        ev.preventDefault(); sfx("tick"); UI.cc = t.getAttribute("data-spp-cc") || "all"; if (t.hasAttribute("data-spp-genre")) UI.genre = t.getAttribute("data-spp-genre") || "all"; UI.page = 1; renderShopAll(true); return;
+      }
+      if (t.hasAttribute("data-spp-genre")) {
+        ev.preventDefault(); sfx("tick"); UI.genre = t.getAttribute("data-spp-genre") || "all"; UI.page = 1; renderShopAll(true); return;
       }
       if (t.hasAttribute("data-spp-slot")) {
         ev.preventDefault(); sfx("tick");
@@ -786,9 +823,9 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     return root;
   }
 
-  function closeShopDetailIfAny() { /* 닫힘 시 별도 처리 없음 — openSheet 스택이 관리 */ }
+  function closeShopDetailIfAny() {   }
 
-  /* ═══════════════════════ 3) 상세 미리보기 하단 시트 ═══════════════════════ */
+   
   var DETAIL = { id: "", confirm: "" };
 
   function detailName(id) {
@@ -877,7 +914,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     if (t5) {
       art = bikeThumbHTML(id, ch, true, "spp-d-img", detailName(id));
       if (ch.color !== "stock" && ch.rack) {
-        /* color+rack → composeColorRack 결과로 교체 */
+         
       } else if (ch.color === "stock" && ch.rack) {
         art = '<img class="spp-d-img" src="' + esc(repRackFile(id)) + '" alt="" decoding="async">';
       }
@@ -1043,7 +1080,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       if (!rq || !rq.ok) { showNote((rq && rq.msg) || "장착에 실패했어요"); toast((rq && rq.msg) || "장착에 실패했어요", "err"); return; }
       toast(it.type === "set" ? "올인원 테마를 장착했어요" : "장착했어요", "ok");
     }
-    /* 단일 상태 재계산 + 전 구역 반영 */
+     
     refreshLook(true);
     refreshDetail(); showNote("");
   }
@@ -1056,7 +1093,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     if (top && top.contains(sheet)) { e.preventDefault(); try { window.__rider.closeSheet(); } catch (x) { } }
   }
 
-  /* ═══════════════════════ 4) 프로필 — 멤버십 히어로 카드 (#p115.p118) ═══════════════════════ */
+   
   function mannerPctOf(p115) {
     var m = p115.querySelector(".p115-manner b"); var t = txt(m);
     var mt = /([0-9]+(?:\.[0-9]+)?)/.exec(t);
@@ -1084,7 +1121,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       p115.classList.add("p118");
       p115.setAttribute("data-p118", "1");
 
-      /* ① 매너 온도 미니 게이지 바 */
+       
       var manner = p115.querySelector(".p115-manner");
       if (manner && !manner.querySelector(".p118-gauge")) {
         var g = document.createElement("span");
@@ -1092,7 +1129,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
         g.innerHTML = '<u style="width:' + mannerPctOf(p115) + '%"></u>';
         manner.appendChild(g);
       }
-      /* ② 액션 1줄 — 프로필 꾸미기(골드) · 프로필 수정 · 아이템샵 */
+       
       if (isMe) {
         var acts = p115.querySelector("#p115-actions");
         if (acts) {
@@ -1107,7 +1144,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
           if (bDress) bDress.classList.add("p115-btn-main");
         }
       }
-      /* ③ 대표 진열대 1줄 (바이크 · 칭호 · 배지) */
+       
       buildShowcase(p115, host, isMe);
     } else if (!p115.querySelector(".p118-shelf")) {
       buildShowcase(p115, host, isMe);
@@ -1144,7 +1181,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
         '<button class="p118-dex p115-dex" type="button" data-cy-open-book="title" data-cy-focus="' + esc(titleId) + '" aria-label="칭호 북 · 배지 도감 열기"><b>도감</b><i aria-hidden="true">›</i></button>' +
       "</div>";
 
-    /* 다른 프로필 — 바이크 타일 아트는 공개 프로필의 맥시미 썸네일로 */
+     
     if (!isMe) {
       var art = show.querySelector('[data-p118-art="bike"]');
       var tImg = p115.querySelector(".p115-thumb img");
@@ -1162,7 +1199,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     if (p115.getAttribute("data-p118-sig") === sig) return;
     p115.setAttribute("data-p118-sig", sig);
 
-    /* 스튜디오 아바타 — 모듈러면 합성 아바타(리페인트·짐대 반영), 피규어면 기존 썸네일 */
+     
     var thumb = p115.querySelector(".p115-thumb");
     if (thumb) {
       var avUrl = "";
@@ -1175,13 +1212,13 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
         img.style.display = "";
       }
     }
-    /* 서브라인 — 맥시미 · 바이크(색·짐대 반영) */
+     
     var fig = p115.querySelector(".p115-fig");
     if (fig) {
       var line = l.bikeLine;
       if (fig.textContent !== line) fig.textContent = line;
     }
-    /* 진열대 바이크 타일 */
+     
     var tile = p115.querySelector('[data-p118-tile="bike"]');
     if (tile) {
       var art = tile.querySelector('[data-p118-art="bike"]');
@@ -1196,7 +1233,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     }
   }
 
-  /* 내 미니 아바타(작성자 칩 · 친구 탭 · 랭킹) — 모듈러면 합성 아바타로 통일 */
+   
   function syncMyAvatarSurfaces() {
     var l = LOOK.look; if (!l) return;
     var url = "";
@@ -1217,9 +1254,8 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     });
   }
 
-  /* ═══════════════════════ 6) 맥시미 장착 로비(.sheet-v77-equip) 정돈 — v4.3.120 ═══════════════════════
-   *  · tour-ui.js 는 원본 무수정. 돌입 시 DOM 만 다듬는다: 슬롯 썸네일 부착 · 중복 탭/긴 안내문 숨김은 CSS.
-   */
+  
+
   var LOBBY_GEAR_ART = {
     scooter_white: "assets/shop/gear/scooter_white.webp",
     helm_open_black: "assets/parts_v1/helm_open_black.webp",
@@ -1274,7 +1310,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     eq.setAttribute("data-spp120", "1");
   }
 
-  /* ═══════════════════════ 5) 틱 · 관찰 · 부팅 ═══════════════════════ */
+   
   var ticking = false;
   function tick() {
     if (ticking) return; ticking = true;
@@ -1295,8 +1331,8 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     schedT = setTimeout(function () { schedT = 0; tick(); }, 60);
   }
 
-  /* 지도 본인 이름표 칭호 칩 — map.js 내부 고정 테이블(ECON_TITLE_NAMES)에 없는 신규 칭호는
-     칩이 아예 안 생기므로, 이름표 레이어에 같은 DOM(.mk-me-title)으로 직접 반영한다. */
+  
+
   function syncMapTitleChip() {
     var l = LOOK.look; if (!l) return;
     var np = document.querySelector('.avatar-nameplate-layer[data-nameplate-layer="me"]');
@@ -1338,7 +1374,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     if (window.ECON && typeof window.ECON.getState === "function" && window.ModularAvatar && (window.__SHOP_REPAINT115__ || tries > 80)) {
       boot(); return;
     }
-    if (tries > 400) return; /* ~20s 안에 안 뜨면 포기(앱 부팅 실패 상황) */
+    if (tries > 400) return;  
     setTimeout(function () { waitReady(tries + 1); }, 120);
   }
 

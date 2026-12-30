@@ -1,51 +1,20 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.116 — 내비게이션 HUD 드롭인 시제품 (module · </body> 직전)
- *
- *  앱 코어(js/app.js · js/map.js) 무패치 · 순수 드롭인. window.__rider / mapView 만 읽는다.
- *
- *  ① 과속 빨간 테두리 깜빡임 + 점진 비프음
- *     · 단속 카메라 알림 중 현재 속도가 제한속도 초과 → 지도 외곽(#map-overspeed-glow)에
- *       과하지 않은 대기업 스타일 빨간 비네팅(3단계 강도: +5 / +10 / +20 km/h, +1~+4는 'pre' 약)
- *     · WebAudio 점진 비프음 — 단계가 오를수록 간격↓(1300→1000→620→360ms) · 음↑(520→660→820→1040Hz)
- *     · v4.3.119: 별도 [비프] 버튼 폐지 — 단속 알림음(camAlertSoundOn) ON/OFF 에 연동
- *
- *  ② 주행 방향 자동 회전(헤딩업)
- *     · [주행] 버튼(오른쪽 [내비] 바로 위 56px) 1탭 = 정북 고정 ↔ 헤딩업(주행 방향)
- *     · GPS heading → deviceorientation(나침반) → GPS bearing(직전 좌표 대비) 순으로 사용
- *     · 220ms 지수 보간 + 0.8° 데드밴드 · 정지(<2.5km/h) 시 목표 고정 → 회전 떨림 0
- *     · CSS rotate/scale(개별 변환 속성)로 #map 회전(중심 기준 확대 2.39× → 회전 모서리 노출 0)
- *       → Leaflet zoom 1단계↓ 로 시각 배율 보정 · 내 아바타(.mk-rider-me)는 역회전해 항상 수직
- *     · 헤딩업 중 [맞춤] 1탭 = 정북 복귀 + 전체 맞춤(기존 동작 유지)
- *
- *  ③ 카메라 300m·100m 2단계 음성 + 제한속도 큰 표지판
- *     · 새 카메라: 300m 이내 '300미터 앞 단속 카메라, 제한속도 N킬로' 1회
- *                 100m 이내 '100미터 앞 단속 카메라, 제한속도 N킬로' 1회
- *       (앱 엔진의 단발 음성·단발 비프는 HUD가 대체 — 중복 발사 0 · 진동·플래시는 유지)
- *     · 도로 표지판 느낌의 큰 원형 제한속도 배지(64~84px) + 거리/예고·근접/현재속도
- *       100m 이내 = '근접' 강조(붉은 링 펄스) · 아바타와 겹침 0(가용 높이에 맞춰 크기 자동)
- *       기존 #cam-big-alert · #map-cam-sign · 팁/퀘스트 칩은 표지판 표시 중 숨김
- *
- *  ④ 핵심 원칙 (#77708) 그대로: 오토바이 모드 기본 = 후방만 / 자동차 모드 기본 = 전방+후방+구간
- *     — 이 모듈은 설정·기본값을 바꾸지 않는다(읽기만).
- *
- *  테스트 훅: window.__NAVHUD116 = { state(), toggleHeadingUp(), toggleBeep(), ... }
- *  커스텀 이벤트: 'navhud:beep' {tier,freq,interval} · 'navhud:voice' {stage,text,key}
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   if (window.__NAVHUD116 && window.__NAVHUD116.version) return;
 
   var VERSION = "4.3.116";
   var LS_KEY = "rider_navhud_v1";
-  var HOLD_KMH = 2.5;          // 이 속도 미만 = 정지 → 회전 목표 고정(떨림 0)
-  var HEAD_TAU_MS = 220;       // 헤딩 보간 시정수(부드러운 회전)
-  var HEAD_DEADBAND_DEG = 0.8; // 목표 갱신 데드밴드(나침반 미세 떨림 차단)
-  var NEAR_M = 100;            // '근접' 강조 기준
-  var FAR_M = 300;             // 1단계 예고 기준
-  var RECENTER_MS = 380;       // 헤딩업 중 아바타 중앙 정렬 주기
-  var DRAG_GRACE_MS = 6000;    // 사용자가 지도를 끌면 그 뒤 6초는 정렬하지 않음
+  var HOLD_KMH = 2.5;          
+  var HEAD_TAU_MS = 220;       
+  var HEAD_DEADBAND_DEG = 0.8; 
+  var NEAR_M = 100;            
+  var FAR_M = 300;             
+  var RECENTER_MS = 380;       
+  var DRAG_GRACE_MS = 6000;    
 
-  /* 과속 단계 — 3단계 강도(+5/+10/+20) + 'pre'(+1~+4 약) */
+   
   var BEEP = {
     "pre": { iv: 1300, f: 520, dur: 60 },
     "1":   { iv: 1000, f: 660, dur: 65 },
@@ -56,8 +25,8 @@
   var H = {
     headingUp: false,
     beep: true,
-    heading: 0,          // 보간된 현재 헤딩(도)
-    target: null,        // 목표 헤딩(도)
+    heading: 0,          
+    target: null,        
     hasHeading: false,
     lastFrame: 0,
     baseZoom: 0,
@@ -66,9 +35,9 @@
     lastCenterAt: 0,
     recenters: 0,
     userDragUntil: 0,
-    tier: "",            // "", "pre", "1", "2", "3"
+    tier: "",            
     over: 0, speed: 0, limit: 0,
-    stage: "",           // "", "far", "near"
+    stage: "",           
     dist: 0,
     nextBeepAt: 0,
     lastTier: "",
@@ -87,9 +56,8 @@
   function getS() { try { return window.__rider && window.__rider.state; } catch (e) { return null; } }
   function getA() { try { return window.__rider && window.__rider.actions; } catch (e) { return null; } }
   function getMapView() { try { return window.__rider && window.__rider.mapView; } catch (e) { return null; } }
-  /* v4.3.119 #79534/#79548 — "비프가 따로 있을 필요가 없지": 별도 [비프] fab 폐지.
-     과속 점진 비프음은 단속 알림음(camAlertSoundOn / #fcp-alert) ON/OFF 1개에 완전 연동한다.
-     ON = 단속 음성 + 과속 비프 둘 다 ON · OFF = 둘 다 OFF (빨간 비네팅 시각 경고는 단속 감지 시 유지). */
+  
+
   function speedAlertOn() {
     try { var A = getA(); if (A && typeof A.camAlertSoundOn === "function") return !!A.camAlertSoundOn(); } catch (e) {}
     try {
@@ -124,7 +92,7 @@
     try { localStorage.setItem(LS_KEY, JSON.stringify({ beep: H.beep, headingUp: H.headingUp, v: VERSION })); } catch (e) {}
   }
 
-  /* ─────────────────────────────────────────────────────────────── ① 과속 비네팅 */
+   
   function overspeedInfo() {
     var S = getS(); if (!S) return { on: false };
     var a = S.camAlert;
@@ -157,7 +125,7 @@
     }
   }
 
-  /* ─────────────────────────────────────────────────────────────── WebAudio 비프 */
+   
   function audioCtx() {
     if (H.audio) { try { if (H.audio.state === "suspended") H.audio.resume(); } catch (e) {} return H.audio; }
     try {
@@ -185,12 +153,12 @@
   }
 
   function processBeeps(info, now) {
-    /* v4.3.119: 단속 알림음(camAlertSoundOn)이 과속 비프음의 유일한 스위치 — 별도 [비프] 버튼 없음 */
+     
     var sndOn = speedAlertOn();
     H.beep = sndOn;
     if (!info.on) { H.nextBeepAt = 0; H.lastTier = ""; return; }
     if (info.tier !== H.lastTier) {
-      /* 단계 상승/변경 → 즉시 첫 비프 */
+       
       H.nextBeepAt = now + 40;
       H.lastTier = info.tier;
     }
@@ -210,7 +178,7 @@
     try { window.dispatchEvent(new CustomEvent("navhud:beep", { detail: { tier: info.tier, freq: cfg.f, interval: cfg.iv, at: now } })); } catch (e) {}
   }
 
-  /* ───────────────────────────────────────────────── ③ 카메라 표지판 + 2단계 음성 */
+   
   function camStageOf(dist) { return dist <= NEAR_M ? "near" : "far"; }
 
   function doVoice(text, stage, key) {
@@ -222,7 +190,7 @@
 
   function processCamVoice(a) {
     var S = getS(); if (!S) return;
-    /* v4.3.116 통합: camAlert 가 경계(300m)에서 한 프레임 널로 깜빡여도 1.5초 유예 — 300m 음성 중복 발사 0 */
+     
     if (!a || !a.cam) {
       if (H.voiceCam) {
         if (!H.voiceCamNullAt) H.voiceCamNullAt = Date.now();
@@ -233,7 +201,7 @@
     H.voiceCamNullAt = 0;
     var cam = a.cam;
     var key = String(cam.id != null ? cam.id : (cam.lat + "," + cam.lng + "," + (cam.limit || 50)));
-    /* 같은 자리(≤80m)의 다른 카메라 행(병합·클러스터 전환)은 같은 카메라로 본다 — 300m 음성 중복 발사 방지 */
+     
     var sameSpot = false;
     try {
       if (H.voiceCam && cam.lat != null && H.voiceCam.lat != null) {
@@ -251,7 +219,7 @@
     if (preset === "off") return;
     var canSpeak = H.userVoicePref && !(S.settings && S.settings.cameraSound === false);
     if (!canSpeak) return;
-    /* v4.3.120 #81313: 안내 멘트 구분 — 후방(양방향 포함)="후방 단속 구간" · 방향 미상="단속 구간(방향 미상)" */
+     
     var dirPhrase = camDirPhrase(cam);
     if (!H.voiceCam.v300 && d <= FAR_M && d > NEAR_M) {
       H.voiceCam.v300 = true;
@@ -298,7 +266,7 @@
     set("navhud-sign-cur", (FACE_SHORT[a.cam.type] || "단속") + " · " + (info.speed || 0) + "km/h");
   }
 
-  /* ───────────────────────────────────────────────────── 큰 제한속도 표지판 위치 */
+   
   function avatarRect() {
     try {
       var sm = q("#screen-map");
@@ -333,12 +301,12 @@
       var wr = wrap.getBoundingClientRect();
       var mt = q("#map-top");
       var topAbs = (mt ? mt.getBoundingClientRect().bottom : wr.top + 100) + 8;
-      /* 우측 열(내비·맞춤·주행 버튼 위)에 세로로 — 아바타(x 134~226)와 가로로 분리돼 겹침 0.
-         위쪽은 지도 현황판 아래, 아래쪽은 [주행] 버튼 위. 남는 높이에 맞춰 원형 지름 자동(48~84). */
+      
+
       var dir = q("#navhud-dir");
       var dirTop = (dir && !dir.hidden) ? dir.getBoundingClientRect().top : (wr.bottom - 120);
       var budget = Math.max(90, Math.floor(dirTop - 8 - topAbs));
-      var ring = Math.max(48, Math.min(84, budget - 41)); /* 41 = 메타 2줄 + 간격 + 여백 */
+      var ring = Math.max(48, Math.min(84, budget - 41));  
       if (Math.abs((H._lastRing || 0) - ring) >= 1) {
         H._lastRing = ring;
         sign.style.setProperty("--nh-sg", ring + "px");
@@ -347,7 +315,7 @@
     } catch (e) {}
   }
 
-  /* ───────────────────────────────────────────────────────── ② 헤딩업(주행 방향) */
+   
   var compass = null, compassAt = 0;
   function onOrient(e) {
     try {
@@ -372,7 +340,7 @@
     var S = getS(); if (!S) return null;
     var pos = S.myPos; if (!pos || pos.lat == null) return null;
     var speed = Number(pos.speed) || 0;
-    /* 정지: 목표를 갱신하지 않는다 → 회전 떨림 0 */
+     
     if (speed < HOLD_KMH) { lastFix = null; return null; }
     if (pos.heading != null && isFinite(Number(pos.heading))) return normDeg(Number(pos.heading));
     if (compass != null && (nowMs - compassAt) < 5000) return compass;
@@ -391,9 +359,8 @@
     return s;
   }
 
-  /* 회전 원점 = 지도 가시 안전영역의 중심 — 헤딩업 중 아바타가 서는 자리.
-     ⚠ mapView.safeInsets() 는 #map(회전·확대된) 컨테이너 rect 기준이라 회전 후에는 값이 망가진다
-        → 변형되지 않는 .map-wrap rect + 상단 현황판(#map-iocard)/하단 탭바(#tabbar) 로 직접 계산. */
+  
+
   function anchorOf(mapEl) {
     var W = mapEl.clientWidth || 360, Hh = mapEl.clientHeight || 600;
     var ox = W / 2, oy = Hh / 2;
@@ -435,10 +402,8 @@
     return false;
   }
 
-  /* Leaflet 마커는 translate3d(x,y)·margin(-anchor) 로 놓인다 → CSS scale/rotate 를 '앵커점' 중심으로
-     되돌리기 위해 transform-origin = (translate + iconAnchor) 로 맞춰 준다.
-     (Leaflet 마커는 줌과 무관한 픽셀 스프라이트라 헤딩업 확대(scale)의 영향을 그대로 받으므로,
-      역회전 + 역확대를 같은 앵커점에서 적용해 크기·방향을 정북 상태와 동일하게 유지한다.) */
+  
+
   function parsePx(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
   function syncMarkerOrigins() {
     try {
@@ -488,20 +453,20 @@
       var mapEl = q("#map"); if (!mapEl) return;
       var W = mapEl.clientWidth || 360, Hh = mapEl.clientHeight || 600;
       var z = H.hupZoom || map.getZoom();
-      /* 앱 자동 맞춤(autoFit)이 다시 켜지면(30초 유휴 등) 다시 잠그고 안전영역 중심으로 맞춘다 */
+       
       if (mv.autoFit) {
         H.progAt = Date.now();
         if (typeof mv.focusMeManual === "function") mv.focusMeManual(pos.lat, pos.lng, z);
         H.lastCenterAt = now; H.recenters += 1; H.relocks = (H.relocks || 0) + 1;
         return;
       }
-      /* 안전영역 중심(회전 원점)이 바뀌었으면 변수 갱신 */
+       
       var a = anchorOf(mapEl);
       if (Math.abs(a.ox - (H.ox || 0)) > 0.5 || Math.abs(a.oy - (H.oy || 0)) > 0.5) applyHupGeometry();
       var ox = H.ox || W / 2, oy = H.oy || Hh / 2;
       if (Math.abs(map.getZoom() - z) >= 0.01) {
         H.progAt = Date.now();
-        mv.setView(pos.lat, pos.lng, z); /* 1) 줌 먼저(아바타 중앙) */
+        mv.setView(pos.lat, pos.lng, z);  
         H.lastCenterAt = now; H.recenters += 1;
         return;
       }
@@ -509,7 +474,7 @@
       if (Math.hypot(p.x - ox, p.y - oy) > 4) {
         H.progAt = Date.now();
         var c = map.containerPointToLatLng([W / 2 + (p.x - ox), Hh / 2 + (p.y - oy)]);
-        mv.setView(c.lat, c.lng, z); /* 2) 아바타를 안전영역 중심(회전 원점)에 정확히 */
+        mv.setView(c.lat, c.lng, z);  
         H.lastCenterAt = now; H.recenters += 1;
       }
     } catch (e) {}
@@ -521,7 +486,7 @@
     if (!H.headingUp) return;
     var sc = q("#screen-map");
     if (!sc) return;
-    try { var scv = getComputedStyle(sc); if (scv.display === "none" || scv.visibility === "hidden") return; } catch (e) {} /* 지도 화면 아님 */
+    try { var scv = getComputedStyle(sc); if (scv.display === "none" || scv.visibility === "hidden") return; } catch (e) {}  
     var now = typeof ts === "number" ? ts : performance.now();
     var dt = H.lastFrame ? Math.min(120, now - H.lastFrame) : 16;
     H.lastFrame = now;
@@ -561,7 +526,7 @@
         H.hupZoom = Math.max(13, H.baseZoom - H.zoomDelta);
         if (pos && pos.lat != null) {
           H.progAt = Date.now();
-          if (typeof mv.focusMeManual === "function") mv.focusMeManual(pos.lat, pos.lng, H.hupZoom); /* autoFit 잠금 + 중앙 */
+          if (typeof mv.focusMeManual === "function") mv.focusMeManual(pos.lat, pos.lng, H.hupZoom);  
           else centerAt(mv, pos.lat, pos.lng, H.hupZoom);
           H.lastCenterAt = performance.now();
         }
@@ -573,7 +538,7 @@
     } else {
       if (sc) sc.removeAttribute("data-navhup");
       clearMarkerOrigins();
-      /* 정북 복귀: 자동 맞춤(기본 동작)으로 되돌린다 — [맞춤] 클릭 경로에서는 앱 핸들러도 같은 fitAll 을 부른다 */
+       
       try {
         if (mv && typeof mv.fitAll === "function") mv.fitAll({ animate: true, reason: "navhud-north" });
         else if (map && H.baseZoom && pos && pos.lat != null) centerAt(mv, pos.lat, pos.lng, H.baseZoom);
@@ -584,7 +549,7 @@
     return H.headingUp;
   }
 
-  /* ───────────────────────────────────────────────────────────────── 버튼 UI */
+   
   function updateDirBtn() {
     var b = q("#navhud-dir"); if (!b) return;
     b.classList.toggle("on", H.headingUp);
@@ -594,7 +559,7 @@
     if (sub && sub.textContent !== (H.headingUp ? "ON" : "OFF")) sub.textContent = H.headingUp ? "ON" : "OFF";
   }
   function updateSndBtn() {
-    /* v4.3.119: 별도 [비프] 버튼 없음 — H.beep 은 단속 알림음(camAlertSoundOn) 상태를 그대로 반영 */
+     
     H.beep = speedAlertOn();
     var b = q("#navhud-snd"); if (b && b.parentNode) b.parentNode.removeChild(b);
   }
@@ -604,7 +569,7 @@
     var wrap = q("#screen-map .map-wrap") || q("#screen-map");
     if (!wrap) return;
 
-    /* 큰 제한속도 표지판 */
+     
     var sign = document.createElement("div");
     sign.id = "navhud-sign";
     sign.className = "navhud-sign";
@@ -618,12 +583,12 @@
       '<div class="nh-sign-cur" id="navhud-sign-cur">후방 · 0km/h</div>';
     wrap.appendChild(sign);
 
-    /* v4.3.119 #79686 — "정북방향 없애줘 쓸데없어": [정북] 헤딩업 토글 fab 완전 제거(오른쪽 레일 내비·맞춤 2개만) */
+     
     var oldDir = q("#navhud-dir"); if (oldDir && oldDir.parentNode) oldDir.parentNode.removeChild(oldDir);
-    /* v4.3.119 #79534/#79548: 별도 [비프] fab 제거 — 단속 알림음 하나로 통합 (생성하지 않음) */
+     
     var oldSnd = q("#navhud-snd"); if (oldSnd && oldSnd.parentNode) oldSnd.parentNode.removeChild(oldSnd);
 
-    /* 헤딩업 중 [맞춤] 1탭 → 정북 복귀 + 전체 맞춤(앱 기본 동작 유지) */
+     
     document.addEventListener("click", function (ev) {
       var t = ev.target;
       var fit = t && t.closest ? t.closest("#map-fit-chip") : null;
@@ -634,15 +599,15 @@
   }
 
   function layoutButtons() {
-    /* v4.3.119: [정북]·[비프] fab 이 모두 없어 위치 계산 없음 */
+     
   }
 
-  /* ─────────────────────────────────────────────────── 앱 음성/비프 소유권 (중복 방지) */
+   
   function syncVoiceOwnership() {
     var S = getS(); if (!S || !S.settings || !S.settings.safetyAlert) return;
     var sa = S.settings.safetyAlert;
     if (sa.voice !== false) { H.userVoicePref = true; sa.voice = false; }
-    if (sa.beep !== false) sa.beep = false; /* HUD WebAudio 비프가 대체 */
+    if (sa.beep !== false) sa.beep = false;  
   }
   function wrapActions() {
     try {
@@ -663,7 +628,7 @@
     } catch (e) {}
   }
 
-  /* ─────────────────────────────────────────────────────────────────── 메인 tick */
+   
   function tick() {
     var S = getS(); if (!S) return;
     var sc = q("#screen-map");
@@ -675,7 +640,7 @@
     var info = overspeedInfo();
     H.over = info.on ? info.over : 0;
     H.beep = speedAlertOn();
-    /* v4.3.119 #79598 — 음성통화·채팅 화면 등 지도가 가려져 있어도 과속 비프·단속 음성은 계속 동작 */
+     
     processBeeps(info, Date.now());
     processCamVoice(a);
     if (mapVisible) {
@@ -686,7 +651,7 @@
     }
   }
 
-  /* ─────────────────────────────────────────────────────────────────── 부트 */
+   
   function bindMapEvents() {
     try {
       var mv = getMapView(); var map = mv && mv.map;
@@ -694,7 +659,7 @@
       map.__navhudBound = true;
       map.on("dragstart", function () { H.userDragUntil = Date.now() + DRAG_GRACE_MS; });
       map.on("zoomstart", function () {
-        /* 우리가 부른 centerAt(줌 변경 포함)의 zoomstart 는 사용자 조작이 아니다 */
+         
         if (Date.now() - (H.progAt || 0) < 1200) return;
         H.userDragUntil = Date.now() + DRAG_GRACE_MS;
       });
@@ -706,7 +671,7 @@
     var S = getS();
     if (!S || !S.settings) return false;
     loadPrefs();
-    H.headingUp = false; /* v4.3.119 #79686: 헤딩업([정북] 토글) 폐지 — 항상 정북 기준 */
+    H.headingUp = false;  
     buildDom();
     bindMapEvents();
     wrapActions();
@@ -722,7 +687,7 @@
   window.addEventListener("deviceorientation", onOrient, true);
   window.addEventListener("deviceorientationabsolute", onOrient, true);
 
-  /* 테스트 훅 */
+   
   window.__NAVHUD116 = {
     version: VERSION,
     ready: false,

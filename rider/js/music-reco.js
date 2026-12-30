@@ -1,14 +1,5 @@
-/* MAXIMUM RIDER v4.3.70 — 라이딩 음악 추천(합법 딥링크) + 라디오 탭 데이터 분리
- *
- * 설계 원칙 (v4.3.70 합법 딥링크):
- *  · 앱 안에서 음원을 재생·저장·변환·추출하지 않는다. 오직 YouTube 공식 앱/웹의
- *    검색·공식 채널/라이브 주소를 "사용자 1탭"으로 여는 URL만 만든다.
- *  · 서버 전송 0건 · 개인정보 수집 0건 · localStorage 전용(기기 안에서만).
- *  · URL은 whitelist(youtube.com / youtu.be / music.youtube.com)만 허용하고
- *    javascript: / data: / vbscript: / intent: / userinfo(@) / 위장 호스트를 차단한다.
- *  · 라디오 탭은 국내 공식 무료 라디오 앱(KBS 콩 · MBC 미니 · SBS 고릴라)의
- *    패키지명·공식 링크를 음악 추천 데이터와 완전히 분리해 둔다.
- */
+
+
 
 export const MUSIC_RECO_VERSION = "4.3.70";
 export const GENRE_COUNT = 12;
@@ -50,11 +41,10 @@ const MAX_SHARED_TEXT = 4096;
 const MAX_SEARCH_QUERY = 100;
 const MAX_PLAYLISTS = 30;
 
-/* ─────────────────────────────────────────────────────────────
- * 1) YouTube 공식 검색 URL · 화이트리스트 검증
- * ───────────────────────────────────────────────────────────── */
 
-/** YouTube 공식 검색 결과 주소만 만든다(다른 도메인·스킴 생성 경로 없음). */
+
+
+ 
 export function ytSearchUrl(query) {
   const q = cleanText(query, MAX_SEARCH_QUERY);
   if (!q) return "";
@@ -82,11 +72,8 @@ function fail(reason) {
   return { ok: false, reason };
 }
 
-/**
- * YouTube URL 화이트리스트 검증기.
- * 통과하면 "정규화된 공식 https URL"만 돌려주고, 원문 입력은 절대 그대로 돌려주지 않는다.
- * @returns {{ok:true, item:{kind:"video"|"playlist"|"channel"|"live"|"search", url:string, videoId:string|null, playlistId:string|null, handle:string|null, query:string|null, host:string}} | {ok:false, reason:string}}
- */
+
+
 export function validateYouTubeUrl(raw) {
   if (typeof raw !== "string") return fail("not_string");
   let s = raw.trim();
@@ -141,7 +128,7 @@ export function validateYouTubeUrl(raw) {
     return { ok: true, item: full };
   };
 
-  /* youtu.be/영상ID */
+   
   if (host === "youtu.be" || host === "www.youtu.be") {
     if (segs.length !== 1 || !VIDEO_ID_RE.test(segs[0])) return fail("invalid_video_id");
     const list = sp.get("list");
@@ -159,7 +146,7 @@ export function validateYouTubeUrl(raw) {
   if (segs.length === 0) return fail("unsupported_path");
   const head = segs[0];
 
-  /* /watch?v=영상ID (&list=재생목록) */
+   
   if (head === "watch") {
     const v = sp.get("v") || "";
     if (!VIDEO_ID_RE.test(v)) return fail("invalid_video_id");
@@ -177,7 +164,7 @@ export function validateYouTubeUrl(raw) {
     });
   }
 
-  /* /shorts/ID · /live/ID · /embed/ID · /v/ID */
+   
   if (head === "shorts" || head === "live" || head === "embed" || head === "v") {
     if (segs.length < 2 || !VIDEO_ID_RE.test(segs[1])) return fail("invalid_video_id");
     return build({
@@ -187,7 +174,7 @@ export function validateYouTubeUrl(raw) {
     });
   }
 
-  /* /playlist?list=재생목록 */
+   
   if (head === "playlist") {
     const list = sp.get("list") || "";
     if (!PLAYLIST_ID_RE.test(list)) return fail("invalid_playlist_id");
@@ -198,7 +185,7 @@ export function validateYouTubeUrl(raw) {
     });
   }
 
-  /* /results?search_query=검색어 */
+   
   if (head === "results") {
     const q = cleanText(sp.get("search_query") || "", MAX_SEARCH_QUERY);
     if (!q) return fail("invalid_search");
@@ -210,7 +197,7 @@ export function validateYouTubeUrl(raw) {
     });
   }
 
-  /* /@핸들[/live] */
+   
   if (head.startsWith("@")) {
     if (!HANDLE_RE.test(head) || head.includes("..") || head.endsWith(".")) return fail("invalid_handle");
     const sub = segs[1] || "";
@@ -229,7 +216,7 @@ export function validateYouTubeUrl(raw) {
     });
   }
 
-  /* /channel/UC... */
+   
   if (head === "channel") {
     if (segs.length !== 2 || !CHANNEL_ID_RE.test(segs[1])) return fail("invalid_channel_id");
     return build({
@@ -238,7 +225,7 @@ export function validateYouTubeUrl(raw) {
     });
   }
 
-  /* /c/이름 · /user/이름 (레거시 채널 주소) */
+   
   if ((head === "c" || head === "user") && segs.length === 2 && LEGACY_NAME_RE.test(segs[1])) {
     return build({
       kind: "channel",
@@ -249,21 +236,20 @@ export function validateYouTubeUrl(raw) {
   return fail("unsupported_path");
 }
 
-/** 불리언 편의 함수 */
+ 
 export function isYouTubeUrlAllowed(url) {
   return validateYouTubeUrl(url).ok === true;
 }
 
-/** 1탭 열기 대상 확인 — 허용된 YouTube 공식 URL일 때만 true (자동 재생·자동 클릭 없음). */
+ 
 export function openTargetFor(url) {
   const v = validateYouTubeUrl(url);
   if (!v.ok) return { ok: false, allowed: false, reason: v.reason };
   return { ok: true, allowed: true, url: v.item.url, target: "external_app", userInitiated: true };
 }
 
-/* ─────────────────────────────────────────────────────────────
- * 2) 텍스트 정리 · HTML 이스케이프 (XSS 방지)
- * ───────────────────────────────────────────────────────────── */
+
+
 
 export function cleanText(v, max = 80) {
   const s = String(v == null ? "" : v)
@@ -288,14 +274,13 @@ export function escapeHtml(v) {
   });
 }
 
-/** 화면에 그대로 넣어도 안전한 문자열(HTML 이스케이프 + 길이 제한) */
+ 
 export function sanitizeText(v, max = 80) {
   return escapeHtml(cleanText(v, max));
 }
 
-/* ─────────────────────────────────────────────────────────────
- * 3) ACTION_SEND 공유 텍스트 → 안전한 YouTube URL만 추출
- * ───────────────────────────────────────────────────────────── */
+
+
 
 export function parseSharedYouTubeText(text, { max = 10, title = "" } = {}) {
   const out = { ok: false, items: [], rejected: [], count: 0, note: "" };
@@ -342,9 +327,8 @@ export function parseSharedYouTubeText(text, { max = 10, title = "" } = {}) {
   return out;
 }
 
-/* ─────────────────────────────────────────────────────────────
- * 4) 내 플레이리스트(공유 저장) — localStorage 전용
- * ───────────────────────────────────────────────────────────── */
+
+
 
 function kindLabel(kind) {
   switch (kind) {
@@ -404,10 +388,8 @@ export function saveMyPlaylists(list, storage) {
   return arr;
 }
 
-/**
- * 공유/붙여넣기 텍스트에서 안전한 YouTube 링크만 골라 내 플레이리스트에 저장.
- * @returns {{ok:boolean, added:Array, skipped:Array, rejected:Array, total:number, error?:string}}
- */
+
+
 export function addMyPlaylistFromText(text, { storage, title = "", source = "share", now = Date.now, max = 10 } = {}) {
   const parsed = parseSharedYouTubeText(text, { max, title });
   if (!parsed.ok) {
@@ -441,9 +423,8 @@ export function removeMyPlaylist(id, { storage } = {}) {
   return { ok: next.length !== list.length, total: next.length };
 }
 
-/* ─────────────────────────────────────────────────────────────
- * 5) 장르·분위기 12개 카탈로그 (검색 + 검증된 공식 채널/라이브)
- * ───────────────────────────────────────────────────────────── */
+
+
 
 function makeGenre(id, label, cues, specs) {
   const entries = specs.map((spec, i) => {
@@ -647,9 +628,8 @@ export function entryById(genreId, entryId) {
   return g.entries.find((e) => e.id === entryId) || null;
 }
 
-/* ─────────────────────────────────────────────────────────────
- * 6) [다음 추천 ↻] 셔플 덱 — 연속 중복 0건
- * ───────────────────────────────────────────────────────────── */
+
+
 
 function shuffled(arr, rng) {
   const a = arr.slice();
@@ -674,7 +654,7 @@ export function createGenreDeck(genreId, { rng = Math.random, storage, lastId = 
     const ids = genre.entries.map((e) => e.id);
     bag = shuffled(ids, rng);
     if (bag.length > 1 && bag[bag.length - 1] === last) {
-      // 덱 경계에서도 직전 항목이 다시 나오지 않게 자리 바꿈
+      
       const swapAt = bag.findIndex((x) => x !== last);
       if (swapAt >= 0) {
         const t = bag[swapAt];
@@ -706,7 +686,7 @@ export function createGenreDeck(genreId, { rng = Math.random, storage, lastId = 
       ensure();
       let id = bag.pop();
       if (id === last && bag.length > 0) {
-        // 같은 덱 안에서 바로 앞에 나온 항목이 또 나오면 안 되므로 한 번 더 뽑는다
+        
         const again = bag.pop();
         bag.push(id);
         id = again;
@@ -721,9 +701,8 @@ export function createGenreDeck(genreId, { rng = Math.random, storage, lastId = 
   };
 }
 
-/* ─────────────────────────────────────────────────────────────
- * 7) 기기 내 추천 알고리즘 — 자주 누른 장르 + 시간대 + 날씨
- * ───────────────────────────────────────────────────────────── */
+
+
 
 export function timeSlotOf(hour) {
   const h = ((Math.floor(Number(hour) || 0) % 24) + 24) % 24;
@@ -733,7 +712,7 @@ export function timeSlotOf(hour) {
   return "night";
 }
 
-/** 날씨 입력(문자/객체/코드)을 "clear" | "rain" | "snow" 로 정규화 */
+ 
 export function weatherKindOf(weather) {
   if (weather == null) return "clear";
   if (typeof weather === "string") {
@@ -784,7 +763,7 @@ function hash32(str) {
 }
 
 function dayJitter(dateKey, genreId) {
-  return (hash32(`${dateKey || ""}|${genreId}`) % 241) / 1000; // 0 ~ 0.240
+  return (hash32(`${dateKey || ""}|${genreId}`) % 241) / 1000; 
 }
 
 export function normalizeTaps(input) {
@@ -861,9 +840,8 @@ export function recommendToday({ hour = 12, weather = "clear", taps = {}, dateKe
   });
 }
 
-/* ─────────────────────────────────────────────────────────────
- * 8) localStorage 저장 (탭 빈도 · 마지막 추천 · 내 플레이리스트)
- * ───────────────────────────────────────────────────────────── */
+
+
 
 const memoryStore = new Map();
 const fallbackStorage = {
@@ -963,10 +941,8 @@ export function clearTapState(storage) {
   return true;
 }
 
-/* ─────────────────────────────────────────────────────────────
- * 9) 라디오 탭 데이터 분리 — 국내 공식 무료 라디오 앱
- *    (KBS 콩 · MBC 미니 · SBS 고릴라: Google Play 공식 패키지명 확인 2026-12-25)
- * ───────────────────────────────────────────────────────────── */
+
+
 
 export const RADIO_TAB = Object.freeze({
   id: "radio",
@@ -1010,7 +986,7 @@ export const RADIO_TAB = Object.freeze({
   ]),
 });
 
-/** 라디오 탭 데이터 복사본(음악 추천 데이터와 완전 분리) */
+ 
 export function radioTabData() {
   return {
     id: RADIO_TAB.id,
@@ -1024,7 +1000,7 @@ export function radioTabData() {
   };
 }
 
-/** 라디오 앱 1탭 실행 정보 — Android 패키지 우선, 없으면 공식 웹, 없으면 Play 스토어 */
+ 
 export function radioLaunchFor(id) {
   const app = RADIO_TAB.domesticApps.find((a) => a.id === id);
   if (!app) return { ok: false, reason: "unknown_radio_app" };
@@ -1039,9 +1015,8 @@ export function radioLaunchFor(id) {
   };
 }
 
-/* ─────────────────────────────────────────────────────────────
- * 10) 통합 추천기 (앱에서 바로 쓰는 객체)
- * ───────────────────────────────────────────────────────────── */
+
+
 
 export function createMusicRecommender({ storage, rng = Math.random, now = () => new Date() } = {}) {
   const st = resolveStorage(storage);

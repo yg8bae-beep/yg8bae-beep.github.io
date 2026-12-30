@@ -1,19 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.117 — 실기기 피드백(#78420 메뉴 1열 · #78457 한글 시간) + v4.3.116 눈검수 4건 드롭인 CSS
- *   ① 지도 메뉴(#map-fabs) 펼침 — 무조건 1열 슬림 스택 + 내부 스크롤 + sticky 닫기 (v4.3.117 #78420)
- *   ② 펼침 중 저작권·축척 표기(OpenStreetMap / kakao)와 겹침 0
- *   ③ 현황판(#map-iocard) Row2 여백·간격 + 자동감지 점 → 글자 있는 상태 칩
- *   ④ 상단 헤더 [● 운행 중] 활성 대비 강화
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ─────────────────────────────────────────────────────────────────────────────
- * ① 지도 메뉴 펼침 — v4.3.117 #78420 "메뉴는 무조건 1열" (v4.3.116 2열 그리드 되돌림)
- *   · 전 해상도 1열 슬림 세로 스택(아이콘 17 + 라벨 13 + 상태값) · 폭 112px 로 지도 시야 최대
- *   · 행 높이 40px(장갑 터치 40~44) · #map-fabs 자체가 내부 스크롤 컨테이너(overflow-y:auto)
- *   · max-height: 메뉴 시작점(≈270 / ≤700px 화면 ≈204) 아래로 100dvh-140px(탭바 68 +
- *     축척 100m·kakao·© OpenStreetMap 저작권 56 + 여유) 위에서 엄격히 끝난다 → 겹침 0
- *   · [^ 닫기] 는 하단 고정(sticky) — 스크롤 중에도 상시 보이고, 마스터 [관리]까지 스크롤로 100% 도달
- * ───────────────────────────────────────────────────────────────────────────── */
+
+
 html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open,
 html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open.open {
   display: flex !important;
@@ -28,7 +15,7 @@ html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open.open {
   min-width: 112px !important;
   max-width: 112px !important;
   height: auto !important;
-  /* 높이 상한 — 행 40px 피치의 배수로 내림해 '푸터에 반쯤 가린 행' 0 (정지 상태) */
+  
   max-height: min(calc(100dvh - 410px), 402px) !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
@@ -57,7 +44,7 @@ html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open.open::-
   width: 0 !important; height: 0 !important; display: none !important;
 }
 
-/* 1열 행 — 아이콘 17 · 라벨 13 · 상태값 11(최소 11px 바닥) · 아이콘↔라벨 6px */
+
 html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl {
   position: relative !important;
   width: 100% !important;
@@ -108,7 +95,7 @@ html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.op
   right: 4px;
 }
 
-/* [^ 닫기] — 하단 고정(sticky) · 항목과 같은 40px · 불투명 배경(아래 항목 비침 0) */
+
 html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #fab-menu-toggle.map-ctl.fab-map-btn {
   position: sticky !important;
   bottom: 0 !important;
@@ -131,7 +118,7 @@ html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.op
 html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #fab-menu-toggle.map-ctl.fab-map-btn .mc-lbl {
   font-size: calc(12.5px * var(--font-scale, 1)) !important;
 }
-/* 스크롤 힌트 — 고정 [닫기] 바로 위 16px 페이드(아래에 더 있음). 360×640 처럼 6행만 보이는 화면용 */
+
 html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #fab-menu-toggle.map-ctl.fab-map-btn::before {
   content: "";
   position: absolute;
@@ -152,8 +139,7 @@ html[data-theme="light"] body #app #screen-map.menu-open #map-ui .map-mid > #map
   box-shadow: 0 -6px 10px rgba(15, 17, 20, .10) !important;
 }
 
-/* 관리자 전용 행([오류]·[관리]) — hidden 이면 자리까지 0 (일반 라이더에게 빈 줄 0).
- *   app.css 의 `.map-fabs>.map-ctl{display:flex !important}` 가 .hidden 을 덮어 빈 40px 줄이 남던 것 차단 */
+
 html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs > .map-ctl.menu-admin-only.hidden,
 html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs > .map-ctl.menu-admin-only[hidden],
 html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open > .map-ctl.menu-admin-only.hidden,
@@ -173,13 +159,12 @@ html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open > .map-
   overflow: hidden !important;
 }
 
-/* 레이어 세부 칩(#map-subpop) 은 1열 안에서도 전체 폭 */
+
 html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #map-subpop {
   width: auto !important;
 }
 
-/* 높이 사다리 — 행 40px 배수(푸터 포함)로만 끊어 정지 상태에서 행이 푸터에 걸치지 않게 한다
- *   8행+푸터+테두리2=362(≤820px) · 6행=282(≤700px) · 5행=242(≤630px) · 4행=202(≤560px) */
+
 @media (max-height: 820px) {
   html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open,
   html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open.open {
@@ -205,25 +190,21 @@ html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.op
   }
 }
 
-/* ② 메뉴 펼침 — 메뉴는 하단 축척·저작권 자리(vh-134~118) 위에서 끝나도록 높이 상한으로 보장(위 ①).
- *    저작권 표기는 옮기지 않는다(오른쪽으로 밀면 [맞춤] 버튼과 겹침). */
 
-/* 메뉴 펼침 동안 내비 HUD [비프] fab 숨김 — 360×640 에서 펼침 메뉴가 비프 fab 을
- *   하단으로 밀어 저작권·축척 표기와 겹치던 문제 제거 (닫으면 즉시 복귀) */
+
+
 html[data-theme] body #app #screen-map.menu-open #navhud-snd {
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
- * ③ 현황판(#map-iocard) — Row2 여백·간격, Row1 자동감지 상태 칩
- * ───────────────────────────────────────────────────────────────────────────── */
-/* Row2: 좌측(금액·목표) ↔ 우측(MAX·RPM·오늘 지급·샵) 사이 여백 8px */
+
+
 html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-io-hero {
   gap: 8px !important;
 }
-/* 우측 배지 사이 4px · 배지 안쪽 좌우 5px — 빽빽한 붙음 해소 */
+
 html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-econ {
   gap: 4px !important;
 }
@@ -236,15 +217,13 @@ html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard
   padding: 0 5px !important;
   margin: 0 !important;
 }
-/* 목표 줄 — 막대·글자 사이 6px, 글자 오른쪽 여유 2px */
+
 html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-goal-row {
   gap: 6px !important;
   padding-right: 2px !important;
 }
 
-/* Row1 자동감지 상태 칩 — 의미 없는 점 대신 '● 자동감지' 글자 배지.
- *  · 꺼짐(.gray, 알림 읽기 권한 없음): 숨김 — 초록 점이 혼자 떠 있던 문제 제거
- *  · 감지 중(.on): 초록 / 대기(.idle): 주황 */
+
 html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot {
   display: inline-flex !important;
   align-items: center !important;
@@ -313,16 +292,14 @@ html[data-theme="light"] body #app #screen-map .map-ui .map-iocard#map-iocard#ma
 html[data-theme="light"] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot.idle .live-lbl {
   color: #92400E !important;
 }
-/* 360px 이하 — 기존에는 점 자체를 숨겼다. 글자 배지는 좁아서 숨김 유지 */
+
 @media (max-width: 370px) {
   html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot {
     display: none !important;
   }
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
- * ④ 상단 헤더 [● 운행 중] — 활성 대비 강화 (다크: 흰 글씨 + 빨간 테두리·배경 / 라이트: 진홍 글씨)
- * ───────────────────────────────────────────────────────────────────────────── */
+
 html[data-theme] body #app #topbar .brand.brand-logo-name .relay-chip.working#relay-chip {
   border-color: #FF453A !important;
   background: #4A1414 !important;

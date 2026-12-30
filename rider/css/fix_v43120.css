@@ -1,27 +1,16 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.120 — 실기기 피드백 핫픽스 3pack CSS (라이브 v4.3.119 기준)
- *   ① #80837·#80842·#81600·#81605·#81610  지도 [! 오류] 테스터 오류 제보 버튼
- *        → [제보]·[메뉴] 와 같은 가로 폭(56) · 같은 둥근 네모(radius 16px) · 왼쪽 X 오차 0px ·
- *          세로 간격 10px 동일, 높이만 컴팩트(46px · 44~48px 장갑 터치) · 빨간 그라디언트 + 흰 테두리
- *   ② #80900  맛집 본인 등록 카드 — 현장 교차인증 버튼 숨김 · 상태 배지      (v43120_quick_ux_3pack)
- *   ③ #80905  정비센터 목록 — 바이크(이륜차) 센터 파랑 왼쪽 바               (v43120_quick_ux_3pack)
- *   ④ #81562  상단 새 버전 배너 — 상태바(safe-area-inset-top)에 안 잘리게 상단 여백
- *   ⑤ #81649  Galaxy S25/S26(Android 15/16 edge-to-edge) 상태바·3버튼 내비바 겹침 —
- *        상단 여백(--android-status-h) + 하단 탭바 padding-bottom(--android-nav-h) +
- *        하단 고정 컨트롤(margin-bottom) 전부 여백 확보
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ── ⓪ 안전 여백 CSS 변수 기본값 (js/android_insets_v43113.js 가 네이티브 값으로 세팅) ── */
+
+
 :root {
-  --android-status-h: 0px; /* 상단 상태바 + 디스플레이 컷아웃(펀치홀·노치) — 웹이 확보해야 할 높이 */
-  --android-nav-h: 0px;    /* 하단 내비게이션 바(3버튼 48px · 제스처 24px) — 웹이 확보해야 할 높이 */
+  --android-status-h: 0px; 
+  --android-nav-h: 0px;    
 }
 
-/* ── ① 지도 [! 오류] 테스터 오류 제보 버튼 — [제보]·[메뉴] 라인에 일직선 정렬 ───────── */
+
 html #app #screen-map #map-ui > #beta-report-btn.brb-fab {
   position: absolute !important;
-  left: 12px !important;  /* JS(beta_report_v43120.js)가 [메뉴] 실측 left 로 덮어쓴다(X 오차 0px) */
-  top: 313px;             /* JS 가 [메뉴] 실측 bottom + 10px 로 덮어쓴다(세로 간격 동일) */
+  left: 12px !important;  
+  top: 313px;             
   z-index: 1215 !important;
   pointer-events: auto !important;
   display: flex !important;
@@ -29,16 +18,16 @@ html #app #screen-map #map-ui > #beta-report-btn.brb-fab {
   align-items: center !important;
   justify-content: center !important;
   gap: 2px !important;
-  width: 56px !important;          /* [제보]·[메뉴] 와 같은 가로 폭 */
+  width: 56px !important;          
   min-width: 56px !important;
   max-width: 56px !important;
-  height: 46px !important;         /* 컴팩트 44~48px — 지도 덜 가리고 장갑 터치 OK */
+  height: 46px !important;         
   min-height: 46px !important;
   max-height: 46px !important;
   margin: 0 !important;
   padding: 0 !important;
   box-sizing: border-box !important;
-  border-radius: 16px !important;  /* [제보]·[메뉴] 와 같은 둥근 네모(r16) */
+  border-radius: 16px !important;  
   border: 1px solid rgba(255, 255, 255, .86) !important;
   background: linear-gradient(180deg, #E23B3F 0%, #C11D24 100%) !important;
   color: #FFFFFF !important;
@@ -73,7 +62,7 @@ html #app #screen-map #map-ui > #beta-report-btn.brb-fab .brb-lbl {
   color: #FFFFFF;
   text-shadow: 0 1px 1px rgba(90, 8, 12, .55);
 }
-/* 은은한 빨간 펄스 링 — 눈에 띄는 강조 (버튼 실측 rect 는 56×46 그대로) */
+
 html #app #screen-map #map-ui > #beta-report-btn.brb-fab::after {
   content: "";
   position: absolute;
@@ -94,14 +83,14 @@ html #app #screen-map #map-ui > #beta-report-btn.brb-fab::after {
 html[data-theme="light"] #app #screen-map #map-ui > #beta-report-btn.brb-fab {
   box-shadow: 0 5px 14px rgba(120, 15, 20, .28), 0 1px 0 rgba(255, 255, 255, .22) inset, 0 0 0 2px rgba(226, 59, 63, .16) !important;
 }
-/* 지도 메뉴 펼침 · 날씨 예보 팝업 · 플래그 끔 → 버튼 숨김(겹침 0) */
+
 html #app #screen-map.menu-open #map-ui > #beta-report-btn.brb-fab,
 html #app #screen-map:has(#mw-pop:not(.hidden)) #map-ui > #beta-report-btn.brb-fab,
 html[data-beta-report-badge="0"] #app #screen-map #map-ui > #beta-report-btn.brb-fab {
   display: none !important;
 }
 
-/* ── ② 맛집 본인 등록 카드 — 현장 교차인증 버튼 대신 상태 배지 ─────────────── */
+
 html #screen-neighborhood .hl-own-wait {
   display: inline-flex !important;
   align-items: center !important;
@@ -138,9 +127,8 @@ html[data-theme="light"] #screen-neighborhood .hl-own-wait .hl-own-wait-dot {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
 }
 
-/* ── ③ 정비센터 목록 — 바이크(이륜차) 센터 파랑 왼쪽 바 ─────────────────────── */
-/* 분류 근거: centerCardInner() 가 data-center-kind="ebike"|"moto" + .center-ebike 부여.
-   이륜차(moto) 행만 파랑 · 공식 제휴(.center-partner)/자전거(.center-ebike)는 기존 색 유지. */
+
+
 html #screen-neighborhood button.hl-card.ct-row[data-center-kind="moto"]:not(.center-ebike):not(.center-partner) {
   border-left: 3px solid #3B82F6 !important;
   padding-left: 14px !important;
@@ -149,26 +137,25 @@ html[data-theme="light"] #screen-neighborhood button.hl-card.ct-row[data-center-
   border-left-color: #2563EB !important;
 }
 
-/* ── ④ 상단 새 버전 배너 — 상태바(safe-area-inset-top)에 잘리지 않게 ───────────── */
-/* top:8px 이라 Android 상태바(24~36dp)에 윗부분이 잘림(#81562 째키 캡처).
-   env(safe-area-inset-top) + --android-status-h + --sat 을 max 로 받아 최소 28px(+8px=36px) 확보. */
+
+
 html body > .apk-upd-banner {
   top: calc(max(env(safe-area-inset-top, 0px), var(--android-status-h, 0px), var(--sat, 0px), 28px) + 8px) !important;
 }
 
-/* ── ⑤ Galaxy S25/S26 Android 15/16 edge-to-edge — 상태바·3버튼 내비바 겹침 0 (#81649) ── */
-/* 상단: 상태바 + 펀치홀 컷아웃 높이만큼 #app 이 내려가도록 padding-top 예약 (박스 높이 유지) */
+
+
 html body #app {
   padding-top: max(env(safe-area-inset-top, 0px), var(--android-status-h, 0px)) !important;
   box-sizing: border-box !important;
 }
-/* 하단: 탭바가 3버튼(48px)·제스처(24px) 내비바 높이만큼 padding-bottom 으로 올라가 탭이 절대 안 덮임 */
+
 html body #app #tabbar {
   height: calc(var(--tabbar-h, 68px) + max(env(safe-area-inset-bottom, 0px), var(--android-nav-h, 0px))) !important;
   padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--android-nav-h, 0px)) !important;
   box-sizing: border-box !important;
 }
-/* 하단 고정(fixed) 컨트롤도 내비바 높이만큼 위로 — 지도 [음악] 플로팅·토스트·통화바·무전 알약·[오류]/[관리] */
+
 html body #toast-root,
 html body .call-bar,
 html body .voicetalk-pill,

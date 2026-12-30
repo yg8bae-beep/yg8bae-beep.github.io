@@ -1,32 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * board_kbd_colmap_v43113.css — v4.3.113 팀 5 드롭인 패치
- *
- *   #59 현황판 작동 불량  (v4.3.112 슬림 129→97px 이후)
- *       ① Row2(금액·목표·MAX/RPM/샵)의 '보이지 않는 장갑 히트영역'(::after,
- *          bottom:-18px / -30px)이 바로 아래 새 Row3(총 배차·수락·완료·취소율 ▾)
- *          를 덮어 → 수치 줄을 누르면 펼침 대신 맥시미샵/MAX/목표편집 시트가 열렸다.
- *          실측: 384×854 에서 수치 줄 334px 중 x 25~62 만 정상, 나머지는 가로채짐.
- *       ② 금액이 길어지면(예: 48,638원) Row2 가 flex-wrap:wrap 으로 두 줄이 되어
- *          카드가 97 → 121px 로 커지고 수치 줄이 아래로 밀렸다. (0원일 때만 97px)
- *       ③ v4.3.112 CSS 특이도가 더 높아 '현황판 글씨 크기' 5단(data-board-size)을
- *          덮었다 → 어떤 크기를 골라도 금액 21px·수치 13px 고정.
- *   #60 콜맵 왜 튀어나옴
- *       v4.3.112 가 메뉴 접힘 상태에서도 #fab-heat 를 56×58 로 상시 노출하던 것을
- *       되돌린다 → 메뉴를 펼쳤을 때만 [콜맵] 행(48px)으로 노출.
- *       (짧은 탭 ON/OFF · 롱프레스 세부 시트 = dash_rank_call_v43112.js 그대로)
- *
- *   짝: board_kbd_colmap_v43113.js (#58 채팅 입력 중 지도 탭 → 키보드 내림 + Row2 자동 맞춤)
- *   원본 공통 파일 무수정. index.html 에 이 CSS 1줄 + JS 1줄만 추가한다.
- *   (기존 v43112 규칙을 이기기 위해 스코프 ID 를 4~5겹 사용 — 파일이 뒤에 로드됨)
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * #59-A  수치 줄(Row3)을 가로채던 투명 히트영역 → 자기 줄 안으로 제한
- *   · .map-econ-chip::after            bottom:-18px  (z 8·9)
- *   · #map-econ-shop.mio-shop-btn::after bottom:-18px
- *   · #map-goal-row::after             bottom:-30px  (z 8)
- *   가로 확장(left:-10 / -18)은 그대로 두고 아래 확장만 0 으로.
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard .mio-row2 .map-econ-chip::after{
   bottom:0 !important;
 }
@@ -37,11 +11,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard .mio-
   bottom:0 !important;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * #59-B  수치 줄 = 최상위 레이어 + 접힘(얇은 한 줄) 상태 탭 영역 확장
- *   · 접힘 상태 높이 22px → ::before 로 위 3px·아래 8px(카드 패딩 안)까지 확대
- *   · chevron 은 ::after(기존 v43112) 그대로, 펼친 6칸·취소율 줄은 손대지 않음
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard .map-io-stage{
   position:relative !important;
   z-index:30 !important;
@@ -59,12 +29,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.
   pointer-events:auto !important;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * #59-C  Row2 한 줄 고정 + 금액 글자 크기 변수(--drc-amt-fs, JS 가 맞춤)
- *   · flex-wrap:nowrap — 금액이 길어도 두 줄로 접히지 않게 (카드 97px 유지)
- *   · .mio-left flex:1 1 0 — 남는 폭을 정확히 나눠 갖게
- *   · 목표 문구는 필요할 때만 말줄임 (JS 가 맞춤 단계를 올림)
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.io-folded) .mio-row2{
   flex-wrap:nowrap !important;
 }
@@ -95,10 +60,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.
   font-variant-numeric:tabular-nums !important;
 }
 
-/* 자동 맞춤 단계 (JS: html[data-drc-fit="1|2|3"] · --drc-amt-fs)
- *   1단: 오늘 적립 RPM 칩(#map-rpm-today '+0') 숨김 + 간격 4px  (가장 덜 중요한 값)
- *   2단: 목표 바 숨김 → 목표 문구 우선
- *   3단: 목표 문구 숨김 → 목표 바가 전체 폭   */
+
 html[data-drc-fit="1"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.io-folded) .mio-row2 #map-rpm-today,
 html[data-drc-fit="2"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.io-folded) .mio-row2 #map-rpm-today,
 html[data-drc-fit="3"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.io-folded) .mio-row2 #map-rpm-today{
@@ -120,11 +82,7 @@ html[data-drc-fit="3"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocar
   flex:1 1 auto !important;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * #59-D  현황판 글씨 크기 5단(data-board-size) 복원 — v4.3.112 가 덮은 부분
- *   · 금액: JS 가 --drc-amt-fs 기준값(xsmall 18 · small 20 · medium 21 · large 24 · xlarge 27)
- *   · 수치 줄(접힘): 칸 숫자·라벨 (최소 글씨 11px 바닥 유지)
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 html[data-board-size="xsmall"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.drc-stage-open):not(.io-folded) .map-stage-bar .mio-cell b{
   font-size:12px !important;
 }
@@ -143,7 +101,7 @@ html[data-board-size="large"] #app #screen-map .map-ui .map-iocard#map-iocard#ma
 html[data-board-size="xlarge"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.drc-stage-open):not(.io-folded) .map-stage-bar .mio-cell small{
   font-size:12px !important;
 }
-/* 펼친 6칸 그리드에서도 큰 글씨 단계 반영 */
+
 html[data-board-size="large"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard.drc-stage-open:not(.io-folded) .map-stage-bar .mio-cell b{
   font-size:17px !important;
 }
@@ -151,16 +109,7 @@ html[data-board-size="xlarge"] #app #screen-map .map-ui .map-iocard#map-iocard#m
   font-size:18.5px !important;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * #59-E  '현황판 안펼쳐짐' (#74779) — 일반 라이딩(driveKind=general) 중에도
- *        배달 라이더(dualMode=delivery) 현황판 본문(금액·목표·수치 줄)을 유지
- *   실기기 캡처: v4.3.112 · 운행 중 · 접힘 줄 `12/29 · 0원 [오토바이] [0°] ⌄`
- *   · [운행 시작] → 일반 라이딩(기본) → setDriveKind('general') 이
- *     html[data-rider-mode="general"] 를 걸어 .mio-row2 · .map-io-stage 를
- *     display:none → ⌄ 를 눌러도 펼쳐질 내용이 없었다(운행/주행 1줄만 교체).
- *   · 일반 '라이더 유형'(dualMode=casual)은 기존대로 숨김 유지,
- *     배달 라이더(dualMode=delivery)의 일반 라이딩에서만 본문을 되살린다.
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 html[data-dual-mode="delivery"][data-rider-mode="general"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard:not(.io-folded) .mio-row2{
   display:flex !important;
 }
@@ -168,11 +117,7 @@ html[data-dual-mode="delivery"][data-rider-mode="general"] #app #screen-map .map
   display:block !important;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * #60  콜맵 — 메뉴 접힘 상태 상시 노출(v4.3.112 rule 1)을 되돌려 숨김
- *      메뉴 펼침 [콜맵] 행(48px, v43112 rule 2) · 롱프레스(rule 4)는 그대로 유지.
- *      접힘 상태에서 떠 있던 필터 칩(#map-subpop, rule 3)도 함께 숨김.
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 html:not([data-rider-mode="general"]) #app #screen-map .map-ui .map-mid>#map-fabs#map-fabs.collapsed>#fab-heat#fab-heat.map-ctl.fab.map-toggle{
   display:none !important;
 }
@@ -180,14 +125,7 @@ html:not([data-rider-mode="general"]) #app #screen-map .map-ui #map-fabs#map-fab
   display:none !important;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * #60-B  메뉴 펼침 [콜맵] ON → 필터 칩(#map-subpop)이 [콜맵] 행을 덮어
- *        다시 눌러 OFF 가 되지 않던 문제 (384×854 실측: 칩 상자 x25~108·y623~679
- *        가 [콜맵] 행 y599~647 을 가로챘다 — #map-fabs backdrop-filter 가
- *        fixed 의 포함블록이 되어 JS 좌표 계산이 어긋난 탓 · v4.3.111 부터 존재)
- *   → 펼침 메뉴에서는 subpop 을 흐름 안(콜맵 행 바로 아래)의 가로 칩 줄로 둔다.
- *      (inline top/left/right !important 는 JS 가 제거 — board_kbd_colmap_v43113.js)
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 html #app #screen-map .map-ui .map-fabs.open>#map-subpop:not(.hidden){
   position:static !important;
   left:auto !important;

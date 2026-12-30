@@ -1,16 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * font_ins_info_v43112.js — v4.3.112 #7 최소 글씨 바닥선 런타임 안전망 · #8 보험 설명문 느낌표 버튼
- *   · 짝: css/font_ins_info_v43112.css (index.html <link> 맨 끝 = polish_v43111.css 뒤)
- *   · index.html </body> 직전, 기존 <script> 들 맨 끝 뒤에 1줄:
- *       <script src="js/font_ins_info_v43112.js"></script>
- *   · 하는 일 (앱 원본 코드·전역 함수는 읽기만 한다 · 멱등 · 저장소/네트워크 쓰기 0):
- *       #7  CSS 바닥선(font-size < 11px 전수 덮어쓰기)이 못 잡는 나머지 — JS 템플릿 인라인
- *           style="font-size:9px" · em/% 상속 · 글씨 크기 '소'(0.9×)에서 10.8px 로 내려간 요소 — 를
- *           계산된 font-size 기준으로 잡아 max(11px, calc(11px * var(--font-scale,1))) 로 올린다.
- *       #8  시간제 보험 비교 카드: 긴 설명문/법령/과금 기준/유의사항/카드별 보장·조건·출처를
- *           CSS(.fii-on)로 기본 숨김. 제목·항목(kicker) 옆 원형 '!' 버튼, 보험사 카드 우상단
- *           원형 'i' 버튼(터치 44px) → 깔끔한 바텀시트로 내용을 보여준다.
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   'use strict';
   if (window.__fontInsInfoV43112) return;
@@ -27,7 +16,7 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
-  /* <br> 을 줄바꿈으로 보고 텍스트 줄 배열로 */
+   
   function linesOf(el) {
     if (!el) return [];
     var out = [], cur = '';
@@ -52,13 +41,12 @@
     } catch (e) { return '1'; }
   }
 
-  /* ═════════════════════════════════════════════════════════════════════════════
-   * #7 런타임 글씨 바닥선 안전망
-   * ═════════════════════════════════════════════════════════════════════════════ */
+  
+
   function floorEl(el, key) {
     try {
       if (el.getAttribute('data-fii-fl') !== '1') {
-        /* 원래 인라인 font-size(앱 템플릿이 넣은 값)를 기억해 둔다 — 글씨 크기 변경 시 되돌림용 */
+         
         el.setAttribute('data-fii-of', el.style.getPropertyValue('font-size') || '');
         el.setAttribute('data-fii-ofp', el.style.getPropertyPriority('font-size') || '');
       }
@@ -77,7 +65,7 @@
   }
   function checkFloorEl(el, key) {
     if (el.getAttribute('data-fii-chk') === key) return 0;
-    /* 글씨 크기 설정이 바뀌었으면(다른 key) 바닥선으로 덮었던 값을 원래대로 돌리고 다시 잰다 */
+     
     if (el.getAttribute('data-fii-fl') === '1') restoreFloor(el);
     var fs = 0;
     try { fs = parseFloat(getComputedStyle(el).fontSize) || 0; } catch (e) { fs = 0; }
@@ -99,7 +87,7 @@
         if (SKIP_TAGS[p.tagName]) continue;
         fixed += checkFloorEl(p, key);
       }
-      /* 입력칸(값·플레이스홀더) 도 같은 바닥선 */
+       
       var flds = qsa('input,textarea,select');
       for (var i = 0; i < flds.length; i++) {
         var f = flds[i];
@@ -110,9 +98,8 @@
     return fixed;
   }
 
-  /* ═════════════════════════════════════════════════════════════════════════════
-   * #8 시간제 보험 비교 — 느낌표 버튼 + 바텀시트
-   * ═════════════════════════════════════════════════════════════════════════════ */
+  
+
   function infoBtn(attr, val, label, glyph, extraCls) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -161,13 +148,13 @@
   function insPass() {
     var card = document.getElementById('ins-card');
     if (!card) return;
-    if (!qs('#insv-list', card)) return;            /* 로딩·오류 카드는 그대로 */
+    if (!qs('#insv-list', card)) return;             
     if (!card.classList.contains('fii-on')) card.classList.add('fii-on');
     insHero(card);
     insProducts(card);
   }
 
-  /* ── 바텀시트 ─────────────────────────────────────────────────────────────── */
+   
   var SHEET = null, _lastFocus = null;
 
   function ensureSheet() {
@@ -228,7 +215,7 @@
     S.body.innerHTML = html || '<p class="fii-p muted">표시할 안내가 없습니다.</p>';
     _lastFocus = document.activeElement;
     S.root.classList.add('fii-show');
-    /* display:none → block 으로 다시 보일 때 브라우저가 이전 스크롤 위치를 되살리므로 한 프레임 뒤에도 0으로 */
+     
     S.body.scrollTop = 0;
     try {
       var bEl = S.body;
@@ -249,14 +236,14 @@
 
   function openGuide(card) {
     var secs = [];
-    /* 1) 법적 의무 — 가장 중요한 안내라 맨 위에 */
+     
     var law = qs('.insv-law', card);
     if (law) {
       var lt = txt(qs('b', law));
       var ls = qsa('p', law).map(txt).filter(Boolean);
       if (lt || ls.length) secs.push({ t: lt || '법적 안내', p: ls });
     }
-    /* 2) 소개 · 과금 기준 · 할인 · 유의사항 */
+     
     var desc = txt(qs('.insv-desc', card));
     if (desc) secs.push({ t: '어떤 보험인가요', p: [desc] });
     var hint = txt(qs('.insv-calc .insv-hint', card)).replace(/^과금\s*기준\s*[:：]\s*/, '');
@@ -265,7 +252,7 @@
     if (dnote) secs.push({ t: '할인 안내', p: [dnote] });
     var disc = txt(qs('.insv-disc', card));
     if (disc) secs.push({ t: '꼭 확인하세요', p: [disc] });
-    /* 3) 지금 운송수단 기준 (이륜차가 아닐 때만 있음) */
+     
     var vn = qs('.insv-vnote', card);
     if (vn) {
       var vl = linesOf(vn);
@@ -339,7 +326,7 @@
     });
   }
 
-  /* ── 클릭 위임 ────────────────────────────────────────────────────────────── */
+   
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target : null;
     if (!t || !t.closest) return;
@@ -362,9 +349,8 @@
     if (e.key === 'Escape' || e.key === 'Esc') { closeInfo(); }
   }, false);
 
-  /* ═════════════════════════════════════════════════════════════════════════════
-   * 스케줄러 — DOM 변경을 150ms 디바운스로 몰아 한 번씩 (멱등)
-   * ═════════════════════════════════════════════════════════════════════════════ */
+  
+
   var _t = 0;
   function pass() {
     try { insPass(); } catch (e) {}
@@ -380,13 +366,13 @@
       var mo = new MutationObserver(function () { schedule(); });
       mo.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-font-scale', 'data-theme'] });
     } catch (e) {}
-    /* 글씨 크기 변경 직후 한 번 더 (CSS 변수는 속성 변경만으로 observer 가 못 잡음) */
+     
     document.addEventListener('click', function () { setTimeout(function () { try { floorSweep(); } catch (e) {} }, 60); }, false);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 
-  /* 검증용 읽기 전용 핸들 */
+   
   try {
     window.__fontInsInfoV43112Api = { pass: pass, sweep: floorSweep, open: showInfo, close: closeInfo };
   } catch (e) {}

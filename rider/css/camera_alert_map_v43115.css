@@ -1,18 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.115 — 단속알림·지도·주유 완치 드롭인 CSS
- *  1) 360×640 지도 메뉴 [옵션]·[닫기] 탭바 가림 완치 (낮은 화면: 2열 컴팩트 격자)
- *  2) #fab-cam-pop — 지도 핀(전방/후방) ↔ 단속 알림음 ON/OFF 분리 라벨·상태
- *  3) 주유소 최고가 빨간색 (마커 알약 + 가격 태그 + 목록 배지, 다크/라이트 WCAG AA)
- *  4) 지도 위 알림창(단속 배너 표시 중) 보조 칩 정리 — 맥시미(아바타) 가림 0
- *  5) [과속] 길게 누르기 세부 시트 — 단속 알림음 ON/OFF 토글 카드
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ─────────────────────────────────────────────────────────────────────────────
- * 1) 360×640 (짧은 화면) 지도 메뉴 펼침 — 2열 격자로 10개 항목 전부 첫 화면 노출
- *    · 기존: 1열 44px × 10행 = 456px → 컨테이너 356px → [옵션]·[닫기] 잘림(스크롤 필요)
- *    · 변경: 2열 × 5행(44px) + [^ 닫기] 전체폭 40px = 약 285px → 탭바 위에서 전부 탭 가능
- *    · 360×780 이상 화면은 기존 1열 슬림 메뉴 그대로 (미디어쿼리 밖)
- * ───────────────────────────────────────────────────────────────────────────── */
+
+
 @media (max-height: 680px) {
   html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open,
   html[data-theme] body #app #screen-map .map-ui .map-mid > #map-fabs.open.open {
@@ -100,11 +88,7 @@
   }
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
- * 2) #fab-cam-pop — 지도 핀(전방/후방) ↔ 단속 알림음 ON/OFF 완전 분리
- *    · radio_buttons_v43113 이 숨긴 ON/OFF small 을 이 팝 안에서만 다시 보이게
- *    · 알림 버튼은 넓게(단속 알림음 + ON/OFF·종류), 핀 버튼과 시각적으로 분리
- * ───────────────────────────────────────────────────────────────────────────── */
+
 html body #fab-cam-pop.hidden,
 html body #fab-cam-pop.fab-cam-pop.hidden {
   display: none !important;
@@ -172,10 +156,7 @@ html body #app #screen-map #fab-cam-pop .fcp-btn.fcp-alert.off small {
   color: #CBD5E1 !important;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
- * 3) 주유 최고가 — 빨간색 (마커 · 알약 · 가격 · 목록 배지)
- *    최저가(초록) 기존 유지. 다크/라이트 모두 WCAG AA 4.5:1 이상.
- * ───────────────────────────────────────────────────────────────────────────── */
+
 html body .mk-place-wrap.fuel.high .mk-place-tag {
   background: rgba(45, 12, 12, .94) !important;
   border: 1.5px solid #EF4444 !important;
@@ -226,7 +207,7 @@ html[data-theme="light"] body .mk-place-wrap.fuel .mk-place-highpill {
   border-color: #FCA5A5;
 }
 
-/* 주유소 목록(시트) — 최저가/최고가 배지 */
+
 html body .place-row .pl-rank-badge {
   display: inline-flex;
   align-items: center;
@@ -266,10 +247,7 @@ html[data-theme="light"] body .place-row .pl-rank-badge.high {
   border: 1px solid #DC2626;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
- * 4) 단속 배너(#cam-big-alert) 표시 중 — 보조 칩 숨김(배너 우선 · 맥시미 가림 0)
- *    (배너 자체는 지도 상단 .map-top 아래 흐름이라 아바타보다 위에 있다)
- * ───────────────────────────────────────────────────────────────────────────── */
+
 html body #screen-map:has(#cam-big-alert:not(.hidden)) #map-feature-tips,
 html body #screen-map:has(#cam-big-alert:not(.hidden)) #map-cam-sign,
 html body #screen-map:has(#cam-big-alert:not(.hidden)) #qr-hud,
@@ -277,11 +255,11 @@ html body #screen-map:has(#cam-big-alert:not(.hidden)) #ql-hud {
   display: none !important;
 }
 
-/* 지도 알림창(토스트) — JS 가 아바타 위 좌표로 옮김. 이동 중엔 짧은 전환 효과만 */
+
 html body #app[data-screen="map"] ~ #toast-root[data-mkpos="above"] {
   transition: bottom .12s ease-out;
 }
-/* 토스트가 아바타 위로 올라갈 때는 기능 팁 띠·퀘스트 칩을 잠시 내려 자리를 만든다(토스트가 1순위) */
+
 html body #screen-map[data-mktoast="above"] #map-feature-tips,
 html body #screen-map[data-mktoast="above"] #qr-hud,
 html body #screen-map[data-mktoast="above"] #ql-hud {
@@ -289,16 +267,14 @@ html body #screen-map[data-mktoast="above"] #ql-hud {
   opacity: 0 !important;
   pointer-events: none !important;
 }
-/* 콜맵 범례(#heat-legend)가 뜨면 기능 팁 띠는 자리를 비운다 — 맥시미 머리 위 겹침 0 */
+
 html body #screen-map:has(#heat-legend:not(.hidden)) #map-feature-tips {
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
- * 5) [과속] 길게 누르기 세부 시트 — 단속 알림음 ON/OFF 토글 카드
- * ───────────────────────────────────────────────────────────────────────────── */
+
 html body .mlo-sec-lbl {
   display: flex;
   align-items: baseline;

@@ -1,9 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.70 — 투어 모드 UI 통합 (일반·배달 모드 바 · 내 차고 · 74곳 스탬프 ·
- *   개인 핀 · 1km당 RPM · 외부 내비 허브 · 지도 8방향 아바타 · 프로모션 반짝임 · 프리미엄 캡슐)
- *  · 원본 모듈: TourModeGarage(mode-garage.js) · TourCafeStamp(cafe-stamp.js) · TourNaviDeeplink(navi-deeplink.js)
- *  · 비용 0원 · 외부 SDK/키 0 · 개인 핀은 localStorage 전용(공유 0건 · 0 RPM) · 회사 출혈 0원
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
 
@@ -37,10 +33,10 @@
   }
   function isDriving() { var s = state(); return !!(s && (s.driving || s.tripActive)); }
 
-  /* ─────────────────────────── 1) 모드 · 내 차고 ─────────────────────────── */
+   
   var modeState = null;
   function DM() { return window.DualMode77 || null; }
-  /* v4.3.77: 모드 상태 단일 주체 = DualMode77(mxm_dual_v1::<uid>). 레거시 mr_mode_garage_v1 은 승계 입력 전용 */
+   
   function loadMode() {
     var D = DM();
     if (D && typeof D.state === "function") { try { modeState = D.state(); if (modeState) return modeState; } catch (e) {} }
@@ -61,9 +57,9 @@
     return loadMode().mode === "delivery" ? "delivery" : "casual";
   }
   function modeLabel(m) { return m === "delivery" ? "전업 라이더" : "라이더"; }
-  /* v4.3.71: 2.5D 입체 아바타 전량 교체 — 47세트 141장. 구 2D 세트 ID 는 가장 가까운 2.5D 세트로 폴백 */
-  /* v4.3.79: 38종에 없는 유령 키 kit_cafe_starter 제거 · 대체 세트가 없던 장갑 3·부츠 1 폴백 추가(끊긴 스프라이트 참조 0) */
-  var AVATAR_FALLBACK = { boots_touring_highcut: "suit_touring_adventure", glove_allseason_short: "kit_cafe_starter", glove_half_finger_tour: "kit_cafe_starter", glove_long_racing: "suit_onepiece_racing" };   /* v4.3.87: 2탄 18세트 스프라이트 반영 — v2 18키 삭제 · 장갑 2종 kit_cafe_starter */
+   
+   
+  var AVATAR_FALLBACK = { boots_touring_highcut: "suit_touring_adventure", glove_allseason_short: "kit_cafe_starter", glove_half_finger_tour: "kit_cafe_starter", glove_long_racing: "suit_onepiece_racing" };    
   function avatarSetOf(id) { return AVATAR_FALLBACK[id] || id || (currentMode() === "delivery" ? "scooter_white" : "bike_touring_gt"); }
 
   function syncMode(kind) {
@@ -73,7 +69,7 @@
       if (D && typeof D.forceMode === "function") { try { D.forceMode(next); } catch (e0) {} }
       loadMode(); if (modeState) modeState.mode = next; saveMode();
       try { document.documentElement.dataset.riderMode = next === "casual" ? "general" : "delivery"; } catch (e) {}
-      /* v4.3.79: 모드가 바뀌면 ECON.equipped(칭호·테두리·효과·스킨·말풍선·피규어)도 그 모드 프리셋 기준으로 즉시 전환 */
+       
       try { if (window.ECON && typeof window.ECON.applyModePreset === "function") window.ECON.applyModePreset(next); } catch (e1) {}
       renderModeBar();
     } catch (e) {}
@@ -83,23 +79,23 @@
     var tg = TG();
     var next = m === "delivery" ? "delivery" : "casual";
     var D = DM();
-    /* v4.3.77: 모드 전환 단일 주체 = DualMode77.switchMode(운행 중 차단 E3) */
+     
     if (D && typeof D.switchMode === "function") {
       var r = D.switchMode(next);
       if (r && r.ok === false && r.reason === "driving") { toast("운행을 끝내고 모드를 바꿔 주세요", "err"); return currentMode(); }
       modeState = D.state();
     } else {
-      /* v4.3.75: switchMode 는 상태를 제자리에서 바꾸고 요약({ok,from,to,...})을 돌려준다 */
+       
       if (tg && tg.switchMode) { try { var cur = loadMode(); var res = tg.switchMode(cur, next); if (res && res.state) modeState = res.state; } catch (e) {} }
       if (!modeState || modeState.mode !== next) { loadMode(); modeState.mode = next; }
       saveMode();
     }
     try { lset("rider_tour_mode_v1", next); } catch (e) {}
-    /* v4.3.73: 모드 바 [라이더 | 전업 라이더] ↔ 운행 모드(driveKind) 단일 동기 */
+     
     try { var _ad = (window.__rider && window.__rider.actions) || {}; if (typeof _ad.setDriveKind === "function") _ad.setDriveKind(next === "delivery" ? "delivery" : "general"); } catch (e) {}
     try { document.documentElement.dataset.riderMode = next === "delivery" ? "delivery" : "general"; } catch (e) {}
     try { if (D && D.applyModeVisibility) D.applyModeVisibility(); } catch (e) {}
-    /* v4.3.79: 모드 전환 시 ECON.equipped 를 새 모드 프리셋(deco·figurine)으로 동기화 → applyEquipped/onEquipChange 로 프로필·랭킹·이름표 데코 즉시 전환 */
+     
     try { if (window.ECON && typeof window.ECON.applyModePreset === "function") window.ECON.applyModePreset(next); } catch (e1) {}
     renderModeBar();
     try { A().renderMapOverlays && A().renderMapOverlays(); } catch (e) {}
@@ -111,7 +107,7 @@
     return currentMode();
   }
 
-  /* 내 차고: 일반 = 취미 바이크/투어링 키트, 배달 = 배달 스쿠터/날씨 키트 */
+   
   var TOURING = null;
   function touring() {
     if (TOURING) return TOURING;
@@ -149,7 +145,7 @@
     var st = loadMode();
     var presets = st.presets || {};
     var defaultPid = mode === "delivery" ? "work" : "hobby";
-    /* v4.3.75 (#56240): 다른 모드의 프리셋(예: 라이더의 hobby)이 active 여도 현재 모드 차종을 찾는다 — 모드 전환 후 기본 스쿠터 덮어쓰기 방지 */
+     
     var active = (st.activePresetId && presets[st.activePresetId]) ? st.activePresetId : "";
     var activeMode = active ? (presets[active].mode || (active === "work" ? "delivery" : (active === "hobby" ? "casual" : ""))) : "";
     var pid = (active && (!activeMode || activeMode === mode)) ? active : defaultPid;
@@ -186,9 +182,9 @@
     refreshGarageBadge();
   }
 
-  /* ─────────────────────────── 1-B) v4.3.77 게임 로비형 장착창 ─────────────────────────── */
-  /*  아이템샵과 같은 규격: 헤더(제목 · 공유 RPM 칩) → 모드 세그먼트 → 중앙 2.5D 받침대 무대
-   *  + 좌 3슬롯(바이크·헬멧·수트/자켓) / 우 3슬롯(배달통·장갑/부츠·칭호/테두리) → 프리셋 2탭 → 하단 2버튼 */
+   
+  
+
   function dmDoc() { return window.DualMode77 || null; }
   function econState() { try { return (window.ECON && typeof window.ECON.getState === "function") ? window.ECON.getState() : null; } catch (e) { return null; } }
   function econItems() { var s = econState(); return (s && s.items) || []; }
@@ -197,7 +193,7 @@
   function partsMap() { try { return (window.__RIDER_PARTS_159__ && window.__RIDER_PARTS_159__.parts) || {}; } catch (e) { return {}; } }
   function itemNameOf(id) {
     if (!id) return "기본";
-    if (id === "kit_touring_gt") id = "bike_touring_gt"; /* v4.3.111: 일반 프리셋 기본 별칭 → 투어링 GT */
+    if (id === "kit_touring_gt") id = "bike_touring_gt";  
     var t = touringItem(id); if (t) return t.label;
     var d = deliveryItem(id); if (d) return d.label;
     var pm = partsMap(); if (pm[id]) return pm[id].l || pm[id].name || id;
@@ -234,11 +230,11 @@
     if (mode === "casual") {
       var map = { bike: "bike", helmet: "helmet", outfit: "outfit", box: "cargo_box", gloves: "glove", boots: "shoes" };
       var wants = slotDef.slots.map(function (s) { return map[s]; });
-      /* v4.3.79: '장갑/부츠' 칸은 slots[0] 고정이 아니라 아이템 실제 슬롯으로 저장 — 부츠가 장갑 칸에 덮어쓰이던 버그 완치 */
+       
       ((T && T.items) || []).forEach(function (it) { if (wants.indexOf(it.slot) >= 0) { var _rs = (it.slot === "shoes") ? "boots" : (it.slot === "glove" ? "gloves" : slotDef.key); out.push({ id: it.id, slot: _rs, name: it.label, sub: (it.slotLabel || "") + " · " + (it.gradeLabel || ""), owned: true }); } });
       return out;
     }
-    /* delivery */
+     
     var dItems = (T && T.delivery) || [];
     if (slotDef.key === "bike") dItems.forEach(function (it) { if (it.category === "scooter") out.push({ id: it.id, slot: "bike", name: it.label, sub: it.subtitle || "배달 스쿠터", owned: true }); });
     if (slotDef.key === "box") dItems.forEach(function (it) { if (it.category === "box") out.push({ id: it.id, slot: "box", name: it.label, sub: it.subtitle || "배달통", owned: true }); });
@@ -326,13 +322,13 @@
     var es = econState();
     var rpm = es ? es.rpm : 0;
     var fig = (items.figurine || "fig_01_m_pulse_white");
-    /* v4.3.78: 중앙 2.5D 이미지 — 마지막에 장착한 쪽(세트 avatar="set" / 피규어 avatar="fig")을 그대로 보여준다 */
+     
     var wantSet = (items.avatar === "set") || !items.figurine;
     var setBase = "";
     if (wantSet) { try { setBase = spriteSetForPreset(mode, items); } catch (eS) { setBase = ""; } }
     var hero = (wantSet && setBase) ? ("assets/map_avatars/" + setBase + "_side.webp") : ("assets/figurines/thumbs/" + fig + ".webp");
     var figName = (wantSet && setBase) ? ((itemNameOf(items.bike) || "2.5D 세트") + " 세트") : (itemNameOf(fig) || "맥시미");
-    /* v4.3.109: 장착창 히어로에도 내 바이크 도색 컬러 실시간 반영 */
+     
     var _bpId = "bp_stock", _bpShort = "순정", _bpF = "", _bpHex = "";
     try { if (window.ECON && window.ECON.bikePaint) { _bpId = window.ECON.bikePaint.current(); _bpShort = window.ECON.bikePaint.shortOf(_bpId); _bpF = window.ECON.bikePaint.figFilter(_bpId); _bpHex = window.ECON.bikePaint.hexOf(_bpId); } } catch (eBP) {}
     var title = (items.deco && items.deco.title) || "tt_rookie";
@@ -378,7 +374,7 @@
         if (m === currentMode()) return;
         var before = currentMode();
         setMode(m);
-        if (currentMode() === before) return;   /* 운행 중 차단 등 — 변경 없음 */
+        if (currentMode() === before) return;    
         close();
         setTimeout(function () { openEquipLobby(); }, 40);
       });
@@ -409,7 +405,7 @@
     });
   }
 
-  /* v4.3.109: 장착창에서 여는 도색 컬러 시트 — 맥시미샵과 같은 스와치(8색+직접 고르기) · 실시간 반영 */
+   
   function paintPickerSheet() {
     if (!(window.ECON && window.ECON.bikePaint)) { try { toast("도색은 업데이트 후 사용할 수 있어요", ""); } catch (e0) {} return; }
     openSheetSafe({
@@ -498,8 +494,8 @@
     });
   }
 
-  /* ─────────────────────────── 2) 지도 8방향 아바타 ─────────────────────────── */
-  /* heading(GPS: 0=북, 90=동) → 화면 기준 각도(0=오른쪽) → 8방향 버킷 */
+   
+   
   var BUCKET = [
     { dir: "E", view: "side", flip: 1, rot: 0 },
     { dir: "SE", view: "side", flip: 1, rot: 12 },
@@ -514,14 +510,13 @@
   function setAvatarEnabled(on) { lset(LS_AVATAR, !!on); try { A().renderMapOverlays && A().renderMapOverlays(); } catch (e) {} }
   function bucketForHeading(h) {
     var heading = ((num(h) % 360) + 360) % 360;
-    var screenDeg = (heading + 270) % 360; // 화면 기준 시계방향 (0=오른쪽)
+    var screenDeg = (heading + 270) % 360; 
     var idx = Math.round(screenDeg / 45) % 8;
     return BUCKET[idx];
   }
-  /* v4.3.75 (#56240/#56247): 지도 아바타 베이스 — 꾸미기·아이템샵에서 장착한 피규어(fig_* 80/80)가 최우선.
-     피규어가 없으면 내 차고 차종(현재 모드 프리셋) → 그래도 없으면 2.5D 기본 세트.
-     어떤 상태(기본·미장착·라이더·전업 라이더)에서도 2.5D 스프라이트(assets/map_avatars/*_{side,front,rear}.webp)만 반환한다. */
-  /* v4.3.77: 모드별 프리셋의 대표 피규어(1순위) */
+  
+
+   
   function presetFigurine(mode) {
     var D = DM();
     if (D && typeof D.presetOf === "function") {
@@ -551,9 +546,8 @@
     } catch (e) {}
     return "";
   }
-  /* v4.3.78: 프리셋의 마지막 장착 슬롯(avatarSlot) → 실제 존재하는 2.5D 세트 스프라이트 매핑.
-   *  바이크·배달통·헬멧·수트/자켓(BOX·HELMET·SUIT·JACKET 2.5D 스프라이트 보유)을 바꾸면 그 세트가 지도에 반영된다.
-   *  스프라이트가 없는 슬롯(장갑·부츠 등)은 바이크 대표 세트로 폴백. */
+  
+
   function spriteSetForPreset(mode, items) {
     var it = items || {};
     var ex = (it.extra && typeof it.extra === "object") ? it.extra : {};
@@ -561,9 +555,9 @@
     var order = [String(it.avatarSlot || "bike"), "bike", "box", "helmet", "outfit", "neck", "eyewear", "bag", "pants", "deco", "kit"];
     for (var i = 0; i < order.length; i += 1) {
       var slot = order[i];
-      /* v4.3.79: 장갑·부츠는 2.5D 대표 스프라이트가 없다 — 폴백 세트로 대표를 덮지 않고 다음 후보(바이크 등)로 넘긴다 */
+       
       if (slot === "gloves" || slot === "boots") continue;
-      /* v4.3.87: 2탄 새 슬롯 9종(목·고글·가방·하의·장식)은 items.extra 에서 읽는다(it.deco 는 칭호·테두리 객체라 별도) */
+       
       var id = (EXTRA_KEYS.indexOf(slot) >= 0 ? String(ex[slot] || "") : String(it[slot] || "")).trim();
       if (!id) continue;
       if (slot === "outfit") {
@@ -577,7 +571,7 @@
     if (D && typeof D.mapSetForPreset === "function") { try { var b2 = avatarSetOf(D.mapSetForPreset(mode, it)); if (AVA_HEAD[b2]) return b2; } catch (e) {} }
     return (mode === "delivery" ? "scooter_white" : "kit_touring_gt");
   }
-  /* v4.3.90: 커스텀 조합(모듈형) 아바타 — E.equipped.avatarMode === "modular" 이면 지도도 합성 92px(184² 캐시)을 쓴다 */
+   
   function modularLoadout() {
     try {
       var st = (window.ECON && typeof window.ECON.getState === "function") ? window.ECON.getState() : null;
@@ -594,14 +588,14 @@
     if (D && typeof D.presetOf === "function") {
       try {
         var _items = (D.presetOf(m).items || {});
-        /* v4.3.78: 지도 2.5D 아바타 우선순위 — 프리셋의 avatar("fig"|"set") 를 따른다.
-         *  종전에는 피규어(기본 fig_01/fig_49)가 항상 우선이라 바이크·수트·헬멧·배달통을 바꿔도 지도가 같은 피규어로 고정됐다. */
+        
+
         var _wantSet = (_items.avatar === "set") || !_items.figurine;
         if (!_wantSet) {
           var _pf = presetFigurine(m);
           if (_pf) return _pf;
         }
-        /* 피규어가 없거나(또는 아이템 장착 직후) 대표 2.5D 세트 매핑 (§7.2 · 개별 파츠 합성 아님, 정직 표기) */
+         
         return spriteSetForPreset(m, _items);
       } catch (e) {}
     }
@@ -627,13 +621,13 @@
       var spd = num(tp && tp.speed);
       var fb = (mode === "delivery" ? "scooter_white" : "bike_touring_gt") + "_" + b.view + ".webp";
       if (base === "modular") {
-        /* v4.3.90: 92px 합성 아바타 — 장착 변경 시 1회 합성한 blobURL(LRU 24)을 <img> 1장으로. 미완료면 대표 스프라이트로 잠깐 표시 */
+         
         var _ml = modularLoadout();
         var _mu = "";
         try { _mu = (window.ModularAvatar && window.ModularAvatar.mapUrlFor) ? window.ModularAvatar.mapUrlFor(_ml) : ""; } catch (eM) {}
         var _mfb = "assets/map_avatars/" + fb;
         var _bdId = ""; try { _bdId = (document.documentElement && document.documentElement.dataset && document.documentElement.dataset.econBorder) || ""; } catch (eB) {}
-        /* v4.3.95: 모듈러 92px 아바타에도 테두리·아우라(data-econ-bd) 부여 */
+         
         return '<div class="mk-ava ava-25d ava-modular' + (spd > 2 ? " riding" : "") + '" data-econ-bd="' + esc(_bdId) + '" data-ava-dir="' + b.dir + '" data-ava-view="' + b.view + '" data-ava-base="modular" data-ava-mode="' + mode + '" data-ava-mod="1" data-ava-ready="' + (_mu ? 1 : 0) + '" data-ava-flip="' + b.flip + '" data-ava-rot="' + b.rot + '" style="--ava-rot:' + b.rot + 'deg;--ava-flip:' + b.flip + '">' +
           '<img class="mk-ava-img" src="' + esc(_mu || _mfb) + '" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.src=\'' + _mfb + '\'">' +
           '</div>' + (o.tag === false ? "" : '<span class="mk-ava-halo" aria-hidden="true"></span>');
@@ -644,9 +638,8 @@
         '</div>' + (o.tag === false ? "" : '<span class="mk-ava-halo" aria-hidden="true"></span>');
     } catch (e) { return ""; }
   }
-  /* v4.3.72: 스프라이트별 '아바타 실제 머리 꼭대기(앵커 위 px)' — 62px 환산 · 알파 최상단 픽셀을 8방향(flip·±12° 리닝) 변환해 사전 계산.
-   *  · row = [side 0°, side flip+ 12°, side flip+ -12°, side flip- 12°, side flip- -12°, front, rear]
-   *  · 이름표 레이어(avatar-nameplate-layer)가 이 값 + 5px 간격으로 머리 꼭대기를 밀착 추종한다(고정 96px 기준 공백 제거). */
+  
+
   var AVA_HEAD={"bike_adventure_dual":[46.5,46.7,45.6,45.6,46.7,54.0,54.0],"bike_classic_cafe":[41.9,41.7,41.6,41.6,41.7,54.0,54.0],"bike_mid_cruiser":[40.0,40.4,39.0,39.0,40.4,54.0,54.0],"bike_sport_superbike":[45.8,45.2,45.7,45.7,45.2,54.0,54.0],"bike_street_naked":[45.1,44.9,44.6,44.6,44.9,54.0,54.0],"bike_touring_gt":[41.2,41.0,40.8,40.8,41.0,54.0,54.0],"box_black":[49.4,49.3,48.5,48.5,49.3,54.0,54.0],"box_black_alu_top":[47.0,46.7,46.6,46.6,46.7,54.0,54.0],"box_carbon":[47.8,47.5,46.9,46.9,47.5,54.0,54.0],"box_darkgreen":[48.5,48.2,47.9,47.9,48.2,54.0,54.0],"box_monoblack_slim":[43.4,43.1,42.9,42.9,43.1,54.0,54.0],"box_silver_alu_top":[44.4,44.1,43.8,43.8,44.1,54.0,54.0],"box_touring_trilogy_set":[41.5,41.3,41.0,41.0,41.3,54.0,54.0],"fig_01_m_pulse_white":[53.8,53.2,53.3,53.3,53.2,54.0,54.0],"fig_02_f_pulse_white":[54.0,53.9,53.2,53.2,53.9,54.0,54.0],"fig_03_m_pulse_black":[54.0,53.7,53.3,53.3,53.7,54.0,54.0],"fig_04_f_trail_olive":[52.1,52.1,51.1,51.1,52.1,54.0,54.0],"fig_05_m_max125_gray":[46.0,45.9,45.8,45.8,45.9,54.0,54.0],"fig_06_m_pulse_red":[51.6,51.3,51.0,51.0,51.3,54.0,54.0],"fig_07_f_max125_blue":[47.2,48.2,46.8,46.8,48.2,54.0,54.0],"fig_08_m_adventure_sand":[52.6,52.4,51.7,51.7,52.4,54.0,54.0],"fig_09_f_rain_neon":[49.4,48.9,49.1,49.1,48.9,54.0,54.0],"fig_10_m_helmet_arm":[53.5,52.7,53.4,53.4,52.7,54.0,54.0],"fig_11_m_grand350_carbon":[45.3,45.3,44.5,44.5,45.3,54.0,54.0],"fig_12_f_trail_yellow":[50.4,50.2,49.7,49.7,50.2,54.0,54.0],"fig_13_m_max300_gold":[48.2,48.1,47.5,47.5,48.1,54.0,54.0],"fig_14_m_gold_vip":[47.7,47.6,47.0,47.0,47.6,54.0,54.0],"fig_15_f_gold_vip":[51.6,50.3,51.0,51.0,50.3,54.0,54.0],"fig_16_mythic_stealth":[47.2,46.9,46.7,46.7,46.9,54.0,54.0],"fig_17_f_lounge_white":[53.3,53.0,52.5,52.5,53.0,54.0,54.0],"fig_18_m_classic_black":[53.8,53.5,53.1,53.1,53.5,54.0,54.0],"fig_19_f_retro_green":[54.0,53.6,53.4,53.4,53.6,54.0,54.0],"fig_20_m_ev_silver":[51.8,51.7,51.0,51.0,51.7,54.0,54.0],"fig_21_f_retro_yellow":[54.0,53.8,53.2,53.2,53.8,54.0,54.0],"fig_22_m_pulse_pearlgray":[46.3,45.9,45.7,45.7,45.9,54.0,54.0],"fig_23_f_max125_milky":[45.3,44.9,44.9,44.9,44.9,54.0,54.0],"fig_24_m_highway_blue":[43.6,43.4,43.0,43.0,43.4,54.0,54.0],"fig_25_f_adventure_khaki":[54.0,54.0,53.2,53.2,54.0,54.0,54.0],"fig_26_m_ev_gunblack":[52.3,52.2,51.5,51.5,52.2,54.0,54.0],"fig_27_m_master_sapphire":[53.6,53.6,52.6,52.6,53.6,54.0,54.0],"fig_28_f_master_sapphire":[54.0,55.3,50.8,50.8,55.3,54.0,54.0],"fig_29_m_grand_emerald":[48.2,47.7,47.9,47.9,47.7,54.0,54.0],"fig_30_f_grand_emerald":[52.6,50.5,52.7,52.7,50.5,54.0,54.0],"fig_31_m_imperial_crimson":[51.9,51.5,51.6,51.6,51.5,54.0,54.0],"fig_32_f_imperial_crimson":[51.6,50.4,52.1,52.1,50.4,54.0,54.0],"fig_33_m_eternal_aurora":[54.0,53.8,53.5,53.5,53.8,54.0,54.0],"fig_34_f_eternal_aurora":[54.0,53.3,53.8,53.8,53.3,54.0,54.0],"fig_35_m_maxblack_titan":[54.0,53.8,53.9,53.9,53.8,54.0,54.0],"fig_36_f_maxblack_empress":[54.0,52.2,53.9,53.9,52.2,54.0,54.0],"fig_37_m_uncommon_mint":[54.0,53.6,53.6,53.6,53.6,54.0,54.0],"fig_38_f_uncommon_coral":[54.0,55.5,53.4,53.4,55.5,54.0,54.0],"fig_39_m_uncommon_navy":[52.8,52.5,52.6,52.6,52.5,54.0,54.0],"fig_40_f_uncommon_cream":[54.0,53.8,53.2,53.2,53.8,54.0,54.0],"fig_41_m_epic_neon":[54.0,53.7,53.3,53.3,53.7,54.0,54.0],"fig_42_f_epic_cyber":[53.0,54.0,50.7,50.7,54.0,54.0,54.0],"fig_43_m_epic_graphite":[49.9,49.8,49.1,49.1,49.8,54.0,54.0],"fig_44_f_epic_crimson_lite":[51.8,51.5,51.1,51.1,51.5,54.0,54.0],"fig_45_m_winter_arctic":[54.0,54.0,52.2,52.2,54.0,54.0,52.8],"fig_46_f_sakura_spring":[53.8,53.5,53.1,53.1,53.5,54.0,54.0],"fig_47_m_monsoon_storm":[54.0,53.6,53.4,53.4,53.6,54.0,54.0],"fig_48_f_midnight_galaxy":[54.0,53.3,53.7,53.7,53.3,54.0,54.0],"fig_49_m_delivery_vet":[53.3,53.0,52.8,52.8,53.0,54.0,54.0],"fig_50_m_hoodie_street":[54.0,53.8,53.2,53.2,53.8,54.0,54.0],"fig_51_m_flannel_classic":[52.3,52.2,51.5,51.5,52.2,54.0,54.0],"fig_52_m_racer_crimson":[45.0,45.0,44.4,44.4,45.0,54.0,54.0],"fig_53_m_adventure_tactical":[51.3,51.3,50.5,50.5,51.3,54.0,54.0],"fig_54_m_cyber_cobalt":[44.8,44.5,43.7,43.7,44.5,54.0,52.6],"fig_55_m_carbon_ninja":[45.8,45.8,45.1,45.1,45.8,54.0,54.0],"fig_56_m_gold_trim_boss":[47.5,47.5,46.7,46.7,47.5,54.0,54.0],"fig_57_m_24k_captain":[46.5,46.2,46.1,46.1,46.2,54.0,54.0],"fig_58_m_master_gunmetal":[49.9,49.7,49.3,49.3,49.7,54.0,54.0],"fig_59_m_imperial_general":[51.4,50.7,51.4,51.4,50.7,54.0,54.0],"fig_60_m_maxblack_king":[49.9,48.9,50.5,50.5,48.9,54.0,54.0],"fig_61_m_standard_125":[52.8,52.6,52.1,52.1,52.6,54.0,54.0],"fig_62_m_daily_110":[54.0,53.9,53.2,53.2,53.9,54.0,54.0],"fig_63_f_urban_125":[54.0,53.5,53.5,53.5,53.5,54.0,54.0],"fig_64_m_business_cargo_110":[51.3,51.2,50.6,50.6,51.2,54.0,54.0],"fig_65_m_swap_electric":[48.7,48.6,48.0,48.0,48.6,54.0,54.0],"fig_66_m_emotion_electric":[52.6,52.4,51.8,51.8,52.4,54.0,54.0],"fig_67_m_highway_125_winter":[45.0,45.0,44.4,44.4,45.0,54.0,54.0],"fig_68_m_max_125":[47.8,47.7,47.1,47.1,47.7,54.0,54.0],"fig_69_f_lounge_125":[53.6,53.4,52.7,52.7,53.4,54.0,54.0],"fig_70_m_classic_125":[53.3,52.9,52.9,52.9,52.9,54.0,54.0],"fig_71_m_grand_350":[49.2,49.0,48.4,48.4,49.0,54.0,54.0],"fig_72_f_smart_electric":[54.0,54.1,53.3,53.3,54.1,54.0,54.0],"fig_73_f_cute_mint_retro":[54.0,53.8,53.2,53.2,53.8,54.0,54.0],"fig_74_f_cute_peach_curve":[54.0,54.0,53.1,53.1,54.0,54.0,54.0],"fig_75_f_cute_lavender_cat":[54.0,53.6,53.2,53.2,53.6,54.0,54.0],"fig_76_f_cute_butter_quilt":[53.5,54.4,53.1,53.1,54.4,54.0,54.0],"fig_77_f_cute_rosegold_pearl":[54.0,53.9,53.1,53.1,53.9,54.0,54.0],"fig_78_f_cute_opal_earmuff":[54.0,53.6,52.8,52.8,53.6,54.0,54.0],"fig_79_f_cute_cherry_blossom":[53.1,52.9,52.4,52.4,52.9,54.0,54.0],"fig_80_f_cute_rosegold_crown":[54.0,53.6,53.5,53.5,53.6,54.0,54.0],"helmet_aero_fullface":[48.5,48.4,47.8,47.8,48.4,54.0,54.0],"helmet_modular_touring":[49.0,48.8,48.3,48.3,48.8,54.0,54.0],"helmet_retro_openface":[47.0,46.9,46.4,46.4,46.9,54.0,54.0],"jacket_classic_leather":[45.3,45.2,44.7,44.7,45.2,54.0,54.0],"kit_night":[51.6,51.5,50.7,50.7,51.5,54.0,54.0],"kit_rain":[52.1,51.9,51.3,51.3,51.9,54.0,54.0],"kit_summer":[50.4,50.3,49.7,49.7,50.3,54.0,54.0],"kit_touring_gt":[43.4,43.2,43.1,43.1,43.2,54.0,54.0],"kit_winter":[48.0,47.7,47.4,47.4,47.7,54.0,54.0],"scooter_black_gold":[47.8,47.4,47.2,47.2,47.4,54.0,54.0],"scooter_electric":[53.1,52.8,52.3,52.3,52.8,54.0,54.0],"scooter_white":[50.7,50.7,49.7,49.7,50.7,54.0,54.0],"suit_onepiece_racing":[50.4,50.1,49.9,49.9,50.1,54.0,54.0],"suit_touring_adventure":[45.6,45.5,44.9,44.9,45.5,54.0,54.0],"bike_cafe_cream_white":[45.3,45.0,45.3,45.3,45.0,54.0,54.0],"bike_naked_olive_matte":[44.3,44.3,43.8,43.8,44.3,54.0,54.0],"bike_adventure_desert_tan":[47.2,47.7,46.7,46.7,47.7,54.0,54.0],"bike_cruiser_matte_black":[40.7,41.2,39.7,39.7,41.2,54.0,54.0],"jacket_black_denim":[46.7,46.7,46.3,46.3,46.7,54.0,54.0],"pants_kevlar_denim":[45.5,45.3,45.3,45.3,45.3,54.0,54.0],"shirt_flannel_protector":[45.8,45.8,45.3,45.3,45.8,54.0,54.0],"jacket_touring_windbreaker":[47.2,47.2,46.7,46.7,47.2,54.0,54.0],"vest_summer_cool_mesh":[47.2,47.2,46.7,46.7,47.2,54.0,54.0],"neck_warmer_classic_check":[48.2,48.4,47.5,47.5,48.4,54.0,54.0],"goggles_bubble_shield":[48.0,48.2,47.5,47.5,48.2,54.0,54.0],"helmet_half_matte_black":[44.3,44.3,44.1,44.1,44.3,54.0,54.0],"neck_gaiter_touring":[46.5,46.7,45.8,45.8,46.7,54.0,54.0],"bag_side_leather_tool":[50.6,50.6,49.9,49.9,50.6,54.0,54.0],"bag_tank_magnetic":[45.3,45.5,44.6,44.6,45.5,54.0,54.0],"deco_barend_mirror_chrome":[44.6,44.6,44.1,44.1,44.6,54.0,54.0],"neck_classic_muffler_wrap":[46.3,46.3,45.8,45.8,46.3,54.0,54.0],"neck_retro_check_muffler":[45.5,45.3,45.0,45.0,45.3,54.0,54.0],"kit_cafe_starter":[45.3,45.3,45.0,45.0,45.3,54.0,54.0]};
   function avatarBucket() {
     var tp = myPos();
@@ -663,8 +656,8 @@
     if (b.rot === -12) return b.flip === -1 ? row[4] : row[2];
     return row[0];
   }
-  /* v4.3.76 (#56462): 아바타 62→74px(+약 20%) — 머리 꼭대기 px 도 같은 비율(74/62)로 환산해 이름표 밀착(5px) 유지 */
-  var AVA_SIZE_PX = 92, AVA_HEAD_BASE_PX = 62;   /* v4.3.89: 지도 아바타 74→92px (+24%) */
+   
+  var AVA_SIZE_PX = 92, AVA_HEAD_BASE_PX = 62;    
   function avatarHeadPx() {
     try {
       var base = spriteBaseFor(currentMode());
@@ -687,7 +680,7 @@
     mode: currentMode,
     garage: garageEquippedFor,
     equippedFigurineId: equippedFigurineId,
-    /* v4.3.77: 장착 즉시 지도 반영 — rev 를 올려 마커 sig 를 바꾸고 지도 오버레이를 1회 재렌더 */
+     
     rev: function () { return avatarRev; },
     refresh: function () { avatarRev += 1; try { if (A().renderMapOverlays) A().renderMapOverlays(); } catch (e) {} },
     baseFor: spriteBaseFor,
@@ -695,7 +688,7 @@
   };
   try { if (window.ModularAvatar && window.ModularAvatar.setOnReady) window.ModularAvatar.setOnReady(function () { try { window.__mxmAvatar.refresh(); } catch (e) {} }); } catch (e) {}
 
-  /* ─────────────────────────── 3) 1km당 +1 RPM ─────────────────────────── */
+   
   var rpmLedger = null;
   function loadRpm() {
     if (rpmLedger) return rpmLedger;
@@ -718,7 +711,7 @@
     return { dayKm: num(lg.dayKmM) / 1000, dayRpm: num(lg.dayRpm), totalRpm: num(lg.totalRpm), cap: num(lg.dailyCapRpm) || 300, cash: 0 };
   }
 
-  /* ─────────────────────────── 4) 74곳 스탬프 ─────────────────────────── */
+   
   var stampState = null;
   function seedSpots() { return (window.__RIDER_CAFE_SPOTS__ || []).slice(); }
   function stampIndexOf() { var idx = {}; seedSpots().forEach(function (s) { idx[s.id] = s; }); return idx; }
@@ -807,7 +800,7 @@
     });
   }
 
-  /* ─────────────────────────── 5) 개인 핀·메모 (localStorage 전용) ─────────────────────────── */
+   
   function listPins() { var v = lget(LS_PINS, []); return Array.isArray(v) ? v : []; }
   function savePins(arr) { lset(LS_PINS, arr); }
   function addPin(cat, memo, lat, lng) {
@@ -879,7 +872,7 @@
     });
   }
 
-  /* ─────────────────────────── 6) 외부 내비 1탭 딥링크 ─────────────────────────── */
+   
   function openUrlSmart(url, step) {
     try {
       var nat = window.AndroidRider;
@@ -1006,7 +999,7 @@
   }
   function spotOf(id) { var a = seedSpots(); for (var i = 0; i < a.length; i += 1) if (a[i].id === id) return a[i]; return null; }
 
-  /* ─────────────────────────── 7) 프로모션 골드 반짝임 + 1회 알림음 ─────────────────────────── */
+   
   var promoAck = null;
   function loadAck() { if (!promoAck) promoAck = lget(LS_PROMO, { alerted: {}, acked: {} }); if (!promoAck.alerted) promoAck.alerted = {}; if (!promoAck.acked) promoAck.acked = {}; return promoAck; }
   function saveAck() { lset(LS_PROMO, promoAck); }
@@ -1056,7 +1049,7 @@
       } else if (started && !ack.acked[k]) {
         active = true;
       } else if (!ack.acked[k] && !started) {
-        active = true; // 예정 미션 — 확인 전까지 반짝임 유지
+        active = true; 
       }
     });
     saveAck();
@@ -1075,7 +1068,7 @@
   }
   function promoShimmerState() { return { shimmer: promoShimmer, ack: loadAck() }; }
 
-  /* ─────────────────────────── 8) 프리미엄 통합 캡슐 프리뷰 ─────────────────────────── */
+   
   var svgTorch = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3.5-2 2V12H10V8.5L8 6.5z"/><path d="M10 12h4v6.5a2 2 0 0 1-2 2 2 2 0 0 1-2-2z"/></svg>';
   var svgCam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 22 20H2z"/><path d="M12 9.6v4.8"/><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/></svg>';
   function capsuleData() {
@@ -1167,7 +1160,7 @@
     });
   }
 
-  /* ─────────────────────────── 공통 시트 래퍼 ─────────────────────────── */
+   
   function openSheetSafe(opts) {
     var a = A();
     if (a && typeof a.openSheet === "function") { try { return a.openSheet(opts); } catch (e) {} }
@@ -1175,7 +1168,7 @@
     return null;
   }
 
-  /* ─────────────────────────── 모드 바 DOM ─────────────────────────── */
+   
   function injectModeBar() {
     if (document.getElementById("tour-modebar")) return;
     var el = document.createElement("div");
@@ -1195,7 +1188,7 @@
       if (b) { if (b.dataset.tourMode !== currentMode()) { setMode(b.dataset.tourMode); sfx("toggle"); } }
     });
     renderModeBar();
-    /* v4.3.102: 800ms 상시 setInterval 제거(모드 바는 항상 숨김 — 강제 레이아웃·전역 스타일 재계산 0.8초마다) → resize·3초 tick·화면 전환 때만 */
+     
     window.addEventListener("resize", positionModeBar);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) { try { positionModeBar(); } catch (e) {} } });
     positionModeBar();
@@ -1203,8 +1196,8 @@
   var _pmTop = -1;
   function positionModeBar() {
     var el = document.getElementById("tour-modebar"); if (!el) return;
-    /* v4.3.75 (#56221): 지도 위 [라이더 | 전업 라이더] 모드 바는 대기·운행 모두 항상 숨김.
-       모드 선택·전환은 [운행 시작] 시트와 내 차고에서만! 지도 상단 공간은 항상 깨끗하게(--tour-mid-pad: 0px). */
+    
+
     if (!el.classList.contains("hidden")) el.classList.add("hidden");
     try {
       var _t0 = document.getElementById("map-top"); var _tp0 = 84;
@@ -1228,18 +1221,18 @@
   }
   function refreshGarageBadge() { renderModeBar(); }
 
-  /* ─────────────────────────── 주기 틱 (RPM · 모드바 위치) ─────────────────────────── */
+   
   function _tourBg() {
     try { return !!(document.hidden || (window.__rider && window.__rider.state && window.__rider.state.power && window.__rider.state.power.bg)); } catch (e) { return false; }
   }
   function tick() {
-    if (_tourBg()) return; /* v4.3.102: 백그라운드·화면 꺼짐에선 3초 tick 정지 */
+    if (_tourBg()) return;  
     try { ingestRpmTick(); } catch (e) {}
     try { positionModeBar(); } catch (e) {}
     try { applyShimmer(); } catch (e) {}
   }
 
-  /* ─────────────────────────── 초기화 ─────────────────────────── */
+   
   var inited = false;
   function init() {
     if (inited) return; inited = true;
@@ -1252,7 +1245,7 @@
     try { loadRpm(); loadStamp(); } catch (e) {}
     setInterval(tick, 3000);
     setTimeout(function () { try { onPromos((state().promos) || []); } catch (e) {} }, 800);
-    // 커뮤니티 탭도 같이 초기화
+    
     try { if (window.__mxmCommunity && window.__mxmCommunity.init) window.__mxmCommunity.init(); } catch (e) {}
   }
   window.__riderTour = {
@@ -1274,7 +1267,7 @@
     _ls: { LS_MODE: LS_MODE, LS_RPM: LS_RPM, LS_PINS: LS_PINS, LS_STAMP: LS_STAMP, LS_PROMO: LS_PROMO, LS_AVATAR: LS_AVATAR },
   };
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { /* wait rider */ });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () {   });
   (function wait() {
     if (window.__rider && window.__rider.actions && typeof window.__rider.actions.openSheet === "function") { init(); return; }
     setTimeout(wait, 120);

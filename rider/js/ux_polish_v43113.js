@@ -1,21 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.113 — 사용자 확정 대기 4건 드롭인 (로컬 전용 · 원본 무수정)
- *   #66 커뮤니티 > 친구 : 좌우 여백 14px 통일 · 슬림 리디자인
- *        · 내 초대코드 복사 + 코드 입력·친구 추가 + 친구 목록이 첫 화면 안에
- *   #68 안전제보 : 화장실 버튼/카테고리 제거(안전제보 · 고장/돌발 시트)
- *        · 지도 화장실 핀은 개방 화장실만 기본 표시 (restOpenOnly 기본 true)
- *        · 비공개/크루 화장실은 크루방 핀 공유 영역으로만 (지역 공개 제외 + 크루방 핀 브로드캐스트 보완)
- *   #65 RPG 퀘스트 창 (scratch/v43113_quest_music 의 quest_rpg_v43113.js/.css 와 호환)
- *        · 3탭 대신 한 창 단일 스크롤 — 일일 · 주간·시즌 · 업적·히든 · 무사고
- *        · 상단 sticky 바로가기 알약 : 전체 · 일일 · 주간 · 업적 · 히든 · 무사고
- *        · 무사고(무사고 콤보 · 연속 마일스톤) 섹션을 퀘스트 창 안에 명확히 포함
- *   #4  동네 > 맛집 : 카테고리 칩 아래 노란 가로 스크롤바 숨김 (CSS)
- *
- *   index.html </body> 직전 1줄: <script type="module" src="js/ux_polish_v43113.js"></script>
- *   짝 CSS : css/ux_polish_v43113.css
- *   · 저장소/네트워크 새로 쓰기 0 (기존 localStorage·기존 __QL110/__QRPG/__rider API 읽기·호출만).
- *   · 검증용 핸들: window.__UXP113
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   var W = window, D = document;
@@ -34,11 +18,8 @@
   function rs() { try { return (W.__rider && W.__rider.state) || null; } catch (e) { return null; } }
   function sfx(k) { try { if (W.__rider && W.__rider.actions && typeof W.__rider.actions.sfx === "function") W.__rider.actions.sfx(k || "tick"); } catch (e) {} }
 
-  /* ══════════════════════════════════════════════════════════════════════════
-   *  #68-1  지도 화장실 핀 기본값 = 개방 화장실만
-   *   · app.js restOpenOnlyNow() = !!S.settings.restOpenOnly  → undefined 면 false(전체) 였음.
-   *   · undefined 일 때만 true 로 채운다(사용자가 명시적으로 '전체'를 고른 false 는 유지).
-   * ══════════════════════════════════════════════════════════════════════════ */
+  
+
   function ensureRestDefault() {
     var S = rs();
     if (!S || !S.settings) return false;
@@ -49,9 +30,8 @@
     return false;
   }
 
-  /* ══════════════════════════════════════════════════════════════════════════
-   *  #66  커뮤니티 > 친구 — 슬림 리디자인 · 내 초대코드 복사 · 코드 입력·친구 추가
-   * ══════════════════════════════════════════════════════════════════════════ */
+  
+
   var FRP_READY = "1";
   function myInviteCode() {
     var S = rs();
@@ -61,7 +41,7 @@
       return String((S && S.profile && S.profile.id) || "rider").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
     } catch (e) { return "rider"; }
   }
-  /* 메시지는 렌더가 바뀌어도(renderLive 주기 재렌더) 유지되도록 상태로 보관 후 매 렌더마다 재적용 */
+   
   var frpMsgState = { text: "", cls: "", until: 0 };
   function applyFrpMsg() {
     var m = $("#frp-code-msg");
@@ -176,7 +156,7 @@
     if (favSec && !favSec.classList.contains("fr-sec")) favSec = null;
     var note = host.querySelector(".fr-note");
 
-    /* 빈 목록 문구 — '함께 달려 / 보세요' 줄바꿈 잘림 제거(짧은 한 줄) */
+     
     if (list) {
       var em = list.querySelector(".cc-empty");
       if (em) {
@@ -187,7 +167,7 @@
       }
     }
 
-    /* 순서: 내 프로필 → 내 초대코드/친구 추가 → 친구 목록 → (업데이트·즐겨찾기) → 별명 검색 → 같은 방 → 행운 복권 → 안내 */
+     
     var inv = frpBuildInviteCard(myInviteCode());
     var order = [];
     if (me) order.push(me);
@@ -198,7 +178,7 @@
     if (favSec) order.push(favSec);
     if (favList) order.push(favList);
 
-    /* 친구 찾기 섹션 헤더 */
+     
     var findSec = host.querySelector(".frp-find-sec");
     if (!findSec) { findSec = D.createElement("div"); findSec.className = "fr-sec frp-find-sec"; findSec.textContent = "별명으로 친구 찾기"; }
     if (add) { order.push(findSec); order.push(add); }
@@ -209,10 +189,10 @@
       note.innerHTML = "온라인 상태는 지금 함께 있는 방 멤버 기준 · 친구 추가에는 별명·지역·바이크만 표시(이메일·전화번호 비공개)";
       order.push(note);
     }
-    /* 남은 노드(혹시 모를 신규 블록)도 버리지 않는다 */
+     
     Array.prototype.slice.call(host.children).forEach(function (el) { if (order.indexOf(el) < 0) order.push(el); });
 
-    /* 한 번에 재배치 — innerHTML 재할당 없이 노드 이동만 */
+     
     var frag = D.createDocumentFragment();
     order.forEach(function (n) { frag.appendChild(n); });
     host.appendChild(frag);
@@ -221,17 +201,16 @@
     return true;
   }
 
-  /* ══════════════════════════════════════════════════════════════════════════
-   *  #68-2  안전제보 · 고장/돌발 시트에서 화장실 제거 · 핀 저장 화장실 공개범위 제한
-   * ══════════════════════════════════════════════════════════════════════════ */
+  
+
   function patchSafetySheet(sheet) {
     var changed = false;
-    /* 안전제보 빠른 시트 — '현위치 화장실 추가' 버튼 제거 */
+     
     var restAdd = sheet.querySelector("#sq-rest-add");
     if (restAdd) { restAdd.remove(); changed = true; }
     var stBtn = sheet.querySelector("#sq-status-report small");
     if (stBtn && /화장실/.test(stBtn.textContent || "")) { stBtn.textContent = "BSS · 주유소 · 도로"; changed = true; }
-    /* 고장 · 돌발 제보 시트 — '화장실 사용불가' 섹션 제거 */
+     
     $$(".cat-sec-title", sheet).forEach(function (t) {
       if (/화장실/.test(t.textContent || "")) {
         var nx = t.nextElementSibling;
@@ -244,7 +223,7 @@
       desc.textContent = desc.textContent.replace(/화장실\s*\d+\s*h?\s*(·\s*)?/g, "").replace(/\s{2,}/g, " ").replace(/·\s*·/g, "·").trim();
       changed = true;
     }
-    /* 혹시 남은 화장실 채널 버튼(data-sr-rest)이 있으면 비활성 */
+     
     $$("[data-sr-rest]", sheet).forEach(function (b) { var r = b.closest(".sr-list"); if (r) r.remove(); else b.remove(); changed = true; });
     return changed;
   }
@@ -273,7 +252,7 @@
         if (pubBtn) { pubBtn.hidden = false; pubBtn.style.display = ""; pubBtn.removeAttribute("aria-hidden"); }
         return;
       }
-      /* 화장실은 지역 공개(public) 대상에서 제외 — 크루방(있으면) 또는 나만 보기로 */
+       
       if (activeScope() === "public") {
         var to = crewBtn || privBtn;
         if (to) to.click();
@@ -292,8 +271,8 @@
     return true;
   }
 
-  /* 크루방 화장실 핀 브로드캐스트 보완 — app.js 는 cat==='restroom' 일 때 sendPin 을 건너뛴다.
-     저장된 크루 화장실 핀(sharedMsgId 없음)을 찾아 현재 크루방 채팅 핀으로 한 번만 보낸다. */
+  
+
   var sharingCrewRest = {};
   async function shareCrewRestroom(pin) {
     if (!pin || !pin.id || sharingCrewRest[pin.id]) return;
@@ -328,15 +307,13 @@
     } catch (e) {}
   }
 
-  /* ══════════════════════════════════════════════════════════════════════════
-   *  #65  RPG 퀘스트 창 — 단일 스크롤 (일일 · 주간·시즌 · 업적·히든 · 무사고)
-   *       scratch/v43113_quest_music/quest_rpg_v43113.js · css 와 호환 (원본 무수정)
-   * ══════════════════════════════════════════════════════════════════════════ */
+  
+
   var QS = { active: false, sheet: null, root: null, lastHtml: "", lastDetailTab: "daily", scrollBound: false, jumpLock: 0 };
   function qlib() { try { return W.__QRPG || null; } catch (e) { return null; } }
   function qsummary() { try { return (W.__QL110 && typeof W.__QL110.summary === "function") ? W.__QL110.summary() : null; } catch (e) { return null; } }
 
-  /* quest_rpg 의 setTab(t) → 숨김 #qrpg-root 를 다시 그리며 내부 curMap/curTab 을 그 탭으로 동기화 */
+   
   function syncTab(tab) {
     var q = qlib();
     if (!q || !q.setTab) return false;
@@ -378,7 +355,7 @@
     var ladder = tiers.slice(1).map(function (t) {
       return '<span class="qrs-tier' + (streak >= t.min ? " on" : "") + '"><b>' + esc(t.label) + '</b><small>연속 ' + t.min + '회</small></span>';
     }).join("");
-    /* quest_loop_v43110.js COMBO_MILESTONES 와 동일 */
+     
     var MILES = [[3, 20], [5, 40], [10, 80], [30, 150]];
     var rows = MILES.map(function (m) {
       var need = m[0], rpm = m[1], got = !!ms[need];
@@ -415,7 +392,7 @@
       }).join("") + '</div>';
   }
   function composeAll(activePill) {
-    /* 세 탭을 차례로 그려 각 탭의 실제 렌더 HTML 확보 (숨김 #qrpg-root · quest_rpg 내부 curMap 도 동기화) */
+     
     var dailyHtml = pullTabHtml("daily");
     var weeklyHtml = pullTabHtml("weekly");
     var achHtml = pullTabHtml("ach");
@@ -458,13 +435,13 @@
     });
   }
   function stickyOffset() {
-    /* 시트 border(1)+padding-top(8) + sticky 닫기 바(44) + 알약 줄 높이 + 여유 6 */
+     
     var j = D.getElementById("qrs-jump");
     return 9 + 44 + (j ? Math.round(j.getBoundingClientRect().height) : 52) + 6;
   }
   function jumpTo(key) {
     var sheet = QS.sheet; if (!sheet) return;
-    QS.jumpLock = Date.now() + 900;   /* 점프 스크롤 중 재렌더로 scrollTop 이 덮이지 않게 */
+    QS.jumpLock = Date.now() + 900;    
     if (key === "all") { try { sheet.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { sheet.scrollTop = 0; } markPill("all"); return; }
     var map = { daily: "qrs-sec-daily", weekly: "qrs-sec-weekly", ach: "qrs-sec-ach", hidden: "qrs-sec-hidden", accident: "qrs-sec-accident" };
     var target = D.getElementById(map[key] || "");
@@ -489,7 +466,7 @@
       var hid = D.getElementById("qrs-sec-hidden");
       if (hid && hid.getBoundingClientRect().top <= y) cur = "hidden";
     }
-    /* 맨 아래까지 내려가면 마지막 섹션(무사고)이 활성 — 무사고는 짧아서 꼭대기까지 못 올라옴 */
+     
     if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 6) cur = "accident";
     markPill(cur);
   }
@@ -499,7 +476,7 @@
     try {
       var html = composeAll(currentPill());
       if (!force && normQuestHtml(html) === normQuestHtml(QS.lastHtml)) { QS.lastHtml = html; return; }
-      if (!force && Date.now() < (QS.jumpLock || 0)) return;   /* 점프 스무스 스크롤 중에는 다시 그리지 않는다 */
+      if (!force && Date.now() < (QS.jumpLock || 0)) return;    
       QS.lastHtml = html;
       var prevTop = QS.sheet ? QS.sheet.scrollTop : 0;
       QS.root.innerHTML = html;
@@ -527,13 +504,13 @@
     refreshQuest(true);
   }
 
-  /* 클릭 — window capture 로 먼저 받아(curMap 동기화) quest_rpg 의 document capture 핸들러가 그대로 처리하게 둔다 */
+   
   W.addEventListener("click", function (e) {
     if (!QS.active) return;
     var t = e.target && e.target.closest ? e.target : null;
     if (!t) return;
     try {
-      /* 상세 팝업(#qrpg-detail) 안의 보상 받기 · 도전 바꾸기 */
+       
       if (t.closest("#qrpg-detail")) {
         if (t.closest("[data-qrpg-claim],[data-qrpg-pick]")) {
           syncTab(QS.lastDetailTab || "daily");
@@ -564,12 +541,11 @@
   }, true);
   W.addEventListener("keydown", function (e) {
     if (!QS.active) return;
-    if (e.key === "Escape" || e.key === "Esc") { /* quest_rpg 가 상세 팝업을 닫는다 */ }
+    if (e.key === "Escape" || e.key === "Esc") {   }
   }, false);
 
-  /* ══════════════════════════════════════════════════════════════════════════
-   *  시트 스캔(모달 옵저버) · 친구 옵저버 · 부트 폴링
-   * ══════════════════════════════════════════════════════════════════════════ */
+  
+
   var scanBusy = false;
   function scanModals() {
     if (scanBusy) return;
@@ -621,7 +597,7 @@
     } catch (e) {}
   }, 700);
 
-  /* ── 검증용 공개 핸들 ─────────────────────────────────────────────────── */
+   
   try {
     W.__UXP113 = {
       version: VERSION,

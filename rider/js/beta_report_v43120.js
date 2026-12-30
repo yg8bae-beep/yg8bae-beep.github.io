@@ -1,15 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.120 — 지도 [! 오류] 테스터 오류 제보 버튼 (드롭인 · #80837·#80842·#81600·#81605·#81610)
- *   "맵 한쪽에 테스터들 오류 버튼 만들어놔 빨간색 ! 등으로 강조해서"
- *   "너무 크다 / 라인은 맞춰야지 / 대기업 바이브!!!!"
- *   · [제보]·[메뉴] 와 같은 가로 폭(56) · 같은 둥근 네모(radius 16px) · 같은 왼쪽 라인(left 오차 0px) ·
- *     같은 세로 간격(10px)으로 [메뉴] 바로 아래에 배치한다. 높이만 컴팩트 46px (44~48px · 장갑 터치 OK).
- *   · 탭 1번 → 기존 1탭 오류 제보 시트(openErrorReportSheet) 즉시 열기.
- *   · 지도 메뉴 펼침 · 날씨 예보 팝업 동안에는 CSS(fix_v43120.css)로 숨겨 겹침 0.
- *   · 정식 출시 때 강조 끄기: 아래 BETA_REPORT_BADGE = false
- *     (또는 부팅 전 window.BETA_REPORT_BADGE=false — 런타임엔 window.__MR_BETA_REPORT.apply()).
- * ═══════════════════════════════════════════════════════════════════════════════ */
-const BETA_REPORT_BADGE = true; /* v4.3.120 · 정식 출시 때 false → 빨간 ! 배지 안내 제거 */
+
+
+const BETA_REPORT_BADGE = true;  
 
 const _flagOn = () => (typeof window.BETA_REPORT_BADGE === "boolean" ? window.BETA_REPORT_BADGE : BETA_REPORT_BADGE);
 
@@ -18,12 +9,12 @@ let _raf = 0;
 function _openErrorReport() {
   const fn = window.__MR_OPEN_ERROR_REPORT;
   if (typeof fn === "function") {
-    try { fn(); return true; } catch (e) { /* ignore */ }
+    try { fn(); return true; } catch (e) {   }
   }
   return false;
 }
 
-/* [제보]·[메뉴] 와 같은 왼쪽 라인·세로 간격(10px) — [메뉴] 버튼 실측값 그대로 복사한다. */
+ 
 function _reposition() {
   _raf = 0;
   const el = document.getElementById("beta-report-btn");
@@ -34,8 +25,8 @@ function _reposition() {
   const hr = host.getBoundingClientRect();
   const tr = toggle.getBoundingClientRect();
   if (hr.height < 1 || tr.height < 1) return;
-  const left = tr.left - hr.left;          /* [메뉴] 실제 left — X축 오차 0.0px */
-  const top = tr.bottom - hr.top + 10;     /* [메뉴] 실측 bottom + 10px — 세로 간격 동일 */
+  const left = tr.left - hr.left;           
+  const top = tr.bottom - hr.top + 10;      
   el.style.setProperty("left", left.toFixed(2) + "px", "important");
   el.style.setProperty("top", top.toFixed(2) + "px", "important");
 }
@@ -69,7 +60,7 @@ function _build() {
 
 function _apply() {
   const on = _flagOn();
-  try { document.documentElement.dataset.betaReportBadge = on ? "1" : "0"; } catch (e) { /* ignore */ }
+  try { document.documentElement.dataset.betaReportBadge = on ? "1" : "0"; } catch (e) {   }
   const cur = document.getElementById("beta-report-btn");
   if (!on) {
     if (cur) cur.remove();
@@ -98,13 +89,13 @@ function _wire() {
       const mid = document.getElementById("map-mid");
       if (mid) new MutationObserver(_schedule).observe(mid, { childList: true, subtree: false });
     }
-    /* [메뉴] 버튼이 없는 순간(재렌더 등)에도 버튼이 사라지지 않게 1초 안전 점검 */
+     
     setInterval(() => {
       if (!_flagOn()) return;
       if (!document.getElementById("beta-report-btn")) _apply();
       else _schedule();
     }, 1000);
-  } catch (e) { /* ignore */ }
+  } catch (e) {   }
 }
 
 try {
@@ -117,7 +108,7 @@ try {
     reposition: _reposition,
     el: () => document.getElementById("beta-report-btn"),
   };
-} catch (e) { /* ignore */ }
+} catch (e) {   }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", _wire, { once: true });
 else _wire();

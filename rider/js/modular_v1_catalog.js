@@ -1,18 +1,13 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * v4.3.94 — 모듈형 자유조합 아바타 카탈로그 (스타터 6×6×6×6=1,296 + 2027 시즌1 4 + Wave 1A 10 = 8,000조합 · 사이드뷰)
- *   · 앵커 좌표계 1024×1024 · z순서 shadow → box → bike → base → jacket → helmet
- *   · 레이어는 빌드 타임 정적 WebP (assets/modular/v1/side/*, side256/*, thumbs/*) — 런타임 생성 0
- *   · 아이템 ID 접두 mk_ (기존 fig_ · part_ · 투어링 bike_ box_ helmet_ jacket_ 와 충돌 0)
- *   · 원본 매니페스트: assets/modular/v1/side/manifest.v1.json · anchors.v1.json
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   var SIDE = "assets/modular/v1/side/";
   var SIDE256 = "assets/modular/v1/side256/";
   var THUMB = "assets/modular/v1/thumbs/";
-  /* v4.3.102: 단독 아이템 썸네일(착용 샷 아님 — 파츠 자체만 크롭) */
+   
   var THUMB_ITEM = "assets/modular/v1/thumbs_item/";
-  /* v4.3.92: 모듈형 2차 확장 플래그 ON (economy.js ECON_MODULAR_FLAGS 와 같은 시점 · Worker v1.0.28 534종과 일치) */
+   
   var MOD_EXTRA_FLAGS = { season1: true, wave1a: true, wave1b: true, wave2: true, wave2a: true, wave2b: true, wave3a: true, wave3b: true, wave4: true, wave5a: true, wave5b: true };
   function it(id, slot, bbox) {
     return { slot: slot, layer: SIDE + slot + "/" + id + ".webp", layer256: SIDE256 + slot + "/" + id + ".webp", thumb: THUMB + id + ".webp", thumbItem: THUMB_ITEM + id + ".webp", bbox: bbox };
@@ -40,13 +35,13 @@
       { key: "shoes", label: "신발", items: ["mk_shoes_black_sneakers", "mk_shoes_rain_boots", "mk_shoes_hightop_riding", "mk_shoes_brown_work_boots", "mk_shoes_carbon_short_racing", "mk_shoes_gold_edge_limited"] },
       { key: "mount", label: "거치대", items: ["mk_mount_silver_clamp", "mk_mount_matte_vibration", "mk_mount_alu_waterproof_case", "mk_mount_gold_pro_magnetic"] },
       { key: "cupholder", label: "물병거치대", items: ["mk_cup_black_cage", "mk_cup_mint_retro", "mk_cup_stainless_touring", "mk_cup_carbon_gold", "mk_cup_hbar_black", "mk_cup_hbar_silver"] },
-      /* v4.3.106: 블루투스 인터콤 신규 슬롯(z=51) — Wave 5A 1종 */
+       
       { key: "bluetooth", label: "블루투스", items: [] },
       { key: "base", label: "캐릭터", items: ["mk_base_m01"] },
     ],
-    /* 바이크별 배달통 부착 높이(1024 좌표 px) — 리어 랙 높이 차이(맥시·어드벤처 −69 · 앰버 −10 · 화이트 +1) */
+     
     boxOffsetByBikeDy: { mk_bike_pulse_white: 1, mk_bike_maxi_obsidian: -69, mk_bike_trail_olive: 0, mk_bike_adv_sand: -69, mk_bike_retro_mint: 0, mk_bike_cafe_amber: -10, mk_bike_step_blue: 2, mk_bike_cargo_yellow: -1 },
-    /* 바이크 접지 중심(1024 좌표) — 지도 핀 점 = 이 점을 92px 마커 앵커(46, 83.375)에 맞춘다 */
+     
     bikeGround: {
       mk_bike_pulse_white: { x: 530, y: 887 },
       mk_bike_retro_mint: { x: 530, y: 887 },
@@ -57,7 +52,7 @@
       mk_bike_step_blue: { x: 530, y: 887 },
       mk_bike_cargo_yellow: { x: 529, y: 889 },
     },
-    /* v4.3.96: 거치대·물병거치대 부착 오프셋 = grip_xy(bike) − [578,537] (anchors_wave1b mount_cupholder_offset_by_bike) */
+     
     gripOffsetByBike: {
       mk_bike_pulse_white: [0, 0], mk_bike_maxi_obsidian: [2, -4], mk_bike_trail_olive: [27, 5],
       mk_bike_adv_sand: [2, -4], mk_bike_retro_mint: [0, 0], mk_bike_cafe_amber: [20, -12],
@@ -80,9 +75,9 @@
       mk_bike_car_sedan_pearl: [0, 0],
       mk_bike_car_suv_charcoal: [0, 0]
     },
-    /* v4.3.106: 핸들바 유무 — 자동차 3종(경차·세단·SUV)은 mount·cupholder 레이어 비노출 */
+     
     hasHandlebar: {"mk_bike_car_kei_mint": false, "mk_bike_car_sedan_pearl": false, "mk_bike_car_suv_charcoal": false},
-    /* v4.3.97: 거치대(mount) 차종별 실차 앵커 오프셋 [dx,dy] px — 16종 바이크 전수 실측·보정 (mount 전용 · cupholder 는 gripOffsetByBike 유지) */
+     
     mountOffsetByBike: {
       mk_bike_pulse_white: [0, 0], mk_bike_retro_mint: [0, 0], mk_bike_cafe_amber: [2, 38], mk_bike_trail_olive: [0, 21],
       mk_bike_adv_sand: [-3, 24], mk_bike_maxi_obsidian: [-3, 26], mk_bike_step_blue: [0, 0], mk_bike_cargo_yellow: [2, 21],
@@ -171,11 +166,8 @@
       mk_base_m01: it("mk_base_m01", "base", [339, 149, 630, 810]),
     }
   };
-  /* ═══ v4.3.92 모듈형 2차 확장(플래그 ON 시에만 적용) ═══
-   *  · season1: 2027 시즌 1 새해·설날 리미티드 4종 — 에셋은 scratch/season1_2027_newyear/pkg/rider/assets/modular/v1/{side,side256,thumbs} 를 같은 경로로 복사
-   *    (bbox·box_offset_dy·bikeGround 는 manifest_s1.json 실측값 그대로)
-   *  · wave1a : Top 20 확장 1차 10종 — manifest_wave1a.json · anchors_wave1a.json 실측 bbox·box_offset_dy·bikeGround 를 WAVE1A_EXTRA 에 그대로 반영 · 플래그 ON
-   *  · 적용 후 comboCount = 10×10×10×8×1 = 8,000 (아래 modExtraApply 가 슬롯 곱으로 재계산) */
+  
+
   var S1_EXTRA = [
     { id: "mk_bike_s1_obsidian_gold", slot: "bike", bbox: [176, 450, 838, 877], boxDy: -69, ground: { x: 526, y: 872 } },
     { id: "mk_box_s1_lacquer_gold", slot: "box", bbox: [116, 517, 336, 645] },
@@ -194,7 +186,7 @@
     { id: "mk_jacket_neon_rain", slot: "jacket", bbox: [372, 374, 590, 610] },
     { id: "mk_jacket_puffer_long", slot: "jacket", bbox: [368, 372, 590, 703] },
     { id: "mk_helmet_system_gray", slot: "helmet", bbox: [333, 151, 613, 444] }
-  ]; /* manifest_wave1a.json · anchors_wave1a.json 실측값 (bbox · box_offset_dy · bikeGround) */
+  ];  
   function modExtraApply(M, list) {
     var added = 0;
     for (var i = 0; i < list.length; i++) {
@@ -209,7 +201,7 @@
     if (added > 0) M.comboCount = M.slots.reduce(function (a, sl) { return a * sl.items.length; }, 1);
     return added;
   }
-  /* v4.3.96: Wave 1B 12종 (바이크2·배달통3·재킷3·헬멧2·핸들바 물병 2) — manifest_wave1b.json 실측 bbox */
+   
   var WAVE1B_EXTRA = [
     { id: "mk_cup_hbar_black", slot: "cupholder", bbox: [537, 429, 613, 536] },
     { id: "mk_cup_hbar_silver", slot: "cupholder", bbox: [530, 453, 613, 554] },
@@ -224,7 +216,7 @@
     { id: "mk_bike_step_blue", slot: "bike", bbox: [173, 440, 837, 891], boxDy: 2, ground: { x: 530, y: 887 } },
     { id: "mk_bike_cargo_yellow", slot: "bike", bbox: [149, 450, 847, 893], boxDy: -1, ground: { x: 529, y: 889 } }
   ];
-  /* v4.3.96: 12부위 1차 확장 26종 (장갑6·바지6·신발6·거치대4·물병거치대4) — manifest_wave2.json 실측 bbox (물병 4종 v2 이너카울 수정본) */
+   
   var WAVE2_EXTRA = [
     { id: "mk_gloves_black_knit", slot: "gloves", bbox: [536, 497, 630, 559] },
     { id: "mk_gloves_leather_rider", slot: "gloves", bbox: [537, 498, 630, 560] },
@@ -257,7 +249,7 @@
   if (MOD_EXTRA_FLAGS.wave1a) modExtraApply(window.MODULAR_V1, WAVE1A_EXTRA);
   if (MOD_EXTRA_FLAGS.wave1b) modExtraApply(window.MODULAR_V1, WAVE1B_EXTRA);
   if (MOD_EXTRA_FLAGS.wave2) modExtraApply(window.MODULAR_V1, WAVE2_EXTRA);
-  /* v4.3.97: Wave 2A 신규 12종 (바이크4·배달통2·헬멧2·재킷2·거치대1·장갑1) — manifest_wave2a.json 실측 bbox */
+   
   var WAVE2A_EXTRA = [
     { id: "mk_bike_sport_crimson", slot: "bike", bbox: [214, 487, 846, 893], boxDy: -57, ground: { x: 529, y: 889 } },
     { id: "mk_bike_cruiser_matte", slot: "bike", bbox: [202, 490, 847, 894], boxDy: 23, ground: { x: 529, y: 890 } },
@@ -273,7 +265,7 @@
     { id: "mk_gloves_heated_winter", slot: "gloves", bbox: [512, 487, 631, 563] }
   ];
   if (MOD_EXTRA_FLAGS.wave2a) modExtraApply(window.MODULAR_V1, WAVE2A_EXTRA);
-  /* v4.3.98: Wave 2B 신규 12종 (바이크3·배달통3·재킷2·헬멧2·바지1·신발1) — manifest_wave2b.json 실측 bbox */
+   
   var WAVE2B_EXTRA = [
     { id: "mk_bike_scrambler_bronze", slot: "bike", bbox: [211, 486, 847, 895], boxDy: 34, ground: { x: 529, y: 890 } },
     { id: "mk_bike_bobber_cream", slot: "bike", bbox: [213, 486, 848, 893], boxDy: 77, ground: { x: 529, y: 889 } },
@@ -289,7 +281,7 @@
     { id: "mk_shoes_touring_gore_olive", slot: "shoes", bbox: [499, 703, 616, 807] }
   ];
   if (MOD_EXTRA_FLAGS.wave2b) modExtraApply(window.MODULAR_V1, WAVE2B_EXTRA);
-  /* v4.3.103: Wave 3A 신규 12종 (바이크3·배달통3·재킷2·헬멧2·장갑1·신발1) — manifest_wave3a.json 실측 bbox · 100→112종 */
+   
   var WAVE3A_EXTRA = [
     { id: "mk_bike_underbone_mint", slot: "bike", bbox: [174, 451, 846, 893], boxDy: -1, ground: { x: 529, y: 889 } },
     { id: "mk_bike_supermoto_orange", slot: "bike", bbox: [215, 497, 845, 893], boxDy: -26, ground: { x: 529, y: 888 } },
@@ -305,7 +297,7 @@
     { id: "mk_shoes_touring_hicut_waterproof", slot: "shoes", bbox: [494, 649, 620, 808] }
   ];
   if (MOD_EXTRA_FLAGS.wave3a) modExtraApply(window.MODULAR_V1, WAVE3A_EXTRA);
-  /* v4.3.104: Wave 3B 신규 12종 (바이크2·배달통2·헬멧2·재킷2·바지1·장갑1·신발1·거치대1) — manifest_wave3b.json 실측 bbox · 112→124종 */
+   
   var WAVE3B_EXTRA = [
     { id: "mk_bike_plum_classic_scooter", slot: "bike", bbox: [174, 439, 836, 891], boxDy: 2, ground: { x: 530, y: 887 } },
     { id: "mk_bike_wine_cafe_racer", slot: "bike", bbox: [176, 487, 846, 893], boxDy: 0, ground: { x: 529, y: 889 } },
@@ -321,7 +313,7 @@
     { id: "mk_mount_red_4arm_lock", slot: "mount", bbox: [520, 435, 622, 544] }
   ];
   if (MOD_EXTRA_FLAGS.wave3b) modExtraApply(window.MODULAR_V1, WAVE3B_EXTRA);
-  /* v4.3.106: Wave 4 신규 12종 (물병거치대2·거치대2·바지2·장갑2·신발1·배달통1·재킷1·헬멧1) — 124→136종 */
+   
   var WAVE4_EXTRA = [
     { id: "mk_cup_teal_anodized_flask", slot: "cupholder", bbox: [533, 416, 618, 540] },
     { id: "mk_cup_khaki_canvas_sleeve", slot: "cupholder", bbox: [530, 419, 602, 564] },
@@ -337,7 +329,7 @@
     { id: "mk_helmet_teal_cream_stripe", slot: "helmet", bbox: [335, 149, 637, 431] }
   ];
   if (MOD_EXTRA_FLAGS.wave4) modExtraApply(window.MODULAR_V1, WAVE4_EXTRA);
-  /* v4.3.106: Wave 5A 신규 10종 (탈것4: 파스·스로틀·자전거·경차 / 자전거 헬멧3 / 블루투스 인터콤1 (z=51 신규 슬롯) / 도보 가방2) — 136→146종 */
+   
   var WAVE5A_EXTRA = [
     { id: "mk_bike_pas_fat_ebike", slot: "bike", bbox: [180, 481, 830, 887], boxDy: -14, ground: { x: 505, y: 885 } },
     { id: "mk_bike_throttle_ev_mini", slot: "bike", bbox: [181, 395, 829, 887], boxDy: -30, ground: { x: 505, y: 885 } },
@@ -351,7 +343,7 @@
     { id: "mk_box_walk_sling_cooler", slot: "box", bbox: [126, 423, 324, 643] }
   ];
   if (MOD_EXTRA_FLAGS.wave5a) modExtraApply(window.MODULAR_V1, WAVE5A_EXTRA);
-  /* v4.3.106: Wave 5B 신규 8종 (전기자전거 6 + 세단·SUV 2) — 146→154종·6대 운송수단 풀라인업 */
+   
   var WAVE5B_EXTRA = [
     { id: "mk_bike_fold_minivelo_ebike", slot: "bike", bbox: [175, 375, 835, 887], boxDy: -7, ground: { x: 505, y: 885 } },
     { id: "mk_bike_stepthru_city_ebike", slot: "bike", bbox: [175, 459, 835, 887], boxDy: -33, ground: { x: 505, y: 885 } },
@@ -364,7 +356,7 @@
   ];
   if (MOD_EXTRA_FLAGS.wave5b) modExtraApply(window.MODULAR_V1, WAVE5B_EXTRA);
   window.MODULAR_V1.hasHandlebarOf = function (bikeId) { var m = window.MODULAR_V1.hasHandlebar || {}; return m[bikeId] !== false; };
-  /* 4슬롯(바이크·배달통·재킷·헬멧) 조합 20,280 · 12부위 전체 조합 수백만(105,131,520) */
+   
   (function () {
     var M = window.MODULAR_V1;
     function prod(keys) { return keys.reduce(function (a, k) { var sl = null; for (var i = 0; i < M.slots.length; i += 1) { if (M.slots[i].key === k) { sl = M.slots[i]; break; } } return a * (sl ? sl.items.length : 1); }, 1); }

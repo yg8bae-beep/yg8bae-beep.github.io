@@ -1,27 +1,11 @@
-/* ═══════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.110 — 계기판(ODO) 사진 숫자 자동 인식 + 맥시멈 장터 매너 레벨·활동 칭호
- *
- *  A) ODO OCR (오프라인·무료·외부 API/CDN 0):
- *     · 기존 시작/종료 km 입력 시트에 [출발 계기판 촬영] / [종료 계기판 촬영] 버튼을 덧붙인다(직접 입력 유지).
- *     · 촬영 사진 → 그레이스케일 → 명암 스트레치 → Otsu 이진화 → 연결요소(숫자 글자) 추출
- *       → 세로줄 클러스터 → 16×24 정규화 → 내장 글꼴/7세그먼트 템플릿 매칭(구멍 수·가로세로비 보정)
- *       → 숫자 후보 + 신뢰도 → **확인·수정 시트** → 사용자가 승인해야만 기존 입력칸에 기입.
- *     · 오늘 주행거리 = 종료 ODO − 시작 ODO 자동 계산 + 가드(음수·1,000km 초과·직전 마감 미만).
- *  B) 맥시멈 장터 매너 레벨·활동 칭호·신뢰 배지:
- *     · 기본 36.5°C · Lv.1 / 거래 후 받은 매너 평가(별점)로 온도·레벨·색상 게이지 산출.
- *     · 장터 활동 기반 칭호(등록·거래완료·후기) + 활동 점수.
- *     · 판매글 카드 · 거래 채팅방 · 프로필(내/타인)에 신뢰 배지(매너 온도·레벨·칭호·거래/후기·동네인증) 주입.
- *     · 어뷰징 가드: 거래완료 상태에서만 평가 1회(거래 1건당 1회) · 동일 상대 하루 1회.
- *  · 기존 앱 코드 무수정(0줄 훅) — DOM 관찰(MutationObserver) + 캡처 클릭 가드 + localStorage 읽기/전용 키.
- *  · localStorage: rider_mkt_manner_v43110_v1(자체) · rider_hl_goods_v1 / rider_hl_trade_reviews_v1 /
- *    rider_trade_chats_v1 / rider_profile_v1 / rider_odo_v1 (읽기·기존 저장 경로 그대로 사용)
- * ═══════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   const VERSION = "4.3.110";
   if (window.__odoMannerV43110 && window.__odoMannerV43110.__v === VERSION) return;
 
-  /* ───────────────────────────── 공통 유틸 ───────────────────────────── */
+   
   const LS_MANNER = "rider_mkt_manner_v43110_v1";
   const LS_GOODS = "rider_hl_goods_v1";
   const LS_REVIEWS = "rider_hl_trade_reviews_v1";
@@ -40,9 +24,8 @@
   function todayStr(d) { d = d || new Date(); const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
   function kstDayKey(ms) { const d = new Date((Number(ms) || Date.now()) + 9 * 3600 * 1000); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`; }
 
-  /* ═════════════════════════════════════════════════════════════════════════
-   *  PART B — 맥시멈 장터 매너 레벨 · 활동 칭호 · 신뢰 배지
-   * ═════════════════════════════════════════════════════════════════════════ */
+  
+
   const BASE_TEMP = 36.5;
   const STAR_DELTA = { 5: 0.5, 4: 0.2, 3: 0, 2: -0.5, 1: -1.0 };
   const LV_MIN = [40, 50, 60, 70, 80, 90];
@@ -112,7 +95,7 @@
       `</span>`;
   }
 
-  /* 판매글 카드·채팅방용 컴팩트 신뢰 배지 */
+   
   function trustBadgeHTML(st, opts) {
     opts = opts || {};
     const who = opts.who ? `<span class="om-who">${esc(opts.who)}</span>` : "";
@@ -126,7 +109,7 @@
       `</div>`;
   }
 
-  /* 프로필용 상세 카드 */
+   
   function profileCardHTML(st, isMe) {
     const col = st.color;
     const titleChips = st.titles.filter((t) => t.owned).map((t) =>
@@ -154,7 +137,7 @@
       `</div>`;
   }
 
-  /* ── 평가 어뷰징 가드 ── */
+   
   function tradeChatsAll() { const v = readJSON(LS_CHATS, {}); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
   function currentTradeChat() {
     try { const S = window.__rider && window.__rider.state; const id = S && S.tradeRoom; if (!id) return null; return tradeChatsAll()[id] || null; } catch (e) { return null; }
@@ -180,7 +163,7 @@
     if (dp && dp.date === today && (+dp.count || 0) >= 1) return { ok: false, code: "same_peer_daily", msg: `같은 상대(${peer})에게는 매너 평가를 하루 1회만 남길 수 있어요 — 내일 다시 남겨 주세요.` };
     return { ok: true };
   }
-  /* 기존 매너 후기 저장(reviewDone=true)을 자체 원장에 1회 기록 — 거래 1건당 1회·상대별 일일 제한 추적 */
+   
   function reconcileReviews() {
     const chats = tradeChatsAll();
     const store = mannerStore();
@@ -202,7 +185,7 @@
     return changed;
   }
 
-  /* 캡처 단계 클릭 가드 — [★ 매너 후기] 칩을 누르기 전에 거래 상태·중복·일일 제한 검사 */
+   
   document.addEventListener("click", function (e) {
     try {
       const t = e.target && e.target.closest ? e.target.closest('[data-trade-quick="review"]') : null;
@@ -220,7 +203,7 @@
     } catch (err) {}
   }, true);
 
-  /* ── DOM 주입: 판매글 카드 / 거래 채팅방 / 프로필 ── */
+   
   function decorateCards() {
     const list = document.getElementById("hl-used-list");
     if (!list) return;
@@ -279,10 +262,9 @@
 
   function decorateAll() { try { decorateCards(); } catch (e) {} try { decorateTradeChat(); } catch (e) {} try { decorateProfile(); } catch (e) {} }
 
-  /* ═════════════════════════════════════════════════════════════════════════
-   *  PART A — 계기판(ODO) 사진 OCR (오프라인 내장 엔진)
-   * ═════════════════════════════════════════════════════════════════════════ */
-  const GW = 16, GH = 24; /* 정규화 글리프 그리드 */
+  
+
+  const GW = 16, GH = 24;  
 
   function makeCanvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 
@@ -332,7 +314,7 @@
     return thr;
   }
 
-  /* 부분 히스토그램 Otsu — 2단계 임계값(배경 vs 어두운 세그먼트 vs 밝은 세그먼트 분리)용 */
+   
   function otsuFiltered(g, pred) {
     const hist = new Uint32Array(256); let total = 0, sum = 0;
     for (let i = 0; i < g.length; i += 2) { const v = g[i] | 0; if (!pred(v)) continue; hist[v]++; total++; sum += v; }
@@ -383,7 +365,7 @@
     return comps;
   }
 
-  /* 구멍(닫힌 빈 공간) 수 — 0/6/8/9 vs 1/2/3/4/5/7 구분 보조 */
+   
   function countHoles(bin, w, h, c) {
     const bw = c.bw, bh = c.bh; if (bw < 3 || bh < 3) return 0;
     const W = bw + 2, H = bh + 2;
@@ -460,13 +442,13 @@
         out[gy * GW + gx] = n ? acc / n : 0;
       }
     }
-    // 배경보다 살짝 밝은 '꺼진 세그먼트'(0.1~0.2)와 미세 노이즈는 0으로 정리
+    
     for (let i = 0; i < out.length; i++) { const v = (out[i] - 0.2) / 0.62; out[i] = v < 0 ? 0 : (v > 1 ? 1 : v); }
     return out;
   }
 
-  /* 7세그먼트 LCD 글리프 — 실제 LCD 사진에서 글자가 위/아래로 끊겨 보이는 형태(0..23행)와 같은 비율로 그린 뒤
-     잉크 영역만 잘라 16×24 로 정규화(폰트 템플릿과 동일 규칙) */
+  
+
   function sevenSegRaw(d) {
     const segs = {
       0: "abcdef".split(""), 1: "bc".split(""), 2: "abged".split(""), 3: "abgcd".split(""), 4: "fgbc".split(""),
@@ -547,7 +529,7 @@
       const raw = sevenSegRaw(d);
       const cn = cropAndNormalize(raw, GW, GH);
       if (!cn) continue;
-      list.push({ d, bmp: cn.bmp, aspect: cn.aspect * 0.78, holes: countHolesTpl(cn.bmp, 0.5), seg: true }); /* 16×24 격자가 정사각이 아님(78×150 셀 비율 보정) */
+      list.push({ d, bmp: cn.bmp, aspect: cn.aspect * 0.78, holes: countHolesTpl(cn.bmp, 0.5), seg: true });  
     }
     _tpls = list;
     return list;
@@ -580,7 +562,7 @@
     const t = s.replace(/^0+(?=\d{3,})/, ""); return t || "0";
   }
 
-  /* 7세그먼트 LCD처럼 글자가 위·아래 조각으로 끊겨 있는 경우 세로로 맞닿은 조각을 한 글자로 병합 */
+   
   function mergeStacked(comps) {
     const mk = (c) => ({ id: c.id, area: c.area, x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1, bw: c.bw, bh: c.bh, cx: c.cx, cy: c.cy, fill: c.area / Math.max(1, c.bw * c.bh) });
     let list = comps.filter((c) => c.area >= 10 && c.bh >= 6).map(mk);
@@ -590,11 +572,11 @@
       outer: for (let i = 0; i < list.length; i++) {
         for (let j = i + 1; j < list.length; j++) {
           const a = list[i], b = list[j];
-          // 껍데기(사각 테두리 등 속 빈 큰 덩어리)는 절대 글자 조각과 합치지 않는다
+          
           if (a.fill < 0.22 || b.fill < 0.22) continue;
           const small = a.bw <= b.bw ? a : b, big = a.bw <= b.bw ? b : a;
           const ov = Math.min(small.x1, big.x1) - Math.max(small.x0, big.x0) + 1;
-          if (ov < small.bw * 0.8) continue; // 작은 조각이 큰 조각의 가로 범위 안에 들어와야 같은 글자
+          if (ov < small.bw * 0.8) continue; 
           const top = a.y0 < b.y0 ? a : b, bot = a.y0 < b.y0 ? b : a;
           const gap = bot.y0 - top.y1 - 1;
           if (gap > Math.max(3, Math.max(a.bh, b.bh) * 0.28)) continue;
@@ -651,7 +633,7 @@
       const raw = digits.map((x) => x.d).join("");
       const avgS = digits.reduce((a, x) => a + x.s, 0) / digits.length;
       const avgConf = digits.reduce((a, x) => a + x.conf, 0) / digits.length;
-      // 큰 숫자 덩어리(글자 수) 우선, 같은 수면 글자 크기(높이) 우선
+      
       const bh = grp.reduce((a, c) => a + c.bh, 0) / grp.length;
       results.push({ group: grp, digits, raw, number: stripLeadingZeros(raw), score: grp.length * 1.0 + avgS + bh / Math.max(1, h) * 2, avgConf, bh });
     }
@@ -668,7 +650,7 @@
     };
   }
 
-  /* Otsu가 '꺼진 세그먼트'(배경보다 살짝 밝은 회색)까지 전경으로 잡은 경우(3단 밝기 분포)를 보정 */
+   
   function refineBrightThr(gray, t0) {
     let mx = 0;
     for (let i = 0; i < gray.length; i += 4) { const v = gray[i] | 0; if (v > mx) mx = v; }
@@ -693,7 +675,7 @@
     if (t0r !== t0) cands.push({ thr: t0, inv: 0 });
     const tHi = otsuFiltered(gray, (v) => v > t0); if (tHi != null) cands.push({ thr: tHi, inv: 0 });
     const tLo = otsuFiltered(gray, (v) => v <= t0); if (tLo != null) cands.push({ thr: tLo, inv: 1 });
-    // LCD처럼 '꺼진 세그먼트'가 배경보다 밝아 Otsu가 어중간하게 잡히는 경우를 위한 상·하위 꼬리 분위수 임계값 후보
+    
     for (const p of [0.978, 0.985, 0.992]) cands.push({ thr: pctValue(gray, p) - 1, inv: 0 });
     for (const p of [0.022, 0.015, 0.008]) cands.push({ thr: pctValue(gray, p), inv: 1 });
     let best = null, bestMetric = -1;
@@ -763,7 +745,7 @@
     } catch (e) { return ""; }
   }
 
-  /* ── ODO 날짜·이전 마감 계산 (app.js todayKeyBiz/bizCutoff 와 동일 규칙) ── */
+   
   function bizKeyNow() {
     try {
       const v = window.__rider && window.__rider.v43109;
@@ -822,7 +804,7 @@
     return out;
   }
 
-  /* ── ODO 입력 시트에 촬영 버튼 블록 주입 ── */
+   
   function odoCamHTML(kind) {
     const label = kind === "start" ? "출발 계기판 촬영" : "종료 계기판 촬영";
     return `<div class="om-odo-cam" data-om-odo-cam="${kind}">
@@ -874,7 +856,7 @@
           else form.insertBefore(el, form.firstChild);
         }
       }
-      // 시트가 다시 그려져도(다른 시트가 닫히며 재마운트) 직전에 사용자가 확인한 값·계산줄을 되살린다
+      
       const inp = document.getElementById(kind === "start" ? "odo-start-input" : "odo-end-input");
       if (inp) {
         const d = odoDraft(kind);
@@ -958,7 +940,7 @@
     });
   }
 
-  /* ── 전역 위임 리스너 (ODO 촬영 버튼·파일 선택) ── */
+   
   document.addEventListener("click", function (e) {
     try {
       const b = e.target && e.target.closest ? e.target.closest("[data-om-odo-shot]") : null;
@@ -979,7 +961,7 @@
     } catch (err) {}
   }, false);
 
-  /* ── 관찰자: 필요한 컨테이너만 ── */
+   
   function observe(el, cb) {
     if (!el || typeof MutationObserver === "undefined") return null;
     try { const mo = new MutationObserver(() => { try { cb(); } catch (e) {} }); mo.observe(el, { childList: true, subtree: true }); return mo; } catch (e) { return null; }
@@ -1013,7 +995,7 @@
     queueModalScan(); queueCardScan(); queueChatScan();
     try { reconcileReviews(); } catch (e) {}
     setInterval(() => { try { if (reconcileReviews()) queueCardScan(); } catch (e) {} }, 3000);
-    // 장터 탭·프로필이 열리면 즉시 한 번 더
+    
     document.addEventListener("click", () => { setTimeout(queueModalScan, 60); setTimeout(queueCardScan, 60); setTimeout(queueChatScan, 60); }, true);
   }
 

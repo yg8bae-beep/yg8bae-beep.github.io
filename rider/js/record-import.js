@@ -1,8 +1,5 @@
-/* ════════════ v4.3.62: 기존 기록 파일 가져오기 — 순수 로컬 파서 (서버 전송 0 · eval/new Function 0) ════════════
- *  · CSV/TSV/세미콜론 · JSON(배열·records·deliveries/missions/expenses·전체 백업) · 엑셀(.xlsx) 시트행
- *  · 헤더 자동 인식(한글/영문 다중 매칭): 날짜·시각·금액·건수·미션·경비·구분·플랫폼·메모·카테고리
- *  · 레코드 형식: {kind:"delivery"|"mission"|"expense", at, amount, count, platform, memo, category}
- *  · 중복 판정 키: kind|at|amount|memo(trim) — 기존 달력 기록은 덮어쓰지 않고 중복만 건너뛴다. */
+
+
 export const IMPORT_MAX_BYTES = 10 * 1024 * 1024;
 export const IMPORT_MAX_ROWS = 60000;
 
@@ -27,10 +24,10 @@ export function importParseDateValue(v, timeV){
     if(v==null) return 0;
     let s=impTrim(v);
     if(!s) return 0;
-    /* epoch ms (JSON 숫자/문자열) */
+     
     if(/^\d{13}$/.test(s)){ const t=Number(s); return t>1e12?t:0; }
     let hh=null, mi=null, ss=0;
-    /* 엑셀 시리얼(정수부 날짜 + 소수부 시각) */
+     
     if(/^\d{5}(\.\d+)?$/.test(s)){
       const n=Number(s);
       if(n>=20000&&n<80000){
@@ -41,7 +38,7 @@ export function importParseDateValue(v, timeV){
         return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),H,M,0).getTime();
       }
     }
-    /* 시각 분리: 같은 값 안의 HH:MM(:SS) / HH시 MM분 / YYYYMMDDHHMM */
+     
     let datePart=s, timePart=impTrim(timeV);
     const compact=s.match(/^(\d{4})(\d{2})(\d{2})(?:\s*(\d{2})(\d{2}))?$/);
     let y=null,mo=null,da=null;
@@ -73,7 +70,7 @@ export function importParseDateValue(v, timeV){
       else { const tk2=timePart.match(/(\d{1,2})\s*시\s*(\d{1,2})?\s*분?/); if(tk2){ hh=+tk2[1]; mi=+(tk2[2]||0); } else { const tc=timePart.match(/^(\d{1,2})(\d{2})$/); if(tc&&+tc[1]<=23&&+tc[2]<=59){ hh=+tc[1]; mi=+tc[2]; } } }
     }
     if(mo<1||mo>12||da<1||da>31) return 0;
-    if(hh==null) hh=12; /* 시각 미상 → 같은 영업일(06시 컷오프) 안의 정오로 귀속 */
+    if(hh==null) hh=12;  
     if(mi==null) mi=0;
     if(hh<0||hh>23||mi<0||mi>59) { hh=12; mi=0; }
     let d=new Date(y,mo-1,da,hh,mi,ss||0,0);
@@ -85,7 +82,7 @@ export function importParseDateValue(v, timeV){
   }catch(e){ return 0; }
 }
 
-/* 헤더 셀(원문) → 컬럼 키. 우선순위 규칙 순서대로 첫 매칭을 쓰고, 이미 배정된 키/컬럼은 건너뛴다. */
+ 
 const IMPORT_COL_RULES=[
   ["date",/(날짜|일자|일시|거래일|운행일|배달일|사용일|기준일|datetime|^date$|^at$|^day$)/i],
   ["time",/(시각|^시간$|^time$|hour)/i],
@@ -123,7 +120,7 @@ export function importDetectColumns(header){
   return cols;
 }
 
-/* 구분·메모 텍스트로 레코드 종류 판별 (경비 → 미션 → 배달) */
+ 
 export function importKindFromText(text){
   const t=impStr(text);
   if(/(경비|지출|유류|주유|정비|식대|결제|구매|expense|cost)/i.test(t)) return "expense";
@@ -136,7 +133,7 @@ export function importRecordsFromTable(header, rows){
   const records=[]; let skipped=0;
   const hasAmt=cols.amount>=0||cols.mission>=0||cols.expense>=0;
   if(!hasAmt){ let _cr=null; try{_cr=importColumnReport(header,rows,cols,(rows||[]).length,(rows||[]).length);}catch(e){} return {records, skipped:(rows||[]).length, cols, colReport:_cr}; }
-  /* v4.3.95: 행 상한을 CSV·XLSX·JSON 공통 적용 — 초과 시 에러(부분 반영 금지) */
+   
   if((rows||[]).length>IMPORT_MAX_ROWS){ const err=new Error("행이 너무 많아요 — 최대 60,000행까지 가져올 수 있어요"); err.code="too_many_rows"; throw err; }
   for(const row of (rows||[])){
     if(!row||!row.length) { continue; }
@@ -162,11 +159,11 @@ export function importRecordsFromTable(header, rows){
   return {records, skipped, cols, colReport};
 }
 
-/* ── CSV/TSV/세미콜론 파서 (따옴표·따옴표 안 줄바꿈·"" 이스케이프 지원) ── */
+ 
 export function importParseDelimited(text){
   let src=impStr(text);
   if(src.charCodeAt(0)===0xFEFF) src=src.slice(1);
-  /* 구분자 자동: 첫 비어있지 않은 줄에서 따옴표 밖 개수 최대 */
+   
   let line0=""; for(const ln of src.split(/\r\n|\n|\r/)){ if(ln.trim()){ line0=ln; break; } }
   let inQ=false, cComma=0, cTab=0, cSemi=0;
   for(let i=0;i<line0.length;i++){ const ch=line0[i]; if(ch==='"') inQ=!inQ; else if(!inQ){ if(ch===",")cComma++; else if(ch==="\t")cTab++; else if(ch===";")cSemi++; } }
@@ -235,7 +232,7 @@ export function importRecordsFromLedger(led){
 export function importRecordsFromJsonText(text){
   let j=null;
   try{ j=JSON.parse(impStr(text)); }catch(e){ return {records:[], skipped:0, format:"invalid", error:"JSON 형식이 아니에요"}; }
-  /* 맥시멈 라이더 전체 백업(JSON) → 장부 레코드만 추출 */
+   
   if(j&&typeof j==="object"&&!Array.isArray(j)&&j.app==="maximum-rider"&&j.kind==="full-backup"&&j.keys&&typeof j.keys==="object"){
     try{ const led=JSON.parse(impStr(j.keys["rider_ledger_v1"]||"{}")); const r=importRecordsFromLedger(led); return {records:r.records, skipped:r.skipped, format:"backup"}; }
     catch(e){ return {records:[], skipped:0, format:"backup", error:"백업 파일의 장부를 읽지 못했어요"}; }
@@ -243,7 +240,7 @@ export function importRecordsFromJsonText(text){
   if(Array.isArray(j)){
     const objs=j.filter((x)=>x&&typeof x==="object"&&!Array.isArray(x));
     if(objs.length===j.length&&objs.length>0){
-      /* 장부 항목 형태(price/stage/type/category 등) 객체 배열이면 구조화로 처리 */
+       
       const hasStruct=objs.some((o)=>o.stage!=null||o.price!=null||o.travelMin!=null);
       if(hasStruct){
         const dl=[], ms=[], ex=[];
@@ -295,7 +292,7 @@ export function importExistingKeys(ledger){
   return set;
 }
 
-/* 미리보기 요약: 기간·총 건수·총 금액·중복 건수·종류별 + 새로 추가될 레코드 목록 */
+ 
 export function importPreviewSummary(records, ledger){
   const existing=importExistingKeys(ledger);
   const seen=new Set();
@@ -316,7 +313,7 @@ export function importPreviewSummary(records, ledger){
           delivery, mission, expense, minAt, maxAt, from:minAt?ymd(minAt):"", to:maxAt?ymd(maxAt):""};
 }
 
-/* 레코드 → 장부 항목(기존 달력 기록은 건드리지 않음 · 호출자가 id/uid 부여) */
+ 
 export function importBuildLedgerEntry(rec, mkId){
   const at=+rec.at||Date.now();
   const memo=impTrim(rec.memo);
@@ -330,9 +327,8 @@ export function importBuildLedgerEntry(rec, mkId){
   return {kind:"delivery", entry:{id, at, app:rec.platform||"기타", price:Math.abs(+rec.amount||0), travelMin:0, waitMin:0, memo:memo||"가져온 기록", auto:true, amountUnknown:false, type:"delivery", stage:"done", stageLabel:"완료", count:Math.max(1,Math.round(+rec.count||1)), imported:true, src:"import_file"}};
 }
 
-/* ════════════ v4.3.99: 가져오기 인식 실패 1탭 제보용 안전 요약 ════════════
- *  · 원본 값·금액·개인정보 절대 미포함 — 헤더명 + 값 형식 패턴 + 실패 건수만.
- *  · 형식 패턴 = 실제 값을 보지 않고 '어떤 모양인지'만 분류한 토큰(날짜 모양·숫자 모양·글자 수 등). */
+
+
 export function importValuePattern(v){
   const s=impTrim(v);
   if(!s) return "empty";

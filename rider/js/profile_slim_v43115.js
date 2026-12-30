@@ -1,38 +1,17 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.115 — 팀 3 드롭인 (원본 무수정 · index.html 2줄)
- *   A. #dg_my8mg6ym "퀘스트 안뜸" 완치
- *      원인: v4.3.114 dom_stability_v43114.js 의 insertBefore "제자리 스킵" 가드
- *            `if (child && child.nextSibling === ref) return child;`
- *            이 새 노드(child.nextSibling === null) + ref === null(맨 끝 추가) 조합을
- *            "이미 제자리"로 오탐 → 삽입 자체를 삼킴.
- *            ux_polish_v43113.js takeoverQuestSheet() 의
- *            `root.parentNode.insertBefore(host, root.nextSibling)` (host=새 #qrs-root, ref=null)
- *            가 통째로 사라져 .qrs-ready 만 붙고 #qrpg-root 는 CSS 로 숨겨진 채
- *            퀘스트 창이 빈 껍데기(닫기+제목 141px)로 뜸.
- *      해법: insertBefore 를 다시 감싸, child 가 이 부모의 자식이 아닐 때(child.parentNode !== this)
- *            ref===null 로 끝에 추가하는 호출은 undefined 로 넘겨 가드를 정상 통과시킨다.
- *            + 워치독: .sheet-questrpg.qrs-ready 인데 #qrs-root 가 없으면 표식을 풀어
- *              ux_polish 의 700ms 스캔이 다시 인수(takeover)하게 한다(2차 안전망).
- *   B. #dg_my8mwbvn "내 프로필 너무 조잡해 더 간략하게"
- *      #econ-profile-host 안에 미니멀 프로필 #p115 하나만 보이게 재구성(원래 블록은 CSS 로 숨김).
- *        · 히어로 1줄: 맥시미 썸네일 + 닉네임/Lv + 대표 칭호 1개 + 매너 온도
- *        · 핵심 지표 1줄 3칸
- *        · 대표 진열대 1줄 + [도감 ›] 1탭 → 칭호 북
- *        · 나머지(한줄 상태 편집·방명록·바이크/지역·아바타 사진·장착 정보·공유·뱃지 컬렉션)는 <details> 더보기
- *      · 내 프로필 · 타인 프로필 공통. 타인 프로필 1탭 열람·익명 0% 원칙은 그대로(닉네임 실표시).
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   var VERSION = "4.3.115";
   if (window.__PROFILE_SLIM_V43115) return;
 
-  /* ═══════════════════ A. insertBefore 가드 오탐 수리 ═══════════════════ */
+   
   try {
     var _ib = Node.prototype.insertBefore;
     if (_ib && !_ib.__v43115fixed) {
       var _fixedIB = function (child, ref) {
         if (child && child.parentNode !== this && (ref === null || ref === undefined)) {
-          /* dom_stability 가드(child.nextSibling === ref)를 피해 undefined(=null) 로 끝에 추가 */
+           
           return _ib.call(this, child, undefined);
         }
         return _ib.call(this, child, ref);
@@ -43,7 +22,7 @@
     }
   } catch (e) {}
 
-  /* ── 워치독(2차 안전망): 퀘스트 시트가 빈 껍데기면 인수 표식을 풀어 재인수 ── */
+   
   try {
     setInterval(function () {
       try {
@@ -58,7 +37,7 @@
     }, 450);
   } catch (e) {}
 
-  /* ═══════════════════ B. 미니멀 프로필 #p115 ═══════════════════ */
+   
   function q(sel, root) { try { return (root || document).querySelector(sel); } catch (e) { return null; } }
   function qa(sel, root) { try { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); } catch (e) { return []; } }
   function txt(el) { return el ? String(el.textContent || "").replace(/\s+/g, " ").trim() : ""; }
@@ -70,7 +49,7 @@
   var FIG_RE = /^fig_[0-9a-z_]+$/i;
 
   function statParts(v) {
-    /* "1,234 km" → [ "1,234", "km" ] / "100점" → [ "100", "점" ] / "0건" → [ "0", "건" ] */
+     
     var s = String(v == null ? "" : v).trim();
     if (!s || s === "—") return { n: "—", u: "" };
     var m = /^([0-9][0-9,\.]*)\s*(.*)$/.exec(s);
@@ -123,17 +102,17 @@
       ? [{ k: "누적 운행", v: kmVal }, { k: "안전점수", v: safeVal }, { k: "거래 완료", v: soldVal }]
       : [{ k: "연속 출근", v: streakVal }, { k: "안전점수", v: safeVal }, { k: "거래 완료", v: soldVal }];
 
-    /* 진열대 슬롯 — #ps-shelf .ps-slots 의 [data-ps-kind][data-ps-name] (대표 칭호 제외) */
+     
     var slots = [];
     qa("#ps-shelf .ps-slots > [data-ps-name]", host).forEach(function (el) {
       var kind = el.getAttribute("data-ps-kind") === "badge" ? "badge" : "title";
       var id = el.getAttribute("data-ps-id") || "";
       var nm = el.getAttribute("data-ps-name") || txt(el);
       if (!nm) return;
-      if (kind === "title" && id === titleId) return; /* 대표 칭호는 히어로에 이미 */
+      if (kind === "title" && id === titleId) return;  
       slots.push({ kind: kind, id: id, name: nm });
     });
-    /* ps-shelf 가 없거나 비어있으면 보유 칭호 칩에서 보충 */
+     
     if (!slots.length) {
       qa("#cy-earned-titles [data-cy-title-id]", host).forEach(function (el) {
         var id = el.getAttribute("data-cy-title-id") || "";
@@ -178,7 +157,7 @@
   }
 
   function actionsHTML(d, host) {
-    /* 실제 동작 버튼은 원본(#cy-actions / #cy-friend-box)의 버튼을 눌러 준다 — 리스너 그대로 */
+     
     var h = "";
     if (d.isMe) {
       h = '<div class="p115-actions" id="p115-actions">' +
@@ -212,7 +191,7 @@
     var d = readHost(host);
     var old = q("#p115", host);
     if (old) { try { old.remove(); } catch (e) {} }
-    /* renderMiniProfile 이 host.innerHTML 을 새로 그렸으므로 원본 노드들은 새것 — 이동해도 리스너 유지 */
+     
     var sec = document.createElement("section");
     sec.id = "p115";
     sec.className = "p115";
@@ -256,7 +235,7 @@
         "</div>" +
       "</div></details>";
 
-    /* 원본 상호작용 노드 이동 — 방명록 · 한줄 상태 편집 · 바이크/지역 · 아바타 사진 · 장착 요약 · 응원 · 핀 정보 */
+     
     var more = q("#p115-more-body", sec);
     var links = q("#p115-links", sec);
     function move(sel) { var el = q(sel, host); if (el && more) { try { more.insertBefore(el, links); } catch (e) {} } return el; }
@@ -275,7 +254,7 @@
     return sec;
   }
 
-  /* 클릭 위임 — #p115 안의 동작 버튼 */
+   
   document.addEventListener("click", function (ev) {
     try {
       var t = ev.target && ev.target.closest ? ev.target.closest("#p115 [data-p115-act]") : null;
@@ -298,7 +277,7 @@
       var host = document.getElementById("econ-profile-host");
       if (!host) return;
       if (!host.querySelector("#cy-card")) return;
-      if (!host.querySelector("#ps-shelf")) return;      /* profile_shelf 인수 후에 조립 */
+      if (!host.querySelector("#ps-shelf")) return;       
       if (host.querySelector("#p115")) return;
       build(host);
     } catch (e) {}

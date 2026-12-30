@@ -21,7 +21,7 @@ export function recordCallHeat(store,{lat,lng,app,now=Date.now()}={}){
   const s=store&&typeof store==="object"?store:emptyHeat();if(s.v!==1)s.v=1;if(!s.cells||typeof s.cells!=="object")s.cells={};
   const c=s.cells[cell.id]||{baemin:0,coupang:0,at:0};
   c[key]=(+c[key]||0)+1;c.at=Math.max(+c.at||0,+now||Date.now());
-  /* v4.3.35: 최근 2시간 실시간 가중 정규화용 타임스탬프(앱별 · 셀당 최대 120개) */
+   
   if(!c.ts||typeof c.ts!=="object")c.ts={};
   const arr=Array.isArray(c.ts[key])?c.ts[key]:[];
   arr.push(+now||Date.now());if(arr.length>120)arr.splice(0,arr.length-120);c.ts[key]=arr;
@@ -35,7 +35,7 @@ export function heatCellsFor(store,filter="all",now=Date.now(),ttl=HEAT_TTL_MS){
 export function heatIntensity(count,max){const m=Math.max(1,+max||1);return Math.max(0.2,Math.min(1,Math.log1p(+count||0)/Math.log1p(m)));}
 export function heatLevelOf(pct){const p=Math.max(0,Math.min(100,+pct||0));if(p<20)return 0;if(p<40)return 1;if(p<60)return 2;if(p<80)return 3;return 4;}
 export function heatColor(t){const x=Math.max(0,Math.min(1,+t||0));return HEAT_LEVEL_COLORS[heatLevelOf(x*100)];}
-/* v4.3.35: 반경(1/3/5km) 실시간 정규화 — 최근 2시간 가중 + 오늘 누적, 최소 기준선 floor, 픽업 1~2건은 40% 이하 상한 */
+ 
 export function heatCellsForMap(store,filter="all",now=Date.now(),ttl=HEAT_TTL_MS,opts={}){
   const anchor=opts&&opts.anchor||null;const radiusKm=Number(opts&&opts.radiusKm)||0;const floor=Math.max(1,Number(opts&&opts.floor)||HEAT_FLOOR);
   const all=heatCellsFor(store,filter,now,ttl);

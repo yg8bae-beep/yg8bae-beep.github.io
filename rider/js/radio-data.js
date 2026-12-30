@@ -1,9 +1,5 @@
-/* MAXIMUM RIDER v4.3.34 — 무료 인터넷 라디오 카탈로그 (2026-12-23 실측 검증)
- *  출처: scratch/verified_radio_channels.json · downloads/RADIO_CHANNELS_CATALOG_20261223.md
- *  · in_app 52 core(음악 50 + 뉴스 2) + external_link 11(공식 앱/웹 1탭 열기) + 예비 검증 통과 50
- *  · YouTube 추출·토큰 우회·프록시·녹음 없음. 기기에서 방송사 서버로 HTTPS 직접 재생.
- *  · 방송사 사정으로 URL 이 바뀔 수 있음 — 주 1회 재검증 권장.
- */
+
+
 export const RADIO_VERIFIED_AT = "2026-12-23T13:31:02+09:00";
 export const RADIO_TOP_IDS = ["soma_groovesalad", "flux_chillhop", "soma_fluid", "rf_fiphiphop", "nightride", "soma_vaporwaves", "kr_cbs_music", "kr_tbs_fm", "kr_arirang", "rf_fipjazz", "soma_secretagent", "kexp", "soma_beatblender", "soma_dronezone", "rf_francemusique"];
 export const RADIO_GENRE_ORDER = ["Lo-Fi / 칠홉","힙합 / R&B / 소울","시티팝 / 신스웨이브 / 드라이브","K-Pop / 가요 / 한국 음악","재즈 / 카페 / 라운지","록 / 인디 / 메탈","일렉 / EDM / 하우스","앰비언트 / 수면 / 칠아웃","클래식","뉴스 / 토크 (참고)"];

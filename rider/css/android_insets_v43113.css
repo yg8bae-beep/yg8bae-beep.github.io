@@ -1,24 +1,13 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * android_insets_v43113.css — v4.3.113 팀 7 · #62 Android edge-to-edge 안전 여백 (짝: js/android_insets_v43113.js)
- *
- *   · 실제 APK(v4.3.113+)에서는 네이티브가 DecorView 인셋(systemBars|displayCutout|ime)을
- *     루트 컨테이너(FrameLayout) 패딩으로 직접 처리하고 인셋을 CONSUMED 한다.
- *     → WebView 뷰포트는 이미 안전 영역 안이고 env(safe-area-inset-*) = 0, --sat/--sab = 0px (이 파일은 아무것도 더하지 않음).
- *   · 이 CSS 는 '네이티브 패딩이 아직 안 붙은 경우'의 폴백 전용이다:
- *     js/android_insets_v43113.js 가 AndroidRider.getSafeAreaInsets() 로 {applied:false, top, bottom} 를 받으면
- *     html 에 .inset-fallback 클래스를 붙이고 --sat / --sab 를 px 로 세팅한다.
- *   · 구버전 APK(브리지 없음) · 일반 브라우저(PWA)에서는 **아무 규칙도 매치되지 않는다**(원본 무영향).
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 
 :root {
-  --sat: 0px;   /* 상태 바 + 디스플레이 컷아웃(상단) — 네이티브 패딩 폴백 */
-  --sab: 0px;   /* 내비게이션 바 + IME(하단) — 네이티브 패딩 폴백 */
+  --sat: 0px;   
+  --sab: 0px;   
   --sal: 0px;
   --sar: 0px;
 }
 
-/* 폴백: 상태 바·컷아웃·내비 바 자리를 앱 컨테이너 바깥(공식 블랙 #0F1114)으로 예약한다.
- * — 네이티브 rootContainer 배경(0xFF0F1114) 패딩과 시각적으로 동일한 결과. */
+
 html.inset-fallback,
 html.inset-fallback body {
   background: #0F1114 !important;

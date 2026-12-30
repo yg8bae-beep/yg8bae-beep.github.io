@@ -1,14 +1,4 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.114 — 실기기 제보 완치 CSS (드롭인 · 마지막 로드)
- *
- *  H1. 상단 줄 대기업 바이브 통일 (#dg_my8eu6m5 "음악이랑 뭐 버튼 죄다 따로 놀고있오")
- *      · 로고(.brand-mark) · 상태(#relay-chip) · 음악(#rqu-eq-btn) · 야간(#btn-theme) · 설정(#btn-settings)
- *        → 같은 높이(--hd-h) · 같은 라운드(--hd-r) · 같은 표면/보더 · 같은 간격(--hd-gap)
- *        → 세로 중심선 1개(cy 동일) · 360/384에서 줄바꿈 0 · 긴 닉네임은 말줄임
- *      · 384×854 기준 --hd-h:38px / 360×780(--max-width:374px) --hd-h:36px (간격 6px→5px)
- *      · 터치 히트영역은 ::after inset:-3px 로 44px+ 유지(장갑 조작 원칙)
- *  H1-B. 아이콘/라벨 색 통일 — 골드 아이콘 + 라이트/다크 대비 보정
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
 
 html[data-theme] #app #topbar {
   --hd-h: 38px;
@@ -30,7 +20,7 @@ html[data-theme="light"] #app #topbar {
   --hd-gold: #8A6300;
 }
 
-/* ── 행: 44px 고정 · 줄바꿈 0 · 모든 간격 = --hd-gap ─────────────────────── */
+
 html[data-theme] #app #topbar .tb-row {
   display: flex !important;
   flex-wrap: nowrap !important;
@@ -44,7 +34,7 @@ html[data-theme] #app #topbar .tb-row {
 }
 html[data-theme] #app #topbar .tb-row > * { flex-shrink: 0; }
 
-/* 브랜드 묶음: [로고+닉네임] ←(여백 흡수)→ [● 상태] : 상태 칩이 음악 버튼 옆에 --hd-gap 간격으로 붙는다 */
+
 html[data-theme] #app #topbar .brand.brand-logo-name {
   flex: 1 1 auto !important;
   min-width: 0 !important;
@@ -56,7 +46,7 @@ html[data-theme] #app #topbar .brand.brand-logo-name {
   overflow: hidden !important;
 }
 
-/* 로고 + 닉네임 버튼 */
+
 html[data-theme] #app #topbar #hdr-me-btn.brand-me {
   flex: 0 1 auto !important;
   min-width: 0 !important;
@@ -105,7 +95,7 @@ html[data-theme] #app #topbar .brand.brand-logo-name .brand-name {
   -webkit-text-fill-color: var(--hd-ink) !important;
 }
 
-/* ── 공통 표면: 상태 · 음악 · 야간 · 설정 (같은 높이/라운드/배경/보더) ─────── */
+
 html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip,
 html[data-theme] #app #topbar #rqu-eq-btn,
 html[data-theme] #app #topbar .tb-row .tb-actions > #btn-theme.theme-capsule,
@@ -127,7 +117,7 @@ html[data-theme] #app #topbar .tb-row .tb-actions > #btn-settings.icon-btn {
   margin: 0 !important;
 }
 
-/* 상태 칩 ● 대기 / ● 운행 중 */
+
 html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip {
   width: auto !important;
   min-width: 0 !important;
@@ -166,7 +156,7 @@ html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip #relay-text {
 html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip.working #relay-text { color: #FFB4A8 !important; }
 html[data-theme="light"] #app #topbar .brand.brand-logo-name .relay-chip.working #relay-text { color: #B91C1C !important; }
 
-/* 음악 버튼 (미재생 '음악' / 재생 중 EQ) */
+
 html[data-theme] #app #topbar #rqu-eq-btn {
   position: relative !important;
   width: auto !important;
@@ -201,7 +191,7 @@ html[data-theme="light"] #app #topbar #rqu-eq-btn.rmb-playing {
   background: linear-gradient(180deg, rgba(245, 184, 46, .22) 0%, rgba(245, 184, 46, .08) 100%) !important;
 }
 
-/* 야간/주간/자동 캡슐 */
+
 html[data-theme] #app #topbar .tb-row .tb-actions > #btn-theme.theme-capsule {
   width: auto !important;
   min-width: 0 !important;
@@ -229,7 +219,7 @@ html[data-theme] #app #topbar #btn-theme .tc-txt {
   color: var(--hd-ink) !important;
 }
 
-/* 설정 (아이콘 단독) */
+
 html[data-theme] #app #topbar .tb-row .tb-actions > #btn-settings.icon-btn {
   width: var(--hd-h) !important;
   min-width: var(--hd-h) !important;
@@ -246,7 +236,7 @@ html[data-theme] #app #topbar .tb-row .tb-actions > #btn-settings.icon-btn.on {
   border-color: rgba(229, 185, 53, .55) !important;
 }
 
-/* 액션 묶음: 음악 버튼 바로 옆에 --hd-gap 간격으로 붙는다 (margin-left:auto 제거) */
+
 html[data-theme] #app #topbar .tb-actions {
   flex: 0 0 auto !important;
   margin-left: 0 !important;
@@ -257,7 +247,7 @@ html[data-theme] #app #topbar .tb-actions {
   min-width: 0 !important;
 }
 
-/* ── 360×780 (--max-width:374px): 높이 36 · 간격 5 로 한 단계 축소 ─────────── */
+
 @media (max-width: 374px) {
   html[data-theme] #app #topbar {
     --hd-h: 36px;

@@ -1,34 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.114 — 실기기 제보 완치 드롭인 (module · </body> 직전 마지막 로드)
- *
- *  K. 주행 키로수 안 올라감 (dg_my8fksjm · 17:15:03 "주행 키러수 안올라감")
- *     원인: S.today.distanceKm 를 올리는 유일한 경로 updateTodayFromTracker() 는 S.trip.active 일 때만 동작.
- *           그런데 [운행 시작](setDriving) 은 trip 을 시작하지 않고, 운행 화면의 [주행 시작] 기본값은
- *           driveMode:"sim"(가상 테스트 주행) — 실제 주행에서는 GPS 거리가 1m 도 안 쌓였다.
- *     해법: ① driveMode 기본값을 gps 로 (가상 테스트는 사용자가 세그먼트로 고를 때만)
- *           ② S.driving 이 true 가 되면 GPS 주행 트래커(S.trip · mode gps)를 자동 시작,
- *              false 가 되면 자동 종료 → onGeoPos → tracker → updateTodayFromTracker → distanceKm 누적
- *           (거리 누적 로직 자체의 정지 지터·저정밀 고착은 geo.js 드롭인에서 수정)
- *
- *  T. GET /api/ticket/state 404 스팸 제거 (미배포 Worker 초안 라우트)
- *     원인: ticket-gift.js 는 부팅마다 첫 refresh() 로 /api/ticket/state 를 호출 → 404 → http.fail 로그
- *           세션 중 중단은 하지만(session pollStopped) 앱을 다시 켜면 또 호출 (16:01:12 · 16:56:51).
- *     해법: 404 를 본 날짜를 localStorage 에 12시간 백오프로 저장 → 그동안은 api 호출 자체를 하지 않고
- *           로컬 모드로 조용히 동작 (요청 0 · http.fail 0).
- *
- *  C. 카운팅 배달 건수 엉망 (dg_my8g5m6c · 17:31:14)
- *     실기기 로그: 17:10:35 a:4 p:4 d:0 → 17:10:47 done_close done:2 delta:2 p:2 → a:4 p:2 d:2 가 20분 넘게 고정.
- *     (배민 화면 완료 2건 · 10,710원과 불일치 — 수락 4 · 진행 2 가 실제와 다르다)
- *     원인: 접근성 accept 이벤트를 검증 없이 전부 수락으로 적립. 같은 주문의 '수락 버튼 화면' 뒤에 뜨는
- *           '픽업지로 이동해주세요' 헤딩도 accept 로 발화(네이티브 토큰 서명이 화면마다 달라 1주문 2수락)되고,
- *           JS 는 이를 거르는 장치가 없어 opens(진행)에 그대로 쌓였다 → 진행이 done 보다 오래 남음.
- *     해법: S.native.pollAccessibilityState() 결과를 앱에 넘기기 전에 자동 검증·자동 배제
- *           ① 같은 ev.id 재전달 차단
- *           ② accept 헤딩('픽업지로 이동' 화면)이 같은 앱의 직전 수락 이벤트 120초 안이면 같은 수락으로 보고 배제
- *           ③ 20분 넘은 미완료(opens) 항목은 자동 정리 (진행 카운트 자동 치유)
- *
- *  ※ 크루방 라디오 같이 듣기 상호확인(#dg_my8g3f4u 요청)은 별도 기능 설계(후속 큐) — 이 파일은 건드리지 않음.
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   if (window.__liveFixV43114) return;
@@ -44,9 +15,9 @@
   function lsGet(k, fb) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-  /* ───────────────────────── T. /api/ticket/state 404 영속 백오프 ───────────────────────── */
+   
   var TK_LS = "rider_ticket_state_404_v1";
-  var TK_BACKOFF_MS = 12 * 3600 * 1000;
+  var TK_BACKOFF_MS = 7 * 24 * 3600 * 1000;
   function ticketBlockedUntil() {
     try { var r = lsGet(TK_LS, null); if (r && +r.until > Date.now()) return +r.until; } catch (e) {}
     return 0;
@@ -55,8 +26,8 @@
     try { if (ticketBlockedUntil() <= Date.now()) lsSet(TK_LS, { at: Date.now(), until: Date.now() + TK_BACKOFF_MS, reason: "http_404" }); } catch (e) {}
   }
   function err404() { var e = new Error("http_404 (cached backoff — Worker 미배포)"); e.status = 404; e.code = "http_404"; return e; }
-  /* ticket-gift.js 는 init() 클로저 안에서 refresh() 를 직접 부르므로 window.TicketGift.refresh 패치로는
-   * 부팅 첫 호출을 못 막는다. 실제 네트워크 출구인 S.riderAuth.api(path) 를 감싼다. */
+  
+
   function patchTicketApi() {
     var s = st(); if (!s) return false;
     var ra = s.riderAuth;
@@ -76,7 +47,7 @@
     ra.__v43114TicketApi = true;
     return true;
   }
-  /* 세션 중 404 로 폴링이 멈춘 걸 보면 다음 부팅용 영속 백오프를 남긴다 (v4.3.109 stopStatePolling 은 세션 메모리뿐) */
+   
   function watchTicketStopped() {
     try {
       var TG = window.TicketGift;
@@ -84,7 +55,7 @@
     } catch (e) {}
   }
 
-  /* ───────────────────────── K. 주행 키로수(GPS km) 자동 누적 브리지 ───────────────────────── */
+   
   var kmState = { wasDriving: null, autoStarted: false, manualStopWhileDriving: false };
   function ensureDriveModeGps() {
     var s = st(); if (!s || !s.settings) return;
@@ -123,13 +94,13 @@
       var t = e.target && e.target.closest ? e.target.closest("#btn-trip-toggle") : null;
       if (!t) return;
       var s = st(); if (!s) return;
-      /* 주행 중 [주행 종료] 를 사용자가 직접 누른 경우 → 운행이 끝날 때까지 자동 재시작 금지 */
+       
       if (s.driving && s.trip && s.trip.active) kmState.manualStopWhileDriving = true;
       else kmState.manualStopWhileDriving = false;
     }, true);
   }
 
-  /* ───────────────────────── C. 접근성(a11y) 카운팅 자동 검증·자동 배제 ───────────────────────── */
+   
   var a11yMem = { seenIds: {}, lastAcceptAt: 0, pendingHeadingAt: 0 };
   var ACCEPT_DUP_WINDOW_MS = 120000;
   function isAcceptHeading(src) { return /픽업지로\s*이동|픽업지로이동/.test(String(src || "")); }
@@ -149,7 +120,7 @@
         var src = String(ev.src || ev.summary || "").replace(/\s+/g, " ");
         var at = +ev.at || Date.now();
         var heading = isAcceptHeading(src);
-        /* ② '픽업지로 이동해주세요' 헤딩은 직전 수락(버튼 화면)의 후속 화면 = 같은 수락 → 배제 */
+         
         if (heading && a11yMem.lastAcceptAt > 0 && at - a11yMem.lastAcceptAt >= -2000 && at - a11yMem.lastAcceptAt <= ACCEPT_DUP_WINDOW_MS) {
           STATS.a11yDroppedHeading += 1; continue;
         }
@@ -185,7 +156,7 @@
     s.native.__v43114A11y = true;
     return true;
   }
-  /* ③ 20분 넘은 미완료(opens) 항목 자동 정리 — 진행 카운트 자동 치유 */
+   
   var INFLIGHT_MAX_AGE_MS = 20 * 60 * 1000;
   function pruneStaleInflight() {
     try {
@@ -204,7 +175,7 @@
     return 0;
   }
 
-  /* ───────────────────────── 부트 ───────────────────────── */
+   
   var patchN = 0;
   function boot() {
     S = st(); A = act();
@@ -213,7 +184,7 @@
     ensureDriveModeGps();
     bindKmManualStop();
     attachNative();
-    /* ticket-gift 는 __rider.state 가 생기면 200ms 폴링으로 init() 을 부른다 — 그보다 먼저 패치 */
+     
     patchTicketApi(); watchTicketStopped();
     try { window.__LIVE114 = { version: VERSION, stats: STATS, ticketBlockedUntil: ticketBlockedUntil, ticketMark404: ticketMark404, sanitizeA11yPayload: sanitizeA11yPayload, attachNative: attachNative, pruneStaleInflight: pruneStaleInflight, kmState: kmState, _resetA11yMem: function () { a11yMem = { seenIds: {}, lastAcceptAt: 0, pendingHeadingAt: 0 }; } }; } catch (e) {}
     setInterval(function () {
@@ -224,15 +195,15 @@
       try { pruneStaleInflight(); } catch (e) {}
     }, 400);
     try { setTimeout(function () { watchTicketStopped(); kmTick(); }, 50); } catch (e) {}
-    /* J. 화면 전환 직후 팁 띠 가용성 목록을 즉시 재확인 — tips_slim 이 1.5초×2회 뒤늦게 apply(true) 하며
-     *    이미 넘어간 화면에서 숨은 팁 DOM(#map-feature-tips)을 다시 그리던 지연 변형 제거 (동네 전환 3초 창 변형 0) */
+    
+
     var nudgeTips = function () {
       try { if (window.__MFTSlim && typeof window.__MFTSlim.apply === "function") window.__MFTSlim.apply(true); } catch (e) {}
       try { var _s = st(); if (_s && _s.screen === "drive" && A && typeof A.renderLedger === "function") A.renderLedger(); } catch (e) {}
       try { var FA = window.__fontInsInfoV43112Api; if (FA) { if (FA.pass) FA.pass(); if (FA.sweep) FA.sweep(); } } catch (e) {}
     };
-    /* J2. 채팅방(방 안)에서는 상단 뉴스 티커가 숨겨져 있는데도 4.5초마다 숨은 DOM(#chat-news-track)을 다시 그렸다
-     *     → 보이지 않을 때는 롤링 정지, 다시 보이면 재개 (숨은 변형 0) */
+    
+
     var guardNewsTicker = function () {
       try {
         var N = window.__riderNews; if (!N || typeof N.running !== "function") return;

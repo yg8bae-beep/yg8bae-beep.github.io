@@ -1,16 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.108 (초안) — 번개(모임) 카드 + 지역방 고정 모임 슬롯 (로컬 우선)
- *  위치: work/pages-repo/rider/js/community-meetups.js (신규 · sw.js SHELL 등록)
- *
- *  · 저장: LS "rider_meetups_v1" (서버 /api/meetups 연결 전 로컬 폴백 — community-ui 글쓰기와 같은 방식)
- *  · 필드: id, kind(flash|regular), roomKind(district|national|crew), roomKey(예: d_11710),
- *          districtCode, districtLabel, title, body, hostUid, hostName, hostGrade,
- *          startsAt, endsAt, placeName, placeLat, placeLng, courseName, courseKm, courseGpxUrl,
- *          cap, levelMin, levelMax, going:[{uid,name,level}], rainCancel(bool), status(open|closed|cancelled|done),
- *          createdAt, updatedAt
- *  · 정기 슬롯: regular 모임은 weekday(0~6) + time("20:00") 를 가져 지역방 상단 고정 슬롯에 "다음 모임" 계산.
- *  · 일반 라이더(casual) 전용 — isRoleAllowed("meetup.list", role) 로 게이트(app.js/community-ui.js).
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 import { canCreateMeetup, canJoinMeetup, hostGradeOf, levelOfXp, TRUST_GATE } from "./community-core.js";
 
 export const LS_MEETUPS = "rider_meetups_v1";
@@ -48,7 +37,7 @@ export function meetupStatusOf(m, now = Date.now()) {
 export function goingCount(m) { return Array.isArray(m.going) ? m.going.length : 0; }
 export function isGoing(m, uid) { return !!(m && Array.isArray(m.going) && m.going.some((g) => g.uid === uid)); }
 
-/* 정기 모임 다음 회차 계산 (weekday 0~6 · time "20:00") */
+ 
 export function nextRegularAt(weekday, time, from = Date.now()) {
   const [hh, mm] = String(time || "20:00").split(":").map(Number);
   const d = new Date(from); d.setHours(hh || 20, mm || 0, 0, 0);
@@ -57,7 +46,7 @@ export function nextRegularAt(weekday, time, from = Date.now()) {
   if (d.getTime() <= from) d.setDate(d.getDate() + 7);
   return d.getTime();
 }
-/* 지역방 고정 모임 슬롯: 그 방(roomKey)에서 가장 가까운 다가오는 모임 1개 */
+ 
 export function pinnedMeetupFor(roomKey, list, now = Date.now()) {
   const arr = (list || []).filter((m) => m && m.roomKey === roomKey && m.status !== "cancelled" && m.status !== "done" && (+m.startsAt || 0) + 3600000 >= now);
   arr.sort((a, b) => (+a.startsAt || 0) - (+b.startsAt || 0));
@@ -108,7 +97,7 @@ export function cancelMeetup(store, id, uid) {
   m.status = "cancelled"; m.cancelledAt = Date.now(); m.updatedAt = Date.now(); saveMeetups(store, list); return { ok: true, meetup: m };
 }
 
-/* ── HTML (기존 openSheet + miSvg 사용 · 문자열만 반환) ─────────────────────── */
+ 
 export function fmtMeetWhen(ts, now = Date.now()) {
   const d = new Date(+ts); if (isNaN(d.getTime())) return "";
   const n = new Date(now); const s = new Date(now); s.setHours(0, 0, 0, 0);

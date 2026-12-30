@@ -1,18 +1,7 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.108 (초안) — 커뮤니티 확장 공통 규칙
- *  위치: work/pages-repo/rider/js/community-core.js (신규 · sw.js SHELL 등록 · app.js/community-ui.js 가 import)
- *
- *  담는 것
- *   ① 방 종류 kind 시각 규칙 (national · district · crew · dm · open)
- *   ② 역할 게이트 isRoleAllowed(surface, role)  — 일반(casual) 전용 표면을 delivery 에서 0으로
- *   ③ 상단 고정(최대 5) · 친구 ★ 즐겨찾기 로컬 저장 규칙
- *   ④ 전국방 강한 필터 detectNationalChatBlock(text)
- *   ⑤ 신뢰·매너 점수 trustScoreOf · 레벨 levelOfXp · 게이트 TRUST_GATE
- *   ⑥ 호스트 등급 hostGradeOf · hostScoreOf
- *  · 순수 함수만 둔다(네트워크 0 · DOM 0). 테스트: draft/tools/test_core.mjs
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ── ① 방 종류 ─────────────────────────────────────────────────────────────── */
+
+
+ 
 export const ROOM_KINDS = Object.freeze({
   national: { key: "national", label: "전국", icon: "globe", colorVar: "var(--k-national)", softVar: "var(--k-national-soft)", inkVar: "var(--k-national-ink)" },
   district: { key: "district", label: "지역", icon: "pin", colorVar: "var(--k-district)", softVar: "var(--k-district-soft)", inkVar: "var(--k-district-ink)" },
@@ -21,9 +10,8 @@ export const ROOM_KINDS = Object.freeze({
   open: { key: "open", label: "공개방", icon: "users", colorVar: "var(--k-open)", softVar: "var(--k-open-soft)", inkVar: "var(--k-open-ink)" },
 });
 
-/* ccRows() 가 만드는 행(r)을 받아 kind 를 확정한다.
- *  r.kind: "region"(ccRegionRows) | "group"(크루방) | "community"(개설 방) | "trade"(장터 1:1)
- *  규칙: all→national · region(구)→district · group→crew · community.category personal→crew / region→district / community→open · trade/direct→dm */
+
+
 export function ccRoomKind(r) {
   if (!r || typeof r !== "object") return "open";
   if (r.kind === "national") return "national";
@@ -36,7 +24,7 @@ export function ccRoomKind(r) {
   return "open";
 }
 
-/* 행에 붙일 라벨 텍스트: 전국 / 송파구 / 크루 · 12 / 1:1 / 공개방 */
+ 
 export function ccKindLabel(r, kind) {
   const k = kind || ccRoomKind(r);
   if (k === "national") return "전국";
@@ -46,19 +34,15 @@ export function ccKindLabel(r, kind) {
   return "공개방";
 }
 
-/* ── ② 역할 게이트 ─────────────────────────────────────────────────────────────
- *  일반 라이더(casual) 전용 표면 — 배달(delivery) 역할에서는 목록·검색·직접 링크 전부 0.
- *  "조용히" 숨긴다: 안내 문구·잠금 표시 없이 렌더 자체를 하지 않는다.
- *  예외 — DELIVERY_HOST_SURFACES(호스트 센터·회장 인증·초대 코드)는 배달(전업) 역할에서도 연다.
- *  배달 카페·오픈방 회장/방장은 전업 모드로 앱을 쓰기 때문 (게시판·모임·동호회는 계속 비노출).
- *  서버도 같은 표를 갖는다(draft/worker/community-expand.js ROLE_SURFACES). */
+
+
 export const GENERAL_ONLY_SURFACES = Object.freeze([
   "board.meet", "board.review", "board.qa", "board.write", "board.search", "board.detail",
   "board.stamp", "stamp.challenge",
   "meetup.list", "meetup.detail", "meetup.create", "meetup.join",
   "club.find", "club.join", "club.create",
 ]);
-/* 배달 역할에서도 허용하는 호스트 전용 표면 — 회장·방장 인증과 내 크루방 초대만 */
+ 
 export const DELIVERY_HOST_SURFACES = Object.freeze([
   "host.center", "host.verify", "host.invite",
 ]);
@@ -71,11 +55,11 @@ export function isDeliveryHostSurface(surface) {
 
 export function isRoleAllowed(surface, role) {
   if (!surface) return true;
-  if (DELIVERY_HOST.has(surface)) return true; /* 배달 역할 포함 — 호스트 센터·회장 인증·초대 */
+  if (DELIVERY_HOST.has(surface)) return true;  
   if (!GENERAL_ONLY.has(surface)) return true;
   return role !== "delivery";
 }
-/* 앱의 현재 역할: DualMode77.mode() === "casual" | "delivery" (없으면 보수적으로 delivery) */
+ 
 export function roleNow(win) {
   try {
     const m = win && win.DualMode77 && win.DualMode77.mode ? win.DualMode77.mode() : "";
@@ -83,7 +67,7 @@ export function roleNow(win) {
   } catch (e) { return "delivery"; }
 }
 
-/* ── ③ 상단 고정 · 친구 즐겨찾기 ───────────────────────────────────────────── */
+ 
 export const PIN_MAX = 5;
 export const LS_PINNED = "rider_cc_pinned_v1";
 export const LS_FRIEND_FAV = "rider_friends_fav_v1";
@@ -106,7 +90,7 @@ export function togglePinned(store, key) {
   if (cur.length >= PIN_MAX) return { pinned: false, list: cur, reason: "pin_max" };
   cur.push(key); store.setItem(LS_PINNED, JSON.stringify(cur.slice(0, PIN_MAX))); return { pinned: true, list: cur, reason: "" };
 }
-/* 고정 방을 항상 위로: rows 안정 정렬(고정끼리는 pinned 순서 유지) */
+ 
 export function sortWithPinned(rows, pinnedKeys) {
   const order = new Map((pinnedKeys || []).map((k, i) => [k, i]));
   const pin = [], rest = [];
@@ -124,11 +108,8 @@ export function toggleFriendFav(store, ref) {
   return cur.indexOf(ref) >= 0;
 }
 
-/* ── ④ 전국방 강한 필터 ────────────────────────────────────────────────────────
- *  기존 지역 필터(외부 링크·도메인·지사 홍보·전화·카톡ID)는 app.js regionChatBlockReason 이 그대로 담당.
- *  여기서는 전국방에만 더하는 층: 욕설(profanity) · 음담패설(sexual) · 만남 유도(solicit) · 도박(gambling).
- *  정규화: NFKC → zero-width 제거 → lower → 공백/기호 제거(compact) 후 검사(띄어쓰기·기호 우회 차단).
- *  ⚠ 목록은 초안이다 — 운영 중 신고 사례를 보고 worker/src/moderation.js 와 함께만 고친다(클라·서버 동일 목록 유지). */
+
+
 const ZERO_WIDTH_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF\u00AD\u180E]/g;
 function normalizeNat(text) {
   let t = String(text || "").replace(ZERO_WIDTH_RE, "").toLowerCase();
@@ -148,11 +129,11 @@ const GAMBLING = ["토토", "사설토토", "프로토", "바카라", "카지노
 
 function hitList(compact, list) { for (const w of list) if (compact.indexOf(w) >= 0) return w; return ""; }
 
-/* 반환: "" | "profanity" | "sexual" | "solicit" | "gambling" */
+ 
 export function detectNationalChatBlock(text) {
   const raw = String(text || "");
   if (!raw.trim()) return "";
-  /* NFKC 는 자모(ㅅㅂ)를 결합 자모(ᄉᄇ)로 바꾸므로 원문·NFKC 두 모양 모두 검사한다 */
+   
   const compacts = [compactNat(normalizeNat(raw)), compactNat(normalizeNatNFKC(raw))];
   const hit = (list) => compacts.some((c) => hitList(c, list));
   if (hit(SEXUAL)) return "sexual";
@@ -167,13 +148,13 @@ export const NATIONAL_BLOCK_MSG = {
   solicit: "만남 유도·연락처 교환은 전국방에서 보낼 수 없어요",
   gambling: "도박·사행성 글은 보낼 수 없어요",
 };
-/* 방 종류별 필터 조합: regionBlock = app.js regionChatBlockReason(텍스트) 결과(문자열) */
+ 
 export function chatBlockReasonForRoom(text, roomKind, regionBlock) {
   if (regionBlock) return regionBlock;
   if (roomKind === "national") return detectNationalChatBlock(text);
   return "";
 }
-/* 전송 간격: 전국방은 같은 문장 반복·연속 3초 차단(클라 + 서버 동일) */
+ 
 export function nationalSendCooldown(lastSentAt, now, lastText, text) {
   const t = String(text || "").trim();
   if (lastText && t === String(lastText).trim() && now - (lastSentAt || 0) < 60000) return { ok: false, msg: "같은 문장은 1분 뒤에 다시 보낼 수 있어요" };
@@ -181,12 +162,9 @@ export function nationalSendCooldown(lastSentAt, now, lastText, text) {
   return { ok: true, msg: "" };
 }
 
-/* ── ⑤ 신뢰·매너 점수 · 레벨 ─────────────────────────────────────────────────
- *  레벨: 기존 economy.js XP 모델 그대로 (levelFromXp = 1 + floor(xp/50), 1~99). 새 레벨 체계 0.
- *  p = { attendanceDays, totalKm, stampCount, verifyPostCount, mannerAvg, mannerCount,
- *        crossVerified, validReports, suspendedCount }
- *  가입 직후 가드: accountAgeDays · activityCount 는 게이트에서 따로 본다. */
-export const TRUST_PHASE = 1; /* 1: 초기 유연 · 유저가 늘면 2로 올려 수치만 조인다 */
+
+
+export const TRUST_PHASE = 1;  
 export const TRUST_GATE = Object.freeze({
   meetCreate: { minScore: 40, minAgeDays: 3, minActivity: 1 },
   meetJoin: { minScore: 30 },
@@ -213,9 +191,9 @@ export function trustScoreOf(p) {
   return Math.max(0, Math.min(100, Math.round(v)));
 }
 
-/* 모임 개설 가드 — 가입 직후 개설 불가 + 신뢰 점수 + 레벨 구간 */
+ 
 export function canCreateMeetup({ trust, accountAgeDays, activityCount, role }) {
-  if (role === "delivery") return { ok: false, reason: "role", msg: "" }; /* 조용히 */
+  if (role === "delivery") return { ok: false, reason: "role", msg: "" };  
   const g = TRUST_GATE.meetCreate;
   if ((+accountAgeDays || 0) < g.minAgeDays) return { ok: false, reason: "new_account", msg: `가입 ${g.minAgeDays}일 후 모임을 열 수 있어요` };
   if ((+activityCount || 0) < g.minActivity) return { ok: false, reason: "no_activity", msg: "출석·주행 기록이 한 번 있어야 모임을 열 수 있어요" };
@@ -232,7 +210,7 @@ export function canJoinMeetup({ trust, myLevel, meetup, role }) {
   return { ok: true, reason: "", msg: "" };
 }
 
-/* ── ⑥ 호스트 등급 ───────────────────────────────────────────────────────────── */
+ 
 export const HOST_GRADES = Object.freeze([
   { key: "rookie", label: "루키 호스트", min: 0, benefits: ["전용 뱃지", "모임 카드"] },
   { key: "local", label: "로컬 호스트", min: 10, benefits: ["지역방 모임 슬롯 노출", "모임 통계"] },
@@ -241,7 +219,7 @@ export const HOST_GRADES = Object.freeze([
   { key: "official", label: "공식 호스트", min: 100, benefits: ["공식 동호회 개설권", "시즌 스탬프 공동 주최", "크루방 쿼터 확대"] },
 ]);
 export const HOST_SCORE_W = Object.freeze({ meetDone: 3, attendee: 1, inviteeActive: 2, mannerAvg: 2, verifyPost: 1, tenureMonth: 1 });
-/* h = { meetsDone(참석 5명+), attendees, inviteeActive, mannerAvg, verifyPosts, tenureMonths } */
+ 
 export function hostScoreOf(h) {
   const x = h || {};
   const w = HOST_SCORE_W;

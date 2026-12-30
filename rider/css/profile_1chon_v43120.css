@@ -1,16 +1,9 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.120 — 🏠 맥시메이트 프로필 팩 CSS (드롭인)
- *   ① TODAY/TOTAL 배지  ② 사진첩  ③ 메이트 한마디 / 한 줄 방명록  ④ ♥ 좋아요
- *
- *  · #p115(미니멀 프로필) · #p115.p118(멤버십 카드) 의 기존 규칙을 덮지 않고 덧붙인다.
- *  · 테마 변수(--surface/--surface-2/--line/--gold/--muted/--text)로 다크·라이트 동시 대응.
- *  · 글씨 바닥 11px · 터치 44px · 가로 넘침 0 · 좌우 여백 대칭.
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* 원본 한줄 방명록 패널은 이 팩의 #p120-gb 로 대체 — 항상 숨김(isMe 입력창 포함) */
+
+
 html #modal-root #p115 #cy-panel-gb { display: none !important; }
 
-/* ─────────────── 0) 공통 토큰 ─────────────── */
+
 html #modal-root #p115 {
   --p120-gold: var(--gold, #F5B82E);
   --p120-gold-ink: var(--gold-ink, #F3DB8F);
@@ -22,10 +15,10 @@ html #modal-root #p115 {
   --p120-surface3: var(--surface-3, #272C34);
   --p120-text: var(--text, #F5F3EC);
   --p120-muted: var(--muted, #A8ABB2);
-  --p120-frame: #101216;      /* 사진 프레임 — 테마와 무관하게 고정(사진 대비 확보) */
+  --p120-frame: #101216;      
 }
 
-/* ─────────────── 1) TODAY / TOTAL + ♥ 프로필 좋아요 ─────────────── */
+
 html #modal-root #p115 .p120-top {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   min-width: 0; width: 100%;
@@ -68,7 +61,7 @@ html[data-theme="light"] #modal-root #p115 .p120-plike[aria-pressed="true"] { co
 html #modal-root #p115 .p120-plike.is-self { cursor: default; border-color: var(--p120-line); background: transparent; }
 html #modal-root #p115 .p120-plike:active { transform: scale(.97); }
 
-/* ─────────────── 2) 섹션 공통 헤더 ─────────────── */
+
 html #modal-root #p115 .p120-album,
 html #modal-root #p115 .p120-gb { display: flex; flex-direction: column; gap: 7px; min-width: 0; width: 100%; }
 html #modal-root #p115 .p120-hd { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
@@ -100,7 +93,7 @@ html #modal-root #p115 .p120-all {
 }
 html[data-theme="light"] #modal-root #p115 .p120-all { color: #7A5400; }
 
-/* ─────────────── 3) 사진첩 그리드 ─────────────── */
+
 html #modal-root #p115 .p120-grid {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: 0; width: 100%;
 }
@@ -131,7 +124,7 @@ html #modal-root #p115 .p120-main {
   font-size: max(11px, calc(10px * var(--font-scale, 1))); font-weight: 900; line-height: 1.4;
   pointer-events: none;
 }
-/* 사진 타일 ♥ — 44×44 히트 영역, 안쪽만 알약 */
+
 html #modal-root #p115 .p120-lk.is-tile {
   position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; padding: 0;
   display: inline-flex; align-items: center; justify-content: center; gap: 3px;
@@ -152,7 +145,7 @@ html #modal-root #p115 .p120-lk.is-tile[aria-pressed="true"]::before { backgroun
 html #modal-root #p115 .p120-lk.is-tile.is-static { cursor: default; }
 html #modal-root #p115 .p120-lk.is-tile.is-static i { color: #FFC6BE; }
 
-/* 사진 추가 버튼 (헤더 · 44px) */
+
 html #modal-root #p115 .p120-addbtn {
   flex: 0 0 auto; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
   border-radius: 12px; cursor: pointer; border: 1px solid var(--p120-gold); background: var(--p120-gold-soft);
@@ -163,7 +156,7 @@ html[data-theme="light"] #modal-root #p115 .p120-addbtn { color: #7A5400; }
 html #modal-root #p115 .p120-addbtn i { font-style: normal; }
 html #modal-root #p115 .p120-addbtn:active { transform: scale(.96); }
 
-/* 사진 추가 타일 */
+
 html #modal-root #p115 .p120-add {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   min-width: 0; aspect-ratio: 1 / 1; border-radius: 12px; cursor: pointer;
@@ -174,14 +167,14 @@ html #modal-root #p115 .p120-add {
 html #modal-root #p115 .p120-add i { font-style: normal; font-size: 20px; line-height: 1; color: var(--p120-gold-ink); }
 html[data-theme="light"] #modal-root #p115 .p120-add i { color: #8A6300; }
 
-/* 빈 상태 */
+
 html #modal-root #p115 .p120-empty {
   grid-column: 1 / -1; padding: 14px 10px; border-radius: 12px; border: 1px dashed var(--p120-line);
   text-align: center; font-size: max(11.5px, calc(11px * var(--font-scale, 1))); font-weight: 700; color: var(--p120-muted);
   line-height: 1.45;
 }
 
-/* ─────────────── 4) 🔒 잠금 카드 (비맥시메이트) ─────────────── */
+
 html #modal-root #p115 .p120-lock {
   display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 6px 9px; align-items: center;
   min-width: 0; width: 100%; padding: 12px; border-radius: 16px;
@@ -218,11 +211,10 @@ html #modal-root #p115 .p120-cta[disabled] {
 }
 html #modal-root #p115 .p120-cta:active:not([disabled]) { transform: scale(.985); }
 
-/* 비맥시메이트 — 잠금 카드의 [맥시메이트 맺기]가 원본 [친구 신청]과 같은 동작이라 중복 버튼만 숨긴다.
-   (드롭인이 잠금 카드를 실제로 그린 프로필에만 = data-p120-lock="1") */
+
 html #modal-root #p115[data-p120-lock="1"] #p115-actions { display: none; }
 
-/* ─────────────── 5) 메이트 한마디 / 한 줄 방명록 ─────────────── */
+
 html #modal-root #p115 .p120-rows { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; }
 html #modal-root #p115 .p120-row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "nm at lk" "tx tx tx";
@@ -303,7 +295,7 @@ html[data-theme="light"] #modal-root #p115 .p120-cancel { color: #A3261A; }
 html #modal-root #p115 .p120-save:active,
 html #modal-root #p115 .p120-cancel:active { transform: scale(.985); }
 
-/* ─────────────── 6) 사진 보기 시트 · 전체 보기 시트 ─────────────── */
+
 html .sheet.sheet-p120-photo .p120-view { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 html .sheet.sheet-p120-photo .p120-view-img {
   width: 100%; aspect-ratio: 1 / 1; max-height: 44vh; border-radius: 16px; background-color: #101216;
@@ -345,7 +337,7 @@ html .sheet.sheet-p120-all .p120-lk.is-tile::before { content: ""; position: abs
 html .sheet.sheet-p120-all .p120-lk.is-tile i, html .sheet.sheet-p120-all .p120-lk.is-tile b { position: relative; z-index: 1; font-style: normal; }
 html .sheet.sheet-p120-all .p120-main { position: absolute; left: 4px; top: 4px; padding: 1px 6px; border-radius: 6px; background: #F5B82E; color: #1A1408; font-size: max(11px, calc(10px * var(--font-scale, 1))); font-weight: 900; }
 
-/* ─────────────── 7) 호버(데스크톱 눈검수용) ─────────────── */
+
 @media (hover: hover) {
   html #modal-root #p115 .p120-all:hover,
   html #modal-root #p115 .p120-plike:hover { border-color: var(--p120-gold); }

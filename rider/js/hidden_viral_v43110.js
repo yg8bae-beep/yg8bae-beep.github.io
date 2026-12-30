@@ -1,11 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.110 — ??? 비밀(히든) 칭호 · 초대 한정판 테마 · 자랑 인증샷 카드
- *  · 독립 모듈: titlebook.js 는 HTML 헬퍼 4개만 import (최소 훅)
- *  · 히든 칭호: 달성 전 이름·조건·정확한 수치 완전 비공개(??? + 실루엣 + 자물쇠 + 티저)
- *               달성 순간에만 깜짝 해금 모달 + 도감 정식 노출 (localStorage 영구 기록)
- *  · 초대 한정판: 3/10/30/100/1,000명 — RPM 구매 불가 · 서버 연동 전 로컬 실적 + 안전 가드
- *  · 자랑 카드: 브라우저 Canvas 2D → 720×960 PNG (저장/공유) · Google Play 공식 링크만
- * ═══════════════════════════════════════════════════════════════════════════ */
+
+
 import { esc, fmtInt, toast } from "./util.js";
 
 export const HV_PLAY_URL = "https://play.google.com/store/apps/details?id=com.maximummobility.rider";
@@ -23,7 +17,7 @@ function hvLsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch 
 function hvLsArr(k) { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch (e) { return []; } }
 function hvClampCount(n) { const v = Number(n); if (!Number.isFinite(v)) return 0; return Math.max(0, Math.min(1000000, Math.floor(v))); }
 
-/* ── 경제 카운터 어댑터 (economy.js 공개 API만 사용) ── */
+ 
 function hvHonorValue(kind) {
   try {
     const E = window.ECON;
@@ -43,9 +37,8 @@ function hvHelperTotal() {
   return n;
 }
 
-/* ── ??? 비밀(히든)·신급 칭호 7종 ─────────────────────────────────────────
- *  name·cond 은 달성 전 UI/속성 어디에도 렌더하지 않는다. (teaser 만 노출)
- *  id 는 불투명(s1~s7) — 잠금 카드의 data 속성에도 실제 이름·수치를 넣지 않는다. */
+
+
 export const HV_SECRETS = [
   {
     id: "s1", name: "365 · 1년 개근", rarity: "신급",
@@ -92,7 +85,7 @@ export const HV_SECRETS = [
 ];
 const HV_SECRET_MAP = Object.fromEntries(HV_SECRETS.map((d) => [d.id, d]));
 
-/* ── 초대 전용 한정판 테마 시리즈 5단계 (RPM 구매 불가) ── */
+ 
 export const HV_REF_TIERS = [
   { id: "hvref3", need: 3, needLabel: "3명", title: "길의 동반자", theme: "실버 리퍼럴 네임카드", cls: "hv-tier-silver", preview: "silver" },
   { id: "hvref10", need: 10, needLabel: "10명", title: "동네 추천왕", theme: "네온 시안 말풍선 · 지도 핀", cls: "hv-tier-cyan", preview: "cyan" },
@@ -110,7 +103,7 @@ const HV_TIER_PALETTE = {
   hvref1000: { a: "#D8B4FE", b: "#FFD166", c: "#8B5CF6", label: "신화 엠블럼" },
 };
 
-/* ── 초대 실적: 서버 연동 전 로컬 표시 + 안전 가드 ── */
+ 
 export function hvReferralCount() {
   let n = 0;
   try {
@@ -139,7 +132,7 @@ export function hvReferralCount() {
 function hvUnlockedSet() { return new Set(hvLsArr(HV_LS.unlocked)); }
 function hvEquippedTierId() { const id = hvLsGet(HV_LS.equipTier, ""); const t = HV_REF_TIERS.find((x) => x.id === id); return t && hvReferralCount() >= t.need ? id : ""; }
 
-/* ── HTML 헬퍼 (titlebook.js 가 import 하는 최소 훅) ───────────────────── */
+ 
 function hvLockSvg() {
   return '<svg class="hv-lock-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg>';
 }
@@ -165,7 +158,7 @@ function hvSecretCardHTML(d, unlocked, isMe) {
       </span>
     </button>`;
   }
-  /* 달성 전 — 이름·조건·정확한 수치·id 외 어떤 실제 정보도 DOM 에 넣지 않는다 */
+   
   return `<button class="hv-scard locked" type="button" role="listitem" data-hv-secret="${esc(d.id)}" data-hv-locked="1" aria-label="비밀 칭호 — 잠김">
     <span class="hv-sil" aria-hidden="true">${hvLockSvg()}</span>
     <span class="hv-sbody">
@@ -224,7 +217,7 @@ export function hvInviteSectionHTML(opts) {
   </section>`;
 }
 
-/* ── 상태 저장/새로고침 ── */
+ 
 function hvRefreshDom() {
   try {
     const secs = Array.from(document.querySelectorAll("[data-hv-secret-sec]"));
@@ -240,7 +233,7 @@ function hvRefreshDom() {
   } catch (e) {}
 }
 
-/* ── 달성 순간 해금 모달 ── */
+ 
 let hvUnlockQueue = [];
 let hvUnlockOpen = false;
 let hvUnlockCurrent = "";
@@ -305,7 +298,7 @@ function hvCloseUnlock(goBook) {
   if (hvUnlockQueue.length) setTimeout(hvShowNextUnlock, 130);
 }
 
-/* 히든 해금 판정 */
+ 
 function hvCheck(opts) {
   const O = opts || {};
   const celebrate = O.celebrate !== false;
@@ -329,7 +322,7 @@ function hvCheck(opts) {
   return { newly: newly.map((id) => ({ id, name: HV_SECRET_MAP[id].name, cond: HV_SECRET_MAP[id].cond })), unlocked: Array.from(unlocked) };
 }
 
-/* ── 1탭 자랑 인증샷 카드 (Canvas 2D PNG) ─────────────────────────────── */
+ 
 let hvCardBlob = null;
 let hvCardMeta = null;
 let hvShareOpen = false;
@@ -408,7 +401,7 @@ async function hvBuildCard() {
   const FONT = "'Noto Sans CJK KR','Noto Sans KR','Apple SD Gothic Neo',sans-serif";
   const texts = [];
 
-  // 배경
+  
   const bg = ctx.createLinearGradient(0, 0, 0, H);
   bg.addColorStop(0, "#0A0C12"); bg.addColorStop(0.48, "#17122B"); bg.addColorStop(1, "#06070B");
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
@@ -418,11 +411,11 @@ async function hvBuildCard() {
   const glow2 = ctx.createRadialGradient(90, 880, 10, 90, 880, 300);
   glow2.addColorStop(0, "rgba(139,92,246,.20)"); glow2.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = glow2; ctx.fillRect(0, 0, W, H);
-  // 장식 점 그리드
+  
   ctx.fillStyle = "rgba(255,255,255,.05)";
   for (let y = 40; y < H; y += 34) for (let x = 40; x < W; x += 34) { ctx.beginPath(); ctx.arc(x, y, 1.2, 0, Math.PI * 2); ctx.fill(); }
 
-  // 외곽 프레임
+  
   const fg = ctx.createLinearGradient(0, 0, W, H);
   fg.addColorStop(0, pal.a); fg.addColorStop(0.5, pal.b); fg.addColorStop(1, pal.c);
   ctx.lineWidth = 4; ctx.strokeStyle = fg;
@@ -430,7 +423,7 @@ async function hvBuildCard() {
   ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,.15)";
   hvRoundRect(ctx, 29, 29, W - 58, H - 58, 31); ctx.stroke();
 
-  // 상단 워터마크
+  
   ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
   ctx.font = `900 38px ${FONT}`;
   const wg = ctx.createLinearGradient(180, 0, 540, 0);
@@ -439,7 +432,7 @@ async function hvBuildCard() {
   ctx.font = `700 17px ${FONT}`; ctx.fillStyle = "rgba(255,255,255,.62)";
   ctx.fillText("전국 배달 · 취미 라이더 슈퍼앱", W / 2, 116); texts.push("전국 배달 · 취미 라이더 슈퍼앱");
 
-  // 피규어 패널 + 내부 포트레이트 창 (피규어 배경색과 창 배경을 맞춰 이음매 없이)
+  
   const px = 52, py = 140, pw = W - 104, ph = 400;
   const pg = ctx.createLinearGradient(0, py, 0, py + ph);
   pg.addColorStop(0, hvHexA(pal.a, 0.16)); pg.addColorStop(0.55, "rgba(18,16,36,.72)"); pg.addColorStop(1, "rgba(8,9,14,.92)");
@@ -449,13 +442,13 @@ async function hvBuildCard() {
   const ix = px + 16, iy = py + 22, iw = pw - 32, ih = ph - 44;
   ctx.save(); hvRoundRect(ctx, ix, iy, iw, ih, 22); ctx.clip();
   ctx.fillStyle = "#0B0F12"; ctx.fillRect(ix, iy, iw, ih);
-  // 바닥 불꽃 글로우 (창 안)
+  
   const floor = ctx.createRadialGradient(W / 2, iy + ih - 28, 8, W / 2, iy + ih - 28, 180);
   floor.addColorStop(0, hvHexA(pal.a, 0.42)); floor.addColorStop(0.55, hvHexA(pal.c, 0.16)); floor.addColorStop(1, "rgba(0,0,0,0)");
   ctx.save(); ctx.translate(W / 2, iy + ih - 28); ctx.scale(1, 0.30); ctx.translate(-W / 2, -(iy + ih - 28));
   ctx.fillStyle = floor; ctx.beginPath(); ctx.arc(W / 2, iy + ih - 28, 180, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 
-  // 장착 맥시미 이미지 (같은 어두운 배경 안에 contain 배치 → 사각 이음매 없음)
+  
   const imgs = [
     `assets/figurines/items/${meta.figId}.webp`,
     `assets/figurines/thumbs/${meta.figId}.webp`,
@@ -476,7 +469,7 @@ async function hvBuildCard() {
   ctx.restore();
   ctx.lineWidth = 1.5; ctx.strokeStyle = hvHexA(pal.a, 0.34); hvRoundRect(ctx, ix, iy, iw, ih, 22); ctx.stroke();
 
-  // 레벨 필 + 대표 칭호 필 (패널 위)
+  
   const lvTxt = `Lv.${meta.level}${meta.levelTitle ? " · " + meta.levelTitle : ""}`;
   ctx.font = `900 18px ${FONT}`;
   const lvW = Math.min(300, ctx.measureText(lvTxt).width + 30);
@@ -492,7 +485,7 @@ async function hvBuildCard() {
   ctx.strokeStyle = "rgba(255,209,102,.75)"; ctx.lineWidth = 1.5; hvRoundRect(ctx, px + 14, py + ph - 50, tW, 36, 18); ctx.stroke();
   ctx.fillStyle = "#FFD166"; ctx.fillText(hvEllipsis(ctx, tTxt, tW - 24), px + 29, py + ph - 31); texts.push(tTxt);
 
-  // 닉네임 · 레벨
+  
   ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
   ctx.font = `900 40px ${FONT}`; ctx.fillStyle = "#FFFFFF";
   ctx.fillText(hvEllipsis(ctx, meta.name, W - 140), W / 2, 596); texts.push(meta.name);
@@ -500,7 +493,7 @@ async function hvBuildCard() {
   const sub = `Lv.${meta.level} 라이더${meta.timeTitle ? " · " + meta.timeTitle : ""}${eqTier ? " · " + pal.label + " 한정판" : ""}`;
   ctx.fillText(hvEllipsis(ctx, sub, W - 120), W / 2, 628); texts.push(sub);
 
-  // 장착 아이템 칩 (2열)
+  
   const eqs = meta.eq || {};
   const items = [
     ["프레임", eqs.border || "클래식 블랙"],
@@ -525,7 +518,7 @@ async function hvBuildCard() {
     texts.push(`${it[0]} · ${it[1]}`);
   });
 
-  // 초대 코드 박스 (직링크 금지 — Google Play 공식 링크/안내만)
+  
   const bx = 52, by = 766, bw = W - 104, bh = 88;
   ctx.fillStyle = "rgba(245,184,46,.10)"; hvRoundRect(ctx, bx, by, bw, bh, 18); ctx.fill();
   ctx.strokeStyle = "rgba(255,209,102,.55)"; ctx.lineWidth = 2; hvRoundRect(ctx, bx, by, bw, bh, 18); ctx.stroke();
@@ -541,14 +534,14 @@ async function hvBuildCard() {
   ctx.fillText(`+${fmtInt(meta.referralRpm)} RPM`, bx + bw - 20, by + 67);
   texts.push(`+${fmtInt(meta.referralRpm)} RPM`);
 
-  // Google Play 공식 안내 (직링크 금지)
+  
   ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
   ctx.font = `900 18px ${FONT}`; ctx.fillStyle = "#FFFFFF";
   ctx.fillText("Google Play에서 'MAXIMUM RIDER' 검색", W / 2, 884); texts.push("Google Play에서 'MAXIMUM RIDER' 검색");
   ctx.font = `700 12.5px ${FONT}`; ctx.fillStyle = "rgba(255,255,255,.58)";
   ctx.fillText(HV_PLAY_URL, W / 2, 905); texts.push(HV_PLAY_URL);
 
-  // 하단 워터마크 (내부 프레임 안)
+  
   ctx.font = `900 12px ${FONT}`; ctx.fillStyle = "rgba(255,209,102,.66)";
   ctx.fillText("MAXIMUM RIDER · CERTIFIED RIDER CARD", W / 2, 925);
 
@@ -642,7 +635,7 @@ async function hvShareCard() {
   try { toast("초대 코드와 안내 문구를 복사했어요", "ok"); } catch (e) {}
 }
 
-/* ── 샵 내 초대 한정판 섹션 주입 (economy.js 무수정 · MutationObserver) ── */
+ 
 let hvShopTimer = null;
 function hvEnsureShopInjection() {
   try {
@@ -675,7 +668,7 @@ function hvObserve() {
   } catch (e) {}
 }
 
-/* ── 전역 클릭 위임 (titlebook.js·economy.js 핸들러와 충돌 없음) ── */
+ 
 function hvBindClicks() {
   if (window.__hvBound) return;
   window.__hvBound = true;

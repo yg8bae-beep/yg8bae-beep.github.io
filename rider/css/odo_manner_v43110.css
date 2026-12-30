@@ -1,10 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.110 — 계기판 OCR 촬영 UI + 맥시멈 장터 매너 레벨·활동 칭호
- *  · 시트·장터 카드 = 앱 테마 변수(다크/라이트 자동) · 프로필(.cy-card, 항상 다크) = 전용 색
- *  · 360×640 · 360×780 가로 넘침 0 · 장갑 터치 44px 이상
- * ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ── ODO 촬영 버튼 (시작/종료 km 입력 시트 안) ── */
+
+
 .om-odo-cam { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
 .om-odo-shot { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 10px 12px; border-radius: 15px; text-align: left;
   border: 1px solid rgba(245, 184, 46, .42); background: linear-gradient(135deg, rgba(245, 184, 46, .16), rgba(245, 184, 46, .04)); color: var(--text); }
@@ -17,7 +13,7 @@
 .om-odo-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
 .om-odo-note { font-size: calc(10.5px * var(--font-scale, 1)); line-height: 1.45; font-weight: 600; color: var(--muted); padding: 0 2px; }
 
-/* ── 인식 결과 확인·수정 시트 ── */
+
 .om-odo-sheet .sheet-body { padding-top: 2px; }
 .om-odo-confirm { display: flex; flex-direction: column; gap: 9px; padding-bottom: 8px; }
 .om-odo-prev { display: block; width: 100%; max-height: 180px; object-fit: contain; border-radius: 13px; border: 1px solid var(--line-2); background: #05070a; }
@@ -50,7 +46,7 @@
 .om-odo-foot { margin: 0; font-size: calc(10.5px * var(--font-scale, 1)); line-height: 1.5; font-weight: 600; color: var(--muted); word-break: keep-all; }
 .om-odo-apply { min-height: 50px; }
 
-/* ── 장터 신뢰 배지 (판매글 카드 · 거래 채팅방) ── */
+
 .om-trust { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; min-width: 0; margin: 7px 0 2px; padding: 6px 8px; border-radius: 12px;
   border: 1px solid var(--line); background: var(--surface-2); font-size: calc(10.5px * var(--font-scale, 1)); color: var(--text); line-height: 1.2; }
 .om-who { flex: 0 0 auto; font-size: calc(10px * var(--font-scale, 1)); font-weight: 900; color: var(--muted); padding-right: 2px; }
@@ -67,7 +63,7 @@
 .om-trust-chat { margin: 6px 10px 4px; }
 .om-trust-card { width: 100%; box-sizing: border-box; }
 
-/* ── 프로필 신뢰도 카드 (#cy-card = 항상 다크) ── */
+
 #econ-profile-host .om-prof-card { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 4px; padding: 12px 12px 11px; border-radius: 16px;
   border: 1px solid rgba(245, 184, 46, .32); background: linear-gradient(155deg, rgba(245, 184, 46, .12), rgba(255, 255, 255, .03) 55%, rgba(255, 255, 255, .02)); color: #F5F3EC; }
 #econ-profile-host .om-prof-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

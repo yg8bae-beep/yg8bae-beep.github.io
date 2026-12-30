@@ -1,0 +1,43 @@
+/* v4.3.121 큰 글씨 기본 — 글씨 크기 3단 선택 UI 와 아주 작은 글씨 상향 */
+
+/* 1) 설정 > 글씨 크기: 두 줄 라벨(큰 글씨 · 보통 · 작은 글씨) */
+#st-font-seg.font-scale-seg{display:flex;align-items:stretch;gap:4px;}
+#st-font-seg.font-scale-seg>button{flex:1 1 0;min-width:0;height:auto;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 2px;border-radius:12px;line-height:1.15;white-space:normal;}
+#st-font-seg.font-scale-seg>button b{display:block;font-size:calc(15.5px * var(--font-scale,1));font-weight:900;letter-spacing:-.03em;line-height:1.15;white-space:nowrap;}
+#st-font-seg.font-scale-seg>button small{display:block;line-height:1.1;white-space:nowrap;}
+
+/* 2) 글씨 크기 미리보기 시트: 이름·배수·태그는 한 줄, 설명은 아래 줄 전체 폭 */
+.sheet.sheet-fp-font .fpp-opt-head{flex-wrap:wrap;row-gap:3px;}
+.sheet.sheet-fp-font .fpp-opt-tag{flex:0 0 auto;font-size:max(11px, calc(10px * var(--font-scale,1)));font-weight:900;line-height:1.1;color:var(--gold-ink);border:1px solid rgba(229,185,53,.55);border-radius:999px;padding:2px 6px;white-space:nowrap;}
+.sheet.sheet-fp-font .fpp-opt-desc{order:9;flex:1 1 100%;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;word-break:keep-all;}
+.sheet.sheet-fp-font .fpp-sentence{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;}
+
+/* 3) 지도 메뉴: 아주 작은 화면에서도 닫기 줄이 마지막 항목을 덮지 않게 */
+@media (max-height: 700px){
+  html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid>#map-fabs.open>.map-ctl.map-ctl,
+  html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid>#map-fabs.open>#fab-menu-toggle.map-ctl.fab-map-btn,
+  html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid>#map-fabs.open>.fab-menu-toggle{height:38px !important;min-height:38px !important;max-height:38px !important;flex:0 0 38px !important;}
+}
+
+/* 4) 큰 글씨(기본): 고정 px로 남아 있던 아주 작은 라벨을 함께 키움 */
+html[data-font-scale="large"] #spp-shop .spp-tierlbl,
+html[data-font-scale="large"] #spp-shop .spp-csub{height:auto;line-height:1.25;font-size:calc(11px * var(--font-scale,1));}
+html[data-font-scale="large"] #spp-shop .spp-hero-sub{font-size:calc(11.5px * var(--font-scale,1));line-height:1.4;}
+html[data-font-scale="large"] #spp-shop .spp-wal,
+html[data-font-scale="large"] #spp-shop .spp-wal-meta,
+html[data-font-scale="large"] #spp-shop .spp-wal span,
+html[data-font-scale="large"] #spp-shop .spp-secttl small,
+html[data-font-scale="large"] #spp-shop .spp-progtx,
+html[data-font-scale="large"] #spp-shop .spp-locktx,
+html[data-font-scale="large"] #spp-shop .spp-oktx,
+html[data-font-scale="large"] #spp-shop .spp-st,
+html[data-font-scale="large"] #spp-shop .spp-price em,
+html[data-font-scale="large"] #spp-shop .spp-legacy{font-size:calc(11px * var(--font-scale,1));}
+html[data-font-scale="large"] #app #screen-map #map-ui > #beta-report-btn.brb-fab .brb-lbl{font-size:calc(11.5px * var(--font-scale,1));}
+html[data-font-scale="large"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-weather .mw-temp{font-size:calc(12px * var(--font-scale,1)) !important;}
+html[data-font-scale="large"] #screen-map .map-wrap > .navhud-sign .nh-sign-tag,
+html[data-font-scale="large"] #screen-map .map-wrap > .navhud-sign .nh-sign-cur{font-size:calc(11px * var(--font-scale,1));padding:2px 8px;}
+html[data-font-scale="large"] #screen-map .map-wrap > .navhud-sign .nh-sign-dist{font-size:calc(17px * var(--font-scale,1));}
+html[data-font-scale="large"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell small{font-size:calc(11px * var(--font-scale,1)) !important;}
+html[data-font-scale="large"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell b{font-size:calc(15px * var(--font-scale,1)) !important;}
+html[data-font-scale="large"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard#map-iocard#map-iocard .mio-row2 .map-goal-row .mg-txt{font-size:calc(11px * var(--font-scale,1)) !important;height:auto !important;line-height:1.2 !important;}

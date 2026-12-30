@@ -1,22 +1,8 @@
-/* ═══════════════════════════════════════════════════════════════════════════════════════════
- *  MAXIMUM RIDER v4.3.100 — 「대기업 여백의 미」 폴리시 오버라이드 (다크/라이트 공용)
- *  파일 위치 : rider/css/polish_v43100.css
- *  로드 위치 : rider/index.html — css/app.css 다음 줄에 <link rel="stylesheet" href="css/polish_v43100.css">
- *  원칙
- *   1) app.css 는 손대지 않는다(오버라이드 전용). 모든 규칙은 app.css 의 v4.3.99 규칙과
- *      같거나 더 높은 특이도 + !important 로 작성 → 파일 순서만으로 승리한다.
- *   2) 「노란 테두리 다이어트」 — 유리(glass) 표면은 1px rgba(255,255,255,.08) / 라이트 rgba(15,23,42,.08)
- *      + 미세 그림자. 골드(#F6C344) 는 오직 ① [운행 시작] ② 활성 탭·활성 토글 ③ 핵심 수치(금액·MAX·진행)에만.
- *   3) 글씨 크게 설정(--font-scale 1.25)에서도 넘침 0 — 모든 확대 폰트는 min(calc(...*var(--font-scale)),상한) 로 클램프.
- *  목차
- *   §0 토큰          §1 헤더(테마·설정 + 상태 램프)
- *   §2 현황판 카드   §3 좌·우 지도 버튼 7개 통일(유리)
- *   §4 단속 표지판 위치(safe inset)   §5 v4.3.99 전수검수 P0/P1 반영
- * ═══════════════════════════════════════════════════════════════════════════════════════════ */
 
-/* ───────────────────────────── §0. 토큰 ───────────────────────────── */
+
+
 html{
-  --pol-gold:#F6C344;            /* 다크: 골드 액센트(본문 대비 12:1+) */
+  --pol-gold:#F6C344;            
   --pol-gold-2:#FFD97A;
   --pol-gold-soft:rgba(246,195,68,.14);
   --pol-gold-line:rgba(246,195,68,.42);
@@ -39,7 +25,7 @@ html{
   --pol-radius:16px;
 }
 html[data-theme="light"]{
-  --pol-gold:#7A5200;            /* 라이트: 골드 '글씨'는 딥 브라운골드(흰/연회색 배경 5.5:1+) */
+  --pol-gold:#7A5200;            
   --pol-gold-2:#F5B82E;
   --pol-gold-soft:rgba(245,184,46,.16);
   --pol-gold-line:rgba(168,123,8,.42);
@@ -61,8 +47,8 @@ html[data-theme="light"]{
   --pol-mint:#15803D;
 }
 
-/* ═══════════════════════ §1. 헤더 — 유리 2버튼 + 상태 램프에 이름표 ═══════════════════════ */
-/* 1-1) [화면 모드]·[설정] — 노란 테두리 → 1px 유리 테두리 (아이콘·글씨는 잉크색) */
+
+
 html[data-theme] #app #topbar .tb-actions>#btn-theme.theme-capsule,
 html[data-theme] #app #topbar .tb-actions>#btn-settings.icon-btn{
   height:38px !important;min-height:38px !important;max-height:38px !important;
@@ -85,7 +71,7 @@ html #app #topbar .tb-actions>#btn-theme.theme-capsule .tc-ico svg{width:17px !i
   html[data-theme] #app #topbar .tb-actions>#btn-settings.icon-btn{width:36px !important;min-width:36px !important;height:36px !important;min-height:36px !important;max-height:36px !important;}
 }
 
-/* 1-2) 헤더 상태 램프(.relay-chip) — '정체불명 회색/빨간 점' → ● 대기 / ● 운행 중 이름표 */
+
 html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip{
   width:auto !important;min-width:0 !important;max-width:none !important;flex:0 0 auto !important;
   height:24px !important;min-height:24px !important;max-height:24px !important;
@@ -103,7 +89,7 @@ html #app #topbar .brand.brand-logo-name .relay-chip #relay-text{
 html #app #topbar .brand.brand-logo-name .relay-chip.working #relay-text{color:#FFB4A8 !important;}
 html[data-theme="light"] #app #topbar .brand.brand-logo-name .relay-chip.working #relay-text{color:#B91C1C !important;}
 html[data-theme="light"] #app #topbar .brand.brand-logo-name .relay-chip i{background:#7D8594 !important;}
-/* 헤더 브랜드명 — 글씨 크게에서도 테마·설정과 겹침 0 */
+
 html #app #topbar .brand-name{
   font-size:min(calc(17.5px * var(--font-scale,1)),18px) !important;
   line-height:1.2 !important;letter-spacing:-.025em !important;
@@ -112,8 +98,8 @@ html #app #topbar .brand-name{
   html #app #topbar .brand-name{font-size:min(calc(16px * var(--font-scale,1)),16.5px) !important;}
 }
 
-/* ═══════════════════════ §2. 홈 현황판(#map-iocard) — 여백·정렬·한글 뭉개짐 완치 ═══════════════════════ */
-/* 2-1) 카드 프레임 : 골드 테두리 제거 → 유리 카드 + 안쪽 패딩 16px */
+
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard{
   display:flex !important;flex-direction:column !important;gap:0 !important;
   padding:12px 16px 12px !important;
@@ -125,7 +111,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard{
   overflow:hidden !important;box-sizing:border-box !important;width:100% !important;
 }
 
-/* 2-2) Row1 — 12/27 · ⏱ 0분 · 0.0 km ●  |  날씨 · 접기  : 수직 중앙 정렬 + 기준선 통일 */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top{
   display:flex !important;align-items:center !important;justify-content:space-between !important;
   height:30px !important;min-height:30px !important;max-height:30px !important;
@@ -171,7 +157,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map
 }
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot i{width:7px !important;height:7px !important;margin:0 !important;box-shadow:none !important;}
 
-/* Row1 우측 — 날씨·프로모·접기: 유리 칩(노란 테두리 제거) */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-weather.map-weather,
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-io-fold.map-io-fold{
   flex:0 0 auto !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;
@@ -195,7 +181,7 @@ html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-ioc
 }
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-io-fold.map-io-fold{width:28px !important;min-width:28px !important;padding:0 !important;color:var(--pol-ink-2) !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-io-fold.map-io-fold svg{width:13px !important;height:13px !important;}
-/* 프로모 칩(있을 때만) — 골드 캡슐 유지하되 유리 톤다운 */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-promo-chip.map-promo-chip{
   flex:0 0 auto !important;display:inline-flex !important;align-items:center !important;
   height:28px !important;min-height:28px !important;max-height:28px !important;padding:0 9px !important;border-radius:14px !important;
@@ -206,9 +192,9 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #m
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-promo-chip.map-promo-chip.hidden{display:none !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-promo-chip.map-promo-chip b{color:var(--pol-ink) !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-promo-chip.map-promo-chip .mpc-dot{background:var(--pol-gold) !important;box-shadow:none !important;}
-/* v4.3.101 (P0-2): 프로모 칩이 떠도 km(.msb-km·.msb-dot-km)는 절대 숨기지 않는다 — 상세 규칙은 §6-1(파일 끝) 참조 */
 
-/* 2-3) Row2 — 초대형 금액(좌) + 목표 바 / MAX · RPM · +N · 샵(우) : 줄 간격 시원하게 */
+
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2{
   display:flex !important;flex-wrap:wrap !important;align-items:center !important;justify-content:space-between !important;
   gap:6px 4px !important;height:auto !important;min-height:56px !important;max-height:none !important;
@@ -237,7 +223,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-a
   flex:0 0 auto !important;font-style:normal !important;font-size:min(calc(9.5px * var(--font-scale,1)),10px) !important;
   font-weight:800 !important;color:var(--pol-gold) !important;letter-spacing:-.02em !important;line-height:1.1 !important;
 }
-/* 목표 진행 바 — 4px 트랙 + 11px 라벨, gap 8px */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-goal-row{
   display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;
   gap:8px !important;width:100% !important;height:16px !important;min-height:16px !important;max-height:16px !important;
@@ -263,7 +249,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-g
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-goal-row.done .mg-txt{color:var(--pol-mint) !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-io-goal-full{display:none !important;}
 
-/* 우측 재화 클러스터 — 유리 칩 3종 + 샵(골드 톤다운) */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-right,
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-econ{
   display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-end !important;
@@ -305,7 +291,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-s
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-shop-btn .mei-shop-ico{width:10px !important;height:10px !important;color:var(--pol-gold) !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-shop-btn span{color:var(--pol-gold) !important;font-weight:900 !important;}
 
-/* 2-4) Row3 — 배차 수치 6칸: 라벨(위) + 숫자(아래) 2줄 스택 → '총 배차'·'진행' 한글 뭉개짐 0 */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-stage{
   display:block !important;flex:0 0 auto !important;
   padding:10px 0 0 !important;margin:0 !important;
@@ -356,7 +342,7 @@ html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-ioc
 html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell.s-cancel.on b{color:#B91C1C !important;}
 html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell.s-reject.on b{color:#C2410C !important;}
 
-/* 현황판 글씨 크기(기본/크게/특대) — 클램프 포함 */
+
 html[data-board-size="large"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-hero-amt{font-size:min(calc(28px * var(--font-scale,1)),28px) !important;}
 html[data-board-size="xlarge"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-hero-amt{font-size:min(calc(31px * var(--font-scale,1)),31px) !important;}
 html[data-board-size="large"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell b{font-size:min(calc(17px * var(--font-scale,1)),17.5px) !important;}
@@ -364,14 +350,14 @@ html[data-board-size="xlarge"] #app #screen-map .map-ui .map-iocard#map-iocard#m
 html[data-board-size="large"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell small{font-size:min(calc(11px * var(--font-scale,1)),11.5px) !important;}
 html[data-board-size="xlarge"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell small{font-size:min(calc(11.5px * var(--font-scale,1)),12px) !important;}
 
-/* 접힘·일반(투어) 모드 — Row2·Row3 숨김 (앱 v4.3.99 숨김 규칙과 동일 값, 특이도만 4-id로 맞춤) */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .mio-row2,
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .map-io-stage,
 html[data-rider-mode="general"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2,
 html[data-rider-mode="general"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-stage{display:none !important;}
 html[data-rider-mode="general"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #map-promo-chip.map-promo-chip{display:none !important;}
 
-/* 접힘(io-folded) — 1줄: 12/27 · 0원 | 날씨 · 펼치기 */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded{padding:12px 16px !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .map-io-top .map-sum-bar .msb-fold-amt,
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .map-io-top .map-sum-bar .msb-fold-amt.hidden{
@@ -389,7 +375,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .map-i
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .map-io-top .map-sum-bar .live-dot{display:none !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard:not(.io-folded) .map-io-top .map-sum-bar .msb-fold-amt{display:none !important;}
 
-/* 360px 좁은 화면 — 최악 길이(1,234,560원 · 9966만 · +12,360) 잘림 0 */
+
 @media (max-width:370px){
   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot{flex:0 0 auto !important;width:6px !important;height:6px !important;}
   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-work,html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-km{font-size:10.5px !important;}
@@ -407,8 +393,8 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard:not(.io-folded) 
   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell b{font-size:min(calc(15px * var(--font-scale,1)),15.5px) !important;}
 }
 
-/* ═══════════════════════ §3. 지도 좌·우 액션 버튼 7개 — 동일 규격 유리 카드 ═══════════════════════ */
-/* 3-1) 공통 규격 : 56×56 · radius 16 · 아이콘 20 + 1줄 라벨 11.5(클램프) */
+
+
 html[data-theme] #app #screen-map .map-ui .map-mid>.map-quick-left>#fab-safety.map-ctl.fab-safety,
 html[data-theme] #app #screen-map .map-ui .map-mid>.map-quick-left>#map-log-btn,
 html[data-theme] #app #screen-map .map-ui .map-mid>.map-quick-left>#map-pin-save-btn,
@@ -433,7 +419,7 @@ html[data-theme] #app #screen-map .map-ui>#map-fit-chip.mt-fit{
   letter-spacing:-.03em !important;line-height:1.1 !important;white-space:nowrap !important;text-shadow:none !important;
   overflow:visible !important;
 }
-/* 라이트 — 유리 흰 카드, 잉크 글씨 */
+
 html[data-theme="light"] #app #screen-map .map-ui .map-mid>.map-quick-left>#fab-safety.map-ctl.fab-safety,
 html[data-theme="light"] #app #screen-map .map-ui .map-mid>.map-quick-left>#map-log-btn,
 html[data-theme="light"] #app #screen-map .map-ui .map-mid>.map-quick-left>#map-pin-save-btn,
@@ -446,7 +432,7 @@ html[data-theme="light"] #app #screen-map .map-ui>#map-fit-chip.mt-fit{
   color:var(--pol-ink) !important;
   box-shadow:var(--pol-glass-shadow) !important;
 }
-/* 3-2) 아이콘·라벨 크기 통일 */
+
 html[data-theme] #app #screen-map .map-ui .map-mid>.map-quick-left>#fab-safety svg,
 html[data-theme] #app #screen-map .map-ui .map-mid>#map-fabs>#fab-menu-toggle svg,
 html[data-theme] #app #screen-map .map-ui .map-bottom .map-bottom-tools>#tour-navi-hub svg,
@@ -465,7 +451,7 @@ html[data-theme] #app #screen-map .map-ui>#map-fit-chip>span{
   line-height:1.1 !important;letter-spacing:-.03em !important;color:var(--pol-ink) !important;
   margin:0 !important;padding:0 !important;white-space:nowrap !important;
 }
-/* 3-3) [오류]·[핀 저장] — 부족한 아이콘을 CSS 마스크로 보완(파일 추가 0) */
+
 html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-log-btn::before,
 html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-pin-save-btn::before{
   content:"" !important;display:block !important;width:20px !important;height:20px !important;flex:0 0 20px !important;
@@ -482,13 +468,13 @@ html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-pin-save-btn::before
   -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z'/%3E%3Ccircle cx='12' cy='10' r='2.4'/%3E%3C/svg%3E") !important;
   mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z'/%3E%3Ccircle cx='12' cy='10' r='2.4'/%3E%3C/svg%3E") !important;
 }
-/* [오류]·[핀 저장] 은 직접 텍스트 노드 → flex 열의 익명 아이템이 라벨 역할 */
+
 html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-log-btn,
 html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-pin-save-btn{
   font-size:min(calc(11.5px * var(--font-scale,1)),12px) !important;font-weight:800 !important;
   letter-spacing:-.03em !important;color:var(--pol-ink) !important;
 }
-/* 3-4) [메뉴] 배지 — 숫자 배지는 유지(핵심 배지), 색만 골드 */
+
 html #app #screen-map .map-ui .map-mid>#map-fabs>#fab-menu-toggle .fab-menu-badge{
   position:absolute !important;top:3px !important;right:3px !important;margin:0 !important;
   min-width:18px !important;height:18px !important;padding:0 5px !important;border-radius:9px !important;
@@ -497,22 +483,22 @@ html #app #screen-map .map-ui .map-mid>#map-fabs>#fab-menu-toggle .fab-menu-badg
   font-size:10.5px !important;font-weight:900 !important;line-height:1 !important;box-shadow:0 2px 6px rgba(0,0,0,.35) !important;
 }
 html #app #screen-map .map-ui .map-mid>#map-fabs>#fab-menu-toggle .fab-menu-badge.hidden{display:none !important;}
-/* 3-5) 좌측 열 간격·정렬 — 4개 동일 간격 10px */
+
 html #app #screen-map .map-ui .map-mid>.map-quick-left{gap:10px !important;align-items:flex-start !important;}
 html #app #screen-map .map-ui .map-mid{gap:10px !important;}
 html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-rest-add-pill{padding:0 12px !important;border-radius:14px !important;height:36px !important;}
 html[data-hand-side="right"] #app #screen-map .map-ui .map-mid>.map-quick-left>.map-pin-save-btn{align-self:auto !important;}
-/* 3-6) 우측 열 간격 */
+
 html #app #screen-map .map-ui .map-bottom .map-bottom-row{gap:8px !important;}
 html #app #screen-map .map-ui .map-bottom .map-bottom-tools{gap:8px !important;}
-/* 3-7) 활성 상태만 골드 — 맞춤 자동 ON(.on) 점 표시, 메뉴 펼침(.open)/레이어 ON(.on)은 골드 채움 유지 */
+
 html[data-theme] #app #screen-map .map-ui>#map-fit-chip.mt-fit.on::after{
   content:"" !important;position:absolute !important;top:7px !important;right:7px !important;
   width:6px !important;height:6px !important;border-radius:50% !important;background:var(--pol-gold) !important;
 }
 html[data-theme] #app #screen-map .map-ui>#map-fit-chip.mt-fit.manual{color:var(--pol-ink-2) !important;}
 
-/* 3-8) 메뉴 펼침 패널 — 골드 테두리 → 유리 패널 + 행 헤어라인 */
+
 html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open{
   background:var(--pol-glass-bg-strong) !important;
   border:1px solid var(--pol-glass-bd) !important;
@@ -534,7 +520,7 @@ html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl:first-c
 html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl:not(.on) .mc-svg,
 html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl:not(.on) .mc-lbl{color:var(--pol-ink) !important;}
 html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl:not(.on) .mc-sub{color:var(--pol-ink-2) !important;border-color:var(--pol-glass-bd-2) !important;}
-/* 레이어 ON(활성) = 골드 채움(활성 토글 허용) */
+
 html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl.on{
   background:var(--pol-gold) !important;border-color:var(--pol-gold) !important;color:#14171B !important;
 }
@@ -544,14 +530,14 @@ html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl.on .mc-
 html[data-theme="light"] #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl.on{background:var(--pol-gold-2) !important;color:#14171B !important;border-color:#A97707 !important;}
 html[data-theme="light"] #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl.on .mc-svg,
 html[data-theme="light"] #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>.map-ctl.on .mc-lbl{color:#14171B !important;}
-/* 펼침 하단 [^ 닫기] 행 */
+
 html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open>#fab-menu-toggle.map-ctl.fab-map-btn{
   border-top:1px solid var(--pol-hairline) !important;border-radius:0 !important;
   background:transparent !important;color:var(--pol-ink-2) !important;box-shadow:none !important;
 }
 
-/* ═══════════════════════ §4. 단속 표지판 알약(#map-cam-sign) — 버튼과 겹침 0 safe inset ═══════════════════════ */
-/* 좌·우 버튼 열(bottom:~200px) 위에 떠서 겹치던 174px 고정 → 현황판 바로 아래 중앙(가로 여백 확보) */
+
+
 html #app #screen-map .map-ui #map-cam-sign.map-cam-sign{
   left:50% !important;right:auto !important;top:184px !important;bottom:auto !important;
   transform:translateX(-50%) !important;
@@ -568,8 +554,8 @@ html[data-rider-mode="general"] #app #screen-map .map-ui #map-cam-sign.map-cam-s
 html #app #screen-map:has(#map-iocard#map-iocard) .map-ui #map-cam-sign.map-cam-sign .mcs-m{color:var(--pol-ink) !important;}
 html[data-theme="light"] #app #screen-map .map-ui #map-cam-sign.map-cam-sign{background:var(--pol-glass-bg-strong) !important;border-color:var(--pol-glass-bd) !important;box-shadow:var(--pol-glass-shadow) !important;}
 
-/* ═══════════════════════ §5. v4.3.99 전수검수(REPORT.md) P0/P1 반영 ═══════════════════════ */
-/* P0-2) 날씨 팝오버 — ✕ 44×44 · 탭 가능(.map-ui 의 pointer-events:none 상속 끊기) */
+
+
 html #app #screen-map .map-ui > #mw-pop.mw-pop{
   pointer-events:auto !important;
   border:1px solid var(--pol-glass-bd) !important;
@@ -589,7 +575,7 @@ html[data-theme="light"] #app #screen-map .map-ui > #mw-pop .mw-pop-close{
 }
 html #app #screen-map .map-ui > #mw-pop .mw-pop-close::before{font-size:20px !important;line-height:1 !important;color:inherit !important;}
 
-/* P1-1) 설정 소형 버튼 30px → 장갑 대응 44px+ (같은 화면 세그먼트·저장 버튼과 규격 통일) */
+
 html #app #screen-settings .btn-sm,
 html #app #screen-settings .btn.btn-sm,
 html #app #screen-settings .st-float-card .btn,
@@ -598,46 +584,38 @@ html #app #screen-settings .st-float-card .stf-foot .btn{
   font-size:min(calc(14px * var(--font-scale,1)),14.5px) !important;font-weight:800 !important;line-height:1.2 !important;
 }
 html #app #screen-settings .btn-sm.hidden{display:none !important;}
-/* 랭킹 설정 시트 [지역 저장] · 시트 내 소형 저장 버튼 */
+
 html #app .sheet #rank-group-save,
 html #app .sheet #rank-group-save.btn-sm{min-height:44px !important;height:auto !important;padding:0 14px !important;border-radius:12px !important;}
-/* 동네 가게 위치 '내 위치로' 등 geo 소형 버튼 */
+
 html #app #screen-neighborhood .geo-refresh.btn-sm,
 html #app #screen-neighborhood .btn-sm{min-height:44px !important;height:auto !important;padding:10px 14px !important;}
 
-/* P1-2) 라이트 장부 저대비 8건 → 4.5:1+ */
+
 html[data-theme="light"] #biz-past-note,
 html[data-theme="light"] #biz-past-chip{color:#3F4754 !important;font-weight:700 !important;}
 html[data-theme="light"] .cal-cell.sun .cal-d{color:#B91C1C !important;}
 html[data-theme="light"] .cal-cell.sat .cal-d{color:#1D4ED8 !important;}
 html[data-theme="light"] .cal-cell .cal-cnt{color:#3F4754 !important;}
-/* 라이트 샵 안내문 #fs-modinfo 3.16:1 → 4.5:1+ */
+
 html[data-theme="light"] #fs-modinfo{color:#3F4754 !important;}
 html[data-theme="light"] #fs-modinfo b,
 html[data-theme="light"] #fs-modinfo strong{color:#15181D !important;}
-/* 라이트 홈 '+0'(#map-rpm-today) 4.38:1 → 4.5:1+ */
+
 html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-rpm-today{color:#166534 !important;background:rgba(22,163,74,.10) !important;border-color:rgba(22,163,74,.28) !important;}
 
-/* P1-7) 차계부 정비 카드 .ht-sub 잘림(53px 내용 > 35px 상자) → 줄 수 제한 해제 */
+
 html #app .hub-tile .ht-sub{display:block !important;-webkit-line-clamp:unset !important;overflow:visible !important;height:auto !important;max-height:none !important;text-overflow:clip !important;white-space:normal !important;line-height:1.35 !important;}
 
-/* P1-8) 프로필 시트 히어로 윗부분 크롭 → 3D 피규어 머리·상단이 닫기 바에 먹히지 않게 비율/초점 조정 */
+
 html #modal-root .sheet #cy-card .cy-hero,html .sheet #cy-card .cy-hero{aspect-ratio:1 / 1 !important;min-height:0 !important;max-height:300px !important;}
 html #modal-root .sheet #cy-card .cy-hero .cy-hero-fig,html .sheet #cy-card .cy-hero-fig{object-position:50% 22% !important;}
 html #modal-root .sheet #cy-card .cy-hero .cy-hero-photo,html .sheet #cy-card .cy-hero-photo{object-position:50% 22% !important;}
 html #modal-root .sheet #cy-card .cy-hero-art,html .sheet #cy-card .cy-hero-art{padding-top:0 !important;}
 
-/* ═════════════════════════════════════════════════════════════════════════════════════════════
- *  §6. v4.3.101 (APK 106) 긴급 실기기 핫픽스 — 정산 가드 · km 복구 · 현황판 ≤134px · 오오라 · 채팅
- *   6-1) 현황판 컴팩트 다이어트(384 ≤134px) · 프로모 칩이 떠도 .msb-km/.msb-dot-km 절대 숨김 금지
- *   6-2) 맥시미 발밑 오오라 축소(::before 62×22 · 0.50 / halo 0.42)
- *   6-3) 커뮤니티(친구·채팅·게시판) — 서브탭은 채팅 탭에서만 · 탭바 3칸 · 섹션 헤더 우측에 1개 방·최근순
- *        룸 카드 3줄 정렬 · 친구 4버튼 동일 그리드 · 뉴스 티커 정지+말줄임
- *   6-4) 상단 헤더 닉네임 말줄임 ↔ ● 운행 중 칩 compact(겹침 0)
- *   6-5) 기록 탭 — 카페 스탬프 버튼 · 전업(배달 정산) 모드 1탭 알약 · 안내문 2줄 · 차계부 달력 화살표 좌우 끝
- * ═════════════════════════════════════════════════════════════════════════════════════════════ */
 
-/* ───────── 6-1) 현황판 컴팩트 (384 기준 126~134px · 한글 뭉개짐 0 · 최악 길이 겹침 0) ───────── */
+
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard{
   padding:10px 14px 10px !important;
 }
@@ -658,7 +636,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top > #m
   height:26px !important;min-height:26px !important;max-height:26px !important;border-radius:13px !important;
   padding:0 8px !important;white-space:nowrap !important;flex:0 0 auto !important;
 }
-/* Row2 — 패딩·간격 다이어트 (금액 24px · 목표바 4px 유지) */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2{
   gap:2px 4px !important;min-height:0 !important;padding:3px 0 2px !important;
 }
@@ -671,7 +649,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .map-g
 }
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-right,
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-econ{margin-top:1px !important;}
-/* Row3 — 2줄 스택 유지(라벨 10.5px · 숫자 16px) · 셀 간격만 압축 */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-stage{padding:4px 0 0 !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar,
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar.has-reject{
@@ -682,14 +660,14 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .
 }
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell small{min-height:13px !important;line-height:1.25 !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell b{min-height:18px !important;line-height:1.15 !important;}
-/* 프로모 칩이 떠도 km 는 영웅 — 절대 숨기지 않는다 (P0-2) */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .msb-km,
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .msb-dot-km{
   display:inline-flex !important;
 }
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .msb-dot-km{font-size:min(calc(10px * var(--font-scale,1)),10px) !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .live-dot{display:none !important;}
-/* 프로모 칩 표시 중 Row1 압축 — 날씨 '좋음' 배지 접기 + 글자·간격 축소로 km 자리 확보 */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) #map-weather .mw-dust{display:none !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .map-sum-bar{gap:4px !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) .map-sum-bar .msb-date{font-size:min(calc(12.5px * var(--font-scale,1)),12.5px) !important;}
@@ -716,7 +694,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(
   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) > #map-weather.map-weather{padding:0 6px !important;}
 }
 
-/* ───────── 6-2) 맥시미 발밑 오오라 축소 — 은은·고급 (다크·라이트 공용) ───────── */
+
 html #app #screen-map .mk-me-wrap[data-fx-tier] .avatar-fx-slot::before{
   width:62px !important;height:22px !important;opacity:0.50 !important;
 }
@@ -726,11 +704,11 @@ html[data-theme="light"] #app #screen-map .mk-me-wrap[data-fx-tier] .avatar-fx-s
 html #app #screen-map .mk-me-wrap[data-fx-tier] .mk-ava-halo{opacity:0.42 !important;}
 html[data-theme="light"] #app #screen-map .mk-me-wrap[data-fx-tier] .mk-ava-halo{opacity:0.42 !important;}
 
-/* ───────── 6-3) 커뮤니티(친구·채팅·게시판) — 탭 위계·정렬 정리 ───────── */
-/* (a) 서브탭 줄은 채팅 탭에서만 — hidden 이 항상 이긴다 */
+
+
 html #screen-chat .cc-tab-row.hidden{display:none !important;}
 html #screen-chat .cc-wrap .cc-tab-row.hidden{display:none !important;}
-/* (b) 탭바 — 최근 대화 · 크루방 · 지역 채팅 3칸 균등 (최근순·1개 방은 섹션 헤더로 분리) */
+
 html #screen-chat .cc-sort-row.cc-tab-row{
   display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;align-items:center !important;
   gap:2px !important;height:44px !important;min-height:44px !important;
@@ -746,7 +724,7 @@ html #screen-chat .cc-tab-row .cc-tab-chips .cc-sort{
 }
 html #screen-chat .cc-tab-row .cc-tab-chips .cc-sort.on{color:var(--pol-ink) !important;}
 html #screen-chat .cc-tab-row .cc-tab-chips .cc-sort.on::after{left:10px !important;right:10px !important;bottom:0 !important;height:2.5px !important;border-radius:2px !important;background:var(--pol-gold) !important;}
-/* (c) 섹션 헤더 — 제목(좌) · 1개 방 + 최근순(우) */
+
 html #screen-chat .cc-sec-head{
   display:flex !important;align-items:center !important;gap:8px !important;
   margin:8px 14px 6px !important;padding:0 !important;min-height:44px !important;
@@ -767,7 +745,7 @@ html #screen-chat .cc-sec-tools .cc-sort-toggle{
   display:inline-flex !important;align-items:center !important;
 }
 html #screen-chat .cc-sec-tools .cc-sort-toggle.on{border-color:var(--pol-gold-line) !important;color:var(--pol-gold) !important;background:var(--pol-gold-soft) !important;}
-/* (d) 룸 카드 — Row1: 이름·태그(좌) + 시간/안읽음(우) / Row2: 미리보기(좌) + N명(우) / Row3: 온라인·아바타 */
+
 html #screen-chat .cc-row .cc-mid{gap:4px !important;}
 html #screen-chat .cc-row .cc-top{display:flex !important;align-items:center !important;gap:6px !important;width:100% !important;min-width:0 !important;}
 html #screen-chat .cc-row .cc-top .cc-right{
@@ -780,7 +758,7 @@ html #screen-chat .cc-row .cc-last-row .cc-last{flex:1 1 auto !important;min-wid
 html #screen-chat .cc-row .cc-last-row .cc-members{flex:0 0 auto !important;margin-left:auto !important;font-size:min(calc(12px * var(--font-scale,1)),12.5px) !important;font-weight:800 !important;color:var(--pol-ink-2) !important;}
 html #screen-chat .cc-row .cc-people{margin-top:0 !important;gap:8px !important;}
 html #screen-chat .cc-row .cc-online{font-size:min(calc(11px * var(--font-scale,1)),11.5px) !important;font-weight:800 !important;}
-/* (e) 친구 탭 — 내 프로필 카드 위 여유 12px · 친구 4버튼 동일 그리드 */
+
 html #screen-chat .cc-wrap .friends-list{padding:12px 14px 12px !important;}
 html #screen-chat .friends-list .fr-row{padding:10px 12px !important;gap:8px 10px !important;}
 html #screen-chat .friends-list .fr-row .fr-btns{
@@ -793,7 +771,7 @@ html #screen-chat .friends-list .fr-row .fr-btns .fr-btn{
   font-size:min(calc(12.5px * var(--font-scale,1)),13px) !important;font-weight:900 !important;
   display:inline-flex !important;align-items:center !important;justify-content:center !important;
 }
-/* (f) 배달 뉴스 티커 — 흐르는 잘림 제거 → 한 줄 정지 + 끝 말줄임 */
+
 html #screen-chat .chat-news-ticker{gap:8px !important;padding:0 12px !important;overflow:hidden !important;}
 html #screen-chat .chat-news-ticker .cnt-track{overflow:hidden !important;}
 html #screen-chat .chat-news-ticker .cnt-track.cnt-slide .cnt-move{animation:none !important;transform:none !important;}
@@ -813,7 +791,7 @@ html #screen-chat .chat-news-ticker .cnt-track .cnt-move .cnt-dot{flex:0 0 auto 
 html #screen-chat .chat-news-ticker .cnt-kicker{flex:0 0 auto !important;}
 html #screen-chat .chat-news-ticker .cnt-go{flex:0 0 auto !important;}
 
-/* ───────── 6-4) 상단 헤더 — 닉네임 말줄임 ↔ ● 운행 중 칩 compact (겹침 0) ───────── */
+
 html #app #topbar .tb-row{gap:6px !important;}
 html #app #topbar .brand.brand-logo-name{flex:0 1 auto !important;min-width:0 !important;overflow:hidden !important;}
 html #app #topbar .brand.brand-logo-name .brand-me{min-width:0 !important;flex:0 1 auto !important;overflow:hidden !important;}
@@ -826,7 +804,7 @@ html #app #topbar .brand.brand-logo-name .relay-chip{
 }
 html #app #topbar .brand.brand-logo-name .relay-chip #relay-text{font-size:min(calc(11px * var(--font-scale,1)),11px) !important;}
 
-/* ───────── 6-5) 기록 탭 — 카페 스탬프 버튼 · 전업 모드 1탭 알약 · 안내문 · 차계부 달력 화살표 ───────── */
+
 html #screen-drive #v77-casual-km .v77-mode-cta{
   display:flex !important;align-items:center !important;justify-content:center !important;gap:6px !important;
   width:100% !important;height:42px !important;min-height:42px !important;margin:0 0 10px !important;padding:0 12px !important;
@@ -851,27 +829,22 @@ html #screen-drive #v77-casual-km .v77-ck-sub{
   display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;
   line-height:1.4 !important;
 }
-/* 차계부 달력 헤더 — <  제목  > 좌우 끝 정렬 */
+
 html #app #care-panel .lgm-head-row > .lgm-head{flex:1 1 100% !important;width:100% !important;min-width:0 !important;}
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   §7. v4.3.102 — 기록/장부 정돈(단독 탭 풀폭 · 수익기록 유지) · 라이트 대비 3건 4.5:1+
-   ═══════════════════════════════════════════════════════════════════════════ */
-/* (a) 수익기록 유지 상태(일반 모드라도 배민·쿠팡 감지 또는 오늘 배달 정산 1건+)에선 수익기록 탭을 숨기지 않는다
- *     — mode 가시성 규칙(html[data-rider-mode="general"] …[data-drivetab="ledger"])이 .hidden 토글을 덮어쓰던 문제(P1-2/3) */
+
+
 html[data-rider-mode="general"] #drive-seg [data-drivetab="ledger"]:not(.hidden){display:block !important;}
-/* (b) 수익기록 탭이 숨겨져 차계부 단독일 때 — 2칸 그리드의 빈 오른쪽 절반 제거(풀폭 1칸) */
+
 html #drive-seg:has(> button.hidden){grid-template-columns:minmax(0,1fr) !important;}
 html #drive-seg:has(> button.hidden) > button{width:100% !important;}
-/* (c) 라이트 대비 4.5:1+ — 정비센터 거리 1.78→5.36 · 맛집 빈 상태 +50 RPM 1.48→6.29 · 활성 칩 3.73→9.63 */
+
 html[data-theme="light"] .center-tab-card .ct-dist{color:#8F6200 !important;}
 html[data-theme="light"] .hl-empty-clean .hl-empty-rw b{color:#7A5200 !important;}
 html[data-theme="light"] .chip.on{color:#241A00 !important;}
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   §8. v4.3.103 — 주유소 유종 선택(전체·휘발유·고급유·경유 · 44px+ 장갑 버튼) · 홈 Row1 여백
-   ═══════════════════════════════════════════════════════════════════════════ */
-/* (a) 주유소 유종 칩 — 4등분 풀폭 · 44px 장갑 터치 */
+
+
 .fuel-kind-row{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:6px !important;margin-bottom:6px !important;}
 .fuel-kind-row .fuel-kind-btn{
   display:inline-flex !important;align-items:center !important;justify-content:center !important;
@@ -882,7 +855,7 @@ html[data-theme="light"] .chip.on{color:#241A00 !important;}
 .fuel-kind-row .fuel-kind-btn.on{box-shadow:0 4px 10px rgba(229,185,53,.26) !important;}
 html[data-theme="light"] .fuel-kind-row .fuel-kind-btn:not(.on){color:#3F4754 !important;border-color:var(--line-2) !important;}
 
-/* (b) 홈 현황판 Row1 — '30m 0s · 12.4 km' 와 '-2° 보통' 사이 여백 확보 (384·360 겹침 0 · 잘림 0) */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top{gap:6px !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar{gap:4px !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-date{font-size:min(calc(12px * var(--font-scale,1)),12px) !important;}
@@ -903,13 +876,9 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map
   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot{display:none !important;}
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * §9. v4.3.104 — 라이트 대비 4.5:1+ (P1-1/P1-2/P2) · 소형 터치 타깃 44px+ (P1-3)
- *   · 대비: 라이트 시트 골드 '텍스트'는 --gold(#F5B82E) 대신 진한 골드 잉크(#7A5200 등)
- *   · 터치: 비-홈은 실제 박스 44px+ · 홈 현황판은 컴팩트(≤134px) 유지 + ::after 히트 영역 44px
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* (a) P1-1 라이트 바텀시트 — 차계부 정비 주기·MAX→RPM·영수증 경비함·커뮤니티 이용규칙 */
+
+
 html[data-theme="light"] .ex-box b,
 html[data-theme="light"] .cm-guide-notice b,
 html[data-theme="light"] .mt-km b{color:#7A5200 !important;}
@@ -920,14 +889,14 @@ html[data-theme="light"] .mt-due-chip.soon{background:#FFE9C2 !important;color:#
 html[data-theme="light"] .mt-due-chip.soon i{background:rgba(122,74,0,.14) !important;color:#7A4A00 !important;}
 html[data-theme="light"] .mt-note{color:var(--muted) !important;}
 
-/* (b) P1-2 라이트 맥시미샵 '완성 세트' 비활성 서브탭 (--fs-dim 3.16:1 → 5.0:1+) */
+
 html[data-theme="light"] .fs-root{--fs-dim:#6B7079;}
 
-/* (c) P2 라이트 '지도·운행 옵션' 시트 보조문구 · '변경 ›' */
+
 html[data-theme="light"] .mos-card small{color:var(--muted) !important;}
 html[data-theme="light"] .veh-change{color:#5C4400 !important;}
 
-/* (d) P1-3 비-홈 화면 — 실제 터치 박스 44px+ */
+
 html .cal-shift{min-width:44px !important;min-height:44px !important;}
 html #biz-past-scan-btn{min-height:44px !important;}
 html #lg-goal-edit{min-height:44px !important;min-width:44px !important;padding:0 12px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;}
@@ -952,7 +921,7 @@ html .fs-root .fs-gf{height:44px !important;min-height:44px !important;min-width
 html .es-viewbtn{height:44px !important;min-height:44px !important;}
 html .es-cat,html .es-rar-t{min-height:44px !important;min-width:44px !important;}
 
-/* (e) P1-3 홈 현황판 8개 컨트롤 — 카드 133px 컴팩트 유지, ::after 히트 영역만 44px+ */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard{overflow:visible !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 .mio-left{overflow:visible !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top>.map-sum-bar,
@@ -989,7 +958,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-e
   content:"" !important;position:absolute !important;left:-18px !important;right:0 !important;top:0 !important;bottom:-18px !important;
 }
 
-/* (f) v4.3.104 추가 보완 — 남은 소형 터치 타깃 44px+ (감사 재측정 기준) */
+
 html button[data-action="cal-shift"]{min-width:44px !important;min-height:44px !important;}
 html #hl-panel-used .hl-mkt-vbtn{height:44px !important;min-height:44px !important;min-width:44px !important;}
 html .shop-sortbtn{height:44px !important;min-height:44px !important;}
@@ -1001,7 +970,7 @@ html #econ-shop-host .es-card.es-aaa .es-btn,html #econ-shop-host .es-card .es-b
 html[data-theme="light"] .mt-due em{color:#7A4A00 !important;}
 html[data-theme="light"] .mt-due-card>b em,html[data-theme="light"] .mt-due em{color:#7A4A00 !important;}
 
-/* (g) v4.3.104 추가 — 채팅방(커뮤니티) 소형 터치 타깃 44px+ (뒤로·나가기·설정·첨부·전송·정책줄) */
+
 html .chat-head .chat-back-btn,html .chat-head .ch-act,html .chat-head .btn-sm{height:44px !important;min-height:44px !important;}
 html .chat-head .chat-back-btn,html .chat-head .ch-act{min-width:44px !important;}
 html #btn-chat-more.compose-ico,html #btn-chat-send.send-btn{min-height:44px !important;height:44px !important;min-width:44px !important;}
@@ -1012,12 +981,9 @@ html .chat-compose #btn-chat-more.compose-ico{width:44px !important;min-width:44
 html .chat-compose #btn-chat-send.send-btn{height:44px !important;min-height:44px !important;min-width:44px !important;}
 html #screen-chat .chat-compose #btn-chat-more,html #screen-chat .chat-compose #btn-chat-send{flex:0 0 44px !important;width:44px !important;min-width:44px !important;height:44px !important;min-height:44px !important;}
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * §10. v4.3.105 — ① 동네 업장명 강조(대기업 바이브) ② 맥시미샵 2줄 통합 필터 · 10등급 시그니처 배지 · 정렬 칩 · 카드명 2줄
- *    ③ 지도 롱프레스 핀 저장 피드백 ④ 배달 운송수단 6종 ⑤ 부팅 모드 선택 ⑥ 기록 시간제 보험 비교
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ── ① 동네(맛집·정비센터) 업장명 — 17.5px 900 · 고대비 · 배지 정돈 (라이트/다크 WCAG 4.5:1+) ── */
+
+
 html .hl-card .hl-store-name{font-size:calc(17.5px * var(--font-scale,1)) !important;font-weight:900 !important;letter-spacing:-.03em !important;line-height:1.25 !important;color:var(--tx-title) !important;display:block;}
 html .hl-card .ct-name{flex:1 1 auto !important;min-width:0;font-size:calc(17.5px * var(--font-scale,1)) !important;font-weight:900 !important;letter-spacing:-.03em !important;line-height:1.25 !important;color:var(--tx-title) !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;}
 html[data-theme="light"] .hl-card .hl-store-name,html[data-theme="light"] .hl-card .ct-name{color:#0B0F14 !important;}
@@ -1033,7 +999,7 @@ html[data-theme="dark"] .hl-card .hl-dist,html[data-theme="dark"] .hl-card .ct-d
 html .hl-card .ct-vip-badge,html .hl-card .hl-ad-tag.vip{display:inline-flex !important;align-items:center;height:22px;padding:0 8px !important;border-radius:7px !important;font-size:calc(10.5px * var(--font-scale,1)) !important;font-weight:900 !important;line-height:1 !important;letter-spacing:-.02em !important;}
 html .hl-card .ct-meta{font-weight:700 !important;}
 html[data-theme="light"] .hl-card .ct-meta,html[data-theme="light"] .hl-card .hl-addr,html[data-theme="light"] .hl-card .hl-meta{color:#3F4754 !important;}
-/* 지도 위 업장(정비센터) 마커 이름 · 가장 가까운 정비센터 칩 */
+
 html .mk-center-wrap .mk-ct{font-size:calc(12px * var(--font-scale,1)) !important;font-weight:800 !important;border-color:rgba(229,185,53,.78) !important;padding:4px 9px 4px 7px !important;}
 html .mk-center-wrap .mk-ct-name{max-width:110px !important;font-weight:900 !important;letter-spacing:-.03em !important;color:#FFFFFF !important;}
 html .mk-center-wrap .mk-ct-ico svg{width:13px !important;height:13px !important;}
@@ -1047,7 +1013,7 @@ html[data-theme="dark"] .center-rec .crec-meta{color:#CBD5E1 !important;}
 html[data-theme="light"] .center-rec .crec-go{color:#6B4A00 !important;}
 html[data-theme="dark"] .center-rec .crec-go{color:#FFD166 !important;}
 
-/* ── ② 맥시미샵: 상단 필터 4줄 → 2줄 (1줄 핵심 모드 · 2줄 통합 가로 스크롤 필터/서브탭/성별/정렬) ── */
+
 html .fs-root .fs-filterbar{flex:0 0 auto;display:flex;align-items:center;height:44px;margin:2px 0 2px;min-width:0;width:100%;}
 html .fs-root .fs-fscroll{display:flex;align-items:center;gap:6px;width:100%;height:44px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 2px 0 0;}
 html .fs-root .fs-fscroll::-webkit-scrollbar{display:none;}
@@ -1059,14 +1025,14 @@ html .fs-root .fs-filterbar .fs-gfilter{display:inline-flex !important;align-ite
 html .fs-root .fs-filterbar .fs-gf{height:44px !important;min-height:44px !important;min-width:44px !important;padding:0 11px !important;border-radius:12px !important;font-size:12px !important;}
 html .fs-root .fs-fsep{flex:0 0 1px;width:1px;height:20px;background:var(--fs-line-2);margin:0 3px;}
 html .fs-root .fs-flbl{flex:0 0 auto;font-size:10.5px;font-weight:800;letter-spacing:.02em;color:var(--fs-muted);padding:0 1px 0 3px;white-space:nowrap;}
-/* 정렬 칩 — 기본 / 가격 낮은순 / 가격 높은순 / 등급순 / 보유만 */
+
 html .fs-root .fs-sorts{display:flex;align-items:center;gap:6px;flex:0 0 auto;height:44px;}
 html .fs-root .fs-sort{flex:0 0 auto;height:44px;min-height:44px;min-width:44px;padding:0 12px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;letter-spacing:-.015em;white-space:nowrap;background:var(--fs-chip);color:var(--fs-chip-ink);border:1px solid var(--fs-line-2);}
 html .fs-root .fs-sort.on{background:linear-gradient(180deg,#FFD866 0%,#F8B31E 100%);color:var(--fs-on-gold);font-weight:900;border-color:transparent;box-shadow:0 4px 10px rgba(245,170,20,.26),inset 0 1px 0 rgba(255,255,255,.5);}
 html .fs-root .fs-modinfo{margin-top:2px;}
 html .fs-root .fs-reprice-note .fs-rpn-ic{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:16px;height:16px;font-size:0;}
 
-/* ── ② 10등급 시그니처 색상 배지 (라이트/다크 4.5:1+ · 과한 네온/헤일로 0) ── */
+
 html .fs-root .fs-card .fs-rar[data-tier],
 html #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier],
 html #econ-shop-host #econ-shop-host .es-rar[data-tier],
@@ -1100,7 +1066,7 @@ html[data-theme="light"] .fs-root .fs-card .fs-rar[data-tier="eternal"],html[dat
 html .fs-root .fs-card .fs-rar[data-tier="maximum_black"],html #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="maximum_black"],html #econ-shop-host #econ-shop-host .es-rar[data-tier="maximum_black"],html .id-rar[data-tier="maximum_black"],html .fgd-rar[data-tier="maximum_black"]{--tbg:#0A0A0D;--tink:#F5E6A8;--tline:#C9A227;}
 html[data-theme="light"] .fs-root .fs-card .fs-rar[data-tier="maximum_black"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-card .es-rar[data-tier="maximum_black"],html[data-theme="light"] #econ-shop-host #econ-shop-host .es-rar[data-tier="maximum_black"],html[data-theme="light"] .id-rar[data-tier="maximum_black"],html[data-theme="light"] .fgd-rar[data-tier="maximum_black"]{--tbg:#17171C;--tink:#F5E6A8;--tline:#C9A227;}
 
-/* ── ② 카드 이름 2줄 허용 · 상태 배지(장착 중/보유/구매 가능) · 테두리 계층 ── */
+
 html .fs-root .fs-card .fs-nm{white-space:normal !important;display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;overflow:hidden !important;text-overflow:ellipsis !important;min-height:36px;height:auto !important;line-height:18px !important;font-size:calc(13px * var(--font-scale,1)) !important;font-weight:800 !important;letter-spacing:-.02em !important;word-break:keep-all;overflow-wrap:anywhere;}
 html #econ-shop-host .es-card .es-name{white-space:normal !important;display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;overflow:hidden !important;text-overflow:ellipsis !important;min-height:36px;line-height:18px !important;font-size:calc(13px * var(--font-scale,1)) !important;font-weight:800 !important;word-break:keep-all;overflow-wrap:anywhere;}
 html .fs-root .fs-card .fs-ln{margin-top:5px !important;height:24px !important;padding:0 8px !important;width:fit-content;max-width:100%;border-radius:8px !important;border:1px solid transparent;background:transparent;font-size:calc(12px * var(--font-scale,1)) !important;font-weight:900 !important;letter-spacing:-.01em !important;display:inline-flex !important;align-items:center;gap:4px;box-sizing:border-box;line-height:1 !important;}
@@ -1118,7 +1084,7 @@ html #econ-shop-host .es-card.owned:not(.equipped):not(.locked){border-color:rgb
 html #econ-shop-host .es-card.equipped{border-color:#2F9E62 !important;box-shadow:0 0 0 1.5px #2F9E62 inset !important;}
 html #econ-shop-host .es-card.rar-common .es-rar{border-radius:7px !important;}
 
-/* ── ③ 지도 롱프레스(내 맥시미 꾸욱 · 빈 곳 꾸욱) 피드백 ── */
+
 html #map .map-lp-ping{position:absolute;z-index:650;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2.5px solid #FFC53D;box-shadow:0 0 0 4px rgba(255,197,61,.22);pointer-events:none;box-sizing:border-box;animation:mapLpPing .85s ease-out forwards;}
 html #map .map-lp-ping::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#FFC53D;}
 @keyframes mapLpPing{0%{transform:scale(.45);opacity:.95}60%{transform:scale(1.06);opacity:.85}100%{transform:scale(1.5);opacity:0}}
@@ -1126,7 +1092,7 @@ html #map .mk-me-wrap.lp-fire .mk-me-pulse{box-shadow:0 0 0 3px rgba(255,197,61,
 html #map .mk-me-wrap.lp-fire .mk-me{box-shadow:0 0 0 3px #FFC53D !important;}
 html #map,html #map .leaflet-marker-icon{-webkit-touch-callout:none !important;-webkit-user-select:none !important;user-select:none !important;}
 
-/* ── ④ 배달 운송수단 6종 선택(설정 · 운행 시작 시트) + 헤더 현재 운송수단 배지 ── */
+
 html .dv-block{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);}
 html .dv-block.hidden{display:none !important;}
 html .dv-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
@@ -1149,7 +1115,7 @@ html .map-veh-chip{display:inline-flex;align-items:center;gap:5px;height:24px;pa
 html .map-veh-chip svg{width:14px;height:14px;flex:0 0 auto;}
 html[data-theme="light"] .map-veh-chip{background:rgba(255,255,255,.94);border-color:rgba(180,140,30,.5);color:#5C4400;box-shadow:0 4px 12px rgba(80,60,15,.12);}
 
-/* ── ⑤ 부팅 모드 선택(콜드 스타트 1회) — 일반 라이더 / 배달(전업) 라이더 2카드 ── */
+
 html #boot-mode-picker{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;justify-content:center;padding:calc(22px + env(safe-area-inset-top,0px)) 18px calc(22px + env(safe-area-inset-bottom,0px));background:radial-gradient(125% 72% at 50% 0%,#1D2433 0%,#0B0D12 62%,#07080B 100%);color:#F7F5EF;overflow-y:auto;box-sizing:border-box;}
 html[data-theme="light"] #boot-mode-picker{background:linear-gradient(180deg,#FFFFFF 0%,#F1EEE3 100%);color:#0F1114;}
 html .boot-in{width:100%;max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:16px;}
@@ -1181,7 +1147,7 @@ html[data-theme="light"] .boot-go{color:#7A808A;}
 html .boot-note{margin:0;padding:0 2px;font-size:calc(11px * var(--font-scale,1));font-weight:600;color:#8E96A4;line-height:1.55;word-break:keep-all;}
 html[data-theme="light"] .boot-note{color:#4A5260;}
 
-/* ── ⑥ 기록/장부 — 시간제 보험료 추정 & 유상종합 비교 카드 ── */
+
 html .ins-card{padding:12px 12px 10px;}
 html .ins-card .card-head{margin-bottom:8px;align-items:center;}
 html .ins-veh-badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;background:var(--gold-soft);color:var(--gold-ink);border:1px solid rgba(180,140,30,.45);font-size:calc(10.5px * var(--font-scale,1));font-weight:900;white-space:nowrap;}
@@ -1212,10 +1178,7 @@ html[data-theme="dark"] .ins-verdict.warn{background:rgba(245,184,46,.14);color:
 html .ins-note{margin-top:8px;font-size:calc(11px * var(--font-scale,1));font-weight:600;color:var(--muted);line-height:1.5;word-break:keep-all;}
 html .ins-disc{margin-top:5px;font-size:calc(10.5px * var(--font-scale,1));font-weight:600;color:var(--muted);line-height:1.5;word-break:keep-all;}
 
-/* ═══════════════════════════════════════════════════════════════════════════
- * v4.3.106 — ① 출석체크 "대기업 바이브" 7칸 스탬프 보드 (scratch/v43106_prep/checkin_redesign_preview.html)
- *   · 52px 단일 골드 CTA · 주변 골드 블록 경쟁 제거(활성 탭 underline 2px 만) · 로딩/비활성+카운트다운
- * ═══════════════════════════════════════════════════════════════════════════ */
+
 html .fx-attend-row{display:block !important;margin:2px 0 10px !important;}
 html .ac-card{position:relative;border-radius:20px;padding:14px 14px 14px;margin-bottom:12px;overflow:hidden;
   background:linear-gradient(165deg,#FFFFFF 0%,#FBF8EE 100%);border:1px solid #E7DFC8;box-shadow:0 10px 24px rgba(15,17,20,.08);}
@@ -1299,12 +1262,7 @@ html[data-theme="dark"] .ac-cta.loading{background:#1E2228;border-color:#3A404A;
 html .ac-card .spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line-2,#CEC8B6);border-top-color:#F5B82E;animation:acSpin .8s linear infinite;}
 @keyframes acSpin{to{transform:rotate(360deg);}}
 
-/* ═══════════════════════════════════════════════════════════════════════════
- * v4.3.106 — ③ 바닥 전용 소형 선명 오오라 (몸체 주변 번짐/글로우 완전 0)
- *   사용자 실기기 지적: "오오라는 바닥쪽에만 더 작고 확실한 이펙트로" · "몸체 주변이 오오라는 필요없음"
- *   · 몸통 헤일로(.mk-ava-halo)·몸통 drop-shadow·바깥 회색 얼룩(.avatar-ground-shadow/.avatar-layer::before) 전부 제거
- *   · 바퀴 접지선 바로 아래(anchor 0,+1) 바닥면에만 작은 선명한 링 34×10 + 펄스 1개
- * ═══════════════════════════════════════════════════════════════════════════ */
+
 html #app #screen-map .mk-me-wrap[data-fx-tier] .mk-ava .mk-ava-img,
 html #app #screen-map .mk-friend-wrap[data-fx-tier] .mk-ava .mk-ava-img,
 html #app #screen-map .mk-rider-me .mk-ava .mk-ava-img{filter:none !important;box-shadow:none !important;text-shadow:none !important;}
@@ -1338,12 +1296,7 @@ html #app #screen-map .mk-friend-wrap[data-fx-tier] .avatar-fx-slot::before{
   100%{transform:translate(-50%,-50%) scale(1.7);opacity:0;}
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
- * v4.3.106 — ④ 지도 버튼 UX 정리
- *   (a) 운송수단 배지 → 현황판 카드 상단 줄 흡수 (단색 SVG 라인 아이콘 + 텍스트)
- *   (b) [오류] 버튼 → 하단 중앙 LIVE/운행 시작 바로 위 (MAP_LOG_POSITION="corner" 로 즉시 복귀)
- *   (c) 롱프레스 세부 옵션 시트 칩
- * ═══════════════════════════════════════════════════════════════════════════ */
+
 html #app #screen-map .map-ui #map-iocard .map-io-top .map-veh-wrap{
   display:inline-flex !important;align-items:center !important;justify-content:flex-end !important;
   margin:0 !important;padding:0 !important;flex:0 0 auto !important;pointer-events:auto !important;min-width:0 !important;
@@ -1363,7 +1316,7 @@ html[data-theme="light"] #app #screen-map .map-ui #map-iocard .map-io-top .map-v
 html #app #screen-map .map-ui #map-iocard .map-io-top .map-veh-chip svg{width:13px !important;height:13px !important;flex:0 0 auto !important;}
 html #app #screen-map .map-ui #map-iocard .map-io-top .map-sum-bar{min-width:0 !important;flex:1 1 auto !important;overflow:hidden !important;}
 
-/* (b) [오류] 하단 중앙 — LIVE/운행 시작(운행 시작 pill) 바로 위 */
+
 html[data-map-log="center"] #app #screen-map .map-ui .map-mid>.map-quick-left>#map-log-btn.map-log-btn{
   position:fixed !important;left:50% !important;right:auto !important;top:auto !important;
   bottom:calc(var(--tabbar-h, 68px) + var(--safe-b, 0px) + 24px) !important;
@@ -1391,10 +1344,10 @@ html[data-map-log="center"] #app #screen-map .map-ui .map-mid>.map-quick-left>#m
   color:currentColor !important;opacity:1 !important;
 }
 html[data-map-log="center"] #app #screen-map .map-ui .map-mid>.map-quick-left>#map-log-btn.map-log-btn.hidden{display:none !important;}
-/* 지도 화면이 아닐 때는 숨김 (다른 탭으로 넘어가면 fixed 버튼이 남지 않도록) */
+
 html[data-map-log="center"] #app #screens:not(:has(#screen-map.active)) #map-log-btn{display:none !important;}
 
-/* (c) 롱프레스 세부 옵션 시트 */
+
 html .mlo-wrap{display:flex;flex-direction:column;gap:10px;padding:2px 0 4px;}
 html .mlo-sec-lbl{font-size:calc(12px * var(--font-scale,1));font-weight:800;color:var(--dim);letter-spacing:.01em;margin:2px 2px -4px;}
 html .mlo-chips{display:flex;flex-wrap:wrap;gap:8px;}
@@ -1405,15 +1358,13 @@ html .mlo-chip:active{transform:scale(.97);}
 html .mlo-chip.on{background:linear-gradient(135deg,#F5B82E,#FFD166);border-color:#F5B82E;color:#0F1114;font-weight:900;box-shadow:0 6px 14px rgba(229,185,53,.3);}
 html[data-theme="dark"] .mlo-chip{background:#1E2228;border-color:#3A404A;color:#F5F3EC;}
 
-/* ═══════════════════════════════════════════════════════════════════════════
- * v4.3.106 — ⑤ 동네 탭 정비 유형 칩 + 전기자전거 수리점 카드/지도 마커 (제휴 아님 · 골드 제휴 배지와 분리)
- * ═══════════════════════════════════════════════════════════════════════════ */
+
 html #screen-neighborhood .hl-fcat-row{display:flex;align-items:center;gap:6px;padding:0 2px 8px;}
 html #hl-center-kinds{display:flex;gap:6px;flex-wrap:wrap;padding:0;overflow:visible;}
 html #hl-center-kinds .chip{height:36px;padding:0 13px;border-radius:18px;font-weight:800;}
 html #hl-center-kinds .chip.on{background:var(--text);border-color:var(--text);color:var(--surface);}
 html[data-theme="dark"] #hl-center-kinds .chip.on{background:#F5F3EC;border-color:#F5F3EC;color:#0F1114;}
-/* v4.3.107 P1-A: 라이트 모드 동네·정비센터 활성 칩 대비 — 검정 배경 위 흰색 글씨 (구: html[data-theme="light"] .chip.on #241A00 이 덮어 1.10:1) */
+
 html[data-theme="light"] #hl-center-kinds .chip.on{color:#FFFFFF !important;}
 html .ct-kind-badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;
   background:var(--green-soft);color:#136B3C;border:1px solid rgba(30,158,90,.4);font-size:calc(11.5px * var(--font-scale,1));font-weight:900;letter-spacing:-.01em;white-space:nowrap;}
@@ -1429,9 +1380,7 @@ html .cd-ebike-note{font-size:calc(12.5px * var(--font-scale,1));line-height:1.5
 html .mk-ct-eb-dot{display:inline-block;width:7px;height:7px;border-radius:2px;background:#3FBF6E;box-shadow:0 0 0 1.5px rgba(63,191,110,.25);margin-left:2px;}
 html .mk-center-wrap.ebike .mk-ct{border-color:rgba(63,191,110,.55) !important;}
 
-/* ═══════════════════════════════════════════════════════════════════════════
- * v4.3.106 — steering 13:47: 수익기록 탭 달력 "대기업 바이브" 리디자인 (토스/뱅크샐러드급)
- * ═══════════════════════════════════════════════════════════════════════════ */
+
 html #lg-top-summary{margin:2px 0 10px !important;}
 html #lg-top-summary .lg-ts-card{gap:10px !important;}
 html #lg-top-summary .lg-ts-half{padding:12px 14px !important;border-radius:18px !important;min-height:78px;justify-content:center;gap:3px !important;align-items:flex-start;}
@@ -1467,7 +1416,7 @@ html .cal-card-v106 .cal-cell .cal-net{font-size:calc(11px * var(--font-scale,1)
 html .cal-card-v106 .cal-cell .cal-net[data-len="5"]{font-size:calc(10px * var(--font-scale,1));letter-spacing:-.045em;}
 html .cal-card-v106 .cal-cell .cal-net[data-len="6"]{font-size:calc(9px * var(--font-scale,1));letter-spacing:-.05em;}
 html .cal-card-v106 .cal-cell .cal-cnt{font-size:calc(9.5px * var(--font-scale,1));font-weight:700;color:var(--dim);line-height:1.1;margin-top:1px;}
-/* 금액대별 은은한 골드 히트맵 (lv1 약 → lv4 진) */
+
 html .cal-card-v106 .cal-cell.lv1{background:rgba(245,184,46,.09);}
 html .cal-card-v106 .cal-cell.lv2{background:rgba(245,184,46,.18);}
 html .cal-card-v106 .cal-cell.lv3{background:rgba(245,184,46,.29);}
@@ -1483,7 +1432,7 @@ html[data-theme="dark"] .cal-card-v106 .cal-cell.today .cal-d{color:#FFE7A6;}
 html .cal-card-v106 .cal-cell.today::after{content:"";position:absolute;bottom:4px;left:50%;width:4px;height:4px;border-radius:50%;background:#B8860B;transform:translateX(-50%);}
 html[data-theme="dark"] .cal-card-v106 .cal-cell.today::after{background:#FFD166;}
 
-/* 하단 "지난 기록 훑기" 3줄 안내 → 간결한 1줄 카드/스위치 */
+
 html .biz-past-compact{margin-top:10px !important;padding:10px 12px !important;border-radius:16px !important;background:var(--surface-2) !important;border:1px solid var(--line) !important;}
 html .biz-past-compact .bpc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
 html .biz-past-compact .bpc-main{min-width:0;display:flex;flex-direction:column;gap:1px;}
@@ -1495,7 +1444,7 @@ html .biz-past-compact .bpc-btn.on{background:linear-gradient(135deg,#F5B82E,#FF
 html .biz-past-compact .biz-past-note{display:none !important;}
 html .biz-past-compact .biz-past-progress{margin-top:8px;}
 
-/* v4.3.106 ①-보강: 맥시미샵 출석 보드 주변 "골드 블록 경쟁" 제거 — 골드 강조는 활성 탭 underline 2px + 출석 CTA 1곳만 (preview 스펙) */
+
 html #econ-shop-host .fs-root .fs-mtab{background:transparent !important;box-shadow:none !important;color:var(--muted) !important;font-weight:800 !important;border-radius:0 !important;position:relative;}
 html #econ-shop-host .fs-root .fs-mtab.on{background:transparent !important;color:var(--text) !important;font-weight:900 !important;box-shadow:none !important;}
 html #econ-shop-host .fs-root .fs-mtab.on::after{content:"";position:absolute;left:50%;bottom:2px;width:22px;height:2px;border-radius:2px;background:var(--gold);transform:translateX(-50%);}
@@ -1510,22 +1459,22 @@ html #econ-shop-host .es-cat{background:var(--surface-2) !important;border:1px s
 html #econ-shop-host .es-cat.on{background:var(--surface-3) !important;border-color:var(--line-2) !important;color:var(--text) !important;font-weight:900 !important;}
 html #econ-shop-host .es-cats-goldscroll::-webkit-scrollbar-thumb{background:var(--line-2) !important;}
 
-/* v4.3.106 ④-a 보강: 현황판 안 운송수단 배지 — 골드 경쟁 줄이기 위해 뉴트럴 유리 칩 */
+
 html #app #screen-map .map-ui #map-iocard .map-io-top .map-veh-chip{
   background:var(--surface-2) !important;border:1px solid var(--line-2) !important;color:var(--text) !important;
 }
 html[data-theme="dark"] #app #screen-map .map-ui #map-iocard .map-io-top .map-veh-chip{background:#232830 !important;border-color:#3A404A !important;color:#E8E6DE !important;}
 
-/* v4.3.106 ④-a 미세조정: 상단 줄에 운송수단 배지가 들어와 요약바가 잘리지 않도록 구분점·간격 압축 */
+
 html #app #screen-map .map-ui #map-iocard .map-io-top #map-sum-bar{gap:3px !important;}
 html #app #screen-map .map-ui #map-iocard .map-io-top #map-sum-bar .msb-dot-km{display:none !important;}
 html #app #screen-map .map-ui #map-iocard .map-io-top #map-sum-bar .msb-work svg{width:12px !important;height:12px !important;}
-/* v4.3.106 ④-a 미세조정(특이도 보강): 상단 줄에 운송수단 배지가 들어와 요약바가 잘리지 않도록 구분점·간격 압축 */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar{gap:3px !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-dot-km{display:none !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-work svg{width:12px !important;height:12px !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top #map-veh-wrap .map-veh-chip{padding:0 6px 0 5px !important;gap:2px !important;}
-/* v4.3.106 ④-a: 360px 좁은 기기 — 요약바 잘림 0 (운송수단 배지 포함 상단 줄) */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top #map-veh-wrap .map-veh-chip{font-size:calc(10px * var(--font-scale,1)) !important;padding:0 5px 0 4px !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top #map-veh-wrap .map-veh-chip svg{width:12px !important;height:12px !important;}
 @media (max-width:370px){
@@ -1536,10 +1485,10 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top #map
 }
 
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar{gap:2px !important;}
-/* v4.3.106 ④-b: 하단 중앙 [오류] 버튼과 OSM 저작자 표시 겹침 0 — 지도 저작자 표시를 왼쪽 아래로 */
+
 html #app #screen-map .leaflet-bottom.leaflet-right{left:0 !important;right:auto !important;}
 html #app #screen-map .leaflet-control-attribution{margin-right:0 !important;border-radius:0 8px 0 0 !important;}
-/* v4.3.106 ③ 라이트 테마 보강: 기존 라이트 전용 오라 규칙(app.css 6799)보다 높은 특이도로 바닥 링 강제 */
+
 html[data-theme="light"] #app #screen-map .mk-me-wrap[data-fx-tier] .avatar-fx-slot::before,
 html[data-theme="light"] #app #screen-map .mk-friend-wrap[data-fx-tier] .avatar-fx-slot::before{
   content:"" !important;position:absolute !important;left:50% !important;top:calc(50% + 23px) !important;
@@ -1558,7 +1507,7 @@ html[data-theme="light"] #app #screen-map .mk-friend-wrap[data-fx-tier] .avatar-
 html[data-theme="light"] #app #screen-map .mk-me-wrap[data-fx-tier] .avatar-layer::before,
 html[data-theme="light"] #app #screen-map .mk-friend-wrap[data-fx-tier] .avatar-layer::before{display:none !important;background:none !important;}
 
-/* v4.3.106 ④-a: 프로모션 칩 표시 중에도 상단 줄(요약바+운송수단+날씨+접기) 1줄 유지 — 프로모 칩은 점+개수만(24px)·날씨 칩 패딩 압축 */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) > #map-promo-chip.map-promo-chip{
   font-size:0 !important;gap:2px !important;padding:0 7px !important;min-width:0 !important;
 }
@@ -1567,9 +1516,9 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) #map-weather .mw-temp{font-size:min(calc(12px * var(--font-scale,1)),12px) !important;}
 html[data-theme="light"] #app #screen-map .mk-me-wrap[data-fx-tier] .mk-ava-halo,
 html[data-theme="light"] #app #screen-map .mk-friend-wrap[data-fx-tier] .mk-ava-halo{display:none !important;opacity:0 !important;background:none !important;box-shadow:none !important;}
-/* v4.3.106 ④-a: 운송수단 배지 표시 중 — 요약바 시계 아이콘 제거로 '30m 0s · 12.4 km' 잘림 0 */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-work svg{display:none !important;}
-/* v4.3.106 ④-a 최종: 운송수단 배지 표시 중 요약바 압축 — 구분점 0 · 11px · gap 1px (최악 '30m 0s · 12.4 km'도 잘림 0) */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar{gap:1px !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-dot{display:none !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-date,
@@ -1581,7 +1530,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(
   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-km{font-size:10px !important;}
 }
 
-/* v4.3.106 검증 보강: 터치 44px(세그·달력 이동 버튼) · 라이트/다크 대비 4.5:1+ (달력 보조 텍스트) */
+
 html #econ-shop-host .es-viewbtn{height:44px !important;min-height:44px !important;}
 html .cal-card-v106 .cal-nav{width:44px !important;height:44px !important;min-width:44px !important;min-height:44px !important;}
 html .cal-card-v106 .cal-sub{color:var(--muted) !important;}
@@ -1597,7 +1546,7 @@ html[data-theme="dark"] .cal-card-v106 .cal-cell .cal-cnt{color:#A8ABB2 !importa
 html .cal-card-v106 .cal-cell.today .cal-d{color:#4A3800 !important;}
 html[data-theme="dark"] .cal-card-v106 .cal-cell.today .cal-d{color:#FFE7A6 !important;}
 html .biz-past-compact .bpc-main small{color:var(--muted) !important;}
-/* v4.3.106 ④-a 가독성 최종: 운송수단 배지 표시 중에도 요약바 구분점 유지 · 10.5px · gap 2px (최악 길이도 잘림 0) */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar{gap:2px !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-dot:not(.msb-dot-km){display:inline !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-date,
@@ -1610,11 +1559,8 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(
   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-km{font-size:10px !important;}
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   MAXIMUM RIDER v4.3.107 ① 플로팅 위젯 5단(초소형 32 · 소형 40 · 기본 50 · 대형 64 · 특대형 78dp)
-   ② 크기 클릭 → 데모 팝업(#fp-demo-sheet) ③ 현황판 글씨 5단(xsmall·small 추가)
-   ═══════════════════════════════════════════════════════════════════════════════ */
-/* ①-a 초소형 32dp (신규) */
+
+
 .fp-hud-xsmall{height:32px;padding:0 5px 0 3px;border-radius:16px;gap:3px;font-size:calc(13px * var(--font-scale,1));}
 .fp-hud-xsmall .fp-torch{width:15px;height:15px;}
 .fp-hud-xsmall .fp-torch svg{width:8px;height:8px;}
@@ -1623,7 +1569,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(
 .fp-hud-xsmall .fp-amt{font-size:calc(12px * var(--font-scale,1));}
 .fp-hud-xsmall .fp-eq{height:12px;padding:0 2px;margin-left:1px;}
 .fp-hud-xsmall .fp-eq i{width:2px;}
-/* ①-b 대형 64dp (신규 · 2행 컴팩트) */
+
 .fp-hud-large64{flex-direction:column;align-items:stretch;justify-content:center;gap:2px;min-width:206px;height:64px;padding:5px 8px 5px 6px;border-radius:20px;font-size:calc(10.5px * var(--font-scale,1));}
 .fp-hud-large64 .fp-torch{width:24px;height:24px;}
 .fp-hud-large64 .fp-torch svg{width:13px;height:13px;}
@@ -1641,14 +1587,14 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(
 .fp-hud-large64 .fp-eq{height:14px;padding:0 2px;margin-left:2px;}
 .fp-hud-large64 .fp-eq i{width:2px;}
 
-/* ② 설정 — 크기 5칩 · 현황판 글씨 5칩 */
+
 .hud-seg5{display:grid !important;grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:4px !important;}
 .hud-seg5 button{min-height:44px !important;padding:0 2px !important;font-size:calc(12px * var(--font-scale,1)) !important;letter-spacing:-.03em;white-space:nowrap;}
 .board-seg5{display:grid !important;grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:4px !important;}
 .board-seg5 button{min-height:44px !important;padding:0 2px !important;font-size:calc(12px * var(--font-scale,1)) !important;letter-spacing:-.03em;white-space:nowrap;}
 .stf-1line{margin-top:5px;white-space:normal;}
 
-/* ③ 데모 팝업 시트 */
+
 .sheet.sheet-fp-demo{max-height:calc(100dvh - 20px) !important;padding-top:0 !important;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px)) !important;}
 .sheet-fp-demo .sheet-head{display:none !important;}
 .sheet-fp-demo .sheet-desc{display:none;}
@@ -1689,7 +1635,7 @@ html[data-theme="light"] .fpd-seg3 button[aria-pressed="true"]{background:#FFF7E
 .fpd-snds button.on{border-color:rgba(229,185,53,.6);color:var(--gold-ink);background:var(--gold-soft);}
 .fpd-note{font-size:calc(10px * var(--font-scale,1));font-weight:700;color:var(--dim);line-height:1.3;}
 .fpd-apply{height:44px;min-height:44px;border-radius:14px;border:0;background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#12100A;font-size:calc(15px * var(--font-scale,1));font-weight:900;width:100%;}
-/* 가상 배달앱 화면(폰 안 360×780 논리 픽셀 · 타사 로고 0 · 노랑+먹색 도형) */
+
 .appmock{position:relative;width:360px;height:780px;overflow:hidden;background:#EFE6D1;color:#1A1D21;font-family:"Pretendard",sans-serif;}
 .am-status{position:absolute;left:0;right:0;top:0;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:11.5px;font-weight:900;color:#2B2A24;z-index:6;}
 .am-sig{display:flex;align-items:flex-end;gap:2px;}
@@ -1723,7 +1669,7 @@ html[data-theme="light"] .fpd-seg3 button[aria-pressed="true"]{background:#FFF7E
 .am-nav div.on{color:#201A00;}
 .am-nav i{display:block;width:16px;height:16px;border-radius:5px;border:2px solid currentColor;}
 .am-nav div.on i{background:#FFC629;border-color:#201A00;}
-/* 원탭 전환 확인 창 (폰 안 360×780 논리 픽셀 — 배민 실로고 0) */
+
 .fpd-switch{position:absolute;left:12px;right:12px;bottom:12px;background:#101318;color:#F5F6F8;border:1px solid rgba(229,185,53,.55);border-radius:18px;padding:11px 12px 12px;box-shadow:0 10px 28px rgba(0,0,0,.5);z-index:8;}
 .fpd-switch-top{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:900;color:#FFD166;letter-spacing:.01em;}
 .fpd-switch-dot{width:6px;height:6px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 2px rgba(34,197,94,.22);}
@@ -1735,7 +1681,7 @@ html[data-theme="light"] .fpd-seg3 button[aria-pressed="true"]{background:#FFF7E
 .fpd-switch-btn.ghost{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#E5E7EB;}
 .fpd-switch-btn.gold{background:linear-gradient(180deg,#FFD166,#E5B935);color:#12100A;}
 
-/* 현황판 글씨 5단 — 초소형/소형 추가 (기본=기존 기본값 · 대형/특대형=기존 규칙) */
+
 html[data-board-size="xsmall"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-hero-amt{font-size:min(calc(20px * var(--font-scale,1)),20px) !important;}
 html[data-board-size="small"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-hero-amt{font-size:min(calc(22px * var(--font-scale,1)),22px) !important;}
 html[data-board-size="xsmall"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-stage-bar .mio-cell b{font-size:min(calc(13.5px * var(--font-scale,1)),14px) !important;}
@@ -1747,7 +1693,7 @@ html[data-board-size="small"] #app #screen-map .map-ui .map-iocard#map-iocard#ma
   html[data-board-size="small"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .mio-row2 #map-hero-amt{font-size:min(calc(20px * var(--font-scale,1)),20px) !important;}
 }
 
-/* v4.3.107 관리자 전용 — 메인 지도 퀵 버튼 (S.isAdmin 일 때만 노출 · 56×56 · 일반 라이더 0) */
+
 html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-admin-btn.map-admin-btn{
   position:fixed !important;left:calc(50% + 34px) !important;right:auto !important;top:auto !important;
   bottom:calc(var(--tabbar-h, 68px) + var(--safe-b, 0px) + 24px) !important;
@@ -1763,7 +1709,7 @@ html[data-theme="light"] #app #screen-map .map-ui .map-mid>.map-quick-left>#map-
 html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-admin-btn.map-admin-btn:active{transform:scale(.95) !important;}
 html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-admin-btn.map-admin-btn.hidden{display:none !important;}
 html #app #screens:not(:has(#screen-map.active)) #map-admin-btn{display:none !important;}
-/* 관리자 도구 시트 */
+
 .admq-wrap{display:flex;flex-direction:column;gap:8px;}
 .admq-topnote{font-size:calc(11px * var(--font-scale,1));font-weight:800;color:var(--gold-ink);background:var(--gold-soft);border:1px solid rgba(229,185,53,.4);border-radius:12px;padding:7px 10px;}
 .admq-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
@@ -1785,7 +1731,7 @@ html #app #screens:not(:has(#screen-map.active)) #map-admin-btn{display:none !im
 .admq-empty{font-size:calc(12px * var(--font-scale,1));color:var(--muted);padding:8px 0;}
 .admq-memo{width:100%;min-height:72px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);padding:9px 10px;font-size:calc(13px * var(--font-scale,1));font-weight:700;resize:vertical;font-family:inherit;}
 
-/* v4.3.107 화장실 핀 — 핀 모양 + 변기 픽토그램 (구: 회색 원 + 사람 WC 실루엣) */
+
 .mk-rest-pin{position:relative;width:34px;height:42px;color:#64748B;display:block;}
 .mk-rest-pin.verified{color:#E5B935;}
 .mk-rest-pin.pending{color:#FACC15;}
@@ -1799,12 +1745,12 @@ html #app #screens:not(:has(#screen-map.active)) #map-admin-btn{display:none !im
 .mk-pubwc-pin .mk-rest-pin-shape{color:currentColor;}
 .mk-pubwc-pin .mk-rest-pin-ico{color:#FFFFFF;}
 .mk-rest-pin-cnt{position:absolute;left:50%;top:26px;transform:translateX(-50%);min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#0F1114;color:#FFD166;font-size:10px;font-weight:900;display:grid;place-items:center;line-height:1;border:1px solid rgba(255,255,255,.6);}
-/* 백업 알림 시트 */
+
 .bkr-wrap{display:flex;flex-direction:column;gap:6px;}
 .bkr-msg{font-size:calc(13.5px * var(--font-scale,1));font-weight:700;line-height:1.5;color:var(--text);word-break:keep-all;}
 .bkr-meta{font-size:calc(11.5px * var(--font-scale,1));font-weight:800;color:var(--muted);}
 
-/* v4.3.107 현황판 Row1 라벨 명확화 — ⏱ 운행 30m 0s · 주행 12.4 km (운행대기·계기판 km 혼동 방지) */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-sum-bar .msb-lbl{font-style:normal;font-size:calc(9.5px * var(--font-scale,1));font-weight:800;color:var(--pol-ink-2,#A8ABB2);letter-spacing:-.02em;margin-right:2px;opacity:.9;}
 html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-sum-bar .msb-lbl{color:#5B5F66;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-sum-bar .msb-work .ms-svg,
@@ -1815,7 +1761,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-sum-bar .ms
   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-sum-bar .msb-lbl{font-size:9px !important;}
 }
 
-/* v4.3.107 현황판 Row1 — '운행'·'주행' 라벨을 값 위 작은 캡션으로 쌓아 폭 증가 0 (운행대기·계기판 km 혼동 방지) */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-work,
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-km{
   display:inline-flex !important;flex-direction:column !important;align-items:flex-start !important;justify-content:center !important;
@@ -1831,7 +1777,7 @@ html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard#map-ioc
 }
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar{gap:3px !important;}
 
-/* v4.3.107 지난 기록 합계(historySums) 자동 검증 — '검토' 셀 표시 · 출처 한 줄 · 보조 보정 도구 */
+
 .cal-cell .cal-rev{display:inline-flex;align-items:center;justify-content:center;height:14px;padding:0 4px;border-radius:7px;background:var(--gold-soft);color:var(--gold-ink);font-size:calc(9px * var(--font-scale,1));font-weight:900;line-height:1;}
 html[data-theme="light"] .cal-cell .cal-rev{background:#FBF2D5;color:#7A5200;}
 .dh-src-line{margin:2px 0 8px;padding:7px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:calc(11.5px * var(--font-scale,1));font-weight:800;color:var(--muted);line-height:1.35;word-break:keep-all;}
@@ -1841,11 +1787,7 @@ html[data-theme="light"] .cal-cell .cal-rev{background:#FBF2D5;color:#7A5200;}
 .dh-hs-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;}
 .dh-hs-row input{flex:1 1 110px;min-width:0;height:36px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);padding:0 10px;font-size:calc(12.5px * var(--font-scale,1));font-weight:700;}
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   MAXIMUM RIDER v4.3.109 — 현황판 Row1 밸런스 (운행 · 주행 분리 + 여백)
-   · [12/28] · [운행 / 14h 15m] │ [주행 / 123.4 km]  — 날짜 점 복원 + 운행/주행 사이 구분선
-   · 좁은 화면(≤430px): 날씨 미세먼지 배지 접고 여백 확보 · 프로모션 칩 표시 중(≤400px)엔 운송수단 라벨 접기
-   ═══════════════════════════════════════════════════════════════════════════ */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar{gap:0 !important;align-items:center !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-date{line-height:1 !important;align-self:center !important;margin-right:0 !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-dot:not(.msb-dot-km){display:inline-block !important;flex:0 0 auto !important;margin:0 4px !important;font-size:9px !important;line-height:1 !important;opacity:.5 !important;color:var(--muted) !important;align-self:center !important;height:auto !important;}
@@ -1871,19 +1813,16 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard.io-folded .map-i
   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) #map-veh-wrap #map-veh-txt{display:none !important;}
   html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-promo-chip:not(.hidden)) #map-veh-wrap .map-veh-chip{padding:0 5px !important;}
 }
-/* v4.3.109: 좁은 폭(≤370)에서도 날짜 ↔ 운행 구분점 유지 — 차량 배지 :has 규칙과 동급 특이도 */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top:has(#map-veh-wrap:not(.hidden)) .map-sum-bar .msb-dot:not(.msb-dot-km){display:inline-block !important;margin:0 3px !important;font-size:9px !important;line-height:1 !important;opacity:.5 !important;color:var(--muted) !important;align-self:center !important;height:auto !important;}
-/* v4.3.109: 글씨 확대(대·특대)에서도 라벨이 값과 붙지 않게 라벨 크기 상한 + 숨 쉴 줄 간격 */
+
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-lbl{font-size:min(calc(8.5px * var(--font-scale,1)),9.5px) !important;line-height:1.1 !important;}
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-work,
 html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .msb-km{gap:1px !important;}
 
-/* ═══════════════════════════════════════════════════════════════════════════════
- * v4.3.109 — ① 맛집 간판·전경 사진 필수(첨부 상태·사진 없음 플레이스홀더)
- *             ② 정비센터 목록 한 줄 간소화(거리·상호명·주소) + 상세 시트 큰 액션 4버튼
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ① 맛집 — 사진 없음 · 제보 대기 플레이스홀더 (깨진 이미지 대신 단정하게) */
+
+
 html .hl-card .hl-thumb-wrap{position:relative;border-radius:16px;overflow:hidden;}
 html .hl-card .hl-thumb-empty{display:flex !important;align-items:center;justify-content:center;min-height:70px;margin:-2px -2px 8px;border-radius:14px;background:var(--surface-2) !important;border:1px dashed var(--line-2) !important;box-shadow:none !important;}
 html .hl-card .hl-thumb-ph{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:calc(12.5px * var(--font-scale,1));font-weight:800;letter-spacing:-.01em;line-height:1;}
@@ -1893,7 +1832,7 @@ html[data-theme="light"] .hl-card .hl-thumb-ph{color:#3F4754 !important;}
 html[data-theme="dark"] .hl-card .hl-thumb-empty{background:rgba(255,255,255,.035) !important;border-color:rgba(255,255,255,.14) !important;}
 html[data-theme="dark"] .hl-card .hl-thumb-ph{color:#B4BAC4 !important;}
 
-/* ① 맛집 등록 — 사진 첨부 상태 줄 · 필수 강조 · 흔들림 안내 */
+
 html .hl-photo-state{display:flex;align-items:center;gap:6px;margin-top:7px;padding:9px 11px;border-radius:12px;font-size:calc(12.5px * var(--font-scale,1));font-weight:800;letter-spacing:-.01em;line-height:1.35;}
 html .hl-photo-state.off{background:var(--surface-2);color:var(--muted);border:1px solid var(--line);}
 html .hl-photo-state.on{background:var(--green-soft);color:var(--green);border:1px solid rgba(30,158,90,.28);}
@@ -1903,7 +1842,7 @@ html .hl-photo-pick{border-color:rgba(245,184,46,.72) !important;}
 @keyframes hlPickShake{0%,100%{transform:translateX(0);}20%{transform:translateX(-4px);}40%{transform:translateX(4px);}60%{transform:translateX(-3px);}80%{transform:translateX(3px);}}
 html .hl-photo-pick.shake{animation:hlPickShake .42s ease;}
 
-/* ② 정비센터 목록 — 거리 · 상호명 · 주소만 (한 줄 카드 · 넉넉한 여백 · 행 전체 탭) */
+
 html #screen-neighborhood button.hl-card.ct-row{
   display:flex !important;flex-direction:row !important;align-items:center !important;gap:10px !important;
   width:100% !important;min-height:66px !important;margin:0 0 8px !important;padding:14px 12px 14px 16px !important;
@@ -1928,7 +1867,7 @@ html #screen-neighborhood .ct-row .ct-chev{display:inline-flex !important;align-
 html[data-theme="light"] #screen-neighborhood .ct-row .ct-chev{color:#8A8D93;opacity:.9;}
 html #screen-neighborhood .ct-row .ct-vip-badge{flex:0 0 auto !important;}
 
-/* ② 정비센터 상세 시트 — 큰 액션 4버튼 (전화 · 네이버 지도 · 길찾기 · 상세 정보) */
+
 html .center-detail.cd-sheet{padding:14px 14px 12px !important;border-radius:20px !important;}
 html .center-detail.cd-sheet .cd-top{margin-bottom:12px !important;gap:7px !important;}
 html .center-detail.cd-sheet .cd-top .cd-dist{font-size:calc(13px * var(--font-scale,1)) !important;font-weight:900 !important;color:var(--muted) !important;font-variant-numeric:tabular-nums;}
@@ -1960,10 +1899,8 @@ html .cd-body{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);
 html .cd-sub-actions{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
 html .cd-sub-actions .btn{width:100%;height:40px !important;}
 
-/* ═══════════════════════════════════════════════════════════════════════════
- * v4.3.109 (steering 22:38): 수익기록 달력 "여백의 미" — 헤더 정렬·7칸 균등·3줄 계층·훑기 바·상단 2카드 통일
- * ═══════════════════════════════════════════════════════════════════════════ */
-/* ④ 상단 오늘 매출 / 이번 달 매출 2카드 — 높이·패딩·숫자 기준선 통일 */
+
+
 html #lg-top-summary{margin:0 0 10px !important;}
 html #lg-top-summary .lg-ts-card{align-items:stretch !important;gap:8px !important;}
 html #lg-top-summary .lg-ts-half{display:flex !important;flex-direction:column !important;align-items:flex-start !important;justify-content:center !important;
@@ -1977,7 +1914,7 @@ html[data-theme="dark"] #lg-top-summary #lg-ts-today-cnt,html[data-theme="dark"]
 html[data-theme="dark"] #lg-top-summary #lg-ts-today-amt{color:#FFD166 !important;}
 html[data-theme="dark"] #lg-top-summary #lg-ts-month-amt{color:#F8FAFC !important;}
 
-/* ①② 헤더 정렬 + 달력 그리드 7칸 균등(gap 4px) + 3줄 날짜/금액/건수 계층 */
+
 html #ledger-calendar .cal-card-v106{margin-top:0 !important;padding:12px !important;border-radius:20px !important;}
 html #ledger-calendar .cal-card-v106 .cal-head{display:grid !important;grid-template-columns:44px minmax(0,1fr) 44px !important;align-items:center !important;
   justify-content:normal !important;gap:6px !important;margin:0 !important;height:44px !important;}
@@ -2022,7 +1959,7 @@ html[data-theme="dark"] #ledger-calendar .cal-card-v106 .cal-cell .cal-cnt{color
 html #ledger-calendar .cal-card-v106 .cal-cell.today::after{bottom:3px !important;width:3px !important;height:3px !important;}
 html #ledger-calendar .cal-card-v106 .cal-cell.today.has::after{display:none !important;}
 
-/* ③ 지난 기록 훑기 바 — 버튼 44px·좌측 설명 수직 중앙·하단 여백 통일 */
+
 html #ledger-calendar .biz-past-compact{margin-top:10px !important;padding:10px 12px !important;border-radius:16px !important;min-height:64px !important;
   display:flex !important;flex-direction:column !important;justify-content:center !important;gap:4px !important;}
 html #ledger-calendar .biz-past-compact .bpc-row{align-items:center !important;justify-content:space-between !important;gap:10px !important;}

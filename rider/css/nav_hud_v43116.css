@@ -1,14 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.116 — 내비게이션 HUD 드롭인 시제품 CSS
- *   §1 과속 빨간 비네팅 3단계 (+5/+10/+20 · pre +1~+4)
- *   §2 헤딩업 회전(#map rotate/scale · 아바타 역회전)
- *   §3 큰 원형 제한속도 표지판 (#navhud-sign) + 레거시 알림 숨김
- *   §4 내비 HUD 버튼 2종(56px 유리 fab: [주행/정북] · [비프])
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ───────────────────────────── §1. 과속 빨간 비네팅 (대기업 스타일 · 과하지 않게) ─────────────────────────────
-   앱 기본 .map-overspeed-glow(전체 붉은 틴트 펄스)보다 우선순위(ID 포함)로 덮어쓴다.
-   요소에 .navhud-vig + data-navtier("pre"|"1"|"2"|"3") 가 붙은 동안만 표시. */
+
+
 #screen-map .map-wrap > #map-overspeed-glow.navhud-vig {
   opacity: 1 !important;
   animation-name: navhudVignette !important;
@@ -41,25 +33,20 @@
   50% { opacity: 1; }
 }
 
-/* ───────────────────────────── §2. 헤딩업(주행 방향) 회전 ─────────────────────────────
-   #map 은 Leaflet 컨테이너(회전 없음). 개별 변환 속성(rotate/scale)으로 회전해 Leaflet 의
-   transform(translate3d) 과 충돌하지 않는다. 원점 = 지도 중심(아바타 중앙 정렬) · scale 로 모서리 노출 0. */
+
 #screen-map[data-navhup="1"] #map {
   rotate: var(--navhud-rot, 0deg);
   scale: var(--navhud-scale, 1);
   transform-origin: var(--navhud-ox, 50%) var(--navhud-oy, 50%);
   will-change: transform;
 }
-/* Leaflet 마커(픽셀 스프라이트)는 회전 반대 + 확대 반대로 되돌려 — 앵커점(JS 가 transform-origin 설정) 기준 —
-   아바타·이름표·핀 라벨이 항상 수직이고 정북 상태와 같은 크기를 유지한다. */
+
 #screen-map[data-navhup="1"] #map .leaflet-marker-icon {
   rotate: var(--navhud-inv, 0deg);
   scale: var(--navhud-invs, 1);
 }
 
-/* ───────────────────────────── §3. 큰 원형 제한속도 표지판 ─────────────────────────────
-   우측 열(내비·맞춤·주행 버튼 위)에 세로로 — 아바타(x 134~226)와 가로로 분리돼 겹침 0.
-   원형 지름은 --nh-sg (남는 세로 높이에 맞춰 JS 가 48~84px 로 자동 조정). */
+
 #screen-map .map-wrap > .navhud-sign {
   position: absolute;
   right: 10px;
@@ -158,7 +145,7 @@ html[data-theme="light"] #screen-map .map-wrap > .navhud-sign .nh-sign-tag { bor
 }
 #screen-map .map-wrap > .navhud-sign[data-over="1"] .nh-sign-cur { color: var(--nh-over); }
 
-/* 100m 이내 '근접' 강조 — 붉은 링 펄스 + 근접 태그 빨강 (박스 크기는 그대로) */
+
 #screen-map .map-wrap > .navhud-sign[data-stage="near"] .nh-sign-ring {
   animation: nhRingPulse .86s ease-out infinite;
 }
@@ -174,7 +161,7 @@ html[data-theme="light"] #screen-map .map-wrap > .navhud-sign .nh-sign-tag { bor
   100% { box-shadow: 0 0 0 0 rgba(217, 45, 32, 0), 0 0 0 1px rgba(0, 0, 0, .28), 0 6px 16px rgba(0, 0, 0, .42); }
 }
 
-/* HUD 표지판이 켜져 있는 동안 — 레거시 단속 배너·작은 알약·팁 띠·퀘스트 칩은 숨긴다(중복·겹침 0) */
+
 #screen-map[data-navhud-cam="1"] #cam-big-alert,
 #screen-map[data-navhud-cam="1"] #map-cam-sign,
 #screen-map[data-navhud-cam="1"] #map-feature-tips,
@@ -183,7 +170,7 @@ html[data-theme="light"] #screen-map .map-wrap > .navhud-sign .nh-sign-tag { bor
   display: none !important;
 }
 
-/* ───────────────────────────── §4. 내비 HUD 버튼 (56px 유리 fab) ───────────────────────────── */
+
 #screen-map .map-wrap > .navhud-fab {
   position: fixed;
   z-index: 1320;

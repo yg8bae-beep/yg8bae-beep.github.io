@@ -1,17 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.113 #51 — 단일 RPG 퀘스트 창 (일일 | 주간·시즌 | 업적·히든 ???)
- *
- *   index.html </body> 직전, 기존 모듈들 뒤에 1줄:
- *     <script type="module" src="js/quest_rpg_v43113.js"></script>
- *   짝 CSS: css/quest_rpg_v43113.css
- *
- *   · 기존 quest_loop_v43110.js / economy.js(칭호 북·배지) / hidden_viral_v43110.js(??? 비밀 칭호)
- *     의 데이터·함수·보상 지급(econAwardRpm · claimDaily · claimAllClear · addXp)을 그대로 재사용.
- *   · 지도 위 퀘스트 HUD(#ql-hud, 2~4칩) → 얇은 퀘스트 배지 1개(#qr-hud)로 대체.
- *   · 퀘스트 창 = 상단 탭 3개 + 슬림 1줄 카드 + 탭하면 조건·달성 팁 설명 팝업 + 황금빛 [보상 받기].
- *   · 시간 보상(라디오 30분 등)은 quest_loop 의 GPS 정지 차단(#35 movedRecently) 규칙을 그대로 따름.
- *   · 원본 파일 수정 0 — window.__QL110.openBoard 교체 + #qr-hud 생성만.
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   if (window.__QRPG113) return;
@@ -38,7 +26,7 @@
   function appState() { try { return (window.__rider && window.__rider.state) || null; } catch (e) { return null; } }
   function getState() { try { return (window.__rider && typeof window.__rider.getState === "function") ? window.__rider.getState() : null; } catch (e) { return null; } }
 
-  /* ── 로컬 저장(DualMode77 계정 스코프 호환) ──────────────────────────── */
+   
   function lsGet() {
     try { if (window.DualMode77 && typeof window.DualMode77.lsGet === "function") { var r = window.DualMode77.lsGet(LS_KEY); if (r != null) return r; } } catch (e) {}
     try { return localStorage.getItem(LS_KEY); } catch (e) { return null; }
@@ -49,7 +37,7 @@
     try { localStorage.setItem(LS_KEY, s); } catch (e) {}
   }
 
-  /* ── 주간 저장소: {v, week:{wk, cam, claims}, snap:{day, cam}} ─────────── */
+   
   var store = null;
   function loadStore() {
     if (store) return store;
@@ -64,12 +52,12 @@
   }
   function saveStore() { try { lsSet(store); } catch (e) {} }
 
-  /* ── 날짜/주간 계산 (영업일 키 YYYY-MM-DD · 월요일 시작) ─────────────── */
+   
   function weekKeyOf(dayStr) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dayStr || ""));
     if (!m) return "";
     var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
-    var dow = d.getUTCDay();               /* 0=일 */
+    var dow = d.getUTCDay();                
     var shift = dow === 0 ? -6 : 1 - dow;
     d.setUTCDate(d.getUTCDate() + shift);
     return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate());
@@ -101,7 +89,7 @@
   var WEEKLY_MAP = {};
   WEEKLY.forEach(function (w) { WEEKLY_MAP[w.id] = w; });
 
-  /* ── 일일 퀘스트 조건·달성 팁 (기존 quest_loop DAILY 3줄과 1:1) ────────── */
+   
   var DAILY_META = {
     q_safe10: {
       cond: "오늘 안전점수 95점 이상을 유지하며 10km 주행",
@@ -117,7 +105,7 @@
     }
   };
 
-  /* ── ??? 비밀 칭호 (hidden_viral_v43110.js HV_SECRETS 와 같은 7종) ──────── */
+   
   var HV_ORDER = ["s1", "s2", "s3", "s4", "s5", "s6", "s7"];
   var HV_NAMES = {
     s1: "365 · 1년 개근", s2: "777 · 럭키 세븐", s3: "1,004 · 도움 천사", s4: "8,282 · 빨리빨리",
@@ -129,7 +117,7 @@
     s5: "전설의 기록이 새겨질 때 나타난다", s6: "모두가 잠든 어둠 속, 길을 지켜본 자", s7: "하루의 마지막 신호음이 울리는 순간"
   };
 
-  /* ═══════════════════════ 주간 진행 동기화 ═══════════════════════ */
+   
   function syncWeek(sm) {
     sm = sm || summary();
     if (!sm) return;
@@ -220,7 +208,7 @@
     return true;
   }
 
-  /* ═══════════════════════ 뷰 모델 ═══════════════════════ */
+   
   var honorCache = null, honorAt = 0;
   function titleBook() {
     var t = Date.now();
@@ -408,9 +396,9 @@
     };
   }
 
-  /* ═══════════════════════ 시트 렌더 ═══════════════════════ */
+   
   var ui = { tab: "daily" };
-  var curTab = null;       /* {groups, items} */
+  var curTab = null;        
   var curMap = {};
   var detailId = "";
   var sheetOpen = false;
@@ -520,7 +508,7 @@
       '<div class="qrpg-foot">항목을 탭하면 조건과 달성 팁을 보여줘요 · 달성하면 황금빛 [보상 받기] · 시간 보상은 GPS가 2분 넘게 멈추면 쌓이지 않아요</div>';
   }
 
-  /* ── 상세 설명 팝업 ───────────────────────────────────────────────────── */
+   
   function closeDetail() {
     detailId = "";
     var root = document.getElementById("qrpg-detail");
@@ -542,7 +530,7 @@
     } else {
       var pct = Math.max(0, Math.min(100, Math.round(it.pct || 0)));
       if (it.season) {
-        /* v4.3.120: 시즌 대표 쇼케이스 — 이모지 하나 대신 실제 칭호 칩 + 한 줄 메타 (남은 기간은 한 번만) */
+         
         var _sbase = String(it.itemId || it.id || "").replace(/^season:/, "");
         var _stier = String(it.itemRarity || "rare");
         h += '<div class="qrpg-d-season-art"><span class="es-titlechip rar-' + esc(_stier) + ' tt-' + esc(_sbase) + '">' + esc(it.title || "시즌 아이템") + '</span>' +
@@ -607,7 +595,7 @@
     try { renderChip(true); } catch (e) {}
   }
 
-  /* ═══════════════════════ 퀘스트 시트 열기 ═══════════════════════ */
+   
   function openBoard(tab) {
     try {
       if (tab && (tab === "daily" || tab === "weekly" || tab === "ach")) ui.tab = tab;
@@ -630,7 +618,7 @@
     } catch (e) { return false; }
   }
 
-  /* ═══════════════════════ 지도 위 얇은 퀘스트 배지 1개 ═══════════════════════ */
+   
   var lastChipSig = "";
   function ensureChip() {
     var uiEl = document.getElementById("map-ui");
@@ -689,7 +677,7 @@
     } catch (e) {}
   }
 
-  /* ═══════════════════════ 클릭 처리(캡처) ═══════════════════════ */
+   
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target : null;
     if (!t) return;
@@ -776,7 +764,7 @@
     if ((e.key === "Escape" || e.key === "Esc") && detailId) { closeDetail(); }
   }, false);
 
-  /* ═══════════════════════ 부트 & 폴링 ═══════════════════════ */
+   
   var booted = false;
   function hookQL() {
     try {
@@ -807,7 +795,7 @@
       if (detailId && sheetOpen) {
         var dr = document.getElementById("qrpg-detail");
         if (dr && dr.classList.contains("open")) {
-          /* 진행 수치가 바뀌면 상세 팝업도 다시 그린다 */
+           
           var it0 = curMap[detailId]; var sg = it0 ? (Math.round((Number(it0.val) || 0) * 10) + (it0.claimable ? 1 : 0) + (it0.claimed ? 1 : 0)) : "";
           if (dr.getAttribute("data-sig") !== String(sg)) { dr.setAttribute("data-sig", String(sg)); openDetail(detailId); }
         }
@@ -818,7 +806,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loop);
   else loop();
 
-  /* ── 검증용 공개 핸들 ─────────────────────────────────────────────────── */
+   
   try {
     window.__QRPG = {
       version: VERSION,

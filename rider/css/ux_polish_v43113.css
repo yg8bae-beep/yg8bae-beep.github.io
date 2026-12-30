@@ -1,15 +1,7 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.113 — 사용자 확정 대기 4건 드롭인 CSS (로컬 전용)
- *   #66 커뮤니티 > 친구 — 좌우 여백 14px 통일 · 슬림 리디자인 · 내 초대코드/코드 입력·친구 추가
- *   #68 안전제보 — 화장실 제거(런타임 JS) · 지도 화장실 핀 개방 화장실 기본(런타임 JS)
- *   #65 RPG 퀘스트 창 — 단일 스크롤 · sticky 바로가기 알약 · 무사고 섹션
- *   #4  동네 > 맛집 — 카테고리 칩 가로 스크롤바 숨김
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ─────────────────────────────────────────────────────────────────────────────
- * 1) #66 커뮤니티 > 친구 — 여백 통일(14px) · 세로 압축 · 슬림 카드
- * ──────────────────────────────────────────────────────────────────────────── */
-/* 상단(뉴스 티커 · 탭 · 랭킹 진입) 여백 압축 — 채팅 목록 공통 */
+
+
+
 html #screen-chat #chat-news-wrap.chat-news-wrap{ padding-top:4px !important; padding-bottom:2px !important; }
 html #screen-chat .cc-head.cc-head-tabs{ padding:6px 14px 4px !important; }
 html #screen-chat #chat-community > #drc-rank-entry.drc-rank-entry{ min-height:44px !important; height:44px !important; margin:0 14px 6px !important; padding:0 10px !important; border-radius:13px !important; }
@@ -18,12 +10,12 @@ html #screen-chat #chat-community > #drc-rank-entry.drc-rank-entry .drc-re-ico s
 html #screen-chat #chat-community > #drc-rank-entry.drc-rank-entry .drc-re-main b{ font-size:calc(13px * var(--font-scale,1)) !important; }
 html #screen-chat #chat-community > #drc-rank-entry.drc-rank-entry .drc-re-main small{ font-size:calc(11px * var(--font-scale,1)) !important; }
 
-/* 친구 목록 호스트 — 좌우 14px 고정 · 자식 전부 같은 폭 */
+
 html #screen-chat .cc-wrap .friends-list{ padding:8px 14px 14px !important; }
 html #screen-chat .friends-list > *{ margin-left:0 !important; margin-right:0 !important; max-width:100% !important; box-sizing:border-box !important; }
 html #screen-chat .friends-list > .tk-card,html #screen-chat .friends-list > .fr-upd,html #screen-chat .friends-list > .cc-sec{ margin-left:0 !important; margin-right:0 !important; }
 
-/* 내 프로필 카드 — 슬림 */
+
 html #screen-chat .friends-list .fr-me-card{ padding:8px 10px !important; gap:10px !important; border-radius:16px !important; margin-bottom:6px !important; min-height:0 !important; }
 html #screen-chat .friends-list .fr-me-av{ width:44px !important; height:56px !important; border-radius:12px !important; }
 html #screen-chat .friends-list .fr-me-cap{ font-size:calc(11px * var(--font-scale,1)) !important; }
@@ -32,7 +24,7 @@ html #screen-chat .friends-list .fr-me-title{ font-size:calc(11px * var(--font-s
 html #screen-chat .friends-list .fr-me-status{ font-size:calc(11.5px * var(--font-scale,1)) !important; }
 html #screen-chat .friends-list .fr-me-dress{ height:44px !important; min-height:44px !important; padding:0 12px !important; border-radius:12px !important; }
 
-/* 내 초대코드 복사 + 코드 입력·친구 추가 (드롭인 카드) */
+
 #frp-invite-card.frp-inv{
   display:flex; flex-direction:column; gap:6px;
   margin:0 0 6px; padding:8px 10px;
@@ -67,7 +59,7 @@ html #screen-chat .friends-list .fr-me-dress{ height:44px !important; min-height
 #frp-invite-card .frp-msg.err{ color:var(--red); }
 html[data-theme="light"] #frp-invite-card.frp-inv{ background:#FFFFFF; border-color:#E3DFD1; }
 
-/* 섹션 헤더 · 친구 목록 */
+
 html #screen-chat .friends-list .fr-sec{ margin:4px 0 4px !important; font-size:calc(11.5px * var(--font-scale,1)) !important; }
 html #screen-chat .friends-list .fr-sec.fr-sec-friends{ display:flex; align-items:baseline; gap:6px; margin:2px 0 4px !important; font-size:calc(12.5px * var(--font-scale,1)) !important; }
 html #screen-chat .friends-list #fr-list.fr-list{ display:flex; flex-direction:column; gap:5px; min-width:0; }
@@ -82,7 +74,7 @@ html #screen-chat .friends-list #fr-list .cc-empty span{
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; word-break:keep-all;
 }
 
-/* 별명으로 친구 찾기 · 같은 방 라이더(가로 칩) · 행운 복권(슬림) · 안내 */
+
 html #screen-chat .friends-list .frp-find-sec{ margin-top:8px !important; }
 html #screen-chat .friends-list .fr-add{ gap:4px !important; margin-bottom:6px !important; }
 html #screen-chat .friends-list .fr-search-row input{ height:44px !important; border-radius:12px !important; }
@@ -105,17 +97,14 @@ html #screen-chat .friends-list .tk-bar{ height:4px !important; }
 html #screen-chat .friends-list .tk-sub{ font-size:calc(11px * var(--font-scale,1)) !important; }
 html #screen-chat .friends-list .fr-note{ margin-top:6px !important; font-size:calc(11px * var(--font-scale,1)) !important; line-height:1.4 !important; }
 
-/* ─────────────────────────────────────────────────────────────────────────────
- * 2) #65 RPG 퀘스트 창 — 단일 스크롤 · sticky 바로가기 알약 · 무사고
- *    (scratch/v43113_quest_music/quest_rpg_v43113.css 뒤에 로드)
- * ──────────────────────────────────────────────────────────────────────────── */
+
 html .sheet.sheet-questrpg.qrs-ready #qrpg-root{ display:none !important; }
 html .sheet.sheet-questrpg{ padding-left:14px !important; padding-right:14px !important; }
 html .sheet.sheet-questrpg .sheet-head{ margin-bottom:2px !important; }
 .qrs{ display:flex; flex-direction:column; gap:4px; min-width:0; }
 .qrs *{ box-sizing:border-box; }
 
-/* 상단 sticky 바로가기 알약 — 닫기 바(44px)+8px 아래에 고정 */
+
 .qrs-jump{
   position:sticky; top:44px; z-index:900;
   display:flex; align-items:center; gap:4px;
@@ -161,7 +150,7 @@ html[data-theme="light"] .qrs-pill.on{ background:#FBF2D5; border-color:#B8870C;
 .qrs-h span{ margin-left:auto; font-size:calc(11px * var(--font-scale,1)); font-weight:800; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .qrs-grp{ display:flex; flex-direction:column; min-width:0; }
 
-/* 무사고 섹션 — 무사고 콤보 사다리 + 연속 마일스톤 */
+
 .qrs-acc-hero{
   display:flex; flex-direction:column; gap:6px; padding:8px 10px; margin-bottom:5px;
   border-radius:14px; border:1px solid rgba(229,185,53,.42);
@@ -188,17 +177,12 @@ html[data-theme="light"] .qrs-pill.on{ background:#FBF2D5; border-color:#B8870C;
   font-size:calc(11px * var(--font-scale,1)); font-weight:700; color:var(--dim); line-height:1.5; text-align:center;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
- * 3) #68 안전제보 — 화장실 제거 보조 (숨김 안전망)
- * ──────────────────────────────────────────────────────────────────────────── */
+
 html #modal-root .sheet #sq-rest-add{ display:none !important; }
 html #modal-root .sheet .sq-more:has(#sq-rest-add[hidden]){ display:flex; }
 html #modal-root .sheet .cat-sec-title[data-uxp-removed="1"]{ display:none !important; }
 
-/* ─────────────────────────────────────────────────────────────────────────────
- * 4) #4 동네 > 맛집 — 카테고리 칩 가로 스크롤바 숨김
- *    (app.css v4.3.42 의 노란 얇은 스크롤바 !important 규칙을 더 높은 특이도로 덮음)
- * ──────────────────────────────────────────────────────────────────────────── */
+
 html body #screen-neighborhood #hl-food-cats.hl-fcats-scroll,
 html body #screen-neighborhood #hl-center-kinds.hl-fcats-scroll,
 html body #hl-food-cats.hl-fcats-scroll,

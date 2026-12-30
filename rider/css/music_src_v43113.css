@@ -1,13 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.113 #56 — 메인 맨 윗줄 [음악] 버튼 · 라디오/유튜브 소스 선택 탭
- *   · 정지(미재생) 상태: 상단 헤더 버튼에 `음악` 텍스트(터치 44px · 최소 11px)
- *   · 재생 중(rs_playing / ms_playing / extM): 움직이는 이퀄라이저 막대로 전환
- *   · 음악 버튼(또는 EQ)을 누르면 열리는 컨트롤 시트 최상단에
- *     [📻 라디오] · [▶ 유튜브] 소스 선택 탭 2개
- *   · 짝: js/music_src_v43113.js (index.html 맨 끝 모듈 1줄)
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ── 1) 헤더 음악 버튼: 미재생 = '음악' 텍스트 / 재생 중 = EQ 막대 ─────────── */
+
+
 #rqu-eq-btn{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 #rqu-eq-btn .rmb-lbl{
   display:none;
@@ -27,7 +20,7 @@
 #rqu-eq-btn.rmb-playing .rqu-eq{ display:inline-flex !important; }
 html[data-theme="light"] #rqu-eq-btn .rmb-lbl{ color:#8A6300; }
 
-/* 재생 중(라디오·유튜브·외부 모두) 골드 보더 — radio_ux 의 .rqu-playing 규칙과 같은 모양 */
+
 #rqu-eq-btn.rmb-playing{
   border-color:rgba(229,185,53,.66) !important;
   background:linear-gradient(180deg, rgba(229,185,53,.20) 0%, rgba(229,185,53,.06) 100%) !important;
@@ -48,7 +41,7 @@ html[data-theme="light"] #rqu-eq-btn.rmb-playing{
   #rqu-eq-btn.rmb-playing .rqu-eq.rqu-eq-on i{ animation:none !important; }
 }
 
-/* ── 2) 소스 선택 탭 [📻 라디오] [▶ 유튜브] — 컨트롤 시트 최상단 고정 ─────── */
+
 .rmb-tabs{
   display:flex; gap:6px; align-items:stretch;
   margin:0 0 8px; padding:2px 0 0;
@@ -71,10 +64,10 @@ html[data-theme="light"] #rqu-eq-btn.rmb-playing{
 }
 html[data-theme="light"] .rmb-tab{ background:var(--surface-2, #F6F4ED); border-color:var(--line, #E3DFD1); color:#0F1114; }
 html[data-theme="light"] .rmb-tab.on{ background:#FBF2D5; border-color:#B8870C; color:#4A3800; }
-/* 라디오 시트 안에서는 탭 바로 아래에 rqu-sheet 가 붙는다 */
+
 .sheet .sheet-body > .rmb-tabs + #rqu-sheet{ margin-top:2px; }
 
-/* ── 3) 유튜브 소스 패널 ─────────────────────────────────────────────────── */
+
 .rmb-yt{ display:flex; flex-direction:column; gap:9px; font-family:inherit; min-width:0; }
 .rmb-yt *{ box-sizing:border-box; }
 .rmb-now{

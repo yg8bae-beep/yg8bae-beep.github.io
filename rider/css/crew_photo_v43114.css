@@ -1,10 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.114 — 📷 인증 크루방 사진(24시간 자동 삭제) 드롭인 CSS
- *  · 로드 위치(통합 시): index.html 의 다른 v43113 CSS 다음 줄(오버라이드 전용)
- *  · 지역 공용방(.chat-textonly)에서는 사진 버튼·입력 0개(3중 차단의 CSS 층).
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ── 입력창 옆 44×44 사진 첨부 버튼 ─────────────────────────────────────── */
+
+
 html body #chat-compose #cp24-btn.cp24-btn {
   width: 44px !important;
   height: 44px !important;
@@ -27,13 +23,13 @@ html body #chat-compose #cp24-btn.cp24-btn {
 html body #chat-compose #cp24-btn.cp24-btn:active { transform: scale(.95) !important; }
 html body #chat-compose #cp24-btn.cp24-btn .cp24-ic { width: 22px !important; height: 22px !important; display: block !important; }
 
-/* 지역 공용방 = 글 전용: 사진 버튼·입력 절대 0개 (앱 원본 chat-textonly + 자체 판정에 더한 CSS 층) */
+
 html body #screen-chat.chat-textonly #cp24-btn,
 html body #screen-chat.chat-textonly #cp24-input,
 html body #screen-chat.chat-textonly [data-cp24-btn],
 html body #chat-compose .cp24-btn[hidden] { display: none !important; }
 
-/* ── 메시지: 24h 자동 삭제 배지 (사진 위) ───────────────────────────────── */
+
 html body #chat-list .msg-row.cp24-row .msg-media.cp24-media {
   position: relative !important;
   overflow: hidden !important;
@@ -63,7 +59,7 @@ html body #chat-list .msg-row.cp24-row .msg-media.cp24-media .cp24-badge {
 html body #chat-list .msg-row.cp24-row .msg-media.cp24-media .cp24-badge.soon { color: #FFB27A !important; border-color: rgba(255, 138, 91, .55) !important; }
 html body #chat-list .msg-row.cp24-row .msg-media.cp24-media .cp24-badge.expired { color: #FF8A8A !important; border-color: rgba(255, 110, 110, .55) !important; }
 
-/* ── 메시지: 시간줄 + 1탭 [저장] 버튼 ───────────────────────────────────── */
+
 html body #chat-list .msg-row.cp24-row .msg-time.cp24-time {
   display: flex !important;
   align-items: center !important;
@@ -100,7 +96,7 @@ html body #chat-list .msg-row.cp24-row .cp24-save:disabled { opacity: .45 !impor
 html body #chat-list .msg-row.cp24-expired .msg-media { opacity: .35 !important; filter: grayscale(.6) !important; }
 html body #chat-list .msg-row.cp24-expired .msg-media.cp24-media .cp24-badge { opacity: 1 !important; }
 
-/* 라이트 테마 보정 */
+
 html[data-theme="light"] body #chat-compose #cp24-btn.cp24-btn {
   background: linear-gradient(160deg, rgba(245, 184, 46, .26), rgba(245, 184, 46, .1)) !important;
   border-color: rgba(122, 86, 0, .35) !important;
@@ -116,7 +112,7 @@ html[data-theme="light"] body #chat-list .msg-row.cp24-row .msg-media.cp24-media
   color: #fff !important;
 }
 
-/* ── 전송 확인 미리보기 시트 ─────────────────────────────────────────────── */
+
 html body .sheet.sheet-cp24 .cp24-sheet { display: flex; flex-direction: column; gap: 10px; }
 html body .sheet.sheet-cp24 .cp24-prev-wrap {
   border-radius: 16px;
@@ -180,7 +176,7 @@ html body .sheet.sheet-cp24 .cp24-actions .cp24-act {
 }
 html body .sheet.sheet-cp24 .cp24-actions #cp24-send { background: var(--gold, #E5B935) !important; color: #14161B !important; border-color: transparent !important; }
 
-/* 매우 좁은 화면(≤340px): 버튼 크기는 44px 유지, 간격만 줄임 */
+
 @media (max-width: 340px) {
   html body #chat-compose { gap: 4px !important; padding-left: 6px !important; padding-right: 6px !important; }
   html body #chat-compose #cp24-btn.cp24-btn { width: 44px !important; height: 44px !important; }

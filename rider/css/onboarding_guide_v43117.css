@@ -1,14 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════
- * v4.3.117 — 첫 진입 5장 기능 가이드 + 화면별 [?] 1탭 도움말 (순수 드롭인)
- *
- *  · 원본 앱 CSS 무수정. 모든 선택자는 og-* / #og-* 네임스페이스만 사용한다.
- *  · 색은 앱 테마 토큰(--surface/--text/--gold-soft/--gold-ink …)만 재사용 →
- *    다크·라이트 자동 대응(WCAG 4.5:1+).
- *  · 터치(장갑) 기준: 모든 버튼 44~48px+ · 시트 닫기는 맨 위 풀폭 바.
- *  · 글씨 최소 12px (앱 규칙 ≥11px 유지).
- * ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ────────────────────────── 0. 공통 [?] 버튼 ────────────────────────── */
+
+
 .og-qbtn{
   display:inline-flex;
   align-items:center;
@@ -38,17 +30,17 @@
 .og-qbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
 .og-qbtn.og-hide{display:none !important;}
 
-/* ── 0-1. 홈/지도 : 왼쪽 fab 열(제보 · 메뉴 · 비프) 맨 아래 ── */
+
 #screen-map > .og-qbtn-map{
   position:absolute;
   left:18px;
-  top:343px;            /* = 비프 fab(navhud-snd, 270+56+10=336~392) 아래 10px */
+  top:343px;            
   z-index:1160;
 }
-/* 지도 메뉴 펼침 중에는 겹치지 않게 숨김 */
+
 #screen-map:has(#map-fabs:not(.collapsed)) > .og-qbtn-map{display:none;}
 
-/* ── 0-2. 커뮤니티 목록 헤더(친구·채팅·게시판 seg 줄) 안쪽 ── */
+
 .og-qbtn.og-qbtn-inline{
   flex:0 0 44px;
   width:44px;
@@ -59,18 +51,16 @@
   box-shadow:none;
 }
 
-/* ── 0-3. 채팅방(방 안) : 입력바·운영정책 줄 위 오른쪽 ── */
+
 #screen-chat > .og-qbtn-chat-room{
   position:absolute;
   right:12px;
-  bottom:124px;         /* 입력바 56 + 운영정책 44 + 여백 */
+  bottom:124px;         
   z-index:65;
 }
 #screen-chat.trade-open > .og-qbtn-chat-room{display:none !important;}
 
-/* ── 0-4. 장부 · 동네 · 화장실 : 화면 맨 위 seg 줄 마지막 44px 칸 ──
- *   앱 seg 는 `display:grid !important; grid-auto-flow:column` — 마지막 열을 44px 로
- *   잘라 그 칸에 [?] 만 넣는다(탭 폭·간격·밑줄은 그대로). */
+
 html body #drive-seg.og-seg{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px !important;}
 html body #hl-seg.og-seg{grid-template-columns:repeat(3,minmax(0,1fr)) 44px !important;}
 html body #rest-seg.og-seg{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px !important;}
@@ -98,7 +88,7 @@ html body #drive-seg.og-seg > .og-qbtn.og-qbtn-seg::after,
 html body #hl-seg.og-seg > .og-qbtn.og-qbtn-seg::after,
 html body #rest-seg.og-seg > .og-qbtn.og-qbtn-seg::after{content:none !important;display:none !important;}
 
-/* ── 0-5. 바텀시트 헤더(프로필 · 퀘스트 · 라디오) 안쪽 ── */
+
 .sheet-head.og-head{
   position:relative;
   min-height:44px;
@@ -114,7 +104,7 @@ html body #rest-seg.og-seg > .og-qbtn.og-qbtn-seg::after{content:none !important
 }
 .sheet-head.og-head > .og-qbtn-sheet:active{transform:translateY(-50%) scale(.94);}
 
-/* ── 0-6. 맥시미샵(전체화면 시트) : 맨 위 닫기 줄 오른쪽 ── */
+
 .sheet.og-shop > .og-shop-bar{
   position:sticky;
   top:0;
@@ -169,7 +159,7 @@ html[data-theme="light"] .sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop{
   background:rgba(229,185,53,.16);
 }
 
-/* ────────────────────────── 1. 첫 진입 5장 가이드 ────────────────────────── */
+
 .og-guide{
   position:fixed;
   inset:0;
@@ -252,9 +242,7 @@ html[data-theme="light"] .sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop{
   width:100%;
   height:100%;
   overflow-y:auto;
-  /* v4.3.117-fix: .og-slide 는 스크롤 컨테이너라 부모 .og-guide-viewport 의 touch-action 이
-   * 무시된다(자식 li 들의 effective touch-action = auto) → 가로 스와이프가 브라우저 스크롤로
-   * 잡혀 pointercancel 이 나던 원인. 스크롤 컨테이너 자신에게 pan-y 를 직접 지정한다. */
+  
   touch-action:pan-y;
   overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;
@@ -362,7 +350,7 @@ html[data-theme="light"] .sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop{
 }
 .og-guide-prog{display:flex;align-items:center;justify-content:space-between;gap:10px;}
 .og-dots{display:flex;align-items:center;gap:0;margin-left:-18px;}
-/* v4.3.117-fix: 인디케이터 점 = 탭 가능한 44×44 버튼(점 모양은 ::before) */
+
 .og-dot{
   position:relative;
   display:inline-flex;
@@ -435,7 +423,7 @@ html[data-theme="light"] .sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop{
   box-shadow:0 6px 14px rgba(229,185,53,.30);
 }
 
-/* ────────────────────────── 2. [?] 미니 바텀시트 ────────────────────────── */
+
 .og-help{
   position:fixed;
   inset:0;
@@ -587,7 +575,7 @@ html[data-theme="light"] .sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop{
 .og-help-ok:active{transform:scale(.985);}
 .og-help-ok:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
 
-/* ────────────────────────── 3. 설정 — 사용 가이드 다시 보기 ────────────────────────── */
+
 .og-set-card{
   display:flex;
   align-items:center;
@@ -628,7 +616,7 @@ html[data-theme="light"] .sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop{
 .og-set-btn:active{transform:scale(.98);}
 .og-set-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
 
-/* ────────────────────────── 4. 모션 ────────────────────────── */
+
 @keyframes ogFade{from{opacity:0;}to{opacity:1;}}
 @keyframes ogRise{from{opacity:0;transform:translateY(14px) scale(.985);}to{opacity:1;transform:none;}}
 @keyframes ogUp{from{transform:translateY(26px);opacity:.6;}to{transform:none;opacity:1;}}
@@ -637,7 +625,7 @@ html[data-theme="light"] .sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop{
   .og-guide-track{transition:none;}
 }
 
-/* ────────────────────────── 5. 아주 작은 화면 보정 ────────────────────────── */
+
 @media (max-height:600px){
   .og-slide{padding:12px 16px 8px;gap:6px;}
   .og-slide-ico{width:48px;height:48px;border-radius:15px;}

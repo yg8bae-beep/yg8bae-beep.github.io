@@ -1,15 +1,9 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.113 #51 — 단일 RPG 퀘스트 창 (일일 | 주간·시즌 | 업적·히든 ???)
- *   · 지도 위: 얇은 퀘스트 배지 1개(#qr-hud)만 — 기존 #ql-hud(2~4칩) 대체
- *   · 시트: 상단 탭 3개 + 슬림 1줄 카드(제목 · 게이지 바 · 남은 수치 · 보상 뱃지)
- *            행을 탭하면 조건·달성 팁 설명 팝업 / 달성 시 황금빛 [보상 받기] 1탭
- *   · 짝: js/quest_rpg_v43113.js (index.html 맨 끝 모듈 1줄)
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* 기존 퀘스트 HUD(칩 2~4개) 숨김 — 새 얇은 배지 1개만 */
+
+
 html[data-qrpg="1"] #ql-hud{ display:none !important; }
 
-/* ── 1) 지도 위 얇은 퀘스트 배지 1개 ─────────────────────────────────────── */
+
 .qr-hud{
   position:absolute; z-index:1206; pointer-events:none;
   display:flex; align-items:center; max-width:calc(100% - 24px);
@@ -27,7 +21,7 @@ html[data-qrpg="1"] #ql-hud{ display:none !important; }
   cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
   user-select:none; -webkit-user-select:none;
 }
-/* 보이는 높이는 32px 슬림, 손가락 터치 영역은 44px 확보 */
+
 .qr-chip::after{ content:""; position:absolute; inset:-6px; border-radius:999px; }
 .qr-chip:active{ transform:scale(.97); }
 .qr-chip .qr-ico{ flex:0 0 auto; font-size:12.5px; line-height:1; }
@@ -44,13 +38,13 @@ html[data-qrpg="1"] #ql-hud{ display:none !important; }
 html[data-theme="light"] .qr-chip{ background:#FFFFFF; border-color:#CEC8B6; color:#0F1114; }
 html[data-theme="light"] .qr-chip .qr-tx b{ color:#8A6300; }
 
-/* 지도 채팅 입력 중(키보드) · 다른 화면에서는 숨김 */
+
 html.mch-typing-compact .qr-hud,
 #screen-map:not(.active) .qr-hud{ display:none !important; }
 #screen-map.menu-open .qr-hud{ opacity:0; visibility:hidden; }
 #screen-map.map-chat-open .qr-hud{ opacity:0; visibility:hidden; }
 
-/* ── 2) RPG 퀘스트 시트 ─────────────────────────────────────────────────── */
+
 .sheet.sheet-questrpg{ padding-left:14px; padding-right:14px; }
 .sheet.sheet-questrpg .sheet-body{ padding-top:2px; }
 .qrpg{ display:flex; flex-direction:column; gap:6px; min-width:0; }
@@ -93,7 +87,7 @@ html[data-theme="light"] .qrpg-tab.on{ background:#FBF2D5; border-color:#B8870C;
 .qrpg-sec b{ font-size:calc(12.5px * var(--font-scale,1)); font-weight:900; letter-spacing:-.02em; color:var(--text, #F5F3EC); white-space:nowrap; }
 .qrpg-sec span{ font-size:calc(11px * var(--font-scale,1)); font-weight:800; color:var(--muted, #9AA3B2); text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
-/* 슬림 1줄 카드 */
+
 .qrpg-row{
   display:flex; align-items:center; gap:5px; min-width:0;
   min-height:46px; padding:2px 5px 2px 5px; margin-bottom:5px;
@@ -157,7 +151,7 @@ html[data-theme="light"] .qrpg-row.season .qrpg-rw{ color:#6D4BD6; }
   font-size:calc(11px * var(--font-scale,1)); font-weight:700; color:var(--dim, #8E95A2); font-style:italic;
 }
 
-/* 황금빛 [보상 받기] 1탭 */
+
 .qrpg-claim{
   flex:0 0 auto; min-width:70px; height:44px; min-height:44px; padding:0 10px;
   border:0; border-radius:12px;
@@ -186,7 +180,7 @@ html[data-theme="light"] .qrpg-row.season .qrpg-rw{ color:#6D4BD6; }
   font-size:calc(11px * var(--font-scale,1)); font-weight:700; color:var(--dim, #8E95A2); line-height:1.5; text-align:center;
 }
 
-/* ── 3) 항목 상세 설명 팝업 (조건 · 달성 팁 · 보상) ─────────────────────── */
+
 .qrpg-detail{
   position:fixed; inset:0; z-index:5600;
   display:none; align-items:flex-end; justify-content:center;
@@ -271,7 +265,7 @@ html[data-theme="light"] .qrpg-row.season .qrpg-rw{ color:#6D4BD6; }
   .qrpg-bar > i{ transition:none; }
 }
 
-/* 시즌 한정 행 — 게이지 바 대신 설명 + D-day */
+
 .qrpg-subtxt{
   flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   font-size:calc(11px * var(--font-scale,1)); font-weight:700; color:var(--muted, #9AA3B2);

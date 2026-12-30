@@ -1,10 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.109 — 칭호 북(Title Book) · 배지 도감(Badge Book)
- *  · 순수 뷰 헬퍼 — 상태/모델은 economy.js 가 넘겨준다(vm).
- *  · 한 화면에서 탭 전환 [칭호 북 | 배지 도감], 칭호마다 획득 조건 + 진행도.
- *  · 본인: 보유 칭호를 눌러 대표 칭호로 장착 · 미보유는 조건 안내.
- *  · 타인: 그 사람이 보유한 칭호만 보유 표시(대표 칭호 강조), 진행도는 비공개.
- * ═══════════════════════════════════════════════════════════════════════════ */
+
+
 import{esc,fmtInt}from"./util.js";
 import{hvHeroTeaserHTML,hvSecretSectionHTML,hvInviteSectionHTML,hvShareRowHTML}from"./hidden_viral_v43110.js";
 

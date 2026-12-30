@@ -1,26 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.113 — #70 라디오 시트 개편 · #63/#64 버튼 ON/OFF 통일
- *   짝: js/radio_buttons_v43113.js (module · radio-data.js 를 읽어 102+11채널 실장르 분류)
- *
- *  1) P0 채널 스크롤 불량 원인 수정
- *     · app.css v4.3.99 라디오 규칙: .sheet.sheet-radio.sheet-media{overflow:hidden;height:100dvh}
- *       + .sheet-body{display:flex;flex-direction:column;overflow:hidden} 은 **구** 라디오 목록
- *       (#radio-host > .radio-list{overflow-y:auto})용이었다.
- *     · v4.3.111 radio_ux 가 시트 본문을 #rqu-sheet 로 바꾸면서 .rqu-sheet/.rqu-list 에
- *       flex:1·min-height:0·overflow-y:auto 가 하나도 없어 → 989px 목록이 677px .sheet-body 에서
- *       통째로 잘림(스크롤 가능한 조상 0개) → 인기 FM 15개 중 6개만 보이고 아래로 못 내려감.
- *     · 해결: #rqu-sheet 는 상단 재생 카드만 차지(flex:0 0 auto), 그 아래 #rb-host 가 남는 높이를
- *       전부 받아 .rb-genres(고정 1줄) + .rb-list(내부 세로 스크롤 flex:1 1 0; min-height:0; overflow-y:auto).
- *
- *  2) 채널 목록 개편
- *     · 행 앞 동그란 ▶ 아이콘 제거(행 전체 탭 = 즉시 재생) · 우측 ☆ 만 유지
- *     · 현재 **재생 중인** 채널만 노란 테두리/배경 + 미니 EQ(.rb-eq)
- *  3) 장르 세분화 — 1줄 가로 스크롤 칩(.rb-genres, 스크롤바 숨김)
- *  4) 맵 위 중복 음악/라디오 버튼(#map-media-fab) 숨김 — 상단 헤더 [음악]/EQ 1곳만
- *  5) 메뉴·지도·시트의 중복 [ON]/[OFF] 알약 제거 — 노란 활성 점등(.on)으로만 ON/OFF 표시
- * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* ── 1) 라디오 시트 = 고정 flex column · 시트 본문 = 남는 높이 전부 ───────────── */
+
+
 html .sheet.sheet-radio.sheet-media{ overflow:hidden !important; }
 html .sheet.sheet-radio.sheet-media .sheet-body{
   display:flex !important; flex-direction:column !important;
@@ -28,12 +8,12 @@ html .sheet.sheet-radio.sheet-media .sheet-body{
 }
 html .sheet.sheet-radio.sheet-media .sheet-body > .rmb-tabs{ flex:0 0 auto !important; }
 html .sheet.sheet-radio.sheet-media #rqu-sheet{ flex:0 0 auto !important; min-height:0 !important; }
-/* radio_ux 원본 목록/칩(숨김) — 우리 #rb-host 가 대신한다 */
+
 html .sheet.sheet-radio.sheet-media #rqu-sheet > .rqu-chips,
 html .sheet.sheet-radio.sheet-media #rqu-sheet > .rqu-list,
 html .sheet.sheet-radio.sheet-media #rqu-sheet > .rqu-more-btn{ display:none !important; }
 
-/* ── 2) #rb-host = 장르 1줄 가로 스크롤 칩 + 채널 목록(내부 세로 스크롤) ───────── */
+
 #rb-host.rb-host{
   display:flex; flex-direction:column; flex:1 1 0 !important;
   min-height:0 !important; min-width:0; gap:6px;
@@ -74,13 +54,13 @@ html[data-theme="light"] #rb-host .rb-genre.on{ background:#FBF2D5; border-color
 #rb-host .rb-list .rqu-row{ margin-bottom:6px; }
 #rb-host .rb-list .rqu-row:last-of-type{ margin-bottom:0; }
 
-/* 행 — 앞 아이콘 없음 · 행 전체 탭 = 즉시 재생 (rqu-row-main 이 폭 전체) */
+
 #rb-host .rqu-row-main{ padding:6px 8px 6px 12px; gap:8px; }
 #rb-host .rqu-row-txt{ min-width:0; }
 #rb-host .rb-eq{ flex:0 0 18px; width:18px; height:14px; gap:2px; }
 #rb-host .rb-eq i{ width:3px; }
 
-/* 현재 재생 중인 채널만 노란 테두리/배경 */
+
 #rb-host .rqu-row.rb-live{
   border-color:var(--gold, #E5B935) !important;
   background:var(--gold-soft, rgba(229,185,53,.14)) !important;
@@ -92,10 +72,10 @@ html[data-theme="light"] #rb-host .rqu-row.rb-live{
 }
 #rb-host .rb-row.rb-live .rqu-row-name{ color:var(--text, #F5F3EC); }
 
-/* 즐겨찾기 비었을 때 안내 */
+
 #rb-host .rb-hint{ margin-top:2px; }
 
-/* 맨 아래 더보기(기존 레거시 시트 · 내 링크) 버튼 */
+
 #rb-host .rb-more-btn{
   width:100%; min-height:44px; height:44px; margin-top:8px; border-radius:12px;
   border:1px solid var(--line, #2A2F37); background:transparent; color:var(--muted, #9AA3B2);
@@ -104,25 +84,24 @@ html[data-theme="light"] #rb-host .rqu-row.rb-live{
 }
 #rb-host .rb-more-btn:active{ background:rgba(255,255,255,.05); }
 
-/* ── 4) 맵 위 중복 음악/라디오 버튼 제거 — 상단 헤더 [음악]/EQ 1곳만 ──────────── */
+
 #map-media-fab.map-media-fab,
 html #map-media-fab.map-media-fab{
   display:none !important; visibility:hidden !important; pointer-events:none !important;
 }
 
-/* ── 5) ON/OFF 통일 — 중복 [ON]/[OFF] 알약 숨김(노란 활성 점등 = ON / 기본 = OFF) ── */
+
 [data-rb-onoff="1"]{ display:none !important; }
-/* app.css v4.3.80 메뉴 펼침 규칙(#app #screen-map.menu-open … >#map-fabs.open>.map-ctl .mc-sub{display:inline-block!important})
- * 보다 우선하도록 같은 계열 선택자 + 속성/아이디를 더 높여 숨긴다. */
+
 html #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl .mc-sub[data-rb-onoff="1"],
 html #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > #fab-pins .mc-sub,
 html #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > #fab-music .mc-sub,
 html #app #screen-map .map-ui #map-fabs > #fab-pins .mc-sub,
 html #app #screen-map .map-ui #map-fabs > #fab-music .mc-sub{ display:none !important; }
 #fab-cam-pop #fcp-front small, #fab-cam-pop #fcp-rear small{ display:none !important; }
-/* 상세 모드 칩(fab-cam-sub: 후방/전방/전체/숨김, fab-heat-sub: 전체/배민/쿠팡)은 유지 */
 
-/* ON/OFF 를 표시하던 토글 버튼들 — 활성 = 노란불(.on) */
+
+
 #mo-overlay.on{
   border-color:var(--gold, #E5B935) !important;
   background:var(--gold-soft, rgba(229,185,53,.16)) !important;

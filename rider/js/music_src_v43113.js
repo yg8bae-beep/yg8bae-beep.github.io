@@ -1,20 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.113 #56 — 메인 맨 윗줄 [음악] 버튼 · 라디오/유튜브 소스 선택
- *
- *   index.html </body> 직전, 기존 모듈들 뒤에 1줄:
- *     <script type="module" src="js/music_src_v43113.js"></script>
- *   짝 CSS: css/music_src_v43113.css
- *
- *  ① 상단 헤더 EQ 버튼(#rqu-eq-btn, radio_ux_v43110.js 가 만든 그 버튼) —
- *     · 정지(미재생): `음악` 텍스트 (44×44 · 11px+ · user-select:none)
- *     · 재생 중(rs_playing / ms_playing / extM): 움직이는 이퀄라이저 막대
- *  ② 그 버튼(또는 EQ)을 누르면 열리는 컨트롤 시트 최상단에
- *     [📻 라디오] · [▶ 유튜브] 소스 선택 탭 2개
- *  ③ 라디오 탭 = 기존 radio_ux_v43110.js 시트 그대로 (원본 코드 무수정 · openSheet 가로채기만)
- *     유튜브 탭 = 기존 app.js 유튜브 재생 경로(__rider.actions.musicEnqueue 등) + 링크 열기
- *
- *  원본 파일 수정 0 — window.__rider.openSheet 래핑 + document 캡처 클릭만 사용.
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   if (window.__rmbMusicSrcV43113) return;
@@ -35,7 +20,7 @@
   function act() { try { return (window.__rider && window.__rider.actions) || null; } catch (e) { return null; } }
   function pref() { try { return (window.__rider && window.__rider.state) || null; } catch (e) { return null; } }
 
-  /* ── 재생 상태(라디오 · 유튜브 · 외부) ─────────────────────────────────── */
+   
   function readMedia() {
     var S = pref() || {};
     var rs = !!(S.radioStation && S.radioStation.state && S.radioStation.state.playing === true);
@@ -52,7 +37,7 @@
     try { var g = window.__rider && window.__rider.getState ? window.__rider.getState() : null; return g ? g.chatMode : ""; } catch (e) { return ""; }
   }
 
-  /* ── ① 헤더 버튼: 미재생 '음악' / 재생 중 EQ ───────────────────────────── */
+   
   function enhanceBtn() {
     var btn = document.getElementById("rqu-eq-btn");
     if (!btn) return;
@@ -88,7 +73,7 @@
     if (btn.getAttribute("title") !== "음악 — 라디오 · 유튜브") btn.setAttribute("title", "음악 — 라디오 · 유튜브");
   }
 
-  /* ── ② 소스 탭 [📻 라디오] [▶ 유튜브] ────────────────────────────────── */
+   
   function tabsHTML(active) {
     var r = active === "radio";
     return '<div class="rmb-tabs" role="tablist" aria-label="음악 소스 선택 — 라디오 · 유튜브">' +
@@ -108,7 +93,7 @@
     } catch (e) {}
   }
 
-  /* ── openSheet 가로채기: 라디오/유튜브 시트에만 탭 삽입 ───────────────── */
+   
   function decorateOpts(opts) {
     try {
       if (!opts || typeof opts !== "object") return opts;
@@ -146,7 +131,7 @@
   }
   function closeTopSheet() { try { if (window.__rider && typeof window.__rider.closeSheet === "function") window.__rider.closeSheet(); } catch (e) {} }
 
-  /* ── 라디오 허브(기존 radio_ux 시트) ──────────────────────────────────── */
+   
   function openHubRadio() {
     try {
       var ux = window.__riderRadioUx;
@@ -160,7 +145,7 @@
     return false;
   }
 
-  /* ── ③ 유튜브 소스 패널 ─────────────────────────────────────────────── */
+   
   function parseYt(url) {
     var t = String(url || "").trim();
     if (!t) return "";
@@ -366,7 +351,7 @@
     return true;
   }
 
-  /* ── 탭 전환 ─────────────────────────────────────────────────────────── */
+   
   function topSheetHas(sel) {
     try {
       var backs = document.querySelectorAll("#modal-root .sheet-backdrop");
@@ -387,7 +372,7 @@
     setTimeout(function () { try { openHubRadio(); } catch (e) {} }, 30);
   }
 
-  /* ── 클릭 가로채기(캡처) ─────────────────────────────────────────────── */
+   
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target : null;
     if (!t) return;
@@ -411,7 +396,7 @@
     } catch (err) {}
   }, true);
 
-  /* ── 부트: 250ms 마다 상태 동기화(radio_ux tick 250ms 와 같은 주기) ──── */
+   
   function tick() {
     try { installWrapper(); } catch (e) {}
     try {
@@ -433,7 +418,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
-  /* ── 검증용 공개 핸들 ─────────────────────────────────────────────────── */
+   
   try {
     window.__rmbMusic = {
       version: VERSION,

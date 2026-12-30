@@ -1,11 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.77 — 듀얼 모드(라이더 / 전업 라이더) 상태·계정 스코프·모드 필터·역할 배지
- *  · localStorage 키: mxm_dual_v1::<uid> (계정별) · 레거시 키는 이 기기의 첫 계정 1회만 안전 승계(원본 미삭제)
- *  · 계정별 네임스페이스: rider_econ_v1::<uid> · rider_parts_v1::<uid> · rider_parts_presets_v1::<uid>
- *    · rider_touring_equipped_v1::<uid> · rider_parts_slots_v1::<uid> · rider_map_avatar_v1::<uid>
- *  · 네트워크 요청 0 · 비용 0원 · 회사 출혈 0원 · 회원/로그인 세션 키(rider_auth_*)는 기기 단위 유지(건드리지 않음)
- *  · 비모듈 IIFE → window.DualMode77
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
 
@@ -16,7 +10,7 @@
   var ROLE_TTL_MS = 7 * 24 * 3600 * 1000;
   var ROLE_CACHE_MAX = 200;
 
-  /* 계정(uid)별로 분리하는 저장 키 — 값은 원래 문자열 그대로(String) 보관 */
+   
   var SCOPED_KEYS = [
     "rider_econ_v1",
     "rider_parts_v1",
@@ -25,7 +19,7 @@
     "rider_parts_slots_v1",
     "rider_map_avatar_v1"
   ];
-  /* 이 기기의 첫 계정 1회 승계 대상(레거시 원본은 삭제하지 않는다 — 1버전 롤백 보존) */
+   
   var LEGACY_KEYS = [
     "rider_econ_v1",
     "mr_mode_garage_v1",
@@ -38,7 +32,7 @@
   ];
 
   var GEAR_SLOTS = ["bike", "helmet", "outfit", "box", "gloves", "boots"];
-  /* v4.3.79: 투어링 38 신규 슬롯(목·가방·하의·고글·장식) — 프리셋 items.extra 보조 슬롯에 저장 */
+   
   var EXTRA_SLOTS = ["neck", "bag", "pants", "eyewear", "deco"];
   var DECO_SLOTS = ["title", "border", "badge", "effect", "skin", "bubble"];
   var DEFAULT_DECO = { title: "tt_rookie", border: "bd_classic", badge: "", effect: "ef_none", skin: "sk_deepblack", bubble: "bb_standard" };
@@ -63,7 +57,7 @@
   function isMode(m) { return m === "casual" || m === "delivery"; }
   function otherMode(m) { return m === "delivery" ? "casual" : "delivery"; }
 
-  /* ─────────────────────────── 1) 계정 스코프 키 ─────────────────────────── */
+   
   var _uid = "guest";
   function uid() { return _uid || "guest"; }
   function keyFor(base, u) { return base + "::" + ((u == null ? uid() : (u || "guest"))); }
@@ -72,7 +66,7 @@
   function econKey() { return keyFor("rider_econ_v1"); }
   function stateKey(u) { return STATE_PREFIX + (u || uid() || "guest"); }
 
-  /* ─────────────────────────── 2) 모드 판정(단일 진실표) ─────────────────────────── */
+   
   var _mm = null;
   function catalogMap() {
     if (_mm && _mm.ready) return _mm;
@@ -89,7 +83,7 @@
       var P = (typeof window !== "undefined" && window.__RIDER_PARTS_159__) || null;
       if (P && P.parts) { found = true; Object.keys(P.parts).forEach(function (pid) { delivery[pid] = 1; delivery["part_" + pid] = 1; }); }
     } catch (e2) {}
-    /* v4.3.77: 카탈로그(economy 모듈) 로드 전(부팅 첫 호출)에는 캐시하지 않는다 — 빈 맵이 영구 고정되면 모드 필터가 뒤집힌다 */
+     
     _mm = { casual: casual, delivery: delivery, ready: found };
     return _mm;
   }
@@ -139,7 +133,7 @@
     return { ok: false, code: "mode_locked", reason: "mode_locked", msg: "지금은 " + (m === "casual" ? "라이더" : "전업 라이더") + " 모드에서 사용할 수 없는 아이템이에요" };
   }
 
-  /* ─────────────────────────── 3) 상태 스키마 ─────────────────────────── */
+   
   function defaultItems(mode) {
     var d = DEFAULTS[mode] || DEFAULTS.casual;
     return {
@@ -161,12 +155,12 @@
   }
   function figExists(id) {
     try {
-      if (!window.__mxmAvatar || !window.__mxmAvatar.headTable) return true;   /* 부팅 초기(tour-ui 로드 전) — 형식만 확인 */
+      if (!window.__mxmAvatar || !window.__mxmAvatar.headTable) return true;    
       return !!window.__mxmAvatar.headTable[id];
     } catch (e) { return true; }
   }
   var _ownCache = { at: 0, set: null };
-  /* v4.3.79: 구매·서버 동기화 직후 보유 캐시(1.5초)가 옛 목록을 돌려주지 않게 즉시 무효화 */
+   
   function invalidateOwn() { _ownCache = { at: 0, set: null }; }
   function figOwned(id) {
     if (!id) return false;
@@ -184,12 +178,12 @@
   function normalizeFig(id, mode) {
     var v = String(id || "").trim();
     if (!/^fig_\d\d_[a-z0-9_]+$/.test(v)) v = "";
-    /* v4.3.79: 전업 라이더 기본 피규어(fig_49)는 미보유여도 fig_01 로 강등하지 않는다 — 결제/RPM 지급 규칙 변경 0 */
+     
     if (v && figExists(v) && (figOwned(v) || (mode === "delivery" && v === DELIVERY_FIG))) return v;
     if (mode === "delivery" && figExists(DELIVERY_FIG)) return DELIVERY_FIG;
     return DEFAULT_FIG;
   }
-  /* 모드별 프리셋 정리(불변식: 반대 모드 아이템이 절대 남지 않는다 · 빈 슬롯은 기본값) */
+   
   function sanitizePreset(mode, items) {
     var base = defaultItems(mode);
     var src = (items && typeof items === "object") ? items : {};
@@ -201,11 +195,11 @@
     });
     var ex = (src.extra && typeof src.extra === "object") ? src.extra : {};
     Object.keys(ex).forEach(function (k) { if (typeof ex[k] === "string" && ex[k]) out.extra[k] = ex[k]; });
-    out.figurine = (src.figurine === "") ? "" : normalizeFig(src.figurine == null ? base.figurine : src.figurine, mode);   /* "" = 피규어 없음(대표 세트 폴백) */
-    /* v4.3.78: 지도 2.5D 아바타 우선순위 — 마지막으로 장착한 쪽("fig" 피규어 / "set" 바이크·수트·배달통 세트).
-     *  종전에는 피규어가 항상 우선이라 바이크·수트·헬멧·배달통을 바꿔도 지도가 같은 피규어로 고정됐다. */
+    out.figurine = (src.figurine === "") ? "" : normalizeFig(src.figurine == null ? base.figurine : src.figurine, mode);    
+    
+
     out.avatar = (!out.figurine || src.avatar === "set") ? "set" : "fig";
-    out.avatarSlot = (GEAR_SLOTS.indexOf(src.avatarSlot) >= 0 || EXTRA_SLOTS.indexOf(src.avatarSlot) >= 0) ? src.avatarSlot : "bike";   /* v4.3.87: 새 슬롯 9종 avatarSlot 허용 */
+    out.avatarSlot = (GEAR_SLOTS.indexOf(src.avatarSlot) >= 0 || EXTRA_SLOTS.indexOf(src.avatarSlot) >= 0) ? src.avatarSlot : "bike";    
     var d = (src.deco && typeof src.deco === "object") ? src.deco : {};
     DECO_SLOTS.forEach(function (k) {
       if (typeof d[k] === "string") out.deco[k] = d[k];
@@ -249,7 +243,7 @@
   }
   function modeLabel(m) { return MODE_LABEL[m === "delivery" ? "delivery" : "casual"]; }
 
-  /* ─────────────────────────── 4) 레거시 1회 승계 ─────────────────────────── */
+   
   function copyLegacyScoped(u) {
     SCOPED_KEYS.forEach(function (base) {
       var raw = lsGetRaw(base);
@@ -267,7 +261,7 @@
 
     var mg = jparse(lsGetRaw("mr_mode_garage_v1"), null);
     if (mg && typeof mg === "object") {
-      if (isMode(mg.mode)) { st.mode = mg.mode; st.defaultMode = mg.mode; st.roleChosen = true; }   /* 레거시: 이미 모드를 고른 사용자 */
+      if (isMode(mg.mode)) { st.mode = mg.mode; st.defaultMode = mg.mode; st.roleChosen = true; }    
       var pr = (mg.presets && typeof mg.presets === "object") ? mg.presets : {};
       var h = pr.hobby || pr.casual || null;
       if (h && h.items) {
@@ -324,8 +318,8 @@
     return st;
   }
 
-  /* ─────────────────────────── 5) 계정 바인딩 ─────────────────────────── */
-  /* v4.3.79: 인증 복원(비동기) 전에도 로그인 세션이 기기에 남아 있는지 — 남아 있으면 guest 는 레거시 소유권을 선점하지 않는다 */
+   
+   
   function hasPendingAuthSession() {
     try {
       var raw = lsGetRaw("rider_auth_session_v1");
@@ -334,7 +328,7 @@
       return !!(s && (s.token || s.uid));
     } catch (e) { return false; }
   }
-  /* v4.3.77 이하가 owner="guest" 로 선점한 기기 보정 — guest 스코프에 복사돼 있던 프리셋·키를 실제 계정으로 1회 이관 */
+   
   function adoptGuestScope(u) {
     if (!u || u === "guest") return null;
     try {
@@ -362,7 +356,7 @@
       var owner = lsGetRaw(LEGACY_OWNER_KEY) || "";
       if (!owner) {
         if (next === "guest" && hasPendingAuthSession()) {
-          /* v4.3.79: 인증 복원 전 guest 선점 금지 — 실제 uid 확정(bindAccount(uid)) 후에만 레거시 소유권을 기록 */
+           
           _st = defaultState(next);
         } else {
           copyLegacyScoped(next);
@@ -370,7 +364,7 @@
           lsSetRaw(LEGACY_OWNER_KEY, next);
         }
       } else if (next !== "guest" && owner === "guest") {
-        /* v4.3.79: guest 가 선점해 둔 레거시를 이 계정으로 이관(구버전 설치본 복구) */
+         
         copyLegacyScoped(next);
         _st = adoptGuestScope(next) || defaultState(next);
         lsSetRaw(LEGACY_OWNER_KEY, next);
@@ -383,7 +377,7 @@
     return _st;
   }
 
-  /* ─────────────────────────── 6) 상태 변경 API ─────────────────────────── */
+   
   function setRole(role) {
     var m = role === "delivery" ? "delivery" : "casual";
     var s = state();
@@ -394,7 +388,7 @@
     applyModeVisibility();
     return s;
   }
-  /* v4.3.99: [운행 시작]에서 고른 모드를 기본 모드로 저장(roleChosen 포함) */
+   
   function setDefault(role) {
     var m = role === "delivery" ? "delivery" : "casual";
     var s = state();
@@ -414,12 +408,12 @@
     var s = state();
     if (from === next) return { ok: true, from: from, to: next, changed: false, preset: presetOf(next) };
     s.mode = next;
-    s.defaultMode = next;   /* v4.3.99: 운행 시작·설정에서 고른 모드를 기본 모드로 저장 */
+    s.defaultMode = next;    
     save();
     applyModeVisibility();
     return { ok: true, from: from, to: next, changed: true, preset: presetOf(next) };
   }
-  /* 운행 모드 동기(setDriveKind)용 — 운행 중 차단 없이 현재 모드만 맞춘다 */
+   
   function forceMode(next) {
     if (!isMode(next)) return currentMode();
     var s = state();
@@ -432,15 +426,15 @@
     var v = String(id == null ? "" : id);
     if (slot === "figurine") {
       if (v && !visibleInMode(v, mode)) return { ok: false, reason: "mode_locked", code: "mode_locked" };
-      p.items.figurine = v ? normalizeFig(v, mode) : "";   /* 빈 값 = 피규어 없음 → 대표 2.5D 세트 폴백 */
-      p.items.avatar = v ? "fig" : "set";                  /* v4.3.78: 피규어를 고르면 지도 아바타 = 피규어 */
+      p.items.figurine = v ? normalizeFig(v, mode) : "";    
+      p.items.avatar = v ? "fig" : "set";                   
     } else if (DECO_SLOTS.indexOf(slot) >= 0) {
       if (v && !visibleInMode(v, mode)) return { ok: false, reason: "mode_locked", code: "mode_locked" };
       p.items.deco = p.items.deco || clone(DEFAULT_DECO);
       p.items.deco[slot] = v || DEFAULT_DECO[slot];
     } else if (EXTRA_SLOTS.indexOf(slot) >= 0) {
-      /* v4.3.79: 투어링 새 슬롯 9종(목4·가방2·하의1·고글1·장식1) — items.extra 보조 슬롯에 저장 */
-      /* v4.3.87: 2탄 2.5D 스프라이트가 있는 새 슬롯도 지도 대표 세트로 반영(avatarSlot) */
+       
+       
       if (!v) { if (p.items.extra) delete p.items.extra[slot]; }
       else if (!visibleInMode(v, mode)) return { ok: false, reason: "mode_locked", code: "mode_locked" };
       else { p.items.extra = p.items.extra || {}; p.items.extra[slot] = v; p.items.avatar = "set"; p.items.avatarSlot = slot; }
@@ -448,8 +442,8 @@
       if (!v || v === DEFAULTS[mode][slot]) { p.items[slot] = DEFAULTS[mode][slot]; }
       else if (!visibleInMode(v, mode) || itemModeOf(v) === "both") return { ok: false, reason: "mode_locked", code: "mode_locked" };
       else p.items[slot] = v;
-      p.items.avatar = "set";                              /* v4.3.78: 바이크·헬멧·수트·배달통을 바꾸면 지도 아바타 = 2.5D 세트 */
-      p.items.avatarSlot = slot;                           /* v4.3.78: 마지막으로 바꾼 슬롯의 2.5D 스프라이트를 지도에 표시 */
+      p.items.avatar = "set";                               
+      p.items.avatarSlot = slot;                            
     } else {
       return { ok: false, reason: "invalid_slot", code: "invalid_slot" };
     }
@@ -479,7 +473,7 @@
     return s.presets[m];
   }
 
-  /* ─────────────────────────── 7) 대표 2.5D 세트 매핑(정직: 개별 파츠 합성 아님) ─────────────────────────── */
+   
   function mapSetForPreset(mode, items) {
     var it = items || {};
     var bike = String(it.bike || "");
@@ -495,7 +489,7 @@
     return "kit_touring_gt";
   }
 
-  /* ─────────────────────────── 8) 역할 배지 · 캐시 ─────────────────────────── */
+   
   function roleBadgeHTML(role, cls) {
     var r = role === "delivery" ? "delivery" : (role === "casual" ? "casual" : "");
     if (!r) return "";
@@ -532,7 +526,7 @@
     return roleOfNick(m.nick || m.name || "");
   }
 
-  /* ─────────────────────────── 9) 모드 가시성(라이더 = 수익·정산 전면 숨김) ─────────────────────────── */
+   
   function applyModeVisibility() {
     var m = currentMode();
     try {
@@ -546,7 +540,7 @@
         return;
       }
     } catch (e2) {}
-    /* 폴백(부팅 초기 — app.js 액션 등록 전) */
+     
     try {
       var ld = document.querySelector('#drive-seg [data-drivetab="ledger"]');
       if (ld) ld.classList.toggle("hidden", m === "casual");
@@ -555,7 +549,7 @@
     } catch (e3) {}
   }
 
-  /* ─────────────────────────── 10) 지도 아바타 즉시 반영 ─────────────────────────── */
+   
   function rev() { try { return (window.__mxmAvatar && window.__mxmAvatar.rev) ? window.__mxmAvatar.rev() : 0; } catch (e) { return 0; } }
   function refresh() {
     try { if (window.__mxmAvatar && typeof window.__mxmAvatar.refresh === "function") window.__mxmAvatar.refresh(); } catch (e) {}
@@ -564,7 +558,7 @@
     try { if (window.__rider && window.__rider.actions && window.__rider.actions.renderShop) window.__rider.actions.renderShop(); } catch (e4) {}
   }
 
-  /* ─────────────────────────── 11) 온보딩 역할 카드 마크업 ─────────────────────────── */
+   
   function roleCardsHTML(compact) {
     return '<div class="ob-role' + (compact ? " ob-role--sheet" : "") + '" id="onb-role" role="radiogroup" aria-label="라이더 유형 선택 — 일반 라이더 · 배달 라이더">' +
       '<button class="ob-role-card" type="button" role="radio" aria-checked="false" data-ob-role="casual" aria-label="🏍️ 일반 라이더 — 투어·일상·동호회"><span class="ob-role-ico" aria-hidden="true">🏍️</span><span class="ob-role-txt"><b>일반 라이더</b><i aria-hidden="true">—</i><small>투어·일상·동호회</small></span><span class="ob-role-go" aria-hidden="true">›</span></button>' +
@@ -573,7 +567,7 @@
       '<p class="ob-role-note">처음 한 번만 고르면 돼요 · 나중에 언제든 설정·[운행 시작]에서 바꿀 수 있어요 · RPM은 두 모드가 함께 써요</p>';
   }
 
-  /* ─────────────────────────── 12) 초기 부팅 ─────────────────────────── */
+   
   try {
     var bootUid = "guest";
     _st = null;

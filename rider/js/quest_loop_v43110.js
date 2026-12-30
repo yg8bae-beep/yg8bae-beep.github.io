@@ -1,30 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.110 — 퀘스트 보드 · 게임 루프 3종 · RPM 밸런스 (독립 모듈)
- *
- *  위치: rider/js/quest_loop_v43110.js  (클래식 스크립트 · window.__QL110)
- *  CSS : rider/css/quest_loop_v43110.css
- *  저장: localStorage (DualMode77 계정 스코프) "rider_quest_loop_v43110" — 서버/Worker 변경 0
- *
- *  ├ 게임 루프 3종
- *  │   ① 무사고 콤보 배수 — 안전점수 95점+ 연속 운행 → XP·RPM ×1.2 → ×1.5 → ×2.0 (감점 시 리셋)
- *  │   ② 동네 도장 깨기 — 실제 주행/체류한 시·군·구 도장 (data/sigungu_kr.min.json · DistrictIndex 재활용)
- *  │   ③ 악천후 버프 — 비·눈·강풍·한파·폭염일 실제 운행 → 날씨 버프 아이콘 + XP 2배 + 한정 날씨 칭호
- *  ├ 오늘의 퀘스트 보드 5종
- *  │   1) 오늘의 3줄 일일 퀘스트 (안전 95점+ 10km · 단속 5곳 무위반 · 핀/팁 1회 확인 → 3줄 올클 보너스 RPM)
- *  │   2) 단속카메라 PERFECT 통과 연속 카운터 + 배지
- *  │   3) 연속 무과속 신기록 알림
- *  │   4) 오피넷 최저가 알뜰 스나이퍼 — 절약 누적액 + XP
- *  │   5) 피크·심야 라디오 30분 동행 — 보너스 XP
- *  └ [운행 시작] 장갑용 큰 카드 — 오늘 도전할 안전운전 퀘스트 1개 선택 후 출발
- *      + 운행 중 미니 진행 표시(#ql-hud) + 완료 시에만 축하 토스트
- *
- *  app.js 훅(문자열 1곳씩만 추가 — 훅 없이도 tick 폴링으로 대부분 동작):
- *    requestDriveStart → gateDriveStart()          (운행 시작 전 도전 선택 카드)
- *    checkCameraAlert  → onCam(r)                   (PERFECT 통과/과속 판정)
- *    openPlaceDetail / openSavedPinDetail / openTipDetail → notePinTip()
- *    openExpenseForm 저장 → onExpense(expense)      (알뜰 스나이퍼)
- *  economy.js: xpNow() 에 xpTotal() 1줄 가산 (퀘스트 XP → 레벨 반영)
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   if (window.__QL110) return;
@@ -32,9 +7,9 @@
   var VERSION = "4.3.110";
   var LS_KEY = "rider_quest_loop_v43110";
 
-  /* ── 경제 밸런스 상수 (scratch/v43110_quest_loop/verify_economy_balance.py 와 동일) ── */
-  var RPM_DAILY_CAP = 250;   /* 일반 플레이 일일 획득 상한 — 기본 150 ~ 최대 250 */
-  var XP_DAILY_CAP = 300;    /* 퀘스트 XP 일일 상한 (악천후 2배 포함 · 레벨 = 1 + XP/50) */
+   
+  var RPM_DAILY_CAP = 250;    
+  var XP_DAILY_CAP = 300;     
   var REWARD = {
     q_safe10: { rpm: 20, xp: 14 },
     q_cam5: { rpm: 20, xp: 10 },
@@ -55,7 +30,7 @@
     { min: 3, mult: 1.5, label: "×1.5" },
     { min: 5, mult: 2.0, label: "×2.0" }
   ];
-  var COMBO_MILESTONES = { 3: 20, 5: 40, 10: 80, 30: 150 }; /* 연속 N회 달성 시 1회성 RPM 보너스 */
+  var COMBO_MILESTONES = { 3: 20, 5: 40, 10: 80, 30: 150 };  
   var CAM_BADGES = [
     { id: "cam_perfect_5", need: 5, name: "단속 퍼펙트 5연속" },
     { id: "cam_perfect_10", need: 10, name: "단속 퍼펙트 10연속" },
@@ -86,11 +61,11 @@
   var CH_MAP = {};
   CHALLENGES.forEach(function (c) { CH_MAP[c.id] = c; });
 
-  var STAMP_MASTER_N = 5;   /* 같은 시·군·구 5일 → [송파 마스터] */
-  var STAMP_TOTAL = 274;    /* data/sigungu_kr.min.json items 수 */
+  var STAMP_MASTER_N = 5;    
+  var STAMP_TOTAL = 274;     
   var SEOUL_TOTAL = 25;
 
-  /* ════════════════════════════ 작은 유틸 ════════════════════════════ */
+   
   function pad2(n) { return String(n).padStart(2, "0"); }
   function kstDate(ms) { var d = new Date((ms || Date.now()) + 9 * 3600 * 1000); return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate()); }
   function kstHour(ms) { return new Date((ms || Date.now()) + 9 * 3600 * 1000).getUTCHours(); }
@@ -108,7 +83,7 @@
     return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  /* 사업일 키 — 앱 현황판(S.today)과 같은 06:00 경계 키를 쓴다 */
+   
   function dayKey() {
     try {
       var f = window.__rider && window.__rider.v43109 && window.__rider.v43109.todayKeyBiz;
@@ -117,7 +92,7 @@
     return kstDate();
   }
 
-  /* ════════════════════════════ 저장 ════════════════════════════ */
+   
   function lsGet() {
     try { if (window.DualMode77 && typeof window.DualMode77.lsGet === "function") { var r = window.DualMode77.lsGet(LS_KEY); if (r != null) return r; } } catch (e) {}
     try { return localStorage.getItem(LS_KEY); } catch (e) { return null; }
@@ -218,7 +193,7 @@
     return false;
   }
 
-  /* ════════════════════════════ 안전점수 (geo.js PENALTY 와 동일) ════════════════════════════ */
+   
   function penOf(counts) {
     if (!counts) return 0;
     return (Number(counts.harshStart) || 0) * 4 + (Number(counts.harshAccel) || 0) * 3 + (Number(counts.harshBrake) || 0) * 5 + (Number(counts.phoneUse) || 0) * 8;
@@ -229,7 +204,7 @@
     try { return scoreFromCounts(S && S.today && S.today.counts); } catch (e) { return 100; }
   }
 
-  /* ════════════════════════════ 콤보 ════════════════════════════ */
+   
   function comboMultFor(streak) {
     var s = Math.max(0, Math.floor(Number(streak) || 0));
     var out = COMBO_TIERS[0];
@@ -253,7 +228,7 @@
     renderHud(true);
   }
 
-  /* ════════════════════════════ 악천후 버프 ════════════════════════════ */
+   
   var SNOW_CODES = [71, 73, 75, 77, 85, 86];
   function weatherKind(w) {
     try {
@@ -286,7 +261,7 @@
     if (seen[kind]) return;
     seen[kind] = Date.now();
     st.weatherDaysSeen[st.day] = seen;
-    /* 오래된 날짜 키 정리 */
+     
     var ks = Object.keys(st.weatherDaysSeen).sort();
     if (ks.length > 400) { for (var i = 0; i < ks.length - 400; i += 1) delete st.weatherDaysSeen[ks[i]]; }
     st.weatherDays[kind] = (Number(st.weatherDays[kind]) || 0) + 1;
@@ -298,7 +273,7 @@
     }
   }
 
-  /* ════════════════════════════ XP · RPM 지급 ════════════════════════════ */
+   
   function comboMultNow() { return comboNow().mult; }
 
   function addXp(base, reason, opts) {
@@ -340,7 +315,7 @@
     return amt;
   }
 
-  /* ════════════════════════════ 퀘스트 · 도전 진행 ════════════════════════════ */
+   
   function dailyProgress(q) {
     var v = 0;
     if (q.id === "q_safe10") v = Number(st.today.safeKm95) || 0;
@@ -443,7 +418,7 @@
     return true;
   }
 
-  /* 진행 완료만 알리고 보상 수령은 보드에서 (받기 버튼) */
+   
   function notifyQuestDone() {
     var dv = dailyView();
     dv.list.forEach(function (q) {
@@ -465,7 +440,7 @@
     completeChosen(now || Date.now());
   }
 
-  /* ════════════════════════════ 핀/팁 · 알뜰 스나이퍼 · 카메라 훅 ════════════════════════════ */
+   
   function notePinTip(kind) {
     try {
       ensureInit(); ensureDay();
@@ -523,7 +498,7 @@
     } catch (e2) { return null; }
   }
 
-  /* checkCameraAlert() 결과(r) 를 그대로 받는다 — 접근(warn)·유지(level)·통과(pass, event="pass") */
+   
   var camTrack = null;
   function onCam(r) {
     try {
@@ -572,7 +547,7 @@
     });
   }
 
-  /* ════════════════════════════ 도장 깨기 ════════════════════════════ */
+   
   function districtIndexOf() {
     try { var S = appS(); if (S && S.districtIndex && typeof S.districtIndex.nearest === "function") return S.districtIndex; } catch (e) {}
     try { if (window.__ccDistrictIndex && typeof window.__ccDistrictIndex.nearest === "function") return window.__ccDistrictIndex; } catch (e) {}
@@ -614,13 +589,13 @@
     return true;
   }
 
-  /* ════════════════════════════ 라디오 동행 ════════════════════════════ */
+   
   function isPeakOrNight(ms) {
     var m = kstMinute(ms);
-    if (m <= 360) return true;             /* 00:00~06:00 심야 */
-    if (m >= 690 && m <= 810) return true;  /* 11:30~13:30 점심 피크 */
-    if (m >= 1050 && m <= 1200) return true;/* 17:30~20:00 저녁 피크 */
-    if (m >= 1320) return true;             /* 22:00~24:00 야간 피크 */
+    if (m <= 360) return true;              
+    if (m >= 690 && m <= 810) return true;   
+    if (m >= 1050 && m <= 1200) return true; 
+    if (m >= 1320) return true;              
     return false;
   }
   function radioPlaying(S) {
@@ -631,16 +606,14 @@
     return false;
   }
 
-  /* ════════════════════════════ 이동 감지 (v4.3.110 통합 검수) ════════════════════════════
-     사용자 지시: 지도상 GPS 움직임이 일정 시간(2분) 이상 없으면 시간 기반 카운터·보상은 쌓지 않는다.
-     대상: 야간·악천후 30분 도전(RPM) · 악천후 버프 1분(XP×2) · 피크·심야 라디오 30분(XP)
-     — 앱만 켜 두거나 [운행 시작]만 누르고 가만히 있어도 시간이 쌓이던 지점 차단. (동네 도장 '체류 2분'은 설계상 유지) */
-  var IDLE_PAUSE_MS = 2 * 60 * 1000;  /* 2분 이상 GPS 이동(10m+) 없으면 누적 중지 */
-  var MOVE_MIN_KM = 0.01;             /* 10m 이상 위치 변화 = 실제 이동 */
+  
+
+  var IDLE_PAUSE_MS = 2 * 60 * 1000;   
+  var MOVE_MIN_KM = 0.01;              
   var moveTrack = { lat: null, lng: null, at: 0 };
   function trackMove(S, now, distDelta) {
     try {
-      if (Number(distDelta) >= MOVE_MIN_KM) moveTrack.at = now; /* v4.3.111 P2-03: 10m 미만 GPS 지터는 이동으로 치지 않음 */
+      if (Number(distDelta) >= MOVE_MIN_KM) moveTrack.at = now;  
       var pos = S && S.myPos;
       if (!pos || !isFinite(pos.lat) || !isFinite(pos.lng)) return;
       if (moveTrack.lat == null) { moveTrack.lat = pos.lat; moveTrack.lng = pos.lng; return; }
@@ -654,10 +627,10 @@
     return Math.abs(now - moveTrack.at) <= IDLE_PAUSE_MS;
   }
 
-  /* ════════════════════════════ 드라이브 세션 ════════════════════════════ */
-  var session = null;      /* { pen0, startKm, startAt, dirty } */
-  var distTrack = null;    /* { key, dist, dwell, lastLat, lastLng } */
-  var wasDriving = null;   /* null=첫 tick */
+   
+  var session = null;       
+  var distTrack = null;     
+  var wasDriving = null;    
   var lastDistKm = null;
 
   function onDriveStart(S, now) {
@@ -695,7 +668,7 @@
     save();
   }
 
-  /* ════════════════════════════ tick (1초) ════════════════════════════ */
+   
   var lastTickNow = 0;
   function tick(nowArg) {
     var now = Number.isFinite(+nowArg) ? +nowArg : Date.now();
@@ -715,7 +688,7 @@
         var dist = Number(S.today && S.today.distanceKm) || 0;
         var d = lastDistKm == null ? 0 : dist - lastDistKm;
         if (!(d > 0)) d = 0;
-        if (d > 0.3) d = 0.3; /* GPS 점프 가드 */
+        if (d > 0.3) d = 0.3;  
         lastDistKm = dist;
         if (d > 0) trackMove(S, now, d);
         var counts = (S.today && S.today.counts) || {};
@@ -731,7 +704,7 @@
         var nightOrWx = (hour >= 22 || hour < 6) || !!wk;
         if (score >= 95 && nightOrWx && movedRecently(now)) st.today.nightWxSec = (Number(st.today.nightWxSec) || 0) + 1;
 
-        /* 연속 무과속 */
+         
         var overNow = !!(S._camOver || (S.camAlert && S.camAlert.over));
         if (overNow) {
           if ((Number(st.today.noSpeedKm) || 0) > 0) st.today.noSpeedKm = 0;
@@ -748,7 +721,7 @@
             else toast("🚀 연속 무과속 신기록! " + floorKm + " km — 오늘 최장", "ok");
           }
         }
-        /* 악천후 버프 */
+         
         if (wk && movedRecently(now)) {
           if (!st.today.wxKind) st.today.wxKind = wk;
           st.today.wxSec = (Number(st.today.wxSec) || 0) + 1;
@@ -761,7 +734,7 @@
             welcomeWxTitle(wk);
           }
         }
-        /* 도장 */
+         
         try {
           var pos = S.myPos;
           if (pos && isFinite(pos.lat) && isFinite(pos.lng)) {
@@ -791,7 +764,7 @@
         lastDistKm = Number(S.today && S.today.distanceKm) || 0;
       }
 
-      /* 피크·심야 라디오 30분 동행 */
+       
       if (radioPlaying(S) && isPeakOrNight(now) && movedRecently(now)) {
         st.today.radioSec = (Number(st.today.radioSec) || 0) + 1;
         st.radio.totalSec = (Number(st.radio.totalSec) || 0) + 1;
@@ -818,7 +791,7 @@
     }
   }
 
-  /* ════════════════════════════ 뷰 모델 ════════════════════════════ */
+   
   function titlesView() {
     var out = [];
     WX.forEach(function (w) {
@@ -867,7 +840,7 @@
     };
   }
 
-  /* ════════════════════════════ 지도 HUD ════════════════════════════ */
+   
   var lastHudSig = "";
 
   function hudVisible() {
@@ -875,8 +848,8 @@
       var sm = document.getElementById("screen-map");
       if (!sm || !sm.classList.contains("active")) return false;
       if (sm.offsetParent === null && sm.getClientRects().length === 0) return false;
-      /* v4.3.110 통합 검수: 채팅 HUD 설정 팝오버(#mch-pop)가 열려 있는 동안은 퀘스트 칩을 잠시 숨겨
-         팝오버(투명도·지도에서 숨기기)와의 겹침을 없앤다 — 팝오버가 닫히면 다음 tick 에 바로 복귀 */
+      
+
       var pop = document.getElementById("mch-pop");
       if (pop && !pop.classList.contains("hidden")) return false;
       return true;
@@ -889,7 +862,7 @@
       if (!ui) return null;
       if (!popGuardBound) {
         popGuardBound = true;
-        /* 팝오버 열기/닫기 클릭 직후(이벤트 핸들러들이 끝난 다음 틱) HUD 표시를 즉시 재계산 */
+         
         try { document.addEventListener("click", function () { setTimeout(function () { renderHud(true); }, 0); }, true); } catch (e0) {}
       }
       var h = document.getElementById("ql-hud");
@@ -960,7 +933,7 @@
     } catch (e) {}
   }
 
-  /* ════════════════════════════ 퀘스트 보드 시트 ════════════════════════════ */
+   
   function barHTML(pct, cls) { return '<span class="qlb-bar' + (cls ? " " + cls : "") + '"><i style="width:' + clampNum(Math.round(pct), 0, 100) + '%"></i></span>'; }
 
   function boardHostHTML() {
@@ -968,7 +941,7 @@
     var dv = vm.quests, cm = vm.combo, cv = vm.challenge, wx = vm.wx, ss = vm.stamps;
     var rpmPct = Math.round((vm.rpmToday / vm.rpmCap) * 100);
     var h = "";
-    /* ── 히어로 ── */
+     
     h += '<div class="qlb-hero">' +
       '<div class="qlb-hero-main">' +
       '<div class="qlb-hero-k">오늘 퀘스트 RPM</div>' +
@@ -979,7 +952,7 @@
       '<div class="qlb-hero-side"><small>무사고 콤보</small><b>' + esc(cm.label) + '</b><span>연속 ' + cm.streak + '회</span></div>' +
       '</div>';
 
-    /* ── 3줄 일일 퀘스트 ── */
+     
     h += '<section class="qlb-sec"><div class="qlb-h"><b>오늘의 3줄 일일 퀘스트</b><span>' + dv.doneCount + '/3 완료</span></div><div class="qlb-qlist">';
     dv.list.forEach(function (q) {
       var stt = q.claimed ? "받음" : (q.done ? "받을 보상 있음" : "진행 중");
@@ -1001,7 +974,7 @@
       '<button class="qlb-btn' + (dv.allDone && !dv.allClaimed ? " on" : "") + '" type="button" data-ql-act="claim-all"' + (dv.allDone && !dv.allClaimed ? "" : " disabled") + '>' + (dv.allClaimed ? "받음" : "받기") + '</button>' +
       '</div></section>';
 
-    /* ── 오늘의 도전 ── */
+     
     h += '<section class="qlb-sec"><div class="qlb-h"><b>오늘의 도전</b><span>운행 시작 때 고른 도전 1개</span></div>';
     if (cv) {
       h += '<div class="qlb-goal' + (cv.done ? " done" : "") + '">' +
@@ -1018,7 +991,7 @@
     }
     h += '</section>';
 
-    /* ── 무사고 콤보 ── */
+     
     h += '<section class="qlb-sec"><div class="qlb-h"><b>무사고 콤보</b><span>안전점수 95점+ 연속 운행</span></div>';
     h += '<div class="qlb-ladder">';
     COMBO_TIERS.slice(1).forEach(function (t, i) {
@@ -1031,7 +1004,7 @@
     h += '<div class="qlb-note">지금 <b>연속 ' + cm.streak + '회</b> (최고 ' + cm.best + '회)' + (cm.nextIn ? ' · 다음 단계까지 <b>' + cm.nextIn + '회</b>' : ' · 최고 단계!') + '<br>안전점수 95점 미만·감점(급정거 등)이 생기면 바로 리셋 · 배수는 퀘스트 RPM·XP에 붙어요</div>';
     h += '</section>';
 
-    /* ── 단속 PERFECT ── */
+     
     h += '<section class="qlb-sec"><div class="qlb-h"><b>단속 PERFECT 통과</b><span>연속 ' + vm.cam.streak + '곳 · 최고 ' + vm.cam.best + '곳</span></div>' +
       '<div class="qlb-stats">' +
       '<div class="qlb-stat"><small>오늘 무위반</small><b>' + vm.cam.today + '곳</b></div>' +
@@ -1042,7 +1015,7 @@
         return '<span class="qlb-badge' + (b.earned ? " on" : "") + '">' + (b.earned ? "🏅 " : "🔒 ") + esc(b.name) + '</span>';
       }).join("") + '</div></section>';
 
-    /* ── 연속 무과속 신기록 ── */
+     
     h += '<section class="qlb-sec"><div class="qlb-h"><b>연속 무과속 신기록</b><span>GPS 기준 최장 무과속 km</span></div>' +
       '<div class="qlb-stats">' +
       '<div class="qlb-stat"><small>지금 연속</small><b>' + (Math.round(vm.noSpeed.today * 10) / 10) + ' km</b></div>' +
@@ -1050,7 +1023,7 @@
       '<div class="qlb-stat"><small>역대 최장</small><b>' + (Math.round(vm.noSpeed.bestEver * 10) / 10) + ' km</b></div>' +
       '</div><div class="qlb-note">단속구간 과속이 잡히면 연속 기록이 0부터 다시 시작돼요</div></section>';
 
-    /* ── 알뜰 스나이퍼 ── */
+     
     h += '<section class="qlb-sec"><div class="qlb-h"><b>알뜰 스나이퍼</b><span>오피넷 최저가 주유</span></div>' +
       '<div class="qlb-stats">' +
       '<div class="qlb-stat"><small>누적 절약</small><b>' + nfmt(vm.fuel.totalSaved) + '원</b></div>' +
@@ -1058,13 +1031,13 @@
       '<div class="qlb-stat"><small>오늘</small><b>' + vm.fuel.today + '회</b></div>' +
       '</div><div class="qlb-note">' + (vm.fuel.lastStation ? '최근 · ' + esc(vm.fuel.lastStation) + ' 에서 약 <b>' + nfmt(vm.fuel.lastSave) + '원</b> 절약' : '주유소 상세 → [주유비 기록]에서 동네 평균보다 싸게 넣으면 절약액이 쌓여요 (+' + XP.fuelSave + ' XP)') + '</div></section>';
 
-    /* ── 라디오 30분 ── */
+     
     var rPct = Math.min(100, Math.round((vm.radio.sec / 1800) * 100));
     h += '<section class="qlb-sec"><div class="qlb-h"><b>피크·심야 라디오 30분 동행</b><span>' + (vm.radio.done ? '오늘 완료!' : Math.floor(vm.radio.sec / 60) + ' / 30분') + '</span></div>' +
       barHTML(rPct, "qlb-bigbar") +
       '<div class="qlb-note">점심·저녁 피크(11:30~13:30 · 17:30~20:00)와 심야(22:00~06:00)에 라디오를 듣고 운행하면 시간이 쌓여요 · 30분마다 +' + XP.radio30 + ' XP (오늘 ' + (vm.radio.done ? '완료' : '진행 중') + ' · 누적 ' + vm.radio.doneDays + '일)</div></section>';
 
-    /* ── 동네 도장 ── */
+     
     var stampPct = Math.round((ss.count / ss.total) * 100);
     var recent = ss.list.slice().sort(function (a, b) { return (b.lastAt || 0) - (a.lastAt || 0); }).slice(0, 12);
     h += '<section class="qlb-sec"><div class="qlb-h"><b>동네 도장 깨기</b><span>' + ss.count + ' / ' + ss.total + ' 도장</span></div>' +
@@ -1075,7 +1048,7 @@
       }).join("") + '</div>' : '<div class="qlb-empty"><b>아직 모은 도장이 없어요</b><small>운행하며 지나간 시·군·구가 자동으로 도장이 돼요 (주행 300m 또는 체류 2분)</small></div>') +
       '</section>';
 
-    /* ── 악천후 버프 ── */
+     
     h += '<section class="qlb-sec"><div class="qlb-h"><b>악천후 버프</b><span>' + (wx.buffOn ? '오늘 버프 ON · XP×2' : '오늘 악천후 운행 없음') + '</span></div>' +
       '<div class="qlb-note">지금 날씨 <b>' + esc(wx.icon + " " + wx.label) + '</b> · 비·눈·강풍·한파·폭염일 1분 이상 실제 운행하면 그날 XP가 <b>2배</b>가 돼요</div>' +
       '<div class="qlb-wxlist">' + wx.days.map(function (d) {
@@ -1125,7 +1098,7 @@
     } catch (e) { return false; }
   }
 
-  /* ════════════════════════════ [운행 시작] 도전 선택 게이트 ════════════════════════════ */
+   
   var gateEl = null, gateSel = "", gateAfter = true;
 
   function gateHTML(sel) {
@@ -1198,7 +1171,7 @@
     return true;
   }
 
-  /* app.js requestDriveStart() 훅 — 하루 첫 [운행 시작] 때만 게이트를 띄운다 */
+   
   function gateDriveStart() {
     try {
       ensureInit();
@@ -1209,7 +1182,7 @@
     } catch (e) { return false; }
   }
 
-  /* ════════════════════════════ 부트 & API ════════════════════════════ */
+   
   function xpTotal() { try { ensureInit(); return Math.max(0, Math.round(Number(st.xp) || 0)); } catch (e) { return 0; } }
 
   function safeTick() { try { tick(); } catch (e) {} }
@@ -1238,22 +1211,22 @@
 
   window.__QL110 = {
     version: VERSION,
-    /* app.js · economy.js 훅 */
+     
     gateDriveStart: gateDriveStart,
     onCam: onCam,
     notePinTip: notePinTip,
     onExpense: onExpense,
     xpTotal: xpTotal,
-    /* UI */
+     
     openBoard: openBoard,
     openGate: openGate,
     closeGate: closeGate,
-    /* 엔진 */
+     
     tick: tick,
     state: function () { ensureInit(); return st; },
     summary: viewModel,
     constants: { RPM_DAILY_CAP: RPM_DAILY_CAP, XP_DAILY_CAP: XP_DAILY_CAP, REWARD: REWARD, XP: XP, COMBO_TIERS: COMBO_TIERS, CAM_BADGES: CAM_BADGES, WX: WX, DAILY: DAILY, CHALLENGES: CHALLENGES, STAMP_MASTER_N: STAMP_MASTER_N, STAMP_TOTAL: STAMP_TOTAL, SEOUL_TOTAL: SEOUL_TOTAL },
-    /* 테스트 전용 */
+     
     __test: {
       reset: function () { try { st = blank(); st.day = ""; inited = true; ensureDay(); session = null; distTrack = null; camTrack = null; wasDriving = null; lastDistKm = null; moveTrack.lat = null; moveTrack.lng = null; moveTrack.at = 0; save(); lastHudSig = ""; renderHud(true); } catch (e) {} },
       setState: function (o) { try { st = o; inited = true; save(); lastHudSig = ""; renderHud(true); } catch (e) {} },

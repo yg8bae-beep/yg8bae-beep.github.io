@@ -1,36 +1,29 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * v4.3.90 — 모듈형 자유조합 합성 엔진 (사이드뷰 · 클라이언트 전용 · 0원 출혈 0)
- *   · 무대 스테이지: <img> 6장 스택(1024 WebP) — 카드 탭 즉시 교체(동기, 모달 0)
- *   · 지도 92px: 장착 변경 시 1회만 184×184 오프스크린 Canvas 합성 → toBlob ObjectURL LRU 24
- *   · 지도 핀은 <img> 1장만(주행 중 재합성 0) — 핀 점 = 선택 바이크 접지 중심(ground)을 92px 앵커(46,83.375)에 정렬
- *   · 신규 Worker 엔드포인트 0 · 신규 재화 0 · 서버 이미지 생성 0(정적 WebP만)
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
   var LRU_MAX = 24;
-  var MAP_SIZE = 184; /* 92px @2x */
-  var MAP_ANCHOR = { x: 46, y: 83.375 }; /* .mk-ava 92px 박스의 핀 점(앵커) */
-  /* v4.3.96: 12부위 z순서 (shadow → box → bike → mount → cupholder → base → pants → shoes → jacket → gloves → helmet) */
-  /* v4.3.106: bluetooth(z=51) 추가 — 헬멧 위 인터콤 */
+  var MAP_SIZE = 184;  
+  var MAP_ANCHOR = { x: 46, y: 83.375 };  
+   
+   
   var LAYER_ORDER = ["box", "bike", "mount", "cupholder", "base", "pants", "shoes", "jacket", "gloves", "helmet", "bluetooth"];
-  /* v4.3.113 #61: 운송수단 차량(car) — 카트라이더 스타일로 머리(헬멧)만 차체 위에 올린다.
-   *   · 이륜(ice)/전기(ev): 자동차 아이템 0건 · 예전에 장착한 자동차는 기본 바이크(mk_bike_pulse_white)로 폴백
-   *   · 차량(car): 차체 + 머리(헬멧·블루투스)만 합성 — 몸통·다리·배달통·거치대 0px
-   *   · 좌표계 1024×1024 · 헤드 기준점(오픈페이스 헬멧 실측): 중심 x 484.5 · 하단 y 432 */
+  
+
   var MK_CAR_IDS = { mk_bike_car_kei_mint: 1, mk_bike_car_sedan_pearl: 1, mk_bike_car_suv_charcoal: 1 };
   var MK_CAR_FALLBACK = "mk_bike_car_kei_mint";
   var MK_BIKE_FALLBACK = "mk_bike_pulse_white";
   var MK_DEF_HELMET = "mk_helmet_black_openface";
   var MK_HEAD_REF = { cx: 484.5, bottom: 432 };
-  /* 차체별 헤드 앵커(1024 좌표) — cx: 머리 중심 x(차체 중앙에서 살짝 뒤) · baseY: 헬멧 하단이 닿는 지붕선(약 8px 잠김) · scale: 카트라이더 머리 비율 */
-  /* v4.3.113 #61 SD 미니카 3종 지붕 오픈 틈 실측 앵커 (sd_cars_meta.json) */
+   
+   
   var MK_CAR_HEAD = {
     mk_bike_car_kei_mint: { cx: 470, baseY: 478, scale: 1.25 },
     mk_bike_car_sedan_pearl: { cx: 540, baseY: 536, scale: 1.25 },
     mk_bike_car_suv_charcoal: { cx: 500, baseY: 447, scale: 1.25 }
   };
-  /* v4.3.113 #61: 온전한 '얼굴+헬멧' 머리 — 얼굴·머리카락이 든 베이스(mk_base_m01)를
-   *   헬멧과 같은 변환으로 아래에 깔고, 목·어깨(베이스 몸통)는 타원으로 잘라낸다(1024 좌표) */
+  
+
   var MK_CAR_BASE = "mk_base_m01";
   var MK_CAR_HEAD_CLIP = { cx: 490, cy: 300, rx: 150, ry: 118 };
   var MK_CAR_HEAD_CLIP_CSS = "ellipse(14.648% 11.523% at 47.852% 29.297%)";
@@ -47,7 +40,7 @@
     } catch (e) {}
     return "ice";
   }
-  /* 1024 좌표: 스케일된 헬멧 이미지 좌상단/크기 + 헬멧 꼭대기(top) — 차체별로 헬멧 하단이 지붕선(baseY)에 닿는다 */
+   
   function carHeadGeom(bikeId, helmetId) {
     var a = MK_CAR_HEAD[bikeId];
     if (!a) return null;
@@ -60,9 +53,9 @@
       x: a.cx - MK_HEAD_REF.cx * s, y: a.baseY - bottom * s, size: 1024 * s,
       top: a.baseY + s * (topBbox - bottom) };
   }
-  var layerRecs = {}; /* src -> {img, ok, err, waiters[]} */
-  var urlLRU = new Map(); /* key -> {url, at} */
-  var pending = {}; /* key -> [resolve...] */
+  var layerRecs = {};  
+  var urlLRU = new Map();  
+  var pending = {};  
   var onReadyFn = null;
   var st = { compose: 0, hit: 0, miss: 0, evict: 0, revoke: 0, fallback: 0, lastMs: 0, png: 0 };
 
@@ -81,10 +74,9 @@
     return small ? (c.shadow.layer256 || c.shadow.layer) : (c.shadow.layer || c.shadow.layer256);
   }
   function hasHandlebar(bikeId) { try { var c = C(); return !(c && c.hasHandlebar && c.hasHandlebar[bikeId] === false); } catch (e) { return true; } }
-  /* v4.3.106: 핸들바 없는 탈것(경차·세단·SUV)은 mount·cupholder 레이어 비노출 */
-  /* v4.3.113 #61: 운송수단별 합성 정규화 —
-   *   · 차량(car): 차체(자동차 3종) + 머리(헬멧·블루투스)만 — 라이더 몸통·다리·배달통·거치대 0px
-   *   · 이륜/전기(ice·ev): 자동차가 남아 있으면 기본 바이크로 폴백(깨짐 0) */
+   
+  
+
   function effLoadout(l) {
     l = l || {};
     var o = {}, vt = vehicleTypeNow(), i, k;
@@ -112,14 +104,14 @@
     var g = c && c.bikeGround ? c.bikeGround[bikeId] : null;
     return g ? { x: Number(g.x) || 505, y: Number(g.y) || 887 } : { x: 505, y: 887 };
   }
-  /* v4.3.96: 거치대·물병거치대 = grip_xy(bike) − [578,537] 오프셋 (다른 바이크에서도 핸들바에 붙는다) */
+   
   function gripOff(bikeId) {
     var c = C();
     var a = c && c.gripOffsetByBike ? c.gripOffsetByBike[bikeId] : null;
     if (!a || a.length < 2) return [0, 0];
     return [Number(a[0]) || 0, Number(a[1]) || 0];
   }
-  /* v4.3.97: 거치대(mount) 차종별 실차 앵커 오프셋 — 미등록 바이크는 gripOff 로 폴백 */
+   
   function mountOff(bikeId) {
     var c = C();
     var a = c && c.mountOffsetByBike ? c.mountOffsetByBike[bikeId] : null;
@@ -139,7 +131,7 @@
     }
     return best === 9999 ? 146 : best;
   }
-  /* 이름표(headPx)용: 62px 기준 "바닥에서 머리 꼭대기까지" — tour-ui avatarHeadPx 가 ×92/62 로 환산한다 */
+   
   function headTop62(loadout) {
     try {
       var l62 = effLoadout(loadout || {});
@@ -175,7 +167,7 @@
     } catch (e) { r.err = true; }
     return r;
   }
-  /* 현재 조합에 필요한 레이어(그림자+5) 로드 완료 콜백 */
+   
   function whenLayers(loadout, small, cb) {
     var l = effLoadout(loadout);
     var srcs = [shadowOf(small)];
@@ -208,7 +200,7 @@
     var k = MAP_SIZE / 1024;
     var full = 1024 * k;
     var g = groundOf(loadout && loadout.bike);
-    /* 핀 점(선택 바이크의 접지 중심)이 184px 캔버스의 (92, 166.75)에 오도록 전체를 이동 */
+     
     var ox = (MAP_ANCHOR.x * 2) - g.x * k;
     var oy = (MAP_ANCHOR.y * 2) - g.y * k;
     ctx.imageSmoothingEnabled = true;
@@ -218,7 +210,7 @@
       var r = src ? layerRecs[src] : null;
       if (r && r.ok && r.img) {
         var im = r.img;
-        /* v4.3.109: 바이크 도색 컬러 — 바이크 레이어에만 듀오톤(다른 파츠·그림자 불변) */
+         
         if (paintId) { var pv = paintCanvasFor(im, MAP_SIZE, paintId); if (pv) im = pv; }
         ctx.drawImage(im, ox + (Number(dx) || 0) * k, oy + (Number(dy) || 0) * k, full, full);
       }
@@ -226,7 +218,7 @@
     var sr = rec(shadowOf(true));
     if (sr && sr.ok && sr.img) ctx.drawImage(sr.img, ox, oy, full, full);
     if (loadout.carHead) {
-      /* v4.3.113 #61: 카트라이더 스타일 — 차체 + 머리(헬멧·블루투스)만, 차체별 헤드 앵커로 이동·확대 */
+       
       var cg = carHeadGeom(loadout.bike, loadout.helmet);
       if (loadout.bike) put(loadout.bike, 0, 0, "");
       if (cg) {
@@ -264,7 +256,7 @@
     if (loadout.helmet) put(loadout.helmet, 0, 0);
     if (loadout.bluetooth) put(loadout.bluetooth, 0, 0);
   }
-  /* v4.3.109: 바이크 도색 컬러 캔버스 듀오톤 — SVG 필터(bpf_*)와 같은 17단 테이블 · 알파 보존 */
+   
   function paintCanvasFor(img, size, paintId) {
     try {
       var BP = window.__BIKE_PAINT__;
@@ -311,7 +303,7 @@
       } catch (e) {}
     }
   }
-  /* 184×184 지도 합성 1회 → toBlob ObjectURL → LRU 24. 캐시 히트 시 즉시 resolve */
+   
   function ensureMap(loadout) {
     var key = keyOf(loadout, MAP_SIZE);
     if (urlLRU.has(key)) { touch(key); st.hit += 1; return Promise.resolve(urlLRU.get(key).url); }
@@ -361,7 +353,7 @@
       });
     });
   }
-  /* 동기 조회 — 캐시 히트면 blobURL, 미스면 "" 반환 + 백그라운드 합성 시작(완료 시 onReady) */
+   
   function mapUrlFor(loadout) {
     if (!loadout) return "";
     var key = keyOf(loadout, MAP_SIZE);
@@ -369,7 +361,7 @@
     ensureMap(loadout);
     return "";
   }
-  /* 무대 스테이지 <img> 6장 스택 HTML (1024 WebP · CSS .fs-mod-l 이 280px 로 확대 배치) */
+   
   function stackHTML(loadout) {
     var l = effLoadout(loadout);
     var k = 280 / 1024;
@@ -380,9 +372,9 @@
     var mx = mo[0] * k, my = mo[1] * k;
     function tr(dx, dyy) { return (dx || dyy) ? ' style="transform:translate(' + (Math.round(dx * 100) / 100) + 'px,' + (Math.round(dyy * 100) / 100) + 'px)"' : ""; }
     function img(slot, id, extra) {
-      var src = slot === "shadow" ? shadowOf(true) : layerOf(id, true); /* v4.3.102: 280px 무대는 side256 사용 — 1024 레이어 11장 디코드(51MB) 절감 */
+      var src = slot === "shadow" ? shadowOf(true) : layerOf(id, true);  
       if (!src) return "";
-      /* v4.3.109: 바이크 도색 컬러 — 무대에서는 바이크 레이어 <img> 에만 SVG 듀오톤 필터 */
+       
       var paintAttr = "";
       if (slot === "bike" && l.paint && l.paint !== "bp_stock" && window.__BIKE_PAINT__ && window.__BIKE_PAINT__.layerFilter) {
         var pf = "";
@@ -393,7 +385,7 @@
     }
     var out = img("shadow", "ground_shadow");
     if (l.carHead) {
-      /* v4.3.113 #61: 카트라이더 스타일 — 차체 위에 머리(헬멧)만. 몸통·다리·배달통 레이어는 effLoadout 이 이미 비웠다 */
+       
       var cgh = carHeadGeom(l.bike, l.helmet);
       var headStyle = "";
       if (cgh) {
@@ -429,7 +421,7 @@
     var arr = ids || [];
     for (var i = 0; i < arr.length; i += 1) { var s = layerOf(arr[i], small); if (s) rec(s); }
   }
-  /* 합성 PNG(dataURL) — 1024 원본 레이어로 1회 합성(수동 저장용 · 서버 생성 0) */
+   
   function composePNG(loadout) {
     loadout = effLoadout(loadout);
     return new Promise(function (resolve) {

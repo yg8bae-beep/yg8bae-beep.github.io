@@ -1,14 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════
- * v4.3.117 — 첫 진입 5장 기능 가이드 + 화면별 [?] 1탭 도움말 (순수 드롭인 module)
- *
- *  · 원본 앱 코어(js/app · js/map 등) 무수정. 읽기용 훅만 사용:
- *      document.documentElement.dataset.ready / splashDone, #modal-root, #settings-body …
- *  · 첫 진입: localStorage[rider_guide_v43117_seen] 없음 → 스플래시·부팅 모달이 끝난 뒤
- *            5장 슬라이드 카드 1회 자동 노출(스와이프 + 버튼).
- *  · 각 화면/시트의 [?] 버튼 → 해당 화면 핵심 기능·꿀팁 미니 바텀시트.
- *  · Android 뒤로가기: window.__mxmBackHandler 래핑 + history popstate 둘 다 지원.
- *  · [설정] 맨 위에 [사용 가이드 다시 보기] 1줄 자동 삽입(재렌더 시 자동 복구).
- * ═══════════════════════════════════════════════════════════════════════════ */
+
+
 
 const VERSION = '4.3.117';
 const SEEN_KEY = 'rider_guide_v43117_seen';
@@ -18,7 +9,7 @@ function isDel() { try { return !!(window.DualMode77 && window.DualMode77.mode &
 const $ = (sel, root) => (root || document).querySelector(sel);
 const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
-/* ─────────────────────────── 아이콘 (인라인 SVG) ─────────────────────────── */
+ 
 const IC = {
   hud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4 19.2 20.2 12 16.6 4.8 20.2z"/><path d="M12 3.4v13.2"/></svg>',
   crew: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.8A2.8 2.8 0 0 1 6.8 4h6.4A2.8 2.8 0 0 1 16 6.8v3.4a2.8 2.8 0 0 1-2.8 2.8H9.2L5.6 15.4V13H6.8A2.8 2.8 0 0 1 4 10.2z"/><path d="M17.2 8.6h.6A2.2 2.2 0 0 1 20 10.8v2.8a2.2 2.2 0 0 1-2.2 2.2h-.4v2.4L14.8 15.8h-3"/></svg>',
@@ -27,7 +18,7 @@ const IC = {
   fun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="8" width="17.2" height="11.6" rx="2.6"/><path d="M7.4 8 16.2 4"/><circle cx="8.6" cy="13.8" r="2"/><path d="M13.4 12.4h4.2M13.4 15.4h3"/></svg>',
 };
 
-/* ─────────────────────────── 5장 슬라이드 데이터 ─────────────────────────── */
+ 
 const SLIDES = [
   {
     title: '운행 · 지도 · 내비 HUD',
@@ -85,7 +76,7 @@ const SLIDES = [
     icon: IC.fun,
     items: [
       '<b>무료 실시간 라디오</b> — 크루방에서 같이 듣기',
-      '<b>맥시미샵</b> — 순정은 무료, 사제는 RPM으로 도색 · 슬라이드 짐대',
+      '<b>맥시미샵</b> — 순정은 무료, RPM으로 도색·리어랙(짐대) 꾸미기',
       '<b>매일 퀘스트</b>로 RPM과 <b>뱃지 250종+</b> 수집',
       '출석 체크만 해도 매일 <b>+30 RPM</b>',
     ],
@@ -93,7 +84,7 @@ const SLIDES = [
   },
  ];
 
-/* #79729 일반 라이딩 모드 첫 설명페이지 — 3장(자동 정산·장부·세무)은 일반 기준으로 바꿔 보여준다 */
+ 
 const GENERAL_SLIDE3 = {
   title: '주행 기록 · 차계부 · 설정',
   sub: '일반 라이딩 기록은 자동으로, 지출은 차계부에',
@@ -112,7 +103,7 @@ function getSlides() {
   return out;
 }
 
-/* ─────────────────────────── 화면별 [?] 도움말 데이터 ─────────────────────────── */
+ 
 const TOPICS = {
   map: {
     title: '홈 · 지도 도움말', sub: '지도 한 장에 운행의 전부',
@@ -181,7 +172,7 @@ const TOPICS = {
   shop: {
     title: '맥시미샵 도움말', sub: '순정 무료 · 사제 RPM',
     lines: [
-      '<b>순정 도색은 무료</b>, 사제 도색 · 슬라이드 짐대 · 조각은 <b>RPM</b>.',
+      '<b>순정 도색은 무료</b>, 사제 도색·리어랙(짐대)·조각은 <b>RPM</b>.',
       '<b>맥시미 조합 · 완성 세트 · 효과·꾸미기</b> 탭(기본 아이템샵의 [간편 상점(기존 화면) 열기])으로 골라요.',
       '맥시미 조합은 <b>내 맥시미(부위별 13종)</b>와 프로필 · 공개방에 함께 적용돼요.',
       '<b>[지도에 표시]</b>로 지도 위 내 맥시미를 바로 바꿔요.',
@@ -208,7 +199,7 @@ const TOPICS = {
   },
 };
 
-/* ─────────────────────────── 내부 상태 ─────────────────────────── */
+ 
 const st = {
   guideOpen: false,
   guideIdx: 0,
@@ -227,7 +218,7 @@ const escAttr = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<'
 function seenNow() { try { return localStorage.getItem(SEEN_KEY) === '1'; } catch (e) { return false; } }
 function markSeen() { try { localStorage.setItem(SEEN_KEY, '1'); } catch (e) {} }
 
-/* ─────────────────────────── 뒤로가기 가드 ─────────────────────────── */
+ 
 function pushGuard() {
   if (st.pushed) return;
   try { history.pushState({ ogGuide117: 1 }, ''); st.pushed = true; } catch (e) {}
@@ -256,7 +247,7 @@ function installBackHook() {
   window.__og117BackWrapped = true;
 }
 
-/* ─────────────────────────── 첫 진입 5장 가이드 ─────────────────────────── */
+ 
 function slideHTML(s, i) {
   return `<article class="og-slide" data-og-slide="${i}" aria-label="${i + 1} / ${SLIDE_N} ${escAttr(s.title)}">
   <div class="og-slide-top"><span class="og-slide-num">${i + 1} / ${SLIDE_N}</span></div>
@@ -304,7 +295,7 @@ function setTrack(i, animate) {
   track.classList.toggle('og-dragging', animate === false);
   track.style.transform = `translateX(${-i * 100}%)`;
   if (animate === false) {
-    // 다음 프레임에 트랜지션 복원
+    
     requestAnimationFrame(() => track.classList.remove('og-dragging'));
   }
 }
@@ -347,11 +338,8 @@ function bindGuide(root) {
     }
   });
 
-  /* ── 스와이프 — 터치(주 경로) + 포인터(마우스·펜) 이중 지원 · 중복 방지 ──
-   *  Android WebView 는 .og-slide(overflow-y:auto = 스크롤 컨테이너) 때문에
-   *  부모 .og-guide-viewport 의 touch-action 이 무시되고 pointercancel 이 먼저 날 수 있다.
-   *  → 터치 이벤트를 1차 경로로 쓰고(non-passive touchmove 로 preventDefault),
-   *    터치의 pointer 이벤트(pointerType==='touch')는 무시해 이중 처리를 막는다. */
+  
+
   const vp = $('#og-guide-viewport', root);
   const hasTouchEvents = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
   const G = { active: false, src: null, pid: null, sx: 0, sy: 0, t0: 0, dx: 0, dy: 0, lock: null };
@@ -364,7 +352,7 @@ function bindGuide(root) {
     goSlide(st.guideIdx);
   }
   function startGesture(src, x, y, pid) {
-    if (G.active) return;                 // 이미 진행 중인 제스처가 있으면 무시(중복 방지)
+    if (G.active) return;                 
     G.active = true; G.src = src; G.pid = pid == null ? null : pid;
     G.sx = x; G.sy = y; G.t0 = Date.now(); G.dx = 0; G.dy = 0; G.lock = null;
   }
@@ -374,11 +362,11 @@ function bindGuide(root) {
     G.dx = mx; G.dy = my;
     if (!G.lock) {
       if (Math.abs(mx) < 6 && Math.abs(my) < 6) return;
-      // 사선 드래그도 가로로 인식: |dx| >= 6 && |dx| >= |dy| * 0.7 (약 ±55° 이내)
+      
       G.lock = (Math.abs(mx) >= 6 && Math.abs(mx) >= Math.abs(my) * 0.7) ? 'x' : 'y';
       if (G.lock === 'x' && G.src === 'pointer' && G.pid != null) { try { vp.setPointerCapture(G.pid); } catch (_) {} }
     } else if (G.lock === 'y' && Math.abs(mx) >= 12 && Math.abs(mx) > Math.abs(my)) {
-      // 처음 살짝 세로로 흔들렸다가 가로로 넘어가는 손놀림 — 가로로 승격
+      
       G.lock = 'x';
       if (G.src === 'pointer' && G.pid != null) { try { vp.setPointerCapture(G.pid); } catch (_) {} }
     }
@@ -387,7 +375,7 @@ function bindGuide(root) {
     const track = trackEl();
     if (!track) return;
     const base = -st.guideIdx * 100;
-    // 경계(1장에서 오른쪽 / 5장에서 왼쪽)는 고무줄처럼 저항
+    
     let dx = mx;
     if ((st.guideIdx <= 0 && dx > 0) || (st.guideIdx >= SLIDE_N - 1 && dx < 0)) dx = dx * 0.28;
     track.classList.add('og-dragging');
@@ -401,11 +389,11 @@ function bindGuide(root) {
     if (!track) return;
     const wasDrag = track.classList.contains('og-dragging') || lock === 'x';
     track.classList.remove('og-dragging');
-    if (!wasDrag) return;            // 세로 스크롤/탭 — 슬라이드는 그대로
+    if (!wasDrag) return;            
     if (lock === 'x') {
       const thr = THR();
-      const vel = Math.abs(dx) / Math.max(1, elapsed);      // px/ms
-      const flick = elapsed < 320 && Math.abs(dx) >= 48 && vel >= 0.5;   // 짧고 빠른 플릭(48px+ · 0.5px/ms+)
+      const vel = Math.abs(dx) / Math.max(1, elapsed);      
+      const flick = elapsed < 320 && Math.abs(dx) >= 48 && vel >= 0.5;   
       if (dx <= -thr || (flick && dx < 0)) goSlide(st.guideIdx + 1);
       else if (dx >= thr || (flick && dx > 0)) goSlide(st.guideIdx - 1);
       else goSlide(st.guideIdx);
@@ -414,9 +402,9 @@ function bindGuide(root) {
     }
   }
 
-  /* 터치 경로 (주) */
+   
   vp.addEventListener('touchstart', (e) => {
-    if (e.touches.length > 1) {         // 멀티터치 = 핀치/취소 → 제자리
+    if (e.touches.length > 1) {         
       if (G.active) { G.active = false; G.lock = null; G.src = null; G.pid = null; snapBack(); }
       return;
     }
@@ -432,16 +420,16 @@ function bindGuide(root) {
     if (!G.active || G.src !== 'touch') return;
     if (e.type === 'touchend') {
       const t = e.changedTouches && e.changedTouches[0];
-      if (t) moveGesture(t.clientX, t.clientY, null);   // 마지막 좌표 반영(누적 dx)
+      if (t) moveGesture(t.clientX, t.clientY, null);   
     }
-    endGesture();                                     // touchend · touchcancel 모두 누적 dx 로 판정
+    endGesture();                                     
   };
   vp.addEventListener('touchend', onTouchEnd, { passive: true });
   vp.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
-  /* 포인터 경로 (마우스·펜, 또는 터치 이벤트가 없는 환경) */
+   
   vp.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'touch' && hasTouchEvents) return;   // 터치 경로가 담당 — 중복 방지
+    if (e.pointerType === 'touch' && hasTouchEvents) return;   
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     startGesture('pointer', e.clientX, e.clientY, e.pointerId);
   });
@@ -451,7 +439,7 @@ function bindGuide(root) {
   }, { passive: false });
   const onPointerEnd = (e) => {
     if (!G.active || G.src !== 'pointer' || (G.pid != null && e.pointerId !== G.pid)) return;
-    endGesture();                                    // pointerup · pointercancel 모두 누적 dx 로 판정
+    endGesture();                                    
   };
   vp.addEventListener('pointerup', onPointerEnd);
   vp.addEventListener('pointercancel', onPointerEnd);
@@ -462,7 +450,7 @@ function bindGuide(root) {
 
 function openGuide() {
   if (!guideEl) guideEl = buildGuide();
-  /* #79729 모드가 바뀌었을 수 있으니 열 때마다 3장을 포함해 현재 모드 기준으로 다시 그린다 */
+   
   try {
     const tr = $('#og-guide-track', guideEl);
     if (tr) tr.innerHTML = getSlides().map(slideHTML).join('');
@@ -490,7 +478,7 @@ function closeGuide(mark) {
   dropGuard();
 }
 
-/* ─────────────────────────── [?] 미니 바텀시트 ─────────────────────────── */
+ 
 function buildHelp() {
   const root = document.createElement('div');
   root.id = 'og-help';
@@ -524,7 +512,7 @@ function isDeliveryModeNow() {
   try { if (window.DualMode77 && typeof window.DualMode77.mode === 'function') return window.DualMode77.mode() === 'delivery'; } catch (e) {}
   try { return document.documentElement.dataset.riderMode !== 'general'; } catch (e2) { return true; }
 }
-/* v4.3.119 #79718/#79756 — '홈 · 지도 도움말'을 일반 라이더 vs 배달 라이더로 분리 (현황판·콜맵·헤딩업 제거 반영) */
+ 
 function mapHelpLines() {
   if (isDeliveryModeNow()) return [
     '지도 위에 <b>같은 지역 라이더 · 단속카메라 · 주유소 · 화장실 · 정비센터</b>가 함께 보여요.',
@@ -542,7 +530,7 @@ function mapHelpLines() {
   ];
 }
 
-/* #79729 일반 라이더용 [기록] 도움말 — 수익기록·배달 집계 문구 대신 주행·차계부 기준 */
+ 
 function driveHelpLines() {
   if (isDeliveryModeNow()) return TOPICS.drive.lines;
   return [
@@ -588,7 +576,7 @@ function closeHelp() {
   dropGuard();
 }
 
-/* ─────────────────────────── [?] 버튼 주입 ─────────────────────────── */
+ 
 function mkQ(key, id, cls, label) {
   const b = document.createElement('button');
   b.type = 'button';
@@ -617,8 +605,8 @@ function injectAll() {
   if (document.documentElement.dataset.ready !== '1') return;
   st.injected = true;
 
-  /* v4.3.119 #79747 — "설명서 버튼이 어색하다 … 자리를 차지할 정도로 있어야 하나":
-     지도 위에 떠 있던 [?] 플로팅 버튼(#og-qb-map) 제거. 시트 헤더 [?] · 설정 [사용 가이드 다시 보기]는 유지. */
+  
+
   const _oldMapQ = document.getElementById('og-qb-map');
   if (_oldMapQ && _oldMapQ.parentNode) _oldMapQ.parentNode.removeChild(_oldMapQ);
   const ccHead = document.querySelector('#screen-chat .cc-head.cc-head-tabs');
@@ -640,19 +628,19 @@ function injectAll() {
   setInterval(sync, 600);
 }
 
-/* 지도 메뉴(레이어 fab) 펼침 중에는 지도 [?] 숨김 — CSS :has() + JS 이중 안전장치 */
+ 
 function observeFabs() {
   const fabs = document.getElementById('map-fabs');
   if (!fabs) return;
   new MutationObserver(sync).observe(fabs, { attributes: true, attributeFilter: ['class'] });
 }
 function sync() {
-  /* v4.3.119: 지도 [?] 플로팅 버튼 제거 — 남아 있으면 즉시 제거 */
+   
   const mapBtn = document.getElementById('og-qb-map');
   if (mapBtn && mapBtn.parentNode) mapBtn.parentNode.removeChild(mapBtn);
 }
 
-/* ── 바텀시트(프로필 · 맥시미샵 · 퀘스트 · 라디오) 머리에 [?] ── */
+ 
 function sheetTopicOf(sheet) {
   const c = sheet.classList;
   if (c.contains('sheet-profile')) return 'profile';
@@ -713,7 +701,7 @@ function observeSheets() {
   decorateSheets();
 }
 
-/* ── [설정] — [사용 가이드 다시 보기] 1줄 ── */
+ 
 function ensureSettingsCard() {
   const host = document.getElementById('settings-body');
   if (!host) return;
@@ -732,7 +720,7 @@ function observeSettings() {
   ensureSettingsCard();
 }
 
-/* ─────────────────────────── 전역 클릭(캡처) — [?] · 다시 보기 ─────────────────────────── */
+ 
 document.addEventListener('click', (e) => {
   const t = e.target;
   if (!t || !t.closest) return;
@@ -751,14 +739,14 @@ document.addEventListener('click', (e) => {
   }
 }, true);
 
-/* 키보드(데스크톱·접근성) */
+ 
 document.addEventListener('keydown', (e) => {
   if (st.guideOpen) {
     if (e.key === 'ArrowRight') { e.preventDefault(); if (st.guideIdx < SLIDE_N - 1) goSlide(st.guideIdx + 1); else closeGuide(true); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); goSlide(st.guideIdx - 1); }
     else if (e.key === 'Escape') { e.preventDefault(); closeGuide(true); }
     else if (e.key === 'Tab' && guideEl) {
-      // 가이드 안에 포커스 가둠
+      
       const f = $$('button:not([disabled])', guideEl).filter((b) => b.offsetParent !== null);
       if (f.length) {
         const first = f[0], last = f[f.length - 1];
@@ -772,7 +760,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-/* ─────────────────────────── 첫 진입 자동 노출 ─────────────────────────── */
+ 
 function blockingOverlay() {
   const onb = document.getElementById('onboarding');
   if (onb && !onb.classList.contains('hidden')) return true;
@@ -826,7 +814,7 @@ function boot() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
 else boot();
 
-/* 테스트·검증용 핸들 */
+ 
 window.__OG117 = {
   version: VERSION,
   openGuide,

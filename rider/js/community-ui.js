@@ -1,14 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.75 — 커뮤니티 탭 (하단 커뮤니티 · 내부 3탭 [친구]|[채팅]|[게시판])
- *  · 게시판 3행: ① [친구|채팅|게시판] + [ⓘ] + [≡]  ② 언더라인 탭 [모임 · 후기 · 정비 · 직거래 ↗]
- *                ③ 검색·필터 1행  +  우하단 골드 FAB [글쓰기]
- *  · 게시판 3종: 모임·번개투어 / 내 바이크·투어 후기 / 정비 Q&A
- *  · 직거래는 동네 → 맥시멈장터에만 존재(중복 게시판 0) — [직거래 ↗] 탭은 맥시멈장터로 1탭 이동
- *  · 카드는 당근식 2~3줄(제목 + 메타 + 우측 상태 배지 1개) → 누르면 상세 시트(참석 체크 · 지도)
- *  · 라이더 전용 동호회(클럽) — 전업 라이더 모드에서만 · ⓘ 이용규칙 시트 안
- *  · 배달 지사·협력사 모집·홍보 필터 차단(모드 무관) — 게시물 즉시 삭제 + 계정 영구 정지 대상
- *  · Worker API 미배포 상태에서도 안전한 로컬/폴백 UX (기기 저장 글 · 서버 호출 실패 시 조용히 폴백)
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 (function () {
   "use strict";
 
@@ -84,7 +75,7 @@
   function allPosts() {
     var v = lget(LS_POSTS, null);
     if (!Array.isArray(v)) { v = seedPosts(); lset(LS_POSTS, v); return v; }
-    /* v4.3.75: 직거래 게시판은 동네 → 맥시멈장터에만 — 커뮤니티에 남아 있는 옛 직거래 글은 정리 */
+     
     var hasTrade = false;
     for (var i = 0; i < v.length; i += 1) if (v[i] && v[i].board === "trade") { hasTrade = true; break; }
     if (hasTrade) { v = v.filter(function (p) { return p && p.board !== "trade"; }); lset(LS_POSTS, v); }
@@ -104,7 +95,7 @@
   function clubs() { var v = lget(LS_CLUBS, null); if (!Array.isArray(v)) { v = seedClubs(); lset(LS_CLUBS, v); } return v; }
   function saveClubs(v) { lset(LS_CLUBS, v); }
 
-  /* ─────────────────────────── 렌더 ─────────────────────────── */
+   
   function ensureHost() {
     var host = document.getElementById("community-home");
     if (host) return host;
@@ -157,7 +148,7 @@
     if (p.board === "review") return '<span class="cm-badge soft">도움 ' + (+p.cheers || 0) + '</span>';
     return "";
   }
-  /* 당근식 2~3줄 카드: 제목 + 우측 배지 1개 / 메타 1줄 / 한 줄 보조 */
+   
   function cardHTML(p) {
     var sub = "";
     var third = "";
@@ -182,7 +173,7 @@
     try { var s = R().getState(); isBoard = s && s.ccView === "board"; } catch (e) {}
     host.classList.toggle("hidden", !isBoard);
     if (!isBoard) return;
-    /* v4.3.75: 게시판에서는 친구·채팅 목록/헤더를 완전히 숨긴다 (app.js hideChat 이 friends-list 를 되살리는 것까지 차단) */
+     
     ["#friends-list", "#cc-list", "#cc-invite-hub"].forEach(function (sel) { var el = document.querySelector(sel); if (el) el.classList.add("hidden"); });
     document.querySelectorAll(".cc-search-row, .cc-tab-row, #cc-topic-chips").forEach(function (el) { el.classList.add("hidden"); });
     if (state.board !== "meet" && state.board !== "review" && state.board !== "qa") state.board = "meet";
@@ -203,7 +194,7 @@
     if (sel) sel.addEventListener("change", function () { state.filter = FILTERS.indexOf(sel.value) >= 0 ? sel.value : "전체"; sfx("tick"); render(); });
   }
 
-  /* ─────────────────────────── 시트들 ─────────────────────────── */
+   
   function openSheetSafe(opts) {
     var a = A();
     if (a && typeof a.openSheet === "function") { try { return a.openSheet(opts); } catch (e) {} }
@@ -358,9 +349,9 @@
       },
     });
   }
-  /* ⓘ 이용규칙 시트 — 예전 노란 경고 박스 + 운영정책 + 동호회 입구를 여기로 모았다 */
+   
   function policySheet() {
-    /* v4.3.119 모드 분리 — 라이더 커뮤니티 이용규칙 / 배달 커뮤니티 이용규칙 */
+     
     var casual = mode() !== "delivery";
     var myClub = clubs().filter(function (c) { return c.joined; })[0] || null;
     var clubBlock = casual
@@ -430,7 +421,7 @@
     });
   }
 
-  /* ─────────────────────────── 이벤트 ─────────────────────────── */
+   
   function onClick(e) {
     if (isDeliveryRole()) return;
     var t = e.target;
@@ -450,7 +441,7 @@
     if ((b = t.closest("[data-cm-block]"))) { var p = findPost(b.dataset.cmBlock); if (p) { var bl = blockedSet(); if (bl.indexOf(p.host) < 0) bl.push(p.host); lset(LS_BLOCKED, bl); toast(p.host + "님을 차단했어요 — 이 회원의 글이 내 화면에서 숨겨져요", "ok"); render(); } return; }
   }
 
-  /* 채팅 화면의 [친구]|[채팅]|[게시판] 탭 클릭을 가로채 게시판 렌더 */
+   
   function bindTabs() {
     var seg = document.getElementById("cc-view-seg");
     if (!seg || seg.dataset.cmBound) return;
@@ -470,7 +461,7 @@
         state.open = false;
       }
     }, true);
-    // app.js 자체 전환 후에도 게시판 상태 유지
+    
     seg.addEventListener("click", function (e) {
       var b = e.target.closest("[data-cc-view]"); if (!b) return;
       setTimeout(function () {
@@ -490,7 +481,7 @@
     bindTabs(); bindInfo();
     if (inited) return; inited = true;
     try { document.body.dataset.role = isDeliveryRole() ? "delivery" : "casual"; } catch (e) {}
-    // 탭 라벨(커뮤니티) 확인 · 게시판 탭 존재 보장
+    
     var seg = document.getElementById("cc-view-seg");
     if (seg && !seg.querySelector('[data-cc-view="board"]')) {
       var b = document.createElement("button");

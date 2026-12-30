@@ -1,27 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.115 — 맥시미샵 「배달 Top 5 리페인트 20색 · 슬라이드 짐대 5대」 카탈로그 연결 드롭인
- *
- *   · 원본 rider/ 파일 수정 0 — 이 모듈 + 짝 CSS + 카탈로그 베이스 자산(20장)만 추가
- *   · v4.3.114 에서 정적 자산 + 매핑 JSON(repaint_catalog.v1.json)으로만 대기하던 25장을
- *     **실제 맥시미샵 카탈로그**에 등록하고, 바이크 카드 탭 → 「색상 · 짐대」 시트로 연결한다.
- *
- *   ① 카탈로그 등록: Top 5 바이크를 MODULAR_V1(stage/카드 레이어·bbox·boxDy) + ECON_ITEMS(샵 목록·구매) 에 주입
- *        - 가격·등급: catalog_patch.json suggested (legend 5200·6400·5055 / unique 4600·4500)
- *        - boxDy = repaint_catalog.box_anchor_px[1] − 641 (앵커 규격: anchors.rack_xy [226,641])
- *   ② 색상 시트(openPaintSheet 후킹): Top 5 바이크면 v4.3.114 마스크 듀오톤 시트 대신 이 시트를 연다
- *        - 순정 색상(무료): 출고 그대로
- *        - 사제 · 커스텀 도색(RPM): 실사진 리페인트 정적 WebP 4색
- *            레이싱 레드 180 RPM · 펄 화이트 120 RPM · 선셋 오렌지 180 RPM · 매트 블랙 120 RPM
- *          잠금 해제 → window.__MXM114__.spendRpm (v4.3.114 사제 도색 잠금 해제와 같은 원장·차감 경로)
- *          보유는 색 키 전역(5차종 공용) — 한 번 해제한 색은 5차종 모두에서 쓴다
- *   ③ 슬라이드 짐대 장착 토글(무료)
- *        - 순정 + 짐대  → rack_<id>.webp (출고색 + 실물 짐대 합성본, 그대로 표시)
- *        - 도색 + 짐대  → 리페인트 WebP 위에 짐대 픽셀만 합성(캔버스 1회 · 캐시)
- *                         짐대 픽셀 = rack_footprint_bbox 안에서 (rack webp ≠ stock 1024) 인 픽셀
- *        - 도색만      → <id>__<color>.webp
- *   ④ 무대 히어로(#fs-mod-hero 바이크 레이어)에 정적 WebP 반영 — v4.3.114 마스크 캔버스 도색보다 뒤에 실행되어 덮어쓴다.
- *        (cowl_masks 를 Top 5 에는 넣지 않으므로 v4.3.114 동적 도색은 이 5차종에서 아무것도 하지 않는다)
- * ═══════════════════════════════════════════════════════════════════════════════ */
+
+
 import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
 
 (function () {
@@ -32,9 +10,9 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
   var LS = "rider_repaint115_v1";
   var CATALOG_URL = "assets/modular/v2/repaint/repaint_catalog.v1.json";
   var REPAINT_DIR = "assets/modular/v2/repaint/";
-  var RACK_Y_BASE = 641; /* MODULAR_V1.anchors.rack_xy[1] — boxDy 기준선 */
+  var RACK_Y_BASE = 641;  
 
-  /* ── 색 팔레트 (매핑 JSON colors 와 같은 key·label·hex · RPM 가격은 v4.3.114 사제 도색 대역) ── */
+   
   var COLORS = {
     red: { key: "red", label: "레이싱 레드", hex: "#E2363E", rpm: 180 },
     pearl_white: { key: "pearl_white", label: "펄 화이트", hex: "#F0F0EA", rpm: 120 },
@@ -43,7 +21,7 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
   };
   var COLOR_ORDER = ["red", "pearl_white", "orange", "matte_black"];
 
-  /* ── Top 5 메타 (catalog_patch.json suggested + repaint_catalog.v1.json 실측값의 폴백) ── */
+   
   var BIKES = [
     { id: "mk_bike_tk_luxe_commuter_125", name: "펄 실버 럭셔리 125 커뮤터", stockColor: "펄 실버", rarity: "legend", price: 5200, gearTier: 6,
       bbox: [175, 392, 835, 887], rack_top_y: 554, footprint: [121, 554, 350, 700] },
@@ -60,8 +38,8 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
   BIKES.forEach(function (b) { IDX[b.id] = b; });
   function isTop5(id) { return !!IDX[id]; }
 
-  /* v43115-pre: 표시 이름 색상 동기화 */
-  /* 출고색 형용사(예: 펄 실버)를 뺀 모델명 — 사제 색 선택 시 "<색상 라벨> <모델명>" 으로 표시 */
+   
+   
   function nameRest(b) {
     var nm = String(b.name || ""), p = String(b.stockColor || "");
     if (p && nm.indexOf(p) === 0) return nm.slice(p.length).replace(/^\s+/, "");
@@ -74,9 +52,9 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
     return COLORS[colorKey].label + " " + nameRest(b);
   }
 
-  var CAT = null; /* repaint_catalog.v1.json (fetch 완료 시) */
+  var CAT = null;  
 
-  /* ── 상태 ─────────────────────────────────────────────────────────────────── */
+   
   function defState() { return { v: 1, owned: {}, byBike: {} }; }
   var S = (function () {
     try {
@@ -104,7 +82,7 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
     return c;
   }
 
-  /* ── 경로 ─────────────────────────────────────────────────────────────────── */
+   
   function stock256(id) { return "assets/modular/v1/side256/bike/" + id + ".webp"; }
   function stock1024(id) { return "assets/modular/v1/side/bike/" + id + ".webp"; }
   function layerFile(id, color) {
@@ -124,13 +102,13 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
     return IDX[id].rack_top_y;
   }
 
-  /* 동기 URL (합성 필요 없을 때) — '' 이면 비동기 합성 필요 */
+   
   function staticUrlFor(id, ch) {
     if (ch.color === "stock") return ch.rack ? rackFile(id) : stock256(id);
     return ch.rack ? "" : layerFile(id, ch.color);
   }
 
-  /* ── 이미지 로더 · 짐대 픽셀 마스크 · 도색+짐대 합성 (캔버스 1024 · 1회 캐시) ───────────── */
+   
   var imgCache = {}, maskCache = {}, compCache = {}, compPending = {};
   function loadImg(url) {
     if (imgCache[url]) return imgCache[url];
@@ -148,7 +126,7 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
     cx.drawImage(im, 0, 0, cv.width, cv.height);
     return cx.getImageData(0, 0, cv.width, cv.height).data;
   }
-  /* 짐대 픽셀 마스크: footprint bbox 안 & (rack≠stock 색차 >30 | stock 비어있음 | alpha 차 >60) */
+   
   function rackMask(id) {
     if (maskCache[id]) return maskCache[id];
     maskCache[id] = Promise.all([loadImg(stock1024(id)), loadImg(rackFile(id))]).then(function (arr) {
@@ -174,7 +152,7 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
     });
     return maskCache[id];
   }
-  /* 도색 리페인트 + 짐대 → blob URL (1024 PNG) */
+   
   function composeColorRack(id, color) {
     var key = id + "|" + color;
     if (compCache[key]) return Promise.resolve(compCache[key]);
@@ -185,7 +163,7 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
         var cv = document.createElement("canvas"); cv.width = 1024; cv.height = 1024;
         var cx = cv.getContext("2d", { willReadFrequently: true });
         cx.drawImage(repaint, 0, 0, 1024, 1024);
-        /* 짐대 픽셀만 남긴 레이어 캔버스 */
+         
         var rc = document.createElement("canvas"); rc.width = 1024; rc.height = 1024;
         var rx = rc.getContext("2d", { willReadFrequently: true });
         rx.drawImage(rack, 0, 0, 1024, 1024);
@@ -208,17 +186,17 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
     }, function () { delete compPending[key]; return ""; });
     return compPending[key];
   }
-  /* 어떤 선택이든 최종 이미지 URL (비동기) */
+   
   function resolveUrl(id, ch) {
     var u = staticUrlFor(id, ch || choiceOf(id));
     if (u) {
-      /* 합성이던 캐시가 있으면 그걸 우선 */
+       
       return Promise.resolve(u);
     }
     return composeColorRack(id, ch.color);
   }
 
-  /* ── ① 카탈로그 등록 (MODULAR_V1 + ECON_ITEMS) ────────────────────────────────── */
+   
   function injectCatalog() {
     var M = window.MODULAR_V1;
     if (!M || !M.items) return false;
@@ -241,7 +219,7 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
         M.items[b.id].bbox = bbox;
       }
       if (slot && slot.items.indexOf(b.id) < 0) slot.items.push(b.id);
-      /* boxDy: 짐대 상단 y(= box_anchor_px[1]) − 기준선 641 → 박스 하단이 짐대 상판에 얹힌다 */
+       
       var boxAnchorY = (c && c.box_anchor_px) ? c.box_anchor_px[1] : b.rack_top_y;
       if (M.boxOffsetByBikeDy) M.boxOffsetByBikeDy[b.id] = (+boxAnchorY) - RACK_Y_BASE;
       if (M.bikeGround && !M.bikeGround[b.id]) M.bikeGround[b.id] = { x: 505, y: 885 };
@@ -262,13 +240,13 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
       fetch(CATALOG_URL, { cache: "force-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         if (!j || !j.bikes) return;
         CAT = j;
-        /* JSON 실측값 재적용 (bbox·boxDy) — 이미 주입된 항목도 JSON 기준으로 맞춘다 */
+         
         injectCatalog();
       }).catch(function () {});
     } catch (e) {}
   }
 
-  /* ── ② 색상 · 짐대 시트 ──────────────────────────────────────────────────────── */
+   
   var sheetEl = null, sheetBike = "", confirmId = "";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
   function lockIco() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'; }
@@ -354,7 +332,7 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
       rk.classList.toggle("on", ch.rack);
       rk.setAttribute("aria-checked", ch.rack ? "true" : "false");
     }
-    /* 미리보기 이미지 */
+     
     var pv = sheetEl.querySelector("#mxr-prev-img");
     if (pv) {
       var u = staticUrlFor(id, ch);
@@ -367,7 +345,7 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
         });
       }
     }
-    /* 잠금 해제 확인 바 */
+     
     var cf = sheetEl.querySelector("#mxr-confirm");
     if (cf) {
       if (confirmId && !S.owned[confirmId]) {
@@ -379,8 +357,8 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
           '<button class="ok" type="button" data-mxr-unlock="' + esc(confirmId) + '">해제 · 적용</button>';
       } else { cf.hidden = true; cf.innerHTML = ""; }
     }
-    /* 하단 단계 버튼(구매 · N RPM / 장착) — 시트가 열려 있는 동안 상점 시트는 DOM 에서 분리되므로
-       액션바 DOM 대신 ECON 상태(보유·장착)로 판정한다 */
+    
+
     var stBtn = sheetEl.querySelector("#mxr-stage");
     if (stBtn) {
       var stg = stageOf(id);
@@ -481,7 +459,7 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
     }
   }
 
-  /* ── ③ 무대 히어로에 정적 WebP 반영 ───────────────────────────────────────────── */
+   
   function bikeIdFromUrl(u) {
     var m = /(?:side256|side)\/bike\/(mk_bike_[a-z0-9_]+)\.webp/.exec(String(u || ""));
     return m ? m[1] : "";
@@ -529,8 +507,8 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
     }
     syncChip(id, ch);
   }
-  /* 무대 히어로(#fs-hero-name)의 이름 텍스트(칩 제외)를 선택 색상에 맞춘다 */
-  /* 이름이 길어 한 줄을 넘치면 data-mxr115-fit=1 → CSS 가 글씨만 13px 로 줄여 전부 보이게 (잘림 0) */
+   
+   
   function fitHeroName(h) {
     if (h.hasAttribute("data-mxr115-fit")) return;
     if (h.scrollWidth > h.clientWidth + 1) h.setAttribute("data-mxr115-fit", "1");
@@ -563,7 +541,7 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
     }
     fitHeroName(h);
   }
-  /* 상점 목록 카드(.fs-nm)도 선택 색상 이름으로 (재렌더 되면 applyHero 틱이 다시 맞춘다) */
+   
   function syncCardNames() {
     var grid = document.getElementById("fs-grid");
     if (!grid) return;
@@ -580,8 +558,8 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
   }
   function syncChip(id, ch) {
     syncHeroName(id, ch);
-    /* #bp-hero-chip 은 v4.3.114(shop_ux) updateChip 이 매 apply 마다 자기 상태(전역 도색)로 덮어쓴다.
-       Top 5 에서는 그 요소의 id 를 떼어(v4.3.114 가 못 찾게) 이 모듈이 직접 관리한다 */
+    
+
     var chip = document.getElementById("bp-hero-chip") || document.querySelector('#fs-hero-name [data-mx-chip115]');
     if (!chip) return;
     if (chip.id === "bp-hero-chip") { chip.removeAttribute("id"); chip.setAttribute("data-mx-chip115", "1"); }
@@ -595,7 +573,7 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
     chip.dataset.mxrLabel = lbl;
   }
 
-  /* ── ④ openSheet 후킹: v4.3.114 색상 시트가 Top 5 바이크면 이 시트로 교체 ────────── */
+   
   function installOpenSheetHook() {
     var R = window.__rider;
     if (!R || typeof R.openSheet !== "function") return false;
@@ -615,7 +593,7 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
     return true;
   }
 
-  /* ── ⑤ 부팅 ─────────────────────────────────────────────────────────────────── */
+   
   function boot() {
     injectCatalog();
     loadCatalogJson();
