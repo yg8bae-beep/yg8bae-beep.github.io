@@ -113,11 +113,12 @@ export function crewRoomOf(S) {
   if (S.room.regionId) return null;                       /* ① 지역 공용방 = 항상 차단 */
   if (S.room.community) {
     const cat = String(S.room.category || (S.room.topic === "region" ? "region" : "personal"));
-    if (cat === "region") return null;
-    if (S.chatMode && S.chatMode !== "group") return null;
+    if (cat === "region") return null;                    /* ② 커뮤니티 지역방 = 글 전용(차단) */
+    /* v4.3.117 (#78266): 커뮤니티 '크루'방·개인(category !== 'region')은 사진 허용 —
+       chatMode 저장값과 무관하게 isRegionTextOnlyRoom() 과 같은 카테고리 판정만 사용 */
     return S.room;
   }
-  if (S.chatMode !== "group") return null;                /* ② chatMode=group 이 아니면 차단 */
+  if (S.chatMode !== "group") return null;                /* ③ 인증 크루방(초대코드)은 chatMode=group */
   return S.room;
 }
 
@@ -207,11 +208,14 @@ export function regionTextOnlyNow() {
   const S = appState();
   if (!S) return true;
   if (S.room && S.room.regionId) return true;
+  let communityCrew = false;
   if (S.room && S.room.community) {
     const cat = String(S.room.category || (S.room.topic === "region" ? "region" : "personal"));
     if (cat === "region") return true;
+    /* v4.3.117 (#78266): 커뮤니티 비region 방은 글 전용 아님 — chatMode 검사로 떨어지지 않게 즉시 허용 */
+    communityCrew = true;
   }
-  if (S.chatMode !== "group") return true;
+  if (!communityCrew && S.chatMode !== "group") return true;
   if (typeof document !== "undefined") {
     const sc = document.getElementById("screen-chat");
     if (sc && sc.classList.contains("chat-textonly")) return true;

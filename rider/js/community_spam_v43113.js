@@ -25,7 +25,8 @@ export const MXSP_VERSION = "4.3.113";
 
 /* ─────────────────────────── 정책 상수 ─────────────────────────── */
 export const SPAM_POLICY = Object.freeze({
-  base: Object.freeze({ cooldownMs: 3000, windowMs: 10000, windowMax: 3, perMinuteMax: 20, hourlyMax: 120 }),
+  /* v4.3.117 #78435 "같은말 아니면 도배방지 걸지마" — 기존 계정은 연속 간격(cooldownMs 0)·창 도배(windowMax 0) 해제. 완전히 같은 문장(duplicate)만 차단한다. 신규 가입 계정(newAccount) 초반 가드는 유지. */
+  base: Object.freeze({ cooldownMs: 0, windowMs: 10000, windowMax: 0, perMinuteMax: 20, hourlyMax: 120 }),
   newAccount: Object.freeze({ youngHours: 24, graceMs: 60000, cooldownMs: 8000, windowMs: 60000, windowMax: 5, perMinuteMax: 5, hourlyMax: 20 }),
   lockStepsSec: Object.freeze([15, 60, 300]),   /* 15초 → 1분 → 5분 → (다음은 임시 정지) */
   suspendSec: 30 * 60,                           /* 임시 정지 30분 (만료 시 자동 해제) */
@@ -60,6 +61,10 @@ export function compactText(t) {
   return x;
 }
 export function bareOf(raw) { return compactText(normalizeText(raw)); }
+/* v4.3.117 #78435: "완전히 같은 문장" 판정 — 공백·대소문자 정규화 일치만 (문장부호 제거·반복 축약·유사도 없음) */
+export function sameTextKey(raw) {
+  return String(raw == null ? "" : raw).toLowerCase().replace(/\s+/g, "").trim();
+}
 
 /* bigram Dice 계수 (0~1) — 짧은 문장도 안정적 */
 export function similarity(a, b) {
@@ -208,19 +213,18 @@ export function evaluateSend(stateIn, text, ctx) {
   const content = detectContent(raw);
   if (content) return { ok: false, code: content.code, violation: true, msg: content.msg };
 
-  /* 반복 문자 도배 */
-  if (isFloodPattern(raw)) return { ok: false, code: "flood", violation: true, msg: "같은 글자 반복은 도배로 처리돼요" };
-
+  /* v4.3.117 #78435: 반복 문자(ㅋㅋㅋㅋ)·연속 간격·창 도배 차단 해제 — 같은 말이 아니면 막지 않는다. (반복 문자 도배 isFloodPattern 은 수신 표시 필터 전용으로만 유지)
+     신규 가입 계정(newAccount)의 초반 cooldown·window 가드만 policyFor(ctx) 값이 0이 아닐 때 작동한다. */
   const pol = policyFor(ctx);
-  /* ② 연속 전송 쿨다운 */
-  if (st.lastAt && now - st.lastAt < pol.cooldownMs) {
+  /* ② 연속 전송 쿨다운 (신규 계정만 · 기존 계정 cooldownMs 0 = 해제) */
+  if (pol.cooldownMs > 0 && st.lastAt && now - st.lastAt < pol.cooldownMs) {
     const remainMs = pol.cooldownMs - (now - st.lastAt);
     const waitSec = Math.max(1, Math.ceil(remainMs / 1000));
     return { ok: false, code: "cooldown", violation: true, waitSec, retryAfterSec: waitSec, msg: `연속 전송은 ${fmtWait(Math.ceil(pol.cooldownMs / 1000))} 간격으로 — ${waitSec}초 후에 다시 보낼 수 있어요` };
   }
-  /* ② 창(window) 도배 */
+  /* ② 창(window) 도배 (신규 계정만 · 기존 계정 windowMax 0 = 해제) */
   const recent = st.recent.filter((t) => now - t < pol.windowMs);
-  if (recent.length >= pol.windowMax) {
+  if (pol.windowMax > 0 && recent.length >= pol.windowMax) {
     return { ok: false, code: "window", violation: true, retryAfterSec: Math.ceil(pol.windowMs / 1000), msg: `${Math.round(pol.windowMs / 1000)}초 안에 ${pol.windowMax}건을 넘었어요 — 도배 방지` };
   }
   const minute = st.recent.filter((t) => now - t < 60000);
@@ -231,16 +235,12 @@ export function evaluateSend(stateIn, text, ctx) {
   if (hour.length >= pol.hourlyMax) {
     return { ok: false, code: "hourly", violation: true, retryAfterSec: 60, msg: `한 시간에 ${pol.hourlyMax}건까지 보낼 수 있어요 — 잠시 후 다시 시도해 주세요` };
   }
-  /* ② 동일·유사 문장 도배 (정규화 비교) */
-  const bare = bareOf(raw);
+  /* ② 동일 문장만 차단 (공백·대소문자 정규화 일치 · 5분 내 동일 문장) — v4.3.117 #78435 유사 문장(similar) 차단 해제 */
+  const sameKey = sameTextKey(raw);
   for (const h of st.dupHistory) {
     if (now - h.t > SPAM_POLICY.dupWindowMs) continue;
-    if (h.norm === bare) {
-      return { ok: false, code: "duplicate", violation: true, msg: "같은 문장을 연달아 보낼 수 없어요 — 도배 방지" };
-    }
-    const sim = similarity(bare, h.norm);
-    if (sim >= SPAM_POLICY.similarThreshold) {
-      return { ok: false, code: "similar", violation: true, msg: "비슷한 문장 반복은 도배로 처리돼요" };
+    if (h.norm === sameKey) {
+      return { ok: false, code: "duplicate", violation: false, retryAfterSec: 0, msg: "같은 문장은 연속으로 보낼 수 없어요" };
     }
   }
   return { ok: true, code: "ok", violation: false, msg: "" };
@@ -278,7 +278,7 @@ export function recordSendState(stateIn, text, now) {
   st.lastText = raw;
   st.recent = st.recent.filter((x) => t - x < Math.max(60000, SPAM_POLICY.newAccount.windowMs)).concat(t);
   st.hourly = st.hourly.filter((x) => t - x < 3600000).concat(t);
-  st.dupHistory = st.dupHistory.filter((h) => t - h.t < SPAM_POLICY.dupWindowMs).concat({ t, norm: bareOf(raw) }).slice(-SPAM_POLICY.dupHistoryMax);
+  st.dupHistory = st.dupHistory.filter((h) => t - h.t < SPAM_POLICY.dupWindowMs).concat({ t, norm: sameTextKey(raw) }).slice(-SPAM_POLICY.dupHistoryMax);
   st.updatedAt = t;
   return st;
 }
@@ -1184,7 +1184,7 @@ if (IS_BROWSER) {
     version: MXSP_VERSION,
     adminSource: "S.isAdmin | isMasterEmailUser",
     policy: SPAM_POLICY,
-    normalizeText, compactText, bareOf, similarity, isFloodPattern,
+    normalizeText, compactText, bareOf, sameTextKey, similarity, isFloodPattern,
     detectContent, checkContent, isSpamForDisplay,
     evaluateSend, applySendResult, escalateState, recordSendState, emptyGuardState, fmtWait,
     addReport, emptyReportState, authorKeyOf,
@@ -1227,7 +1227,7 @@ if (IS_BROWSER) {
 export default {
   VERSION: MXSP_VERSION,
   POLICY: SPAM_POLICY,
-  detectContent, checkContent, normalizeText, compactText, similarity, isFloodPattern,
+  detectContent, checkContent, normalizeText, compactText, sameTextKey, similarity, isFloodPattern,
   evaluateSend, applySendResult, escalateState, recordSendState, emptyGuardState,
   addReport, emptyReportState, authorKeyOf,
 };

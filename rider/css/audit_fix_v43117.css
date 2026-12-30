@@ -1,0 +1,122 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.117 — 총 눈검수(v43116 REPORT) P1 3건 완치 드롭인 CSS
+ *   P1-1 단속 팝업(#fab-cam-pop) — 펼친 지도 메뉴(#map-fabs z 1210)보다 항상 위
+ *   P1-3 라이트 테마 골드 글자 저대비(1.52~2.45:1) → 진한 호박색 잉크(≥4.5:1 실측)
+ *        · 다크 테마 규칙 없음(다크 모드 무변경)
+ *   P1-4 [모드 바꾸기] 전면 선택 화면(#boot-mode-picker) — 상단 우측 [닫기] 44px↑
+ *   ※ P0(#78266 커뮤니티 크루방 사진·무전)는 js/crew_photo_v43114.js · js/app.js 패치에서 처리
+ *   ※ 로드 위치: index.html 의 css/ui_fix_v43116.css 다음 줄(맨 마지막 <link>)
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * P1-1. 단속 팝업 #fab-cam-pop z-index 상향 (1166 → 1240)
+ *   · 지도 메뉴(#map-fabs) z-index 1210 보다 위 — 메뉴가 펼쳐진 순간에도 팝 버튼이
+ *     언제나 최상단(hit-test 통과). JS(app.js openCamPop)는 팝을 열 때 펼친 메뉴를
+ *     먼저 접어(z-index 의존 없이도 깔끔) 이 규칙은 이중 안전망.
+ * ───────────────────────────────────────────────────────────────────────────── */
+html body #app #screen-map #fab-cam-pop.fab-cam-pop{
+  z-index:1240 !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * P1-3. 라이트 테마 전용 '진한 호박/황토 잉크' 토큰
+ *   · 기존 var(--gold)(#F5B82E)·#FBBF24 는 라이트 배경(#FFF/#F6F4ED)에서 1.52~1.78:1.
+ *   · 기존 --gold-ink(#4A3800)는 다른 컴포넌트 공용이라 손대지 않고, AA 전용 토큰을 새로 둔다.
+ *   · 실측 대비(WCAG 2.1 상대휘도):
+ *       --gold-ink-aa  #8A6508 : vs #FFFFFF 5.32 · vs #F6F4ED 4.84 · vs #FEF6E6 4.95 · vs #F5F3EC 4.79
+ *       --manner-ink-aa #4A6076: vs #FFFFFF 6.51 · vs #F6F4ED 5.92 · vs #F5F3EC 5.86
+ *   · html[data-theme="light"] 에서만 정의 → 다크 테마는 원본 색 그대로(무변경).
+ * ───────────────────────────────────────────────────────────────────────────── */
+html[data-theme="light"]{
+  --gold-ink-aa:#8A6508;
+  --manner-ink-aa:#4A6076;
+}
+
+/* ① 주유소 시트 — 영업시간 '미확인' 배지 (.pl-hours.unknown b, 원본 #FBBF24 · 1.52:1) */
+html[data-theme="light"] .pl-hours.unknown b{
+  color:var(--gold-ink-aa) !important;
+}
+/* ② 주유소 시트 — 유가 가격 줄 (span.pl-price, 원본 var(--gold) · 1.62:1)
+ *    최저가(.low)·정보없음(.none) 등 상태색은 건드리지 않는다 */
+html[data-theme="light"] .pl-price:not(.none):not(.low):not(.ok){
+  color:var(--gold-ink-aa) !important;
+}
+/* ③ 주유소 시트 — [차종 변경 ›] (span.pvb-go · 1.62:1) */
+html[data-theme="light"] .place-veh-btn .pvb-go{
+  color:var(--gold-ink-aa) !important;
+}
+/* ④ 퀘스트 시트 — 보상 '+20 RPM · +14 XP' (em.qrpg-rw · 1.62:1) / '도전 고르기 ›' (.qrpg-claimed.on)
+ *    완료(.claimed)·잠금(.locked)·시즌(.season) 행의 기존 색은 보존 */
+html[data-theme="light"] .qrpg-row:not(.claimed):not(.locked):not(.season) .qrpg-rw{
+  color:var(--gold-ink-aa) !important;
+}
+html[data-theme="light"] .qrpg-claimed.on{
+  color:var(--gold-ink-aa) !important;
+}
+/* ⑤ 화장실 — '화장실 정보 기여 순위' (.rk-title · 1.62:1) / '최초 개척자' 줄 (.pioneer-line · 1.66:1) */
+html[data-theme="light"] .rk-title,
+html[data-theme="light"] .pioneer-line,
+html[data-theme="light"] .pioneer-line .pioneer-name{
+  color:var(--gold-ink-aa) !important;
+}
+/* ⑥ 커뮤니티 친구 — 내 초대코드 (b#frp-my-code · .frp-code · 1.78:1) */
+html[data-theme="light"] #frp-invite-card .frp-code{
+  color:var(--gold-ink-aa) !important;
+}
+/* ⑦ 1:1 거래 채팅 — 상품가 (span.tc-card-price · 1.78:1) */
+html[data-theme="light"] .tc-card-price{
+  color:var(--gold-ink-aa) !important;
+}
+/* ⑧ 매너온도 36.5°C · Lv.1 (b.om-temp-val / em.om-temp-lv / span.ps-ac-temp · 2.45~2.69:1)
+ *    라이트에서는 레벨색 대신 진한 슬레이트 잉크(레벨 표기 Lv.N 은 그대로) */
+html[data-theme="light"] .om-temp-val,
+html[data-theme="light"] .om-temp-lv,
+html[data-theme="light"] .ps-ac-temp{
+  color:var(--manner-ink-aa) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * P1-4. [모드 바꾸기] 전면 선택 화면(#boot-mode-picker) — 닫기 버튼
+ *   · openBootModePicker() 가 .boot-in 맨 앞에 <button class="boot-close" id="boot-picker-close"> 를
+ *     추가한다(44px↑ · 상단 우측 · 다크/라이트 대비 통과).
+ *   · Escape 키 · Android 하드웨어 뒤로가기(__mxmBackHandler) · popstate 로도 닫힌다.
+ * ───────────────────────────────────────────────────────────────────────────── */
+html #boot-mode-picker .boot-close{
+  position:absolute;
+  top:calc(10px + env(safe-area-inset-top,0px));
+  right:14px;
+  z-index:2;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-width:82px;
+  height:44px;
+  padding:0 15px 0 12px;
+  border-radius:22px;
+  background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.28);
+  color:#F5F6F8;
+  font-family:inherit;
+  font-size:calc(14px * var(--font-scale,1));
+  font-weight:800;
+  letter-spacing:-.01em;
+  line-height:1;
+  box-sizing:border-box;
+  box-shadow:0 6px 16px rgba(0,0,0,.28);
+  -webkit-tap-highlight-color:transparent;
+  cursor:pointer;
+}
+html #boot-mode-picker .boot-close svg{
+  width:16px; height:16px; flex:0 0 16px; display:block;
+}
+html #boot-mode-picker .boot-close:active{ transform:scale(.96); }
+html #boot-mode-picker .boot-close:focus-visible{
+  outline:2px solid #FFD166; outline-offset:2px;
+}
+html[data-theme="light"] #boot-mode-picker .boot-close{
+  background:#FFFFFF;
+  border-color:#CFC8B6;
+  color:#14171C;
+  box-shadow:0 2px 10px rgba(15,17,20,.10);
+}

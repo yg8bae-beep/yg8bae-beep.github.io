@@ -1,133 +1,207 @@
 /* ═══════════════════════════════════════════════════════════════════════════════
- * MAXIMUM RIDER v4.3.116 — 실기기 눈검수(#78239) 레이아웃 결함 4건 완치 드롭인 CSS
- *   ① 지도 메뉴(#map-fabs) 펼침 — 전 높이 2열 컴팩트 그리드 + 높이 상한(탭바·축척 위)
+ * MAXIMUM RIDER v4.3.117 — 실기기 피드백(#78420 메뉴 1열 · #78457 한글 시간) + v4.3.116 눈검수 4건 드롭인 CSS
+ *   ① 지도 메뉴(#map-fabs) 펼침 — 무조건 1열 슬림 스택 + 내부 스크롤 + sticky 닫기 (v4.3.117 #78420)
  *   ② 펼침 중 저작권·축척 표기(OpenStreetMap / kakao)와 겹침 0
  *   ③ 현황판(#map-iocard) Row2 여백·간격 + 자동감지 점 → 글자 있는 상태 칩
  *   ④ 상단 헤더 [● 운행 중] 활성 대비 강화
  * ═══════════════════════════════════════════════════════════════════════════════ */
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * ① 지도 메뉴 펼침 — 모든 높이(≤960px) 2열 컴팩트 그리드
- *   · 기존 v4.3.115 는 max-height:680px 에서만 2열 → 긴 폰(780~800+)은 1열 11행이라
- *     [관리] 잘림·[닫기] 화면 밖(실기기 캡처 #78239).
- *   · 전 높이 2열(5~6행) + max-height 상한으로 상단 대시보드 하단 ~ 하단 탭바 16px 위
- *     및 하단 축척·저작권 표기 위에 100% 수납. 남는 높이는 스크롤로 보장.
+ * ① 지도 메뉴 펼침 — v4.3.117 #78420 "메뉴는 무조건 1열" (v4.3.116 2열 그리드 되돌림)
+ *   · 전 해상도 1열 슬림 세로 스택(아이콘 17 + 라벨 13 + 상태값) · 폭 112px 로 지도 시야 최대
+ *   · 행 높이 40px(장갑 터치 40~44) · #map-fabs 자체가 내부 스크롤 컨테이너(overflow-y:auto)
+ *   · max-height: 메뉴 시작점(≈270 / ≤700px 화면 ≈204) 아래로 100dvh-140px(탭바 68 +
+ *     축척 100m·kakao·© OpenStreetMap 저작권 56 + 여유) 위에서 엄격히 끝난다 → 겹침 0
+ *   · [^ 닫기] 는 하단 고정(sticky) — 스크롤 중에도 상시 보이고, 마스터 [관리]까지 스크롤로 100% 도달
  * ───────────────────────────────────────────────────────────────────────────── */
-@media (max-height: 960px) {
-  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open,
-  html[data-theme] body #app #screen-map .map-ui .map-mid > #map-fabs.open.open {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    align-items: stretch !important;
-    align-content: start !important;
-    justify-items: stretch !important;
-    gap: 5px !important;
-    width: 176px !important;
-    min-width: 176px !important;
-    max-width: 176px !important;
-    height: auto !important;
-    /* 메뉴 상단(≈270) + 하단 여유(탭바 68 + 16 + 축척·저작권 56) = 410 */
-    max-height: calc(100dvh - 410px) !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    padding: 0 0 2px !important;
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    -webkit-overflow-scrolling: touch !important;
-    overscroll-behavior: contain !important;
-    touch-action: pan-y !important;
-    pointer-events: auto !important;
-    scrollbar-width: none !important;
-  }
-  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open::-webkit-scrollbar,
-  html[data-theme] body #app #screen-map .map-ui .map-mid > #map-fabs.open.open::-webkit-scrollbar {
-    width: 0 !important; height: 0 !important; display: none !important;
-  }
-  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl {
-    position: relative !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    height: 44px !important;
-    min-height: 44px !important;
-    max-height: 44px !important;
-    flex: 0 0 44px !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 4px !important;
-    padding: 0 6px !important;
-    margin: 0 !important;
-    border-radius: 12px !important;
-    border-top: 1px solid rgba(232, 189, 75, .26) !important;
-    box-sizing: border-box !important;
-  }
-  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl:first-child {
-    border-radius: 12px !important;
-  }
-  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl .mc-svg {
-    width: 15px !important;
-    height: 15px !important;
-    flex: 0 0 15px !important;
-  }
-  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl .mc-lbl {
-    font-size: calc(12px * var(--font-scale, 1)) !important;
-    font-weight: 800 !important;
-    letter-spacing: -.03em !important;
-    line-height: 1 !important;
-  }
-  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl .mc-sub {
-    margin-left: auto !important;
-    font-size: max(11px, calc(10px * var(--font-scale, 1))) !important;
-    font-weight: 800 !important;
-    line-height: 1 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    background: transparent !important;
-  }
-  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > #fab-menu-toggle,
-  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .fab-menu-toggle {
-    grid-column: 1 / -1 !important;
-    height: 40px !important;
-    min-height: 40px !important;
-    max-height: 40px !important;
-    flex: 0 0 40px !important;
-    flex-direction: row !important;
-    justify-content: center !important;
-    gap: 5px !important;
-    border-radius: 12px !important;
-    border: 1px solid rgba(232, 189, 75, .5) !important;
-  }
-  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .fab-menu-toggle .mc-lbl {
-    font-size: calc(12.5px * var(--font-scale, 1)) !important;
-  }
-  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > .map-ctl .fab-menu-badge {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-  }
-  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open > #map-subpop {
-    grid-column: 1 / -1 !important;
-  }
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open,
+html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open.open {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  grid-auto-flow: row !important;
+  align-items: stretch !important;
+  align-content: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  width: 112px !important;
+  min-width: 112px !important;
+  max-width: 112px !important;
+  height: auto !important;
+  /* 높이 상한 — 행 40px 피치의 배수로 내림해 '푸터에 반쯤 가린 행' 0 (정지 상태) */
+  max-height: min(calc(100dvh - 410px), 402px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 0 !important;
+  border-radius: 14px !important;
+  background: rgba(14, 17, 22, .93) !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .46), inset 0 1px 0 rgba(255, 255, 255, .06) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.2) !important;
+  backdrop-filter: blur(16px) saturate(1.2) !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+  pointer-events: auto !important;
+  scrollbar-width: none !important;
+  scroll-padding-bottom: 40px !important;
+}
+html[data-theme="light"] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open,
+html[data-theme="light"] body #app #screen-map #map-ui .map-mid > #map-fabs.open.open {
+  background: rgba(255, 255, 255, .97) !important;
+  border-color: rgba(15, 23, 42, .08) !important;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, .16), inset 0 1px 0 rgba(255, 255, 255, .8) !important;
+}
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open::-webkit-scrollbar,
+html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open.open::-webkit-scrollbar {
+  width: 0 !important; height: 0 !important; display: none !important;
 }
 
-/* 짧은 화면(≤700px): 메뉴 상단이 204px 라 하단 여유를 같은 폭으로 줄인다 (탭바·축척 위 유지) */
+/* 1열 행 — 아이콘 17 · 라벨 13 · 상태값 11(최소 11px 바닥) · 아이콘↔라벨 6px */
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl {
+  position: relative !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  flex: 0 0 40px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  padding: 0 8px 0 9px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  box-sizing: border-box !important;
+}
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl .mc-svg {
+  width: 17px !important;
+  height: 17px !important;
+  min-width: 17px !important;
+  max-width: 17px !important;
+  flex: 0 0 17px !important;
+}
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl .mc-lbl {
+  font-size: calc(13px * var(--font-scale, 1)) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.02em !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl .mc-sub {
+  margin-left: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  font-size: max(11px, calc(10px * var(--font-scale, 1))) !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: -.02em !important;
+  white-space: nowrap !important;
+}
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl .fab-menu-badge {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+}
+
+/* [^ 닫기] — 하단 고정(sticky) · 항목과 같은 40px · 불투명 배경(아래 항목 비침 0) */
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #fab-menu-toggle.map-ctl.fab-map-btn {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 2 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  flex: 0 0 40px !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 0 8px 0 9px !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(232, 189, 75, .34) !important;
+  border-radius: 0 0 13px 13px !important;
+  background: linear-gradient(0deg, rgba(229, 185, 53, .10), rgba(229, 185, 53, .10)), #0B0D12 !important;
+  color: #FFD166 !important;
+  box-shadow: 0 -6px 12px rgba(0, 0, 0, .35) !important;
+}
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #fab-menu-toggle.map-ctl.fab-map-btn .mc-lbl {
+  font-size: calc(12.5px * var(--font-scale, 1)) !important;
+}
+/* 스크롤 힌트 — 고정 [닫기] 바로 위 16px 페이드(아래에 더 있음). 360×640 처럼 6행만 보이는 화면용 */
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #fab-menu-toggle.map-ctl.fab-map-btn::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -16px;
+  height: 16px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(14, 17, 22, 0), rgba(14, 17, 22, .93));
+}
+html[data-theme="light"] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #fab-menu-toggle.map-ctl.fab-map-btn::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .97));
+}
+html[data-theme="light"] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #fab-menu-toggle.map-ctl.fab-map-btn {
+  background: linear-gradient(0deg, rgba(180, 134, 36, .10), rgba(180, 134, 36, .10)), rgba(255, 255, 255, .97) !important;
+  color: #5A3E00 !important;
+  border-top-color: rgba(180, 134, 36, .32) !important;
+  box-shadow: 0 -6px 10px rgba(15, 17, 20, .10) !important;
+}
+
+/* 관리자 전용 행([오류]·[관리]) — hidden 이면 자리까지 0 (일반 라이더에게 빈 줄 0).
+ *   app.css 의 `.map-fabs>.map-ctl{display:flex !important}` 가 .hidden 을 덮어 빈 40px 줄이 남던 것 차단 */
+html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs > .map-ctl.menu-admin-only.hidden,
+html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs > .map-ctl.menu-admin-only[hidden],
+html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open > .map-ctl.menu-admin-only.hidden,
+html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open > .map-ctl.menu-admin-only[hidden] {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  flex: 0 0 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+}
+
+/* 레이어 세부 칩(#map-subpop) 은 1열 안에서도 전체 폭 */
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #map-subpop {
+  width: auto !important;
+}
+
+/* 높이 사다리 — 행 40px 배수(푸터 포함)로만 끊어 정지 상태에서 행이 푸터에 걸치지 않게 한다
+ *   8행+푸터+테두리2=362(≤820px) · 6행=282(≤700px) · 5행=242(≤630px) · 4행=202(≤560px) */
+@media (max-height: 820px) {
+  html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open,
+  html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open.open {
+    max-height: min(calc(100dvh - 410px), 362px) !important;
+  }
+}
 @media (max-height: 700px) {
-  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open,
-  html[data-theme] body #app #screen-map .map-ui .map-mid > #map-fabs.open.open {
-    max-height: calc(100dvh - 344px) !important;
+  html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open,
+  html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open.open {
+    max-height: min(calc(100dvh - 344px), 282px) !important;
   }
 }
-
-/* 아주 긴 화면(>960px): 기존 1열 슬림 메뉴 — 높이 상한만 보장 */
-@media (min-height: 961px) {
-  html[data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open,
-  html[data-theme] body #app #screen-map .map-ui .map-mid > #map-fabs.open.open {
-    max-height: calc(100dvh - 410px) !important;
-    overflow-y: auto !important;
-    overscroll-behavior: contain !important;
+@media (max-height: 630px) {
+  html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open,
+  html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open.open {
+    max-height: min(calc(100dvh - 344px), 242px) !important;
+  }
+}
+@media (max-height: 560px) {
+  html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open,
+  html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open.open {
+    max-height: min(calc(100dvh - 344px), 202px) !important;
   }
 }
 

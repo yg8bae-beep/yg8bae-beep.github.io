@@ -1,0 +1,610 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ * v4.3.117 — 첫 진입 5장 기능 가이드 + 화면별 [?] 1탭 도움말 (순수 드롭인)
+ *
+ *  · 원본 앱 CSS 무수정. 모든 선택자는 og-* / #og-* 네임스페이스만 사용한다.
+ *  · 색은 앱 테마 토큰(--surface/--text/--gold-soft/--gold-ink …)만 재사용 →
+ *    다크·라이트 자동 대응(WCAG 4.5:1+).
+ *  · 터치(장갑) 기준: 모든 버튼 44~48px+ · 시트 닫기는 맨 위 풀폭 바.
+ *  · 글씨 최소 12px (앱 규칙 ≥11px 유지).
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ────────────────────────── 0. 공통 [?] 버튼 ────────────────────────── */
+.og-qbtn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:44px;
+  height:44px;
+  min-width:44px;
+  min-height:44px;
+  margin:0;
+  padding:0;
+  border-radius:50%;
+  border:1px solid var(--line-2);
+  background:var(--surface);
+  color:var(--text);
+  font-family:inherit;
+  font-size:19px;
+  font-weight:900;
+  line-height:1;
+  letter-spacing:0;
+  box-shadow:var(--shadow);
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .08s ease, background .15s ease;
+}
+.og-qbtn:active{transform:scale(.94);background:var(--surface-2);}
+.og-qbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.og-qbtn.og-hide{display:none !important;}
+
+/* ── 0-1. 홈/지도 : 왼쪽 fab 열(제보 · 메뉴 · 비프) 맨 아래 ── */
+#screen-map > .og-qbtn-map{
+  position:absolute;
+  left:18px;
+  top:343px;            /* = 비프 fab(navhud-snd, 270+56+10=336~392) 아래 10px */
+  z-index:1160;
+}
+/* 지도 메뉴 펼침 중에는 겹치지 않게 숨김 */
+#screen-map:has(#map-fabs:not(.collapsed)) > .og-qbtn-map{display:none;}
+
+/* ── 0-2. 커뮤니티 목록 헤더(친구·채팅·게시판 seg 줄) 안쪽 ── */
+.og-qbtn.og-qbtn-inline{
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  border-radius:13px;
+  border:1px solid var(--line);
+  background:var(--surface-2);
+  box-shadow:none;
+}
+
+/* ── 0-3. 채팅방(방 안) : 입력바·운영정책 줄 위 오른쪽 ── */
+#screen-chat > .og-qbtn-chat-room{
+  position:absolute;
+  right:12px;
+  bottom:124px;         /* 입력바 56 + 운영정책 44 + 여백 */
+  z-index:65;
+}
+#screen-chat.trade-open > .og-qbtn-chat-room{display:none !important;}
+
+/* ── 0-4. 장부 · 동네 · 화장실 : 화면 맨 위 seg 줄 마지막 44px 칸 ──
+ *   앱 seg 는 `display:grid !important; grid-auto-flow:column` — 마지막 열을 44px 로
+ *   잘라 그 칸에 [?] 만 넣는다(탭 폭·간격·밑줄은 그대로). */
+html body #drive-seg.og-seg{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px !important;}
+html body #hl-seg.og-seg{grid-template-columns:repeat(3,minmax(0,1fr)) 44px !important;}
+html body #rest-seg.og-seg{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px !important;}
+html body #drive-seg.og-seg > .og-qbtn.og-qbtn-seg,
+html body #hl-seg.og-seg > .og-qbtn.og-qbtn-seg,
+html body #rest-seg.og-seg > .og-qbtn.og-qbtn-seg{
+  justify-self:end;
+  align-self:center;
+  width:44px !important;
+  height:44px !important;
+  min-width:44px !important;
+  min-height:44px !important;
+  padding:0 !important;
+  margin:0 !important;
+  border-radius:12px !important;
+  border:1px solid var(--line-2) !important;
+  background:var(--surface) !important;
+  color:var(--text) !important;
+  box-shadow:none !important;
+  font-size:19px !important;
+  font-weight:900 !important;
+  line-height:1 !important;
+}
+html body #drive-seg.og-seg > .og-qbtn.og-qbtn-seg::after,
+html body #hl-seg.og-seg > .og-qbtn.og-qbtn-seg::after,
+html body #rest-seg.og-seg > .og-qbtn.og-qbtn-seg::after{content:none !important;display:none !important;}
+
+/* ── 0-5. 바텀시트 헤더(프로필 · 퀘스트 · 라디오) 안쪽 ── */
+.sheet-head.og-head{
+  position:relative;
+  min-height:44px;
+}
+.sheet-head.og-head > .og-qbtn-sheet{
+  position:absolute;
+  right:0;
+  top:50%;
+  transform:translateY(-50%);
+  box-shadow:none;
+  background:var(--surface-2);
+  border-color:var(--line-2);
+}
+.sheet-head.og-head > .og-qbtn-sheet:active{transform:translateY(-50%) scale(.94);}
+
+/* ── 0-6. 맥시미샵(전체화면 시트) : 맨 위 닫기 줄 오른쪽 ── */
+.sheet.og-shop > .og-shop-bar{
+  position:sticky;
+  top:0;
+  z-index:1000;
+  display:flex;
+  align-items:stretch;
+  width:100%;
+  background:#1A1E26;
+  border-bottom:1px solid rgba(255,255,255,.10);
+}
+html[data-theme="light"] .sheet.og-shop > .og-shop-bar{
+  background:#FFFFFF;
+  border-bottom-color:rgba(15,17,20,.12);
+}
+html #modal-root .sheet.og-shop > .og-shop-bar > .sheet-top-close{
+  position:static !important;
+  top:auto !important;
+  flex:1 1 auto;
+  width:auto !important;
+  min-width:0 !important;
+  max-width:none !important;
+  height:44px !important;
+  min-height:44px !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  color:#F5F6F8 !important;
+  box-shadow:none !important;
+}
+html[data-theme="light"] #modal-root .sheet.og-shop > .og-shop-bar > .sheet-top-close{
+  color:#0F1114 !important;
+}
+.sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop{
+  flex:0 0 52px;
+  width:52px;
+  height:44px;
+  min-height:44px;
+  border-radius:0;
+  border:0;
+  border-left:1px solid rgba(255,255,255,.10);
+  background:transparent;
+  color:#F5F6F8;
+  box-shadow:none;
+}
+html[data-theme="light"] .sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop{
+  color:#0F1114;
+  border-left-color:rgba(15,17,20,.12);
+}
+.sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop:active{
+  transform:none;
+  background:rgba(229,185,53,.16);
+}
+
+/* ────────────────────────── 1. 첫 진입 5장 가이드 ────────────────────────── */
+.og-guide{
+  position:fixed;
+  inset:0;
+  z-index:6000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));
+  font-family:inherit;
+  color:var(--text);
+}
+.og-guide[hidden]{display:none !important;}
+.og-guide-scrim{
+  position:absolute;
+  inset:0;
+  background:rgba(5,7,10,.80);
+  -webkit-backdrop-filter:blur(3px);
+  backdrop-filter:blur(3px);
+  animation:ogFade .18s ease;
+}
+.og-guide-card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  max-width:420px;
+  max-height:100%;
+  overflow:hidden;
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--line-2);
+  border-radius:24px;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
+  animation:ogRise .22s cubic-bezier(.22,.61,.36,1);
+}
+.og-guide-card:focus{outline:none;}
+.og-help-sheet:focus{outline:none;}
+.og-guide-close{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  width:100%;
+  min-height:46px;
+  padding:0 12px;
+  border:0;
+  border-bottom:1px solid var(--line);
+  background:var(--surface-2);
+  color:var(--text);
+  font-family:inherit;
+  font-size:14px;
+  font-weight:900;
+  letter-spacing:-.01em;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.og-guide-close:active{background:var(--surface-3);}
+.og-guide-close:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;}
+
+.og-guide-viewport{
+  position:relative;
+  flex:1 1 auto;
+  min-height:0;
+  overflow:hidden;
+  touch-action:pan-y;
+}
+.og-guide-track{
+  display:flex;
+  width:100%;
+  height:100%;
+  transition:transform .26s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
+}
+.og-guide-track.og-dragging{transition:none;}
+
+.og-slide{
+  flex:0 0 100%;
+  width:100%;
+  height:100%;
+  overflow-y:auto;
+  padding:16px 18px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  box-sizing:border-box;
+}
+.og-slide-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.og-slide-num{
+  display:inline-flex;
+  align-items:center;
+  height:26px;
+  padding:0 10px;
+  border-radius:13px;
+  background:var(--gold-soft);
+  color:var(--gold-ink);
+  font-size:12.5px;
+  font-weight:900;
+  letter-spacing:.02em;
+  font-variant-numeric:tabular-nums;
+}
+.og-slide-ico{
+  flex:0 0 auto;
+  width:60px;
+  height:60px;
+  border-radius:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--gold-soft);
+  border:1px solid rgba(229,185,53,.38);
+  color:var(--gold-ink);
+  margin-top:2px;
+}
+.og-slide-ico svg{width:30px;height:30px;display:block;}
+.og-slide-title{
+  margin:0;
+  font-size:20px;
+  font-weight:900;
+  letter-spacing:-.03em;
+  line-height:1.25;
+  color:var(--text);
+}
+.og-slide-sub{
+  margin:-4px 0 0;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.45;
+  color:var(--muted);
+}
+.og-slide-list{
+  list-style:none;
+  margin:4px 0 0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+}
+.og-slide-list li{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  font-size:14.5px;
+  font-weight:600;
+  line-height:1.5;
+  color:var(--text);
+  word-break:keep-all;
+}
+.og-slide-list li b{font-weight:900;color:var(--text);}
+.og-slide-dot{
+  flex:0 0 auto;
+  width:20px;
+  height:20px;
+  margin-top:1px;
+  border-radius:7px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--gold-soft);
+  color:var(--gold-ink);
+  font-size:12px;
+  font-weight:900;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.og-slide-foot{
+  margin-top:auto;
+  padding-top:6px;
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--muted);
+  line-height:1.45;
+}
+
+.og-guide-foot{
+  flex:0 0 auto;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--line);
+  background:var(--surface);
+}
+.og-guide-prog{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.og-dots{display:flex;align-items:center;gap:6px;}
+.og-dot{display:block;width:8px;height:8px;border-radius:4px;background:var(--line-2);transition:width .2s ease, background .2s ease;}
+.og-dot.on{width:22px;background:var(--gold);}
+.og-count{font-size:13px;font-weight:900;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.og-count b{color:var(--text);}
+.og-guide-actions{display:flex;align-items:center;gap:8px;}
+
+.og-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  height:48px;
+  min-height:48px;
+  padding:0 16px;
+  border-radius:14px;
+  border:1.5px solid transparent;
+  font-family:inherit;
+  font-size:16px;
+  font-weight:900;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+  cursor:pointer;
+  touch-action:manipulation;
+  transition:transform .08s ease, filter .15s ease;
+}
+.og-btn:active{transform:scale(.98);}
+.og-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.og-btn-ghost{
+  flex:0 0 auto;
+  min-width:96px;
+  background:var(--surface-2);
+  color:var(--text);
+  border-color:var(--line-2);
+}
+.og-btn-next{
+  flex:1 1 auto;
+  background-color:var(--gold);
+  background-image:linear-gradient(135deg,var(--gold),var(--gold-2));
+  color:var(--on-gold);
+  box-shadow:0 6px 14px rgba(229,185,53,.30);
+}
+
+/* ────────────────────────── 2. [?] 미니 바텀시트 ────────────────────────── */
+.og-help{
+  position:fixed;
+  inset:0;
+  z-index:5900;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  font-family:inherit;
+  color:var(--text);
+}
+.og-help[hidden]{display:none !important;}
+.og-help-backdrop{
+  position:absolute;
+  inset:0;
+  background:rgba(5,7,10,.64);
+  -webkit-backdrop-filter:blur(2px);
+  backdrop-filter:blur(2px);
+  animation:ogFade .16s ease;
+}
+.og-help-sheet{
+  position:relative;
+  width:100%;
+  max-width:520px;
+  max-height:82dvh;
+  overflow-y:auto;
+  background:var(--surface);
+  color:var(--text);
+  border-top:1px solid var(--line-2);
+  border-radius:24px 24px 0 0;
+  box-shadow:0 -16px 44px rgba(0,0,0,.5);
+  padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  animation:ogUp .2s cubic-bezier(.22,.61,.36,1);
+  box-sizing:border-box;
+}
+.og-help-close{
+  position:sticky;
+  top:0;
+  z-index:3;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:46px;
+  padding:0 12px;
+  border:0;
+  border-bottom:1px solid var(--line);
+  background:var(--surface-2);
+  color:var(--text);
+  font-family:inherit;
+  font-size:14px;
+  font-weight:900;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.og-help-close:active{background:var(--surface-3);}
+.og-help-close:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;}
+.og-help-head{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:14px 18px 4px;
+}
+.og-help-badge{
+  flex:0 0 auto;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--gold-soft);
+  border:1px solid rgba(229,185,53,.42);
+  color:var(--gold-ink);
+  font-size:20px;
+  font-weight:900;
+  line-height:1;
+}
+.og-help-titles{min-width:0;flex:1 1 auto;}
+.og-help-title{
+  margin:0;
+  font-size:18px;
+  font-weight:900;
+  letter-spacing:-.02em;
+  line-height:1.25;
+  color:var(--text);
+}
+.og-help-sub{
+  margin:2px 0 0;
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--muted);
+  line-height:1.4;
+}
+.og-help-list{
+  list-style:none;
+  margin:0;
+  padding:10px 18px 4px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.og-help-list li{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  font-size:14.5px;
+  font-weight:600;
+  line-height:1.5;
+  color:var(--text);
+  word-break:keep-all;
+}
+.og-help-list li b{font-weight:900;}
+.og-help-num{
+  flex:0 0 auto;
+  width:20px;
+  height:20px;
+  margin-top:1px;
+  border-radius:7px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--gold-soft);
+  color:var(--gold-ink);
+  font-size:12px;
+  font-weight:900;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.og-help-ok{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:calc(100% - 36px);
+  margin:10px 18px 0;
+  height:48px;
+  min-height:48px;
+  border:0;
+  border-radius:14px;
+  background-color:var(--gold);
+  background-image:linear-gradient(135deg,var(--gold),var(--gold-2));
+  color:var(--on-gold);
+  font-family:inherit;
+  font-size:16px;
+  font-weight:900;
+  box-shadow:0 6px 14px rgba(229,185,53,.30);
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.og-help-ok:active{transform:scale(.985);}
+.og-help-ok:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+
+/* ────────────────────────── 3. 설정 — 사용 가이드 다시 보기 ────────────────────────── */
+.og-set-card{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 12px;
+  padding:10px 12px;
+  border-radius:16px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+  box-sizing:border-box;
+}
+.og-set-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.og-set-txt b{font-size:15px;font-weight:900;letter-spacing:-.01em;color:var(--text);line-height:1.25;}
+.og-set-txt span{font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.4;}
+.og-set-btn{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:44px;
+  min-height:44px;
+  padding:0 14px;
+  border:0;
+  border-radius:13px;
+  background-color:var(--gold);
+  background-image:linear-gradient(135deg,var(--gold),var(--gold-2));
+  color:var(--on-gold);
+  font-family:inherit;
+  font-size:14.5px;
+  font-weight:900;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+  box-shadow:0 4px 12px rgba(229,185,53,.28);
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.og-set-btn:active{transform:scale(.98);}
+.og-set-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+
+/* ────────────────────────── 4. 모션 ────────────────────────── */
+@keyframes ogFade{from{opacity:0;}to{opacity:1;}}
+@keyframes ogRise{from{opacity:0;transform:translateY(14px) scale(.985);}to{opacity:1;transform:none;}}
+@keyframes ogUp{from{transform:translateY(26px);opacity:.6;}to{transform:none;opacity:1;}}
+@media (prefers-reduced-motion:reduce){
+  .og-guide-scrim,.og-guide-card,.og-help-backdrop,.og-help-sheet{animation:none;}
+  .og-guide-track{transition:none;}
+}
+
+/* ────────────────────────── 5. 아주 작은 화면 보정 ────────────────────────── */
+@media (max-height:600px){
+  .og-slide{padding:12px 16px 8px;gap:6px;}
+  .og-slide-ico{width:48px;height:48px;border-radius:15px;}
+  .og-slide-ico svg{width:24px;height:24px;}
+  .og-slide-title{font-size:18px;}
+  .og-slide-list{gap:6px;}
+  .og-slide-list li{font-size:13.5px;line-height:1.45;}
+}
