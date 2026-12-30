@@ -1,0 +1,9 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * play_banner_hotfix_v43120.css — v4.3.119 라이브 즉시 웹 핫픽스용 초소형 CSS (#81562 · #81615)
+ *   · 상단 새 버전 배너가 Android 상태바에 잘리지 않게: env(safe-area-inset-top) + 충분한 상단 여백(최소 36px)
+ *   · --android-status-h 기본값(0px) — 네이티브/웹이 값을 넣으면 그만큼 더 내려간다.
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+:root { --android-status-h: 0px; }
+html body > .apk-upd-banner {
+  top: calc(max(env(safe-area-inset-top, 0px), var(--android-status-h, 0px), var(--sat, 0px), 28px) + 8px) !important;
+}
