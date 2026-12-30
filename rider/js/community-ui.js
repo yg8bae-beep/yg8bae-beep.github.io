@@ -26,7 +26,7 @@
   var MARKET_TAB = { key: "market", label: "직거래", full: "맥시멈장터", desc: "동네 → 맥시멈장터" };
   var FILTERS = ["전체", "서울", "경기", "초보환영", "야간", "주말"];
   var REPORT_REASONS = [
-    { value: "agency", label: "지사·모집 홍보 (즉시 숨김 · 영구 정지 대상)" },
+    { value: "agency", label: "광고·모집 홍보 (즉시 숨김 · 영구 정지 대상)" },
     { value: "spam", label: "스팸·도배" }, { value: "abuse", label: "욕설·괴롭힘" },
     { value: "fraud", label: "사기·허위 거래" }, { value: "etc", label: "기타" },
   ];
@@ -295,9 +295,9 @@
       '<div class="cm-write-board">' + esc(bTab.full) + '</div>' +
       '<label class="tour-lbl" for="cm-w-title">제목</label><input class="tour-input" id="cm-w-title" type="text" maxlength="40" placeholder="제목 (2~40자)">' +
       '<label class="tour-lbl" for="cm-w-body">내용</label><textarea class="tour-input cm-textarea" id="cm-w-body" maxlength="500" rows="4" placeholder="내용을 적어 주세요 (10~500자)"></textarea>' +
-      '<label class="cm-ack"><input type="checkbox" id="cm-w-ack"> <span>운영정책 동의 — 욕설·광고·지사 모집 글 금지 · 전화번호는 자동으로 가려져요</span></label>' +
+      '<label class="cm-ack"><input type="checkbox" id="cm-w-ack"> <span>운영정책 동의 — 욕설·광고·외부 모집 글 금지 · 전화번호는 자동으로 가려져요</span></label>' +
       '<button class="cm-btn cm-btn-gold cm-btn-block" type="button" id="cm-w-save">등록</button>' +
-      '<p class="tour-note">이 기기에만 저장돼요 (커뮤니티 서버 연결 전) · 계좌번호·송금 유도·지사 모집은 등록할 수 없어요</p></div>';
+      '<p class="tour-note">이 기기에만 저장돼요 (커뮤니티 서버 연결 전) · 계좌번호·송금 유도·광고·모집은 등록할 수 없어요</p></div>';
     openSheetSafe({
       title: "글쓰기", desc: "", sheetClass: "sheet-cm-write", body: body,
       onMount: function (el, close) {
@@ -308,7 +308,7 @@
           if (title.length < 2 || title.length > 40) { toast("제목은 2~40자로 적어 주세요", "err"); return; }
           if (text.length < 10) { toast("내용은 10자 이상 적어 주세요", "err"); return; }
           if (!ack) { toast("운영정책 동의에 체크해 주세요", "err"); return; }
-          if (AGENCY_RE.test(title + " " + text)) { toast("배달 지사·협력사 모집·홍보 글은 등록할 수 없어요 — 게시물 삭제 + 계정 영구 정지 대상", "err"); sfx("err"); return; }
+          if (AGENCY_RE.test(title + " " + text)) { toast("상업적 광고·외부 모집·홍보 글은 등록할 수 없어요 — 게시물 삭제 + 계정 영구 정지 대상", "err"); sfx("err"); return; }
           if (/\d{2,4}[-\s]?\d{2,4}[-\s]?\d{3,4}/.test(title + " " + text) && /(계좌|송금|입금|이체)/.test(title + " " + text)) { toast("계좌번호·송금 유도는 등록할 수 없어요", "err"); return; }
           var masked = text.replace(/\b(01[016789])[-.\s]?(\d{3,4})[-.\s]?(\d{4})\b/g, "$1-****-$3");
           var all = allPosts(); var _pid = "lp_" + Date.now().toString(36);
@@ -322,14 +322,14 @@
     var p = findPost(id); if (!p) return;
     var body = '<div class="cm-report"><p class="cm-report-sub">' + esc(p.title) + '</p>' + REPORT_REASONS.map(function (r) {
       return '<button class="cm-reason" type="button" data-cm-reason="' + r.value + '">' + esc(r.label) + '</button>';
-    }).join("") + '<p class="tour-note">신고가 접수되면 운영자 검토 전까지 이 기기에서 즉시 숨겨져요 · 지사·모집 홍보 신고는 1건만으로 즉시 숨김 + 운영자 확인 후 영구 정지</p></div>';
+    }).join("") + '<p class="tour-note">신고가 접수되면 운영자 검토 전까지 이 기기에서 즉시 숨겨져요 · 광고·모집 홍보 신고는 1건만으로 즉시 숨김 + 운영자 확인 후 영구 정지</p></div>';
     openSheetSafe({
       title: "신고하기", desc: "", sheetClass: "sheet-cm-report", body: body,
       onMount: function (el, close) {
         el.querySelectorAll("[data-cm-reason]").forEach(function (b) {
           b.addEventListener("click", function () {
             var h = hiddenSet(); if (h.indexOf(id) < 0) h.push(id); lset(LS_HIDDEN, h);
-            close(); toast(b.dataset.cmReason === "agency" ? "지사·모집 홍보 신고 — 게시물을 즉시 숨겼어요" : "신고를 접수했어요 — 이 기기에서 숨겼어요", "ok"); render();
+            close(); toast(b.dataset.cmReason === "agency" ? "광고·모집 홍보 신고 — 게시물을 즉시 숨겼어요" : "신고를 접수했어요 — 이 기기에서 숨겼어요", "ok"); render();
           });
         });
       },
@@ -360,23 +360,37 @@
   }
   /* ⓘ 이용규칙 시트 — 예전 노란 경고 박스 + 운영정책 + 동호회 입구를 여기로 모았다 */
   function policySheet() {
-    if (isDeliveryRole()) return;
+    /* v4.3.119 모드 분리 — 라이더 커뮤니티 이용규칙 / 배달 커뮤니티 이용규칙 */
     var casual = mode() !== "delivery";
     var myClub = clubs().filter(function (c) { return c.joined; })[0] || null;
     var clubBlock = casual
       ? '<div class="cm-club-strip"><button class="cm-club-chip" type="button" data-cm-club="' + (myClub ? esc(myClub.id) : "") + '"><b>내 동호회</b><span>' + (myClub ? esc(myClub.name) + (myClub.role ? ' (' + esc(myClub.role) + ')' : '') : '아직 없어요') + '</span> ›</button><button class="cm-club-find" type="button" data-cm-club-find="1">＋ 동호회 찾기</button></div>'
-      : '<p class="tour-note">동호회는 라이더 모드에서 열려요 · 배달 모드에서는 숨겨져요</p>';
-    var body = '<div class="cm-policy">' +
-      '<div class="cm-guide-notice"><b>라이더 커뮤니티</b> · ' + (casual ? '동호회는 라이더 모드에서 열려요' : '배달 모드에서는 동호회가 숨겨져요') + ' · 결제·수수료 0원 · 지사·협력사 모집·홍보 글은 즉시 삭제 + 영구 정지</div>' +
-      '<p><b>1. 결제·수수료 0원</b> — 직거래는 동네 → 맥시멈장터에서 회원 간 직접 만남 전용이에요. 결제 중개·에스크로·배송은 제공하지 않아요.</p>' +
-      '<p><b>2. 배달 지사·협력사 모집·홍보 금지</b> — 모드와 무관하게 금지해요. 적발 시 게시물 즉시 삭제 + 계정 영구 정지.</p>' +
-      '<p><b>3. 동호회는 라이더 전용</b> — 전업 라이더 모드에서는 동호회가 보이고, 배달 모드에서는 숨겨져요.</p>' +
-      '<p><b>4. 개인정보</b> — 전화번호는 자동으로 가려지고, 계좌번호·송금 유도는 등록할 수 없어요. 구글 인증 계정만 글을 쓸 수 있어요.</p>' +
-      '<p><b>5. 신고</b> — 서로 다른 회원 3명 신고 시 자동 임시 숨김, 운영자 검토 후 삭제·복구. 지사·모집 홍보 신고는 1건만으로 즉시 숨김.</p>' +
-      '<div class="cm-guide-clubs"><b class="cm-guide-t">동호회</b>' + clubBlock + '</div>' +
-      '</div>';
+      : '';
+    var _p1 = '<p><b>1. 결제·수수료 0원</b> — 직거래는 동네 → 맥시멈장터에서 회원 간 직접 만남 전용이에요. 결제 중개·에스크로·배송은 제공하지 않아요.</p>' +
+      '<p><b>4. 개인정보</b> — 전화번호는 자동으로 가려지고, 계좌번호·송금 유도는 등록할 수 없어요. 구글 인증 계정만 글을 쓸 수 있어요.</p>';
+    var body;
+    if (casual) {
+      body = '<div class="cm-policy">' +
+        '<div class="cm-guide-notice"><b>라이더 커뮤니티</b> · 동호회는 라이더 모드에서 열려요 · 결제·수수료 0원 · 상업적 광고·외부 모집·홍보 글은 즉시 삭제 + 영구 정지</div>' +
+        '<p><b>1. 결제·수수료 0원</b> — 직거래는 동네 → 맥시멈장터에서 회원 간 직접 만남 전용이에요. 결제 중개·에스크로·배송은 제공하지 않아요.</p>' +
+        '<p><b>2. 상업적 광고·외부 모집·홍보 금지</b> — 모드와 무관하게 금지해요. 적발 시 게시물 즉시 삭제 + 계정 영구 정지.</p>' +
+        '<p><b>3. 동호회는 라이더 전용</b> — 라이더 모드에서 동호회가 보이고, 다른 모드에서는 숨겨져요.</p>' +
+        '<p><b>4. 개인정보</b> — 전화번호는 자동으로 가려지고, 계좌번호·송금 유도는 등록할 수 없어요. 구글 인증 계정만 글을 쓸 수 있어요.</p>' +
+        '<p><b>5. 신고</b> — 서로 다른 회원 3명 신고 시 자동 임시 숨김, 운영자 검토 후 삭제·복구. 광고·모집 홍보 신고는 1건만으로 즉시 숨김.</p>' +
+        '<div class="cm-guide-clubs"><b class="cm-guide-t">동호회</b>' + clubBlock + '</div>' +
+        '</div>';
+    } else {
+      body = '<div class="cm-policy">' +
+        '<div class="cm-guide-notice"><b>배달 커뮤니티</b> · 배달 지사·협력사 모집·홍보 글은 즉시 삭제 + 영구 정지 · 결제·수수료 0원</div>' +
+        '<p><b>1. 결제·수수료 0원</b> — 직거래는 동네 → 맥시멈장터에서 회원 간 직접 만남 전용이에요. 결제 중개·에스크로·배송은 제공하지 않아요.</p>' +
+        '<p><b>2. 배달 지사·협력사 모집·홍보 금지</b> — 적발 시 게시물 즉시 삭제 + 계정 영구 정지.</p>' +
+        '<p><b>3. 공개 커뮤니티 안내</b> — 게시판·동호회·지역방·랭킹은 라이더 모드에서 열려요. 배달 모드에서는 친구·초대 링크로만 가입하는 지인 비공개 크루방을 이용해요.</p>' +
+        '<p><b>4. 개인정보</b> — 전화번호는 자동으로 가려지고, 계좌번호·송금 유도는 등록할 수 없어요. 구글 인증 계정만 글을 쓸 수 있어요.</p>' +
+        '<p><b>5. 신고</b> — 서로 다른 회원 3명 신고 시 자동 임시 숨김, 운영자 검토 후 삭제·복구. 지사·모집 홍보 신고는 1건만으로 즉시 숨김.</p>' +
+        '</div>';
+    }
     openSheetSafe({
-      title: "커뮤니티 이용규칙", desc: "", sheetClass: "sheet-cm-policy", body: body,
+      title: casual ? "라이더 커뮤니티 이용규칙" : "배달 커뮤니티 이용규칙", desc: "", sheetClass: "sheet-cm-policy", body: body,
       onMount: function (el, close) {
         el.querySelectorAll("[data-cm-club],[data-cm-club-find]").forEach(function (b) {
           b.addEventListener("click", function () { close(); setTimeout(function () { clubsSheet(); }, 50); });
@@ -397,7 +411,7 @@
       '<div class="cm-club-sec"><b>내 동호회</b>' + (my.length ? my.map(clubCard).join("") : '<div class="cm-empty"><span>가입한 동호회가 없어요</span></div>') + '</div>' +
       '<div class="cm-club-sec"><b>동호회 찾기</b>' + find.map(clubCard).join("") + '</div>' +
       '<button class="cm-btn cm-btn-ghost cm-btn-block" type="button" id="cm-club-create">＋ 새 동호회 만들기</button>' +
-      '<p class="tour-note">동호회는 라이더 모드 전용이에요 · 배달 모드에서는 열리지 않아요</p></div>';
+      '<p class="tour-note">동호회는 라이더 모드 전용이에요</p></div>';
     openSheetSafe({
       title: "라이더 동호회", desc: "", sheetClass: "sheet-cm-clubs", body: body,
       onMount: function (el, close) {

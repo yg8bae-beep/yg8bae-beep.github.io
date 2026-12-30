@@ -1,0 +1,313 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * MAXIMUM RIDER v4.3.119 — 실기기 피드백 통합 패치 CSS
+ *   #79568  메뉴 [옵션]↔[관리] 빈 구멍 제거 — 숨은 관리자 행 #map-log-btn 의 40px 자리 완전 제거
+ *   #79578  메뉴 행 구분선 통일 — [센터]↔[콜맵] 골드 구분선(#fab-heat border-top) 제거
+ *   (+ 파일 하단: HUD 투명도 슬라이더 · 롤링 팁 닫기 · 미니 채팅 사진/카메라 버튼 · RPM +N 병합)
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── #79568 메뉴 빈 구멍 제거 ────────────────────────────────────────────────
+ * 원인: ui_fix_v43116.css 의 `.map-ctl.map-ctl` (특이도 4,6,2) 가
+ *       maxime_shop_v43112.css 의 #map-log-btn 숨김(4,6,1) 보다 높아
+ *       display:flex · height:40px · flex:0 0 40px 를 되살림 → visibility:hidden 인 40px 빈 줄.
+ * 해결: 같은/더 높은 특이도로 hidden 관리자 행과 #map-log-btn 을 자리까지 0 으로. */
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl.menu-admin-only.hidden,
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl.menu-admin-only[hidden],
+html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs > .map-ctl.map-ctl.menu-admin-only.hidden,
+html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs > .map-ctl.map-ctl.menu-admin-only[hidden] {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  flex: 0 0 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+/* #map-log-btn: 관리자 계정에서도 hidden 클래스가 없지만 CSS 로 항상 숨김(단일 [관리] 버튼 정책 유지) */
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl#map-log-btn,
+html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs > .map-ctl.map-ctl#map-log-btn,
+html[data-theme] body #app #screen-map .map-ui .map-mid > #map-fabs #map-log-btn {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  flex: 0 0 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ── #79578 메뉴 행 구분선 통일 ──────────────────────────────────────────────
+ * #fab-heat(콜맵)의 골드 border-top(rgba(245,184,46,.55)) 과 .on 행의 골드 border-top 이
+ * 다른 행 사이에 튀어 보이던 것 → 모든 행에 같은 기본 구분선 1종만. */
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl {
+  border-top: 1px solid rgba(255, 255, 255, .08) !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl:first-child {
+  border-top: 0 !important;
+}
+html[data-theme="light"] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl {
+  border-top: 1px solid rgba(15, 23, 42, .09) !important;
+}
+html[data-theme="light"] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl:first-child {
+  border-top: 0 !important;
+}
+/* 360×640 2열 그리드(≤680px) 에서도 같은 기본 구분선 — 골드 테두리 제거 */
+@media (max-height: 680px) {
+  html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl {
+    border-top: 1px solid rgba(255, 255, 255, .08) !important;
+  }
+  html[data-theme="light"] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl {
+    border-top: 1px solid rgba(15, 23, 42, .09) !important;
+  }
+}
+
+/* ── #79651 RPM +N 병합 · #79662/#79665/#79667 현황판 [샵] 제거 ─────────────────
+ * [RPM 1억] 알약 안에 초록 +96 을 그대로 합친다([RPM 1억 +96]). 별도 +96 알약·[샵] 버튼은 없음. */
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 #map-econ > #map-econ-rpm > #map-rpm-today {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 !important;
+  margin: 0 0 0 1px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: max(11px, calc(10px * var(--font-scale, 1))) !important;
+  font-weight: 900 !important;
+  letter-spacing: -.02em !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  color: #7CF2A0 !important;
+  /* WCAG AA: 다크 표면(#11151c 계열) 위 #7CF2A0 ≈ 11:1 */
+  opacity: 1 !important;
+  position: static !important;
+  transform: none !important;
+}
+html[data-theme="light"] #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 #map-econ > #map-econ-rpm > #map-rpm-today {
+  color: #0B7A43 !important; /* 라이트 표면 위 ≈ 5.6:1 */
+  background: transparent !important;
+  border: 0 !important;
+}
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 #map-econ > #map-econ-rpm {
+  gap: 3px !important;
+}
+/* [샵] 버튼은 현황판에서 제거 — 프로필(#p115.p118) [아이템샵]으로 진입 */
+html #app #screen-map .map-ui .map-iocard#map-iocard .mio-row2 #map-econ > #map-econ-shop {
+  display: none !important;
+}
+
+/* ── #79718 일반 라이딩(general) vs 배달(delivery) 현황판 분리 ──────────────
+ * 일반: 운행 시간 · 주행 km · MAX · RPM(+추가)만. 매출·목표·배차/수락/진행/완료/취소율·배달앱 감지·금액 숨김.
+ *  · 기존 app.css 는 일반 모드에서 .mio-row2 전체를 display:none 하므로(배달 리디자인 이후)
+ *    Row2 를 다시 살리되 왼쪽(금액·목표)만 숨기고 오른쪽 MAX·RPM(+N)만 남긴다. */
+html[data-rider-mode="general"] body #app #screen-map .map-ui #map-iocard #map-stage-amt,
+html[data-rider-mode="general"] body #app #screen-map .map-ui #map-iocard #map-goal-row,
+html[data-rider-mode="general"] body #app #screen-map .map-ui #map-iocard #map-io-goal-full,
+html[data-rider-mode="general"] body #app #screen-map .map-ui #map-iocard #map-io-stage,
+html[data-rider-mode="general"] body #app #screen-map .map-ui #map-iocard #map-gross-gap,
+html[data-rider-mode="general"] body #app #screen-map .map-ui #map-iocard #map-sum-fold-amt,
+html[data-rider-mode="general"] body #app #screen-map .map-ui #map-iocard #map-live-dot,
+html[data-rider-mode="general"] body #app #screen-map .map-ui #map-iocard #map-io-hero .mio-left {
+  display: none !important;
+}
+html[data-rider-mode="general"] body #app #screen-map .map-ui #map-iocard#map-iocard #map-io-hero:not(.io-folded) {
+  display: flex !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+}
+html[data-rider-mode="general"] body #app #screen-map .map-ui #map-iocard#map-iocard #map-io-hero .mio-left {
+  display: none !important;
+}
+html[data-rider-mode="general"] body #app #screen-map .map-ui #map-iocard#map-iocard #map-io-hero #map-econ {
+  justify-content: flex-start !important;
+  margin-left: 0 !important;
+}
+/* 일반 모드 [콜맵] 숨김 — 빈 자리·간격 0 */
+html[data-rider-mode="general"] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #fab-heat,
+html[data-rider-mode="general"] body #app #screen-map #map-ui .map-mid > #map-fabs > #fab-heat {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  flex: 0 0 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+}
+
+/* ── #79610 지도 미니 채팅 HUD — 투명도 3버튼 → 0~100 연속 슬라이더 ────────────
+ * mapChatHudOpacity (0~100) · 0% 완전 투명 / 100% 가장 선명(불투명) · 실시간 반영 */
+#map-chat-hud .mch-card {
+  background: linear-gradient(164deg, rgba(18,21,27,var(--mch-bg-a1,.64)) 0%, rgba(9,11,15,var(--mch-bg-a2,.56)) 100%) !important;
+  border-color: rgba(229,185,53, calc(.30 * var(--mch-op-p,.65))) !important;
+  box-shadow: 0 4px 14px rgba(0,0,0, calc(.28 * var(--mch-op-p,.65))), inset 0 1px 0 rgba(255,255,255, calc(.06 * var(--mch-op-p,.65))) !important;
+}
+html[data-theme="light"] #map-chat-hud .mch-card {
+  background: linear-gradient(164deg, rgba(255,255,255,var(--mch-lt-a1,.76)) 0%, rgba(248,249,251,var(--mch-lt-a2,.66)) 100%) !important;
+  border-color: rgba(184,135,12, calc(.42 * var(--mch-op-p,.65))) !important;
+}
+#map-chat-hud .mch-pop { width: 214px !important; padding: 6px !important; }
+/* v4.3.119 #79610 — 팝업을 우측 버튼([내비]·[맞춤])과 겹치지 않게 HUD 왼쪽 끝 기준으로 연다 */
+#map-chat-hud .mch-pop { right: auto !important; left: 2px !important; }
+#map-chat-hud .mch-op-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px; }
+#map-chat-hud .mch-op-val {
+  font-size: calc(11.5px * var(--font-scale, 1)); font-weight: 900; letter-spacing: -.02em;
+  color: var(--mch-gold-hi); font-variant-numeric: tabular-nums;
+}
+#map-chat-hud .mch-op-range {
+  -webkit-appearance: none; appearance: none; display: block;
+  width: 100%; height: 44px; min-height: 44px; margin: 0; padding: 0;
+  background: transparent; cursor: pointer; touch-action: pan-x;
+}
+#map-chat-hud .mch-op-range::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--mch-gold) 0%, var(--mch-gold) var(--mch-op-pct, 65%), var(--mch-line-soft) var(--mch-op-pct, 65%), var(--mch-line-soft) 100%);
+}
+#map-chat-hud .mch-op-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -9px;
+  border-radius: 50%; background: linear-gradient(180deg, #F7CA4C, #DBA51D);
+  border: 2px solid #14110A; box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+#map-chat-hud .mch-op-range::-moz-range-track { height: 6px; border-radius: 3px; background: var(--mch-line-soft); }
+#map-chat-hud .mch-op-range::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--mch-gold); }
+#map-chat-hud .mch-op-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #F7CA4C; border: 2px solid #14110A; }
+#map-chat-hud .mch-op-hint {
+  font-size: max(11px, calc(9.5px * var(--font-scale, 1))); font-weight: 700;
+  color: var(--mch-dim); padding: 0 2px 3px; line-height: 1.25;
+}
+#map-chat-hud .mch-hide-btn { min-height: 34px !important; }
+
+/* ── #79589 지도 미니 채팅 — 크루(비지역)방 전용 사진·카메라 버튼 ───────────── */
+#map-chat-hud .mch-att {
+  position: relative; flex: 0 0 30px; width: 30px; height: 26px; padding: 0;
+  border-radius: 7px; border: 1px solid var(--mch-line-soft);
+  background: var(--mch-chip-bg); color: var(--mch-gold-hi);
+  display: grid; place-items: center; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#map-chat-hud .mch-att.hidden { display: none !important; }
+#map-chat-hud .mch-att svg { width: 14px; height: 14px; }
+/* 장갑 터치 영역 ≈ 44px (시각 30×26 은 입력줄에 맞게 아담하게) */
+#map-chat-hud .mch-att::after { content: ""; position: absolute; inset: -9px -7px; }
+#map-chat-hud .mch-att:active { background: rgba(229,185,53,.22); }
+html[data-theme="light"] #map-chat-hud .mch-att { color: #6E5300; }
+
+/* ── #79621/#79632 롤링 팁 — [×] 닫기 버튼 + 부드러운 전환 ───────────────────── */
+.map-feature-tips { gap: 4px !important; align-items: center !important; }
+.map-feature-tips .mft-pill {
+  flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; height: 38px !important;
+}
+.map-feature-tips .mft-close {
+  position: relative; pointer-events: auto; flex: 0 0 44px; width: 44px; height: 38px;
+  margin: 0; padding: 0; border-radius: 12px;
+  border: 1px solid rgba(229,185,53,.28); background: rgba(15,17,20,.68);
+  color: #F5F3EC; display: grid; place-items: center; font-family: inherit;
+  box-shadow: 0 4px 12px rgba(0,0,0,.20); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+/* 터치 영역 44×44 (시각 아이콘 12px · 높이는 ::after 로 ±3px 확장) */
+.map-feature-tips .mft-close::after { content: ""; position: absolute; inset: -3px 0; }
+.map-feature-tips .mft-close:active { transform: scale(.94); }
+html[data-theme="light"] .map-feature-tips .mft-close {
+  background: rgba(255,255,255,.80); border-color: rgba(180,134,36,.32);
+  color: #14171C; box-shadow: 0 3px 10px rgba(15,17,20,.12);
+}
+.map-feature-tips .mft-text { transition: opacity .32s ease, transform .32s ease !important; }
+@media (prefers-reduced-motion: reduce) {
+  .map-feature-tips .mft-text { transition: none !important; }
+}
+
+/* ── #79747 지도 위 [?] 플로팅 도움말 버튼 제거 (시트 헤더 [?]·설정 가이드 다시보기는 유지) ── */
+#screen-map > .og-qbtn-map,
+#screen-map #og-qb-map.og-qbtn-map { display: none !important; visibility: hidden !important; pointer-events: none !important; width: 0 !important; height: 0 !important; }
+
+/* ── #79729 일반 라이딩 전용 정리 — 배달 전용 잔여 요소 숨김 ──────────────────
+ * · 기록(차계부): '이번 달 순수익(수익−지출)'·'이번 달 수익' 줄은 배달 수익 기준이므로 일반에선 숨기고 '총 지출'만.
+ * · 설정: '배달앱 열면(알림 받기/자동 시작)'·'배달앱 자동 전환' 카드는 배달 라이더 전용. */
+html[data-rider-mode="general"] #lg-care-month-sum .lgms-stats.two {
+  grid-template-columns: 1fr !important;
+}
+html[data-rider-mode="general"] #lg-care-month-sum .lgms-stat:nth-child(2) {
+  display: none !important;
+}
+html[data-rider-mode="general"] #lg-care-month-sum #lg-care-inc {
+  display: none !important;
+}
+html[data-rider-mode="general"] .stf-sec:has(#st-launch-mode) {
+  display: none !important;
+}
+html[data-rider-mode="general"] .mos-card:has(#mo-autostart),
+html[data-rider-mode="general"] .mos-card:has(#mo-autoswitch) {
+  display: none !important;
+}
+
+/* ── #80000 #80010 메뉴 하위 필터 칩(전체/배민/쿠팡 · 화장실 범위) 터치 44px 보장 ── */
+#map-subpop button {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+
+/* ── [v4.3.119 독립 교차검수 P1] 지도 미니채팅 HUD가 떠 있을 때 토스트가 HUD 입력줄(·열린 투명도 팝업)을 가리지 않도록 위로 띄움 ──
+ *   기존: #toast-root bottom = 86px → HUD(높이 89px, y≈625~714)와 입력창(y≈683~709)에 겹침(393×790 기준 9,339px²).
+ *   수정: HUD 표시 중이면 HUD 높이+여백(100px)만큼, 투명도 팝업까지 열려 있으면 팝업 높이(141px)까지 더해 위로.
+ *   시트가 열린 상태(body.sheet-open)·통화 중(html.call-open)은 기존 규칙을 유지한다. */
+html:not(.call-open) #app[data-screen="map"]:has(#map-chat-hud.mch:not(.hidden):not(.mch-squeezed)) ~ #toast-root {
+  top: auto !important;
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px) + var(--nl-inset, 0px) + 100px) !important;
+}
+html:not(.call-open) body:not(.sheet-open) #app[data-screen="map"]:has(#map-chat-hud.mch:not(.hidden):not(.mch-squeezed) #mch-pop:not(.hidden)) ~ #toast-root {
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px) + var(--nl-inset, 0px) + 241px) !important;
+}
+html body.sheet-open #app[data-screen="map"]:has(#map-chat-hud.mch:not(.hidden):not(.mch-squeezed)) ~ #toast-root {
+  top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
+  bottom: auto !important;
+}
+
+/* ── [v4.3.119 hotfix #80637] 현황판 1행 — 긴 실데이터(운행 12시간 35분 · 주행 127.7 km · RPM 1억 +258)에서
+ *    [● 대기] 칩이 [오토바이] 차종 칩 위로 넘쳐 겹치던 문제(실기기 캡처 181653).
+ *    · 대기(.idle)는 상단 헤더 [● 대기]와 중복이므로 현황판에서는 숨긴다 → 최대 길이에서도 390px 이상 폭 안에 들어옴.
+ *    · 실제 감지 중(.on, ● 감지)일 때만 390px 이상에서 표시하고, 그때는 날짜(12/30 ·)를 접어 자리를 비운다.
+ *    · 390px 미만(360dp 기기)은 날짜와 감지 칩을 접어 운행 시간·주행 km·차종 칩이 겹침 없이 다 보이게 한다.
+ *    · 어느 경우에도 1행 안쪽 내용이 차종 칩 밖으로 넘치지 않도록 overflow를 닫는다. */
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot.idle { display: none !important; }
+html #app #screen-map .map-ui .map-iocard#map-iocard .map-io-top .map-sum-bar { min-width: 0 !important; overflow: hidden !important; }
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard .map-io-top .map-sum-bar:has(.live-dot#map-live-dot.on) > #map-sum-date,
+html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard .map-io-top .map-sum-bar:has(.live-dot#map-live-dot.on) > .msb-dot { display: none !important; }
+html #app #screen-map .map-ui .map-iocard#map-iocard .map-io-top .map-sum-bar #map-work-time,
+html #app #screen-map .map-ui .map-iocard#map-iocard .map-io-top .map-sum-bar #map-sum-km { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 389px) {
+  html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard .map-io-top .map-sum-bar .live-dot#map-live-dot { display: none !important; }
+  html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard .map-io-top .map-sum-bar > #map-sum-date,
+  html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard .map-io-top .map-sum-bar > .msb-dot { display: none !important; }
+}
+
+/* ── [v4.3.119 hotfix #80694] 내 프로필 한줄 방명록 — 작성 폼은 타인 프로필 전용, 내 프로필은 읽기·삭제만 ── */
+html #modal-root #p115 #cy-panel-gb .cy-gb-del {
+  flex: 0 0 auto; align-self: center; width: 26px; height: 26px; min-width: 26px; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; color: #94A3B8;
+  font-size: 14px; font-weight: 900; line-height: 1; cursor: pointer;
+}
+html #modal-root #p115 #cy-panel-gb .cy-gb-del:active { background: rgba(255,255,255,.10); }

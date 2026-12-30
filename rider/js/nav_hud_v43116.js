@@ -7,7 +7,7 @@
  *     · 단속 카메라 알림 중 현재 속도가 제한속도 초과 → 지도 외곽(#map-overspeed-glow)에
  *       과하지 않은 대기업 스타일 빨간 비네팅(3단계 강도: +5 / +10 / +20 km/h, +1~+4는 'pre' 약)
  *     · WebAudio 점진 비프음 — 단계가 오를수록 간격↓(1300→1000→620→360ms) · 음↑(520→660→820→1040Hz)
- *     · [비프] 버튼(왼쪽 메뉴 아래 56px)으로 켜고 끄기 · localStorage 저장
+ *     · v4.3.119: 별도 [비프] 버튼 폐지 — 단속 알림음(camAlertSoundOn) ON/OFF 에 연동
  *
  *  ② 주행 방향 자동 회전(헤딩업)
  *     · [주행] 버튼(오른쪽 [내비] 바로 위 56px) 1탭 = 정북 고정 ↔ 헤딩업(주행 방향)
@@ -87,6 +87,17 @@
   function getS() { try { return window.__rider && window.__rider.state; } catch (e) { return null; } }
   function getA() { try { return window.__rider && window.__rider.actions; } catch (e) { return null; } }
   function getMapView() { try { return window.__rider && window.__rider.mapView; } catch (e) { return null; } }
+  /* v4.3.119 #79534/#79548 — "비프가 따로 있을 필요가 없지": 별도 [비프] fab 폐지.
+     과속 점진 비프음은 단속 알림음(camAlertSoundOn / #fcp-alert) ON/OFF 1개에 완전 연동한다.
+     ON = 단속 음성 + 과속 비프 둘 다 ON · OFF = 둘 다 OFF (빨간 비네팅 시각 경고는 단속 감지 시 유지). */
+  function speedAlertOn() {
+    try { var A = getA(); if (A && typeof A.camAlertSoundOn === "function") return !!A.camAlertSoundOn(); } catch (e) {}
+    try {
+      var S = getS(); var k = S && S.settings && S.settings.cameraAlertKinds;
+      if (k && typeof k === "object") return !!(k.rear || k.front || k.section);
+    } catch (e2) {}
+    return true;
+  }
   function normDeg(d) { d = Number(d) || 0; return ((d % 360) + 360) % 360; }
   function angDiff(from, to) { return ((((to - from) % 360) + 540) % 360) - 180; }
   function rad(d) { return d * Math.PI / 180; }
@@ -174,13 +185,16 @@
   }
 
   function processBeeps(info, now) {
+    /* v4.3.119: 단속 알림음(camAlertSoundOn)이 과속 비프음의 유일한 스위치 — 별도 [비프] 버튼 없음 */
+    var sndOn = speedAlertOn();
+    H.beep = sndOn;
     if (!info.on) { H.nextBeepAt = 0; H.lastTier = ""; return; }
     if (info.tier !== H.lastTier) {
       /* 단계 상승/변경 → 즉시 첫 비프 */
       H.nextBeepAt = now + 40;
       H.lastTier = info.tier;
     }
-    if (!H.beep) { H.nextBeepAt = 0; return; }
+    if (!sndOn) { H.nextBeepAt = 0; return; }
     if (now < H.nextBeepAt) return;
     var cfg = BEEP[info.tier] || BEEP["1"];
     H.nextBeepAt = now + cfg.iv;
@@ -572,15 +586,13 @@
     if (sub && sub.textContent !== (H.headingUp ? "ON" : "OFF")) sub.textContent = H.headingUp ? "ON" : "OFF";
   }
   function updateSndBtn() {
-    var b = q("#navhud-snd"); if (!b) return;
-    b.classList.toggle("on", H.beep);
-    b.setAttribute("aria-pressed", H.beep ? "true" : "false");
-    var sub = q("#navhud-snd-sub");
-    if (sub && sub.textContent !== (H.beep ? "ON" : "OFF")) sub.textContent = H.beep ? "ON" : "OFF";
+    /* v4.3.119: 별도 [비프] 버튼 없음 — H.beep 은 단속 알림음(camAlertSoundOn) 상태를 그대로 반영 */
+    H.beep = speedAlertOn();
+    var b = q("#navhud-snd"); if (b && b.parentNode) b.parentNode.removeChild(b);
   }
 
   function buildDom() {
-    if (q("#navhud-dir")) return;
+    if (q("#navhud-sign")) return;
     var wrap = q("#screen-map .map-wrap") || q("#screen-map");
     if (!wrap) return;
 
@@ -598,53 +610,10 @@
       '<div class="nh-sign-cur" id="navhud-sign-cur">후방 · 0km/h</div>';
     wrap.appendChild(sign);
 
-    /* 방향 토글 — [내비] 바로 위 */
-    var dir = document.createElement("button");
-    dir.id = "navhud-dir";
-    dir.type = "button";
-    dir.className = "navhud-fab";
-    dir.setAttribute("aria-pressed", "false");
-    dir.setAttribute("aria-label", "지도 방향 모드 — 정북 고정과 주행 방향(헤딩업) 1탭 전환");
-    dir.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<circle cx="12" cy="12" r="9"/><path d="M12 3.2l3.1 8.8L12 10.9 8.9 12z" fill="currentColor" stroke="none"/>' +
-        '<path d="M12 13.6v7.2"/><path d="M9.4 18.6h5.2"/>' +
-      '</svg>' +
-      '<span class="navhud-fab-lbl" id="navhud-dir-lbl">정북</span>' +
-      '<span class="navhud-fab-sub" id="navhud-dir-sub">OFF</span>';
-    wrap.appendChild(dir);
-
-    /* 비프 토글 — [메뉴] 아래 */
-    var snd = document.createElement("button");
-    snd.id = "navhud-snd";
-    snd.type = "button";
-    snd.className = "navhud-fab";
-    snd.setAttribute("aria-pressed", "true");
-    snd.setAttribute("aria-label", "과속 비프음 켜기/끄기");
-    snd.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6"/><path d="M18.2 6.5a8.2 8.2 0 0 1 0 11"/>' +
-      '</svg>' +
-      '<span class="navhud-fab-lbl">비프</span>' +
-      '<span class="navhud-fab-sub" id="navhud-snd-sub">ON</span>';
-    wrap.appendChild(snd);
-
-    dir.addEventListener("click", function (ev) {
-      try { ev.preventDefault(); ev.stopPropagation(); } catch (e) {}
-      var now = setHeadingUp(!H.headingUp);
-      try {
-        if (window.__rider && window.__rider.toast) window.__rider.toast(now ? "주행 방향(헤딩업) — 지도가 진행 방향으로 회전해요" : "정북 고정 — 지도가 항상 북쪽이 위예요", "ok");
-      } catch (e) {}
-    });
-    snd.addEventListener("click", function (ev) {
-      try { ev.preventDefault(); ev.stopPropagation(); } catch (e) {}
-      H.beep = !H.beep;
-      if (H.beep) { try { audioCtx(); } catch (e) {} }
-      savePrefs(); updateSndBtn();
-      try {
-        if (window.__rider && window.__rider.toast) window.__rider.toast(H.beep ? "과속 비프음 켬" : "과속 비프음 끔", "ok");
-      } catch (e) {}
-    });
+    /* v4.3.119 #79686 — "정북방향 없애줘 쓸데없어": [정북] 헤딩업 토글 fab 완전 제거(오른쪽 레일 내비·맞춤 2개만) */
+    var oldDir = q("#navhud-dir"); if (oldDir && oldDir.parentNode) oldDir.parentNode.removeChild(oldDir);
+    /* v4.3.119 #79534/#79548: 별도 [비프] fab 제거 — 단속 알림음 하나로 통합 (생성하지 않음) */
+    var oldSnd = q("#navhud-snd"); if (oldSnd && oldSnd.parentNode) oldSnd.parentNode.removeChild(oldSnd);
 
     /* 헤딩업 중 [맞춤] 1탭 → 정북 복귀 + 전체 맞춤(앱 기본 동작 유지) */
     document.addEventListener("click", function (ev) {
@@ -657,27 +626,7 @@
   }
 
   function layoutButtons() {
-    try {
-      var dir = q("#navhud-dir"), snd = q("#navhud-snd");
-      if (dir) {
-        var navi = q("#tour-navi-hub");
-        var r = navi ? navi.getBoundingClientRect() : null;
-        if (r && r.width > 1 && r.top > 0) {
-          dir.style.left = Math.round(r.left) + "px";
-          dir.style.top = Math.round(r.top - 56 - 10) + "px";
-          if (dir.hidden) dir.hidden = false;
-        } else if (dir.hidden !== true) { dir.hidden = true; }
-      }
-      if (snd) {
-        var menu = q("#fab-menu-toggle");
-        var m = menu ? menu.getBoundingClientRect() : null;
-        if (m && m.width > 1 && m.top > 0) {
-          snd.style.left = Math.round(m.left) + "px";
-          snd.style.top = Math.round(m.bottom + 10) + "px";
-          if (snd.hidden) snd.hidden = false;
-        } else if (snd.hidden !== true) { snd.hidden = true; }
-      }
-    } catch (e) {}
+    /* v4.3.119: [정북]·[비프] fab 이 모두 없어 위치 계산 없음 */
   }
 
   /* ─────────────────────────────────────────────────── 앱 음성/비프 소유권 (중복 방지) */
@@ -712,17 +661,21 @@
     var sc = q("#screen-map");
     if (!sc) return;
     var scs = getComputedStyle(sc);
-    if (scs.display === "none" || scs.visibility === "hidden") return; /* 지도 화면 아님(비활성 탭) */
+    var mapVisible = !(scs.display === "none" || scs.visibility === "hidden");
     try { syncVoiceOwnership(); } catch (e) {}
     var a = S.camAlert;
     var info = overspeedInfo();
     H.over = info.on ? info.over : 0;
-    applyVignette(info);
+    H.beep = speedAlertOn();
+    /* v4.3.119 #79598 — 음성통화·채팅 화면 등 지도가 가려져 있어도 과속 비프·단속 음성은 계속 동작 */
     processBeeps(info, Date.now());
     processCamVoice(a);
-    updateSign(a, info);
-    layoutSign();
-    layoutButtons();
+    if (mapVisible) {
+      applyVignette(info);
+      updateSign(a, info);
+      layoutSign();
+      layoutButtons();
+    }
   }
 
   /* ─────────────────────────────────────────────────────────────────── 부트 */
@@ -745,6 +698,7 @@
     var S = getS();
     if (!S || !S.settings) return false;
     loadPrefs();
+    H.headingUp = false; /* v4.3.119 #79686: 헤딩업([정북] 토글) 폐지 — 항상 정북 기준 */
     buildDom();
     bindMapEvents();
     wrapActions();
@@ -753,7 +707,6 @@
     window.__NAVHUD116.ready = true;
     tick();
     setInterval(tick, 90);
-    if (H.headingUp) { /* 새로고침 후 복원 */ H.headingUp = false; setHeadingUp(true); }
     try { window.addEventListener("resize", function () { try { if (H.headingUp) applyHupGeometry(); layoutButtons(); layoutSign(); } catch (e) {} }); } catch (e) {}
     return true;
   }
@@ -790,8 +743,8 @@
     },
     toggleHeadingUp: function () { return setHeadingUp(!H.headingUp); },
     setHeadingUp: function (v) { return setHeadingUp(v); },
-    toggleBeep: function () { H.beep = !H.beep; savePrefs(); updateSndBtn(); return H.beep; },
-    setBeep: function (v) { H.beep = !!v; savePrefs(); updateSndBtn(); return H.beep; },
+    toggleBeep: function () { try { var A = getA(); if (A && typeof A.toggleCameraAlertSound === "function") A.toggleCameraAlertSound(); } catch (e) {} H.beep = speedAlertOn(); return H.beep; },
+    setBeep: function (v) { try { var A = getA(); if (A && typeof A.setCameraAlertMode === "function") { if (v) { if (!speedAlertOn()) A.toggleCameraAlertSound(); } else A.setCameraAlertMode("off"); } } catch (e) {} H.beep = speedAlertOn(); return H.beep; },
     tick: tick,
     _overspeedInfo: overspeedInfo,
     _avatarRect: avatarRect,

@@ -695,6 +695,34 @@ function onPickClick() {
   return { ok: false, code: "no_input" };
 }
 
+/* v4.3.119 #79589 — 지도 미니 채팅 [카메라] 버튼용: capture="environment" 로 후면 카메라를 바로 연다.
+ *   사진 선택([#cp24-btn] · __CP24.pick) 과 같은 검증·압축·미리보기 시트(handlePickedFile)를 공유한다.
+ *   지역 공용방·비크루 방에서는 절대 동작하지 않는다(3중 차단 동일). */
+export function pickCamera() {
+  if (regionTextOnlyNow()) { isRegionToast(); return { ok: false, code: "region_text_only" }; }
+  if (!canPhotoNow()) { toastUi("인증 크루방에서만 사진을 보낼 수 있어요", "err"); return { ok: false, code: "not_crew_room" }; }
+  if (!signedIn()) { toastUi("크루방 사진은 로그인(구글) 후 전송돼요 — 로그인하고 다시 시도해 주세요", "err"); return { ok: false, code: "auth_required" }; }
+  if (Date.now() < _storageUnavailUntil) { toastUi(STORAGE_UNAVAIL_MSG, "err"); return { ok: false, code: "photo_storage_unavailable" }; }
+  let inp = document.getElementById("cp24-cam-input");
+  if (!inp) {
+    inp = document.createElement("input");
+    inp.type = "file";
+    inp.id = "cp24-cam-input";
+    inp.accept = "image/*";
+    inp.setAttribute("capture", "environment");
+    inp.hidden = true;
+    inp.setAttribute("data-cp24-cam-input", "1");
+    inp.addEventListener("change", async () => {
+      const files = Array.from(inp.files || []);
+      try { inp.value = ""; } catch (e) {}
+      for (const f of files) await handlePickedFile(f);
+    });
+    document.body.appendChild(inp);
+  }
+  try { inp.click(); } catch (e) {}
+  return { ok: true, picking: true, camera: true };
+}
+
 export async function handlePickedFile(file) {
   if (regionTextOnlyNow()) { isRegionToast(); return { ok: false, code: "region_text_only" }; }
   const room = crewRoomOf(appState());
@@ -780,6 +808,7 @@ function exposeDebug() {
       signedIn: () => signedIn(),
       injectButton: () => { ensureButton(); return !!document.getElementById("cp24-btn"); },
       pick: () => onPickClick(),
+      pickCamera: () => pickCamera(),
       handleFile: (file) => handlePickedFile(file),
       compress: (file) => compressToWebp(file),
       syncNow: (force) => syncNow(force !== false),
@@ -787,6 +816,8 @@ function exposeDebug() {
       decorate: () => { _decorateNow(); return true; },
       savePhoto: (mid) => savePhoto(mid),
       lastResult: () => _lastResult,
+      storageUnavailUntil: () => _storageUnavailUntil,
+      storageUnavailMsg: () => STORAGE_UNAVAIL_MSG,
       state: () => {
         const S = appState() || {};
         const msgs = ((S.backend && S.backend.messages) || []).filter((m) => m && m.cp24);

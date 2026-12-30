@@ -236,6 +236,7 @@ html[data-theme="light"] .sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop{
   min-height:0;
   overflow:hidden;
   touch-action:pan-y;
+  overscroll-behavior:contain;
 }
 .og-guide-track{
   display:flex;
@@ -251,6 +252,12 @@ html[data-theme="light"] .sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop{
   width:100%;
   height:100%;
   overflow-y:auto;
+  /* v4.3.117-fix: .og-slide 는 스크롤 컨테이너라 부모 .og-guide-viewport 의 touch-action 이
+   * 무시된다(자식 li 들의 effective touch-action = auto) → 가로 스와이프가 브라우저 스크롤로
+   * 잡혀 pointercancel 이 나던 원인. 스크롤 컨테이너 자신에게 pan-y 를 직접 지정한다. */
+  touch-action:pan-y;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
   padding:16px 18px 12px;
   display:flex;
   flex-direction:column;
@@ -354,9 +361,38 @@ html[data-theme="light"] .sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop{
   background:var(--surface);
 }
 .og-guide-prog{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.og-dots{display:flex;align-items:center;gap:6px;}
-.og-dot{display:block;width:8px;height:8px;border-radius:4px;background:var(--line-2);transition:width .2s ease, background .2s ease;}
-.og-dot.on{width:22px;background:var(--gold);}
+.og-dots{display:flex;align-items:center;gap:0;margin-left:-18px;}
+/* v4.3.117-fix: 인디케이터 점 = 탭 가능한 44×44 버튼(점 모양은 ::before) */
+.og-dot{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:44px;
+  height:44px;
+  min-width:44px;
+  min-height:44px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.og-dot::before{
+  content:"";
+  display:block;
+  width:8px;
+  height:8px;
+  border-radius:4px;
+  background:var(--line-2);
+  transition:width .2s ease, background .2s ease;
+}
+.og-dot.on::before{width:22px;background:var(--gold);}
+.og-dot:active::before{background:var(--gold);}
+.og-dot:focus-visible{outline:2px solid var(--gold);outline-offset:-4px;}
 .og-count{font-size:13px;font-weight:900;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
 .og-count b{color:var(--text);}
 .og-guide-actions{display:flex;align-items:center;gap:8px;}
@@ -380,8 +416,10 @@ html[data-theme="light"] .sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop{
   touch-action:manipulation;
   transition:transform .08s ease, filter .15s ease;
 }
+.og-btn[hidden]{display:none !important;}
 .og-btn:active{transform:scale(.98);}
 .og-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.og-btn-ghost.og-btn-prev{min-width:64px;padding:0 12px;}
 .og-btn-ghost{
   flex:0 0 auto;
   min-width:96px;

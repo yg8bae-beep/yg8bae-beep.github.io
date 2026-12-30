@@ -67,8 +67,8 @@ export const HV_SECRETS = [
   },
   {
     id: "s4", name: "8,282 · 빨리빨리", rarity: "신급",
-    cond: "누적 배달 완료 8,282건 달성",
-    teaser: "이 땅의 배달을 상징하는 속도의 기록",
+    cond: "누적 운행 완료 8,282건 달성",
+    teaser: "이 땅의 라이딩을 상징하는 속도의 기록",
     test: () => hvHonorValue("deliveries") >= 8282,
   },
   {

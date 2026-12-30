@@ -49,7 +49,7 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
       bbox: [175, 392, 835, 887], rack_top_y: 554, footprint: [121, 554, 350, 700] },
     { id: "mk_bike_tk_sport_scooter_155", name: "매트 차콜 스포티 155 스쿠터", stockColor: "매트 차콜", rarity: "unique", price: 4600, gearTier: 5,
       bbox: [175, 441, 835, 887], rack_top_y: 522, footprint: [95, 522, 350, 700] },
-    { id: "mk_bike_tp_flat_utility_125", name: "화이트 유틸 평바닥 125 배달 스쿠터", stockColor: "화이트", rarity: "unique", price: 4500, gearTier: 5,
+    { id: "mk_bike_tp_flat_utility_125", name: "화이트 유틸 평바닥 125 유틸 스쿠터", stockColor: "화이트", rarity: "unique", price: 4500, gearTier: 5,
       bbox: [175, 430, 835, 887], rack_top_y: 549, footprint: [100, 549, 350, 700] },
     { id: "mk_bike_bv_urban_adv_scooter_400", name: "샌드 그레이 어반 어드벤처 400 스쿠터", stockColor: "샌드 그레이", rarity: "legend", price: 6400, gearTier: 6,
       bbox: [175, 456, 835, 887], rack_top_y: 536, footprint: [115, 536, 350, 700] },

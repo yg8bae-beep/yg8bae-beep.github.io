@@ -18,6 +18,7 @@
   window.__QRPG113 = true;
 
   var VERSION = "4.3.113";
+  function isDelModeNow() { try { return !!(window.DualMode77 && window.DualMode77.mode && window.DualMode77.mode() === "delivery"); } catch (e) { return false; } }
   var LS_KEY = "rider_qrpg_v43113";
   var WEEK_TTL = 0;
 
@@ -124,7 +125,7 @@
   };
   var HV_TEASERS = {
     s1: "폭우와 심야의 길을 끝까지 버틴 자", s2: "행운의 숫자가 세 번 겹치는 날, 잭팟이 터진다",
-    s3: "수많은 손길과 제보가 모일 때 천사가 강림한다", s4: "이 땅의 배달을 상징하는 속도의 기록",
+    s3: "수많은 손길과 제보가 모일 때 천사가 강림한다", s4: "이 땅의 라이딩을 상징하는 속도의 기록",
     s5: "전설의 기록이 새겨질 때 나타난다", s6: "모두가 잠든 어둠 속, 길을 지켜본 자", s7: "하루의 마지막 신호음이 울리는 순간"
   };
 
@@ -382,6 +383,7 @@
     if (tb && Array.isArray(tb.badges)) {
       var bd = tb.badges.filter(function (b) { return b && !b.unlocked; });
       bd.sort(function (a, b) { return (Number(b.pct) || 0) - (Number(a.pct) || 0); });
+      if (!isDelModeNow()) bd = bd.filter(function (b) { return !/배달|전업|단가|콜맵|배차|취소율|픽업|정산/.test(String(b.name || "") + " " + String(b.catLabel || "")); });
       bd.slice(0, 8).forEach(function (b) {
         badges.push({
           id: "bd:" + b.code, kind: "badge", group: 2, icon: "🎖️", title: b.name, kicker: "배지 · " + (b.catLabel || ""),

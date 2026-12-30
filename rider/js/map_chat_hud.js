@@ -43,6 +43,8 @@ const MCH_ICON = {
   send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-8.5L2 8.5z"/></svg>',
   write: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="M13.5 6.5l3 3"/></svg>',
   chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.7-.8L3 21l1.3-4.8A8.5 8.5 0 1 1 21 12Z"/></svg>',
+  photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.2"/><circle cx="8.7" cy="9.6" r="1.5"/><path d="M4 16.5l4.6-4.2 3.4 3 2.6-2.4L20 17.4"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.2A2.2 2.2 0 0 1 6.2 6h1.6l1.1-1.7h6.2L16.2 6h1.6A2.2 2.2 0 0 1 20 8.2v9.6A2.2 2.2 0 0 1 17.8 20H6.2A2.2 2.2 0 0 1 4 17.8z"/><circle cx="12" cy="12.8" r="3.4"/></svg>',
 };
 
 const MCH_TEMPLATE = `
@@ -54,12 +56,9 @@ const MCH_TEMPLATE = `
     </div>
     <div class="mch-pop hidden" id="mch-pop" role="dialog" aria-label="채팅 HUD 투명도 · 지도에서 숨기기">
       <div class="mch-pop-row">
-        <span class="mch-pop-lb">투명도</span>
-        <div class="mch-alpha-seg" id="mch-alpha-seg" role="group" aria-label="채팅 HUD 투명도">
-          <button type="button" class="mch-alpha-btn" data-mch-alpha="solid">진하게</button>
-          <button type="button" class="mch-alpha-btn" data-mch-alpha="mid">보통</button>
-          <button type="button" class="mch-alpha-btn" data-mch-alpha="clear">맑게</button>
-        </div>
+        <div class="mch-op-head"><span class="mch-pop-lb">배경 불투명도</span><b class="mch-op-val" id="mch-op-val" aria-live="polite">65%</b></div>
+        <input type="range" class="mch-op-range" id="mch-op-range" min="0" max="100" step="1" value="65" aria-label="채팅 HUD 배경 불투명도 0에서 100까지 — 0% 완전 투명 · 100% 가장 선명">
+        <div class="mch-op-hint" id="mch-op-hint">0% 완전 투명 · 100% 가장 선명</div>
       </div>
       <button type="button" class="mch-hide-btn" id="mch-hide" aria-label="지도에서 숨기기">지도에서 숨기기</button>
     </div>
@@ -67,6 +66,8 @@ const MCH_TEMPLATE = `
       <div class="mch-log" id="mch-log" role="log" aria-live="polite" aria-label="최근 채팅 글"></div>
     </div>
     <div class="mch-compose" id="mch-compose">
+      <button type="button" class="mch-att mch-att-cam hidden" id="mch-cam-btn" aria-label="카메라로 촬영 — 인증 크루방 전용 · 24시간 후 자동 삭제">${MCH_ICON.camera}</button>
+      <button type="button" class="mch-att mch-att-photo hidden" id="mch-photo-btn" aria-label="사진 첨부 — 인증 크루방 전용 · 24시간 후 자동 삭제">${MCH_ICON.photo}</button>
       <input type="text" class="mch-input" id="mch-input" maxlength="500" placeholder="한 줄 채팅" autocomplete="off" enterkeyhint="send" aria-label="지도 채팅 입력 — 글만 보낼 수 있어요">
       <button type="button" class="mch-send" id="mch-send" aria-label="채팅 보내기" disabled>${MCH_ICON.send}</button>
     </div>
@@ -165,6 +166,29 @@ function mchIsFolded() { return mchSettings().mapChatHudFolded === true; }
 function mchAlpha() {
   const a = mchSettings().mapChatHudAlpha;
   return MCH_ALPHAS.includes(a) ? a : 'mid';
+}
+/* v4.3.119 #79610 — "투명도 차이를 슬라이드로 0에서 100까지 자기 입맛에 맞추게"
+ *   mapChatHudOpacity (0~100 정수) · 0%=완전 투명 / 100%=가장 선명(불투명).
+ *   예전 3단(mapChatHudAlpha) 값만 있으면 자동 이전: solid=88 · mid=65 · clear=42. */
+function mchOpacity() {
+  const raw = mchSettings().mapChatHudOpacity;
+  const n = Number(raw);
+  if (raw !== undefined && raw !== null && raw !== '' && isFinite(n)) return Math.max(0, Math.min(100, Math.round(n)));
+  const a = mchSettings().mapChatHudAlpha;
+  if (a === 'solid') return 88;
+  if (a === 'clear') return 42;
+  return 65;
+}
+function mchApplyOpacity(v) {
+  if (!mchHud) return;
+  const p = Math.max(0, Math.min(100, Math.round(Number(v) || 0))) / 100;
+  mchHud.style.setProperty('--mch-bg-a1', (0.98 * p).toFixed(3));
+  mchHud.style.setProperty('--mch-bg-a2', (0.88 * p).toFixed(3));
+  mchHud.style.setProperty('--mch-lt-a1', (0.96 * p).toFixed(3));
+  mchHud.style.setProperty('--mch-lt-a2', (0.88 * p).toFixed(3));
+  mchHud.style.setProperty('--mch-op-p', p.toFixed(2));
+  mchHud.style.setProperty('--mch-op-pct', Math.round(p * 100) + '%');
+  mchHud.dataset.mchAlpha = 'custom';
 }
 function mchSave() {
   try { mchBr() && mchBr().saveSettings && mchBr().saveSettings(); } catch (e) {}
@@ -676,7 +700,7 @@ function mchRender(reason) {
   const fabsEl = document.getElementById('map-fabs');
   const menuOpen = !!(fabsEl && !fabsEl.classList.contains('collapsed'));
   const show = on && onMap && !menuOpen;
-  mchHud.dataset.mchAlpha = mchAlpha();
+  mchApplyOpacity(mchOpacity());
   mchHud.classList.toggle('hidden', !show);
   if (mchReopen) mchReopen.classList.toggle('hidden', !(!on && onMap && !menuOpen));
   if (!show) {
@@ -690,6 +714,17 @@ function mchRender(reason) {
   mchHud.classList.toggle('collapsed', folded);
 
   const { rooms, sel, activeMatch } = mchResolveRooms();
+  /* v4.3.119 #79589 — 지도 미니 채팅 사진·카메라 버튼: 인증 크루(비지역)방일 때만. 지역 공용방 0개(절대 원칙). */
+  const crewSel = !!(sel && sel.kind === 'crew');
+  if (mchEls.photo) mchEls.photo.classList.toggle('hidden', !crewSel);
+  if (mchEls.cam) mchEls.cam.classList.toggle('hidden', !crewSel);
+  mchHud.dataset.mchCrewRoom = crewSel ? '1' : '0';
+  if (mchEls.input) {
+    const al = crewSel ? '지도 채팅 입력 — 인증 크루방은 사진·카메라 첨부 가능' : '지도 채팅 입력 — 글만 보낼 수 있어요';
+    if (mchEls.input.getAttribute('aria-label') !== al) mchEls.input.setAttribute('aria-label', al);
+  }
+  if (mchEls.range) { const _o = String(mchOpacity()); if (mchEls.range.value !== _o) mchEls.range.value = _o; }
+  if (mchEls.opVal) { const _ot = mchOpacity() + '%'; if (mchEls.opVal.textContent !== _ot) mchEls.opVal.textContent = _ot; }
 
   /* 방 칩 */
   const chipsSig = JSON.stringify(rooms.map((r) => [r.key, r.kind, r.short, r.online, !!r.active])) + '|' + sel.key;
@@ -817,6 +852,27 @@ async function mchSelectChip(el) {
   } catch (e) {}
 }
 
+/* v4.3.119 #79589 — 지도 미니 채팅 사진/카메라 버튼 → crew_photo_v43114 로직 재사용.
+ *   · 선택된 HUD 방이 '크루(비지역)' 방일 때만 호출된다(지역·전국·내 지역방에서는 버튼 자체가 없음).
+ *   · 아직 그 크루방에 입장 전이면 먼저 방을 선택한 뒤 사진/카메라 선택기를 연다. */
+async function mchOpenCrewAttach(mode) {
+  const { sel, activeMatch } = mchResolveRooms();
+  if (!sel || sel.kind !== 'crew') return { ok: false, code: 'not_crew_room' };
+  if (!activeMatch) {
+    try {
+      const res = await mchBr().select('crew', sel.code);
+      if (!res || !res.ok) return { ok: false, code: 'select_failed' };
+      mchRoomSig = ''; mchLogSig = ''; mchTickerSig = '';
+      mchRender('select');
+    } catch (e) { return { ok: false, code: 'select_err' }; }
+  }
+  const cp = window.__CP24;
+  if (!cp) return { ok: false, code: 'no_crew_photo' };
+  if (mode === 'camera' && typeof cp.pickCamera === 'function') return cp.pickCamera();
+  return cp.pick();
+}
+window.__mchOpenCrewAttach = mchOpenCrewAttach;
+
 async function mchDoSend() {
   if (mchSending) return;
   const inp = mchEls.input;
@@ -902,6 +958,12 @@ function mchBind() {
       }
       return;
     }
+    const att = t.closest('#mch-photo-btn, #mch-cam-btn');
+    if (att) {
+      e.preventDefault(); e.stopPropagation();
+      try { mchOpenCrewAttach(att.id === 'mch-cam-btn' ? 'camera' : 'photo'); } catch (err) {}
+      return;
+    }
     if (t.closest('#mch-hide')) {
       e.preventDefault();
       const s = mchSt();
@@ -940,6 +1002,21 @@ function mchBind() {
     mchEls.input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); mchDoSend(); }
     });
+  }
+  if (mchEls.range) {
+    /* 슬라이드 즉시 실시간 반영 · 손을 떼면 localStorage 영구 저장 */
+    const onOp = (commit) => {
+      const s = mchSt(); if (!s) return;
+      const v = Math.max(0, Math.min(100, Math.round(Number(mchEls.range.value) || 0)));
+      s.settings.mapChatHudOpacity = v;
+      if (mchEls.opVal) mchEls.opVal.textContent = v + '%';
+      mchApplyOpacity(v);
+      try { mchHud.dataset.mchOp = String(v); } catch (_e) {}
+      if (commit) mchSave();
+    };
+    mchEls.range.addEventListener('input', () => onOp(false));
+    mchEls.range.addEventListener('change', () => onOp(true));
+    mchEls.range.addEventListener('pointerup', () => onOp(true));
   }
   if (mchEls.send) {
     /* 전송 버튼을 눌러도 입력창 포커스(키보드)를 잃지 않게 — 포커스 이동 기본동작 차단 */
@@ -1164,6 +1241,10 @@ function mchBoot() {
     new: mchHud.querySelector('#mch-new'),
     input: mchHud.querySelector('#mch-input'),
     send: mchHud.querySelector('#mch-send'),
+    photo: mchHud.querySelector('#mch-photo-btn'),
+    cam: mchHud.querySelector('#mch-cam-btn'),
+    range: mchHud.querySelector('#mch-op-range'),
+    opVal: mchHud.querySelector('#mch-op-val'),
     tkTag: mchHud.querySelector('#mch-tk-tag'),
     tkText: mchHud.querySelector('#mch-tk-text'),
     tkNew: mchHud.querySelector('#mch-tk-new'),

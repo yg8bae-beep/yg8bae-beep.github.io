@@ -8,8 +8,10 @@
 (function () {
   "use strict";
 
-  var TIP_INTERVAL_MS = 5000;
-  var FADE_MS = 240;
+  /* v4.3.119 #79632 — "롤링 좀 천천히 다 못읽는 사람들 있음": 5,000ms → 8,000ms · 페이드 240 → 320ms · 누르는 동안 일시정지 */
+  var TIP_INTERVAL_MS = 8000;
+  var FADE_MS = 320;
+  var MFT_DISMISS_KEY = "mft_dismissed_v1"; /* 세션(앱 실행) 동안만 닫힘 — 다음 실행에서 다시 보임 */
 
   /* 새 문장은 { t: "문장", act: "동작키(선택)" } 형태로 여기에 추가 */
   var MAP_FEATURE_TIPS = [
@@ -43,8 +45,20 @@
   var timer = null;
   var switching = false;
   var observer = null;
+  var userPaused = false;
+  var dismissed = false;
+  try { dismissed = sessionStorage.getItem(MFT_DISMISS_KEY) === "1"; } catch (e) {}
 
   function rootEl() { return document.getElementById("map-feature-tips"); }
+  function isDismissed() { return dismissed; }
+  function dismiss() {
+    dismissed = true;
+    try { sessionStorage.setItem(MFT_DISMISS_KEY, "1"); } catch (e) {}
+    pauseByUser();
+    var r = rootEl(); if (r) { r.classList.add("mft-off"); r.dataset.dismissed = "1"; }
+    return true;
+  }
+  function restoreDismiss() { dismissed = false; try { sessionStorage.removeItem(MFT_DISMISS_KEY); } catch (e) {} var r = rootEl(); if (r) { r.classList.remove("mft-off"); r.dataset.dismissed = ""; } sync(); return true; }
   function textEl() { return document.getElementById("mft-text"); }
   function pillEl() { return document.getElementById("mft-pill"); }
 
@@ -64,6 +78,7 @@
   }
 
   function applyTip(i, animate) {
+    if (dismissed) return;
     var el = textEl();
     var root = rootEl();
     var pill = pillEl();
@@ -102,19 +117,34 @@
 
   function startTimer() {
     if (timer) return;
+    if (dismissed || userPaused) return;
     timer = setInterval(function () {
+      if (dismissed || userPaused) { stopTimer(); return; }
       if (!isMapVisible() || document.visibilityState === "hidden" || reducedMotion()) { stopTimer(); return; }
       next();
     }, TIP_INTERVAL_MS);
     try { var r = rootEl(); if (r) r.dataset.rotating = "1"; } catch (e) {}
+  }
+  /* v4.3.119 #79632 — 손가락/포인터로 누르고 있는 동안 롤링 일시정지 · 떼면 8초 처음부터 */
+  function pauseByUser() {
+    userPaused = true;
+    if (timer) { clearInterval(timer); timer = null; }
+    try { var r = rootEl(); if (r) r.dataset.rotating = "0"; } catch (e) {}
+  }
+  function resumeByUser() {
+    if (!userPaused) return;
+    userPaused = false;
+    sync();
   }
 
   function sync() {
     var root = rootEl();
     if (!root) return;
     var visible = isMapVisible();
-    root.classList.toggle("mft-off", !visible);
+    root.classList.toggle("mft-off", !visible || dismissed);
     root.dataset.screenActive = visible ? "1" : "0";
+    root.dataset.dismissed = dismissed ? "1" : "";
+    if (dismissed || userPaused) { stopTimer(); return; }
     if (visible && document.visibilityState !== "hidden" && !reducedMotion()) startTimer();
     else stopTimer();
   }
@@ -143,6 +173,24 @@
   }
 
   function bind() {
+    var root = rootEl();
+    if (root && !root.dataset.mftCloseBound) {
+      root.dataset.mftCloseBound = "1";
+      root.addEventListener("click", function (e) {
+        var c = e.target && e.target.closest ? e.target.closest("#mft-close") : null;
+        if (!c) return;
+        e.preventDefault(); e.stopPropagation();
+        try { if (window.__rider && window.__rider.actions && window.__rider.actions.sfx) window.__rider.actions.sfx("cancel"); } catch (err) {}
+        dismiss();
+      }, true);
+      root.addEventListener("pointerdown", function (e) {
+        if (e.target && e.target.closest && e.target.closest("#mft-close")) return;
+        pauseByUser();
+      }, true);
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+        root.addEventListener(ev, function () { resumeByUser(); }, true);
+      });
+    }
     var pill = pillEl();
     if (pill && !pill.dataset.mftBound) {
       pill.dataset.mftBound = "1";
@@ -181,6 +229,13 @@
   window.MapFeatureTips = {
     tips: MAP_FEATURE_TIPS,
     intervalMs: TIP_INTERVAL_MS,
+    fadeMs: FADE_MS,
+    dismiss: dismiss,
+    restoreDismiss: restoreDismiss,
+    isDismissed: isDismissed,
+    isUserPaused: function () { return userPaused; },
+    _pauseByUser: pauseByUser,
+    _resumeByUser: resumeByUser,
     next: next,
     show: function (i, animate) {
       var n = MAP_FEATURE_TIPS.length;

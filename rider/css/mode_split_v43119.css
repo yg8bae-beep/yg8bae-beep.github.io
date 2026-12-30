@@ -1,0 +1,8 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * v4.3.119 — 일반 라이더 모드 · 배달 전용 UI 누출 차단 (모드 분리 전수감사 패치)
+ *   ① [메뉴] 펼침 시 우선순위에 밀려 다시 보이던 콜맵(#fab-heat) 행 숨김
+ *   ② 지도·운행 옵션 시트의 배달 전용 카드(.v77-delivery-only)는 일반 모드에서 숨김(기존 규칙보다 강한 선택자)
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+html[data-theme][data-rider-mode="general"] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #fab-heat.map-ctl,
+html[data-theme][data-rider-mode="general"] body #app #screen-map #map-ui .map-mid > #map-fabs > #fab-heat.map-ctl{display:none !important;}
+html[data-theme][data-rider-mode="general"] .v77-delivery-only{display:none !important;}

@@ -119,7 +119,7 @@ const CONTENT_MSG = Object.freeze({
   openchat: "오픈채팅·단톡방 유도는 보낼 수 없어요",
   kakaoid: "카톡 ID·메신저 아이디 교환은 보낼 수 없어요",
   phone: "전화번호는 보낼 수 없어요 (번호 교환 차단)",
-  agency: "지사 홍보·모집 글은 보낼 수 없어요",
+  agency: "광고·모집 글은 보낼 수 없어요",
 });
 const CONTENT_LABEL = Object.freeze({
   link: "외부 링크", domain: "외부 도메인", openchat: "오픈채팅 유도",
@@ -607,7 +607,7 @@ function _applyBlindUiNow() {
 }
 
 /* ─────────────────────────── #42 수신 필터 (지도 HUD · 채팅 목록) ─────────────────────────── */
-const FILTERED_LABEL = "자동 필터로 가려진 메시지 (스팸·지사 홍보·외부 링크)";
+const FILTERED_LABEL = "자동 필터로 가려진 메시지 (스팸·광고·외부 링크)";
 let _incomingRaf = 0;
 function scheduleIncomingFilter() {
   if (!IS_BROWSER || _incomingRaf) return;
@@ -684,7 +684,7 @@ function openOurReportSheet(msgId) {
     { v: "spam", label: "스팸·도배" },
     { v: "abuse", label: "욕설·괴롭힘" },
     { v: "link", label: "외부 링크·광고 (1건 즉시 가림)" },
-    { v: "agency", label: "지사 홍보·구인 (1건 즉시 가림)" },
+    { v: "agency", label: "광고·구인 (1건 즉시 가림)" },
   ];
   const body = `<div class="mxcs-report-sheet"><div class="mxcs-report-sub">${name}님의 메시지 — 신고 <b>${SPAM_POLICY.reportNeed}회</b> 누적 시 자동으로 가려져요</div>` +
     reasons.map((r) => `<button class="cat-item mxcs-reason" type="button" data-mxcs-reason="${r.v}"><span class="ci-ico"></span><span class="ci-main"><b>${r.label}</b></span><span class="ci-go">→</span></button>`).join("") +
@@ -1030,7 +1030,7 @@ function afterDeliveryCleanup() {
 /* ─────────────────────────── 배달 모드 안내 시트(ⓘ) ─────────────────────────── */
 function openDeliveryInfoSheet() {
   const body = '<div class="mxcs-info-sheet">' +
-    '<p><b>배달 라이더 모드 채팅 안내</b></p>' +
+    '<p><b>배달 커뮤니티 이용규칙 — 배달 지사·협력사 모집·홍보는 즉시 삭제 + 계정 영구 정지</b></p>' +
     '<p>· 공개 커뮤니티(게시판·동호회·지역방·랭킹)는 일반 라이더 모드에서만 열려요.</p>' +
     '<p>· 여기서는 <b>친구 신청</b>과 <b>초대 링크·초대코드</b>로만 가입하는 지인 비공개 크루방만 이용해요.</p>' +
     '<p>· 외부 링크·오픈채팅·카톡 ID·전화번호·지사 홍보는 자동 차단돼요.</p>' +
@@ -1039,7 +1039,7 @@ function openDeliveryInfoSheet() {
     '<p class="mxcs-info-fine">운영정책: 성희롱·욕설·홍보·도배 금지 · 수사기관 요청 시 기록 제공 가능</p>' +
     '</div>';
   try {
-    window.__rider.openSheet({ title: "채팅 이용안내", desc: "배달 라이더 모드 · 지인 비공개 방 전용", sheetClass: "sheet-mxcs-info", body });
+    window.__rider.openSheet({ title: "배달 커뮤니티 이용규칙", desc: "배달 라이더 모드 · 지인 비공개 방 전용", sheetClass: "sheet-mxcs-info", body });
   } catch (e) {}
 }
 
