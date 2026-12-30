@@ -383,14 +383,19 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     });
   }
   function sortTitles(arr) {
+    var st = econState() || {};
     function grp(it) {
+      var ti = titleInfo(it, ECON_ITEM_MAP[it.id] || null, st);
       if (it.equipped) return 0;
       if (it.owned) return 1;
-      if (!it.achOnly && !it.locked) return 2;
-      return 3;
+      if (ti && ti.group === "cond" && ti.condMet) return 2;
+      if (ti && ti.hasProg) return 3;
+      return 4;
     }
+    function pctOf(it) { var ti = titleInfo(it, ECON_ITEM_MAP[it.id] || null, st); return (ti && ti.hasProg) ? (ti.cur / ti.need) : 0; }
     return arr.slice().sort(function (a, b) {
       var ga = grp(a), gb = grp(b); if (ga !== gb) return ga - gb;
+      if (ga === 3) { var d = pctOf(b) - pctOf(a); if (Math.abs(d) > 1e-6) return d; }
       return rarRank(b.rarity) - rarRank(a.rarity) || (+b.price || 0) - (+a.price || 0) || String(a.name || "").localeCompare(String(b.name || ""), "ko");
     });
   }
@@ -431,14 +436,96 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     return out;
   }
 
-  function cardSub(it, def) {
+  /* ═══════════════════════ v4.3.120 — 기업형 샵 · 칭호 3단 해금 매핑 ═══════════════════════
+   *  · economy.js 무수정. 이 드롭인에서 '조건·진행도·구매 게이트'만 계산·표시한다.
+   *  · 기본 보유 칭호 = 신입 라이더(tt_rookie) 1개만 (economy 데이터의 default:true 도 그 1개뿐)
+   *  · 성과 해금(perf)  : 누적 거리·운행 시간·연속 운행·출석·배달·시간대·날씨·스탬프 등 운행 실적
+   *  · 활동 해금(act)   : 후기·안전 제보·교차인증·응원·방명록·친구·초대·기록 등 앱 활동
+   *  · 조건 구매(cond)  : 기존에 그냥 RPM으로 사던 칭호 — 누적 운행 거리 조건 달성 시에만 구매 버튼 활성화
+   */
+  var T3_BANDS = [[250, 30], [500, 60], [900, 120], [1700, 250], [2500, 400], [8000, 700], [20000, 1000], [85000, 2000], [1e15, 3000]];
+  var PERF_KINDS = { totalKm: 1, totalAllKm: 1, tripTimeHours: 1, maxDayKm: 1, streak: 1, deliveries: 1, attendance: 1, maxSpeed: 1, weekend: 1, time0: 1, time1: 1, time2: 1, time3: 1, time4: 1, time5: 1, time6: 1, rainRides: 1, snowRides: 1, heatRides: 1, coldRides: 1, stampUnique: 1, stampCafe: 1, stampScenic: 1, stampFood: 1, stampRegion: 1, stampHoly: 1, stampDawn: 1, stampYangpyeong: 1 };
+
+  function t3KmFor(price) { for (var i = 0; i < T3_BANDS.length; i++) if (price <= T3_BANDS[i][0]) return T3_BANDS[i][1]; return 3000; }
+  function totalKmOf(st) { return Math.max(0, Math.round(Number(st && st.totalKm) || 0)); }
+
+  function honorCondText(h) {
+    var k = h && h.kind, n = fmtInt(h && h.need || 0), u = (h && h.unit) || "";
+    switch (k) {
+      case "totalKm": return "누적 운행 " + n + "km";
+      case "totalAllKm": return "총 운행 " + n + "km";
+      case "streak": return n + "일 연속 운행";
+      case "attendance": return "출석·운행 " + n + "일";
+      case "tripTimeHours": return "누적 운행 " + n + "시간";
+      case "deliveries": return "배달 완료 " + n + "건";
+      case "maxDayKm": return "하루 최장 " + n + "km";
+      case "maxSpeed": return "최고 속도 " + n + "km/h";
+      case "safekm": return "무과속 주행 " + n + "km";
+      case "reviews": return "영수증 후기 " + n + "건";
+      case "hazardReports": return "안전 제보 " + n + "건";
+      case "restVerifies": return "현장 교차인증 " + n + "회";
+      default: return ((h && h.label) || "조건") + " " + n + u;
+    }
+  }
+
+  function titleInfo(it, def, st) {
+    if (!it || it.type !== "title" || !def) return null;
+    var s = { owned: !!it.owned || !!it.default, equipped: !!it.equipped };
+    var km = totalKmOf(st);
+    if (def.default) return { group: "basic", tag: "기본 지급", locked: false, hasProg: false, cond: "기본 지급 칭호", cur: 1, need: 1, unit: "" };
+    if (def.honor) {
+      var h = def.honor; var need = Math.max(1, +h.need || 1);
+      var cur = Math.min(need, Math.max(0, +it.achProgress || 0));
+      var group = PERF_KINDS[h.kind] ? "perf" : "act";
+      return { group: group, tag: group === "perf" ? "성과 해금" : "활동 해금", locked: !s.owned, hasProg: true, cond: honorCondText(h), cur: cur, need: need, unit: h.unit || "", condMet: s.owned || cur >= need };
+    }
+    if (def.ach) {
+      var need2 = Math.max(1, +it.achNeed || 1);
+      var cur2 = Math.min(need2, Math.max(0, +it.achProgress || 0));
+      var lbl = String(it.achLabel || "업적").replace(/\s*[0-9,]+\s*\/\s*[0-9,]+.*$/, "").trim() || "업적";
+      return { group: "act", tag: "활동 해금", locked: !s.owned, hasProg: true, cond: lbl, cur: cur2, need: need2, unit: "", condMet: s.owned || cur2 >= need2 };
+    }
+    if (def.timeTitle) return { group: "act", tag: "활동 해금", locked: !s.owned, hasProg: false, cond: "시간대 운행 자동 해금", condMet: s.owned };
+    if (def.grantOnly) return { group: "special", tag: "한정 지급", locked: true, hasProg: false, cond: "이벤트 한정 지급 전용", condMet: false };
+    if ((+it.price || 0) > 0) {
+      var kn = t3KmFor(+it.price || 0);
+      var ok = km >= kn;
+      return { group: "cond", tag: "조건 구매", locked: !s.owned && !ok, hasProg: true, cond: "누적 운행 " + fmtInt(kn) + "km", cur: Math.min(km, kn), need: kn, unit: "km", km: kn, condMet: ok };
+    }
+    return null;
+  }
+
+  var SVG_LOCK = '<svg class="spp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>';
+  var SVG_OK = '<svg class="spp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7"/></svg>';
+  var SVG_GEM = '<svg class="spp-uic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 20.4 12 12 20.8 3.6 12z"/><path d="M12 7.6 16.4 12 12 16.4 7.6 12z"/></svg>';
+
+  function utilIcon(id) {
+    if (/siren|bell/.test(id)) return '<svg class="spp-uic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16v-3a5.5 5.5 0 0 1 11 0v3"/><path d="M4 16h16"/><path d="M12 4v2"/><path d="M18.5 6.5l1.5-1.5"/><path d="M5.5 6.5 4 5"/><path d="M10 19h4"/></svg>';
+    if (/bg_slot/.test(id)) return '<svg class="spp-uic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.4"/><path d="M3.5 10h17"/><path d="M12 13.5v3"/><path d="M10.5 15h3"/></svg>';
+    return '<svg class="spp-uic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.4"/><path d="M7 15l3-3.5 2.4 2.4L15 10l2.5 5"/><circle cx="9" cy="9" r="1.1"/></svg>';
+  }
+
+  function bundleCollage(def) {
+    var ids = (def && def.setItems) || [];
+    var cells = [];
+    for (var i = 0; i < ids.length && cells.length < 4; i++) {
+      var pd = ECON_ITEM_MAP[ids[i]];
+      if (pd && pd.asset) cells.push('<i class="spp-bc"><img src="' + esc(pd.asset) + '" alt="" loading="lazy" decoding="async"></i>');
+    }
+    if (!cells.length) return "";
+    return '<span class="spp-bcol n' + cells.length + '" aria-hidden="true">' + cells.join("") + "</span>";
+  }
+
+  function cardSub(it, def, st) {
     switch (it.type) {
       case "bike": if (isTop5(it.id)) { var ch = repChoice(it.id); return "바이크 · 리페인트 4색" + (ch.rack ? " · 짐대" : ""); } return "바이크";
-      case "set": if (def && def.partBundle) return "세트 번들"; var s = ECON_SET_MAP[it.id]; return "올인원 테마" + (s && s.tag ? " · " + s.tag : "");
-      case "title": return "칭호";
+      case "set": if (def && def.partBundle) return "세트 번들 · " + ((def.setItems || []).length) + "종"; return "올인원 테마";
+      case "title":
+        var ti = titleInfo(it, def, st || econState() || {});
+        return ti ? ("칭호 · " + ti.tag) : "칭호";
       case "figurine": return "피규어";
-      case "effect": return (def && def.part === "fx") ? "바닥 불꽃" : "이펙트";
-      case "utility": return "기능";
+      case "effect": return (def && def.part === "fx") ? "바닥 불꽃" : "닉네임 이펙트";
+      case "utility": return "실속 기능";
       case "border": return "테두리";
       case "bubble": return "말풍선";
       case "skin": return "배경";
@@ -461,7 +548,10 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       if (set && set.items) {
         return '<span class="spp-tprev" aria-hidden="true"><span class="es-ring bd-' + esc(set.items.border) + '"><i></i></span><span class="es-skin sk-' + esc(set.items.skin) + '"></span></span>';
       }
-      return '<span class="spp-mono" aria-hidden="true">' + esc(String(it.name || "세트").slice(0, 1)) + "</span>";
+      /* 파츠 번들 — 실제 구성품 2×2 쇼케이스 콜라주 (한 글자 placeholder 0건) */
+      var col = bundleCollage(def);
+      if (col) return col;
+      return '<span class="spp-uic" aria-hidden="true">' + SVG_GEM + "</span>";
     }
     if (type === "title") return '<span class="spp-prevwrap"><span class="es-titlechip tt-' + esc(id) + '">' + esc(it.name) + "</span></span>";
     if (type === "border") return '<span class="spp-prevwrap"><span class="es-ring bd-' + esc(id) + '"><i></i></span></span>';
@@ -471,41 +561,61 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       if (def && def.part === "fx") {
         return '<span class="spp-prevwrap spp-prev-gf"><span class="es-gfprev" data-gf-prev="' + esc(id) + '"><i class="es-gf-sky"></i><span class="gfx gf-' + esc(def.fxColor || "gold") + ' gf-lv' + esc(String(def.fxLvl || 1)) + '" aria-hidden="true"><i class="gfx-glow"></i><i class="gfx-ring gfx-ring-1"></i><i class="gfx-ring gfx-ring-2"></i><i class="gfx-ring gfx-ring-3"></i><i class="gfx-core"></i><i class="gfx-sparks"></i></span></span></span>';
       }
-      return '<span class="spp-prevwrap"><span class="es-effectprev nke-' + esc(id) + '">' + esc(it.name) + "</span></span>";
+      return '<span class="spp-prevwrap spp-prev-eff"><span class="es-effectprev nke-' + esc(id) + '">' + esc(it.name) + "</span></span>";
     }
-    return '<span class="spp-mono" aria-hidden="true">' + esc(String(it.name || "?").slice(0, 1)) + "</span>";
+    if (type === "utility") return '<span class="spp-uic" aria-hidden="true">' + utilIcon(id) + "</span>";
+    return '<span class="spp-uic" aria-hidden="true">' + SVG_GEM + "</span>";
   }
 
   function stateOf(it) {
-    var st = econState(); var eq = (st && st.equipped) || {};
     if (!it) return { owned: false, equipped: false, locked: false };
     var owned = !!it.owned || !!it.default;
-    var equipped = isMk(it.id) ? ((eq.avatarMode === "modular") && eq[it.type] === it.id) : !!it.equipped;
+    var equipped;
+    if (isMk(it.id)) {
+      var st = econState(); var eq = (st && st.equipped) || {};
+      equipped = (eq.avatarMode === "modular") && eq[it.type] === it.id;
+    } else equipped = !!it.equipped;
     return { owned: owned, equipped: equipped, locked: !!it.locked };
   }
 
   function cardHTML(it, st) {
     var def = ECON_ITEM_MAP[it.id] || null;
     var s = stateOf(it);
-    var rk = tierKeyOf(it.rarity); var rl = rarLabelOf(it.rarity);
+    var rk = tierKeyOf(it.rarity); var rl = rarLabelOf(it.rarity) || "일반";
     var price = +it.price || 0;
-    var badge = "";
-    if (s.equipped) badge = '<span class="spp-badge eq">장착 중</span>';
-    else if (s.owned) badge = '<span class="spp-badge own">보유 중</span>';
-    else if (it.locked || it.achOnly) badge = '<span class="spp-badge lock">업적 해금</span>';
-    else if (price <= 0) badge = '<span class="spp-badge free">무료</span>';
-    else badge = '<span class="spp-badge price"><i class="spp-coin" aria-hidden="true"></i>' + fmtInt(price) + "</span>";
     var nm = isTop5(it.id) ? repDisplayName(it.id, repChoice(it.id).color) : (it.name || "");
-    return '<button class="spp-card' + (s.equipped ? " is-eq" : "") + (s.owned ? " is-own" : "") + '" type="button" data-spp-item="' + esc(it.id) + '" data-spp-kind="' + esc(it.type) + '" data-tier="' + esc(rk) + '" aria-label="' + esc(nm + " — " + (s.equipped ? "장착 중" : s.owned ? "보유 중" : price > 0 ? fmtInt(price) + " RPM" : "무료")) + '">' +
-      '<span class="spp-art">' +
-        '<span class="spp-art-in">' + artInner(it, def) + "</span>" +
-        '<span class="spp-rar" data-tier="' + esc(rk) + '"><i aria-hidden="true"></i>' + esc(rl) + "</span>" +
-        badge +
-      "</span>" +
-      '<span class="spp-info">' +
+    var ti = titleInfo(it, def, st);
+    var locked = !s.owned && (ti ? !!ti.locked : !!(it.locked || it.achOnly));
+    var condMet = !!(ti && ti.group === "cond" && ti.condMet && !s.owned);
+    var sub = cardSub(it, def, st);
+    var extra = "";
+    if (locked && ti && ti.hasProg) {
+      var pct = Math.max(0, Math.min(100, Math.round((ti.cur / ti.need) * 100)));
+      extra = '<span class="spp-prog" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="spp-progtx">' + fmtInt(ti.cur) + " / " + fmtInt(ti.need) + esc(ti.unit || "") + "</span>";
+    } else if (locked) {
+      extra = '<span class="spp-locktx">' + SVG_LOCK + "<span>" + esc((ti && ti.cond) || "조건 달성 시 해금") + "</span></span>";
+    } else if (condMet) {
+      extra = '<span class="spp-oktx">' + SVG_OK + "<span>조건 달성</span></span>";
+    }
+    var footL = "", footR = "";
+    if (s.equipped) footL = '<span class="spp-st eq">장착 중</span>';
+    else if (s.owned) footL = '<span class="spp-st own">보유 중</span>';
+    else if (locked) footL = '<span class="spp-st lock">' + (ti && ti.group === "cond" ? "조건 미달" : ti && ti.group === "special" ? "지급 전용" : "잠김") + "</span>";
+    else if (price <= 0) footL = '<span class="spp-st free">무료</span>';
+    if (!s.owned && price > 0) footR = '<span class="spp-price' + (locked ? " off" : "") + '">' + fmtInt(price) + "<em>RPM</em></span>";
+
+    var aria = nm + " — " + (s.equipped ? "장착 중" : s.owned ? "보유 중" : locked ? ((ti && ti.cond) || "조건") + " 달성 시 해금" : price > 0 ? fmtInt(price) + " RPM" : "무료");
+    return '<button class="spp-card' + (s.equipped ? " is-eq" : "") + (s.owned ? " is-own" : "") + (locked ? " is-lock" : "") + (condMet ? " is-met" : "") + '" type="button" data-spp-item="' + esc(it.id) + '" data-spp-kind="' + esc(it.type) + '" data-tier="' + esc(rk) + '" aria-label="' + esc(aria) + '">' +
+      '<span class="spp-stage"><span class="spp-stage-in">' + artInner(it, def) + "</span></span>" +
+      '<span class="spp-body">' +
+        '<span class="spp-tierlbl">' + esc(rl) + "</span>" +
         '<b class="spp-nm">' + esc(nm) + "</b>" +
-        '<small class="spp-csub">' + esc(cardSub(it, def)) + "</small>" +
+        '<small class="spp-csub">' + esc(sub) + "</small>" +
+        '<span class="spp-extra">' + extra + "</span>" +
+        '<span class="spp-footline">' + footL + footR + "</span>" +
       "</span>" +
+      '<i class="spp-rline" aria-hidden="true"></i>' +
     "</button>";
   }
 
@@ -544,12 +654,12 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     var limit = UI.page * PAGE;
     var slice = list.slice(0, limit);
     var hasMore = list.length > slice.length;
-    var cats = '<nav class="spp-cats" id="spp-cats" role="tablist" aria-label="카테고리">';
+    var cats = '<div class="spp-catwrap"><nav class="spp-cats" id="spp-cats" role="tablist" aria-label="카테고리">';
     CATS.forEach(function (c) {
       var on = UI.cat === c.k;
       cats += '<button class="spp-cat' + (on ? " on" : "") + '" type="button" role="tab" aria-selected="' + on + '" data-spp-cat="' + esc(c.k) + '">' + esc(c.l) + "</button>";
     });
-    cats += "</nav>";
+    cats += '</nav><i class="spp-catfade l" aria-hidden="true"></i><i class="spp-catfade r" aria-hidden="true"></i></div>';
 
     var grid = slice.map(function (it) { return cardHTML(it, st); }).join("");
     if (!slice.length) grid = '<div class="spp-empty">조건에 맞는 아이템이 없어요.</div>';
@@ -559,31 +669,44 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
 
     return '' +
       '<header class="spp-head">' +
-        '<div class="spp-brand"><span class="spp-eyebrow">MAXIMUM RIDER STORE</span><h1 class="spp-title">아이템샵</h1></div>' +
+        '<div class="spp-titlerow"><h1 class="spp-title">아이템샵</h1><span class="spp-wal-meta" id="spp-wal-meta">장착 <b>' + eqN + "</b> · 보유 <b>" + ownN + "</b></span></div>" +
         '<div class="spp-wallet" id="spp-wallet" role="group" aria-label="재화 지갑">' +
-          '<div class="spp-wal rpm" id="spp-wallet-rpm" aria-label="보유 RPM ' + fmtInt(rpm) + '"><i class="spp-coin rpm" aria-hidden="true"></i><span>RPM</span><b>' + fmtInt(rpm) + "</b></div>" +
-          '<button class="spp-wal max" type="button" id="spp-wallet-max" data-spp-act="max" aria-label="보유 MAX ' + fmtInt(mx) + " — MAX 전환 열기\"><i class=\"spp-coin max\" aria-hidden=\"true\"></i><span>MAX</span><b>" + fmtInt(mx) + "</b></button>" +
-          '<span class="spp-wal-meta" id="spp-wal-meta">장착 <b>' + eqN + "</b> · 보유 <b>" + ownN + "</b></span>" +
+          '<span class="spp-wal rpm" id="spp-wallet-rpm" aria-label="보유 RPM ' + fmtInt(rpm) + '"><i class="spp-coin rpm" aria-hidden="true"></i><span>RPM</span><b>' + fmtInt(rpm) + "</b></span>" +
+          '<button class="spp-wal max" type="button" id="spp-wallet-max" data-spp-act="max" aria-label="보유 MAX ' + fmtInt(mx) + ' — MAX 전환 열기"><i class="spp-coin max" aria-hidden="true"></i><span>MAX</span><b>' + fmtInt(mx) + '</b><i class="spp-wal-go" aria-hidden="true">›</i></button>' +
         "</div>" +
       "</header>" +
       '<div class="spp-scroll" id="spp-scroll">' +
         '<section class="spp-hero" id="spp-hero" aria-label="오늘의 추천 — 신상 리페인트 20색">' +
           '<div class="spp-hero-copy">' +
-            '<span class="spp-hero-eyebrow">TODAY’S PICK</span>' +
             '<h2 class="spp-hero-ttl">신상 리페인트 20색</h2>' +
             '<p class="spp-hero-sub">실사진 리페인트 · 슬라이드 짐대 5대 · 시그니처 올인원</p>' +
-            '<div class="spp-hero-tags"><span>리페인트 20색</span><span>짐대 5대</span><span>시그니처 올인원</span></div>' +
-            '<button class="spp-hero-cta" type="button" data-spp-act="hero">바로 보기 <span aria-hidden="true">›</span></button>' +
+            '<button class="spp-hero-cta" type="button" data-spp-act="hero">바로 보기<span aria-hidden="true">›</span></button>' +
           "</div>" +
           '<div class="spp-hero-art"><img src="assets/modular/v2/repaint/mk_bike_tk_luxe_commuter_125__red.webp" alt="" loading="lazy" decoding="async"></div>' +
         "</section>" +
         cats +
         subChipsHTML() +
-        '<div class="spp-secttl" id="spp-secttl"><b>' + esc(secttlFor(UI.cat)) + '</b><small>· ' + fmtInt(list.length) + "종</small></div>" +
+        '<div class="spp-secttl" id="spp-secttl"><b>' + esc(secttlFor(UI.cat)) + '</b><small>' + fmtInt(list.length) + "종</small></div>" +
         '<div class="spp-grid" id="spp-grid">' + grid + "</div>" +
         (hasMore ? '<button class="spp-more" type="button" id="spp-more" data-spp-more="1">더 보기 · ' + fmtInt(list.length - slice.length) + "개 남음</button>" : "") +
         '<div class="spp-foot"><button class="spp-legacy" type="button" data-spp-act="legacy">' + (UI.legacy ? "쇼케이스로 돌아가기" : "간편 상점(기존 화면) 열기") + "</button></div>" +
       "</div>";
+  }
+
+  function wireCats(root) {
+    var sc = root.querySelector(".spp-cats"); var wrap = root.querySelector(".spp-catwrap");
+    if (!sc || !wrap) return;
+    var upd = function () {
+      var max = sc.scrollWidth - sc.clientWidth;
+      wrap.classList.toggle("can-l", sc.scrollLeft > 4);
+      wrap.classList.toggle("can-r", max > 4 && sc.scrollLeft < max - 4);
+    };
+    sc.addEventListener("scroll", upd, { passive: true });
+    var on = sc.querySelector(".spp-cat.on");
+    if (on) {
+      try { var left = on.offsetLeft - (sc.clientWidth - on.offsetWidth) / 2; sc.scrollLeft = Math.max(0, Math.min(sc.scrollWidth - sc.clientWidth, left)); } catch (e) { }
+    }
+    upd();
   }
 
   function renderShopAll(resetScroll) {
@@ -596,6 +719,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     shopDirty = false;
     if (!resetScroll && top > 0) { var sc2 = root.querySelector(".spp-scroll"); if (sc2) sc2.scrollTop = top; }
     fillRepComp(root);
+    wireCats(root);
   }
 
   function bindShopEvents(root) {
@@ -675,7 +799,15 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     if (it.type === "bike" && isTop5(id)) return "실사진 리페인트 4색 · 슬라이드 짐대 장착 — 지도와 프로필에 바로 반영";
     if (/^mk_bike_/.test(id)) return "모듈형 바이크 · 장착하면 지도 아바타와 프로필에 바로 반영";
     if (it.type === "set") { var s = ECON_SET_MAP[id]; return s ? (s.desc || "테두리·말풍선·스킨·이펙트 4곳에 동시 적용") : "부위별 모듈 파츠 묶음 — 구매하면 한 번에 장착"; }
-    if (it.type === "title") return it.achOnly ? "업적을 달성하면 자동으로 해금되는 명예 칭호" : "프로필과 채팅에 표시되는 대표 칭호";
+    if (it.type === "title") {
+      var tdef = ECON_ITEM_MAP[id] || {};
+      if (tdef.default) return "기본 지급 대표 칭호 — 모든 라이더가 처음부터 보유";
+      if (tdef.honor) return (PERF_KINDS[tdef.honor.kind] ? "운행 실적" : "앱 활동") + "을 달성하면 자동으로 해금되는 명예 칭호";
+      if (tdef.ach) return "활동 실적을 달성하면 해금되는 명예 칭호";
+      if (tdef.timeTitle) return "시간대 운행 기록을 쌓으면 자동으로 해금되는 칭호";
+      if (tdef.grantOnly) return "이벤트·한정 지급 전용 칭호";
+      return "운행 조건을 달성하면 RPM으로 구매할 수 있는 대표 칭호";
+    }
     if (it.type === "figurine") return "완성형 맥시미 피규어 · 지도와 프로필에 표시";
     if (it.type === "effect") return (def && def.part === "fx") ? "바퀴 접지면에 피어나는 바닥 불꽃 이펙트" : "닉네임과 테두리에 흐르는 이펙트";
     if (SLOT_LABEL[it.type]) return "모듈형 맥시미 파츠 · 장착 즉시 지도·프로필에 반영";
@@ -719,9 +851,13 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     var res = { kind: "locked", label: "장착할 수 없어요", disabled: true, owned: s.owned, equipped: s.equipped, price: price, it: it, def: def };
     if (!it || !it.id) { res.label = "아이템 정보를 불러오지 못했어요"; return res; }
     if (s.equipped) { res.kind = "equipped"; res.label = "장착 중"; res.disabled = true; return res; }
+    var ti = titleInfo(it, def, st);
+    if (ti && ti.group === "cond" && !s.owned && !ti.condMet) {
+      res.kind = "locked"; res.label = ti.cond + " 달성 후 구매"; res.disabled = true; return res;
+    }
     if (it.locked || (it.achOnly && !s.owned)) {
       res.kind = "locked";
-      res.label = it.timeTitle ? "시간대 조건 달성 시 해금" : (it.grantOnly ? "한정판 지급 아이템" : "업적 달성 시 해금");
+      res.label = it.timeTitle ? "시간대 조건 달성 시 해금" : (it.grantOnly ? "한정판 지급 아이템" : (def.honor ? "실적 달성 시 자동 해금" : "업적 달성 시 해금"));
       res.disabled = true; return res;
     }
     if (s.owned) { res.kind = "equip"; res.label = "장착하기"; res.disabled = false; return res; }
@@ -733,6 +869,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   function detailHTML(id) {
     var it = itemState(id); if (!it) return "";
     var def = ECON_ITEM_MAP[id] || null;
+    var st = econState() || {};
     var s = stateOf(it);
     var t5 = isTop5(id);
     var ch = t5 ? repChoice(id) : null;
@@ -748,6 +885,16 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       art = artInner(it, def);
     }
     var act = detailActState(id);
+    var tiD = titleInfo(it, def || {}, econState() || {});
+    var condBar = "";
+    if (tiD && tiD.group !== "basic") {
+      var pctD = tiD.hasProg ? Math.max(0, Math.min(100, Math.round((tiD.cur / tiD.need) * 100))) : 0;
+      var stTxt = s.owned ? "달성 완료" : tiD.locked ? (tiD.group === "cond" ? "조건 달성 시 구매 가능" : (tiD.group === "special" ? "지급 전용" : "조건 달성 시 자동 해금")) : (tiD.group === "cond" ? "조건 달성 · 구매 가능" : "달성 완료");
+      condBar = '<div class="spp-d-cond" data-group="' + esc(tiD.group) + '">' +
+        '<div class="spp-d-condrow"><span class="spp-d-tag">' + esc(tiD.tag) + "</span><b>" + esc(tiD.cond) + "</b></div>" +
+        (tiD.hasProg ? '<div class="spp-d-bar" aria-hidden="true"><i style="width:' + pctD + '%"></i></div><div class="spp-d-nums"><span>' + fmtInt(tiD.cur) + " / " + fmtInt(tiD.need) + esc(tiD.unit || "") + "</span><span>" + esc(stTxt) + "</span></div>" : '<div class="spp-d-nums"><span></span><span>' + esc(stTxt) + "</span></div>") +
+        "</div>";
+    }
     var confirmBar = "";
     if (DETAIL.confirm && !repColorOwned(DETAIL.confirm)) {
       var c = repColorDef(DETAIL.confirm);
@@ -755,10 +902,12 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
         '<button class="no" type="button" data-spp-dc="cancel">취소</button>' +
         '<button class="ok" type="button" data-spp-dc="unlock" data-spp-unlock="' + esc(DETAIL.confirm) + '">해제 · 적용</button></div>';
     }
-    return '<div class="spp-detail" id="spp-detail-body" data-item="' + esc(id) + '" data-kind="' + esc(it.type) + '">' +
-      '<div class="spp-d-art" id="spp-d-art"><div class="spp-d-art-in">' + art + '</div><span class="spp-rar" data-tier="' + esc(tierKeyOf(it.rarity)) + '"><i aria-hidden="true"></i>' + esc(rarLabelOf(it.rarity)) + "</span></div>" +
-      '<div class="spp-d-head"><h3 class="spp-d-nm" id="spp-d-nm">' + esc(detailName(id)) + '</h3><span class="spp-d-kind" id="spp-d-kind">' + esc(cardSub(it, def || {})) + "</span></div>" +
+    return '<div class="spp-detail" id="spp-detail-body" data-item="' + esc(id) + '" data-kind="' + esc(it.type) + '" data-tier="' + esc(tierKeyOf(it.rarity)) + '">' +
+      '<div class="spp-d-art" id="spp-d-art"><div class="spp-d-art-in">' + art + "</div></div>" +
+      '<div class="spp-d-tierlbl">' + esc(rarLabelOf(it.rarity)) + "</div>" +
+      '<div class="spp-d-head"><h3 class="spp-d-nm" id="spp-d-nm">' + esc(detailName(id)) + '</h3><span class="spp-d-kind" id="spp-d-kind">' + esc(cardSub(it, def || {}, st)) + "</span></div>" +
       '<p class="spp-d-desc" id="spp-d-desc">' + esc(detailDesc(id, it, def || {})) + "</p>" +
+      condBar +
       (t5 ? swatchesHTML(id) : "") +
       confirmBar +
       '<div class="spp-d-note" id="spp-d-note" role="status" aria-live="polite"></div>' +
@@ -1068,6 +1217,63 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     });
   }
 
+  /* ═══════════════════════ 6) 맥시미 장착 로비(.sheet-v77-equip) 정돈 — v4.3.120 ═══════════════════════
+   *  · tour-ui.js 는 원본 무수정. 돌입 시 DOM 만 다듬는다: 슬롯 썸네일 부착 · 중복 탭/긴 안내문 숨김은 CSS.
+   */
+  var LOBBY_GEAR_ART = {
+    scooter_white: "assets/shop/gear/scooter_white.webp",
+    helm_open_black: "assets/parts_v1/helm_open_black.webp",
+    outfit_techwear_shell: "assets/parts_128/wave2/outfit_techwear_shell.webp",
+    box_matte_black_100l: "assets/parts_v1/box_matte_black_100l.webp",
+    acc_winter_mitts: "assets/parts_v1/acc_winter_mitts.webp",
+    shoes_work_boots: "assets/parts_128/wave2/shoes_work_boots.webp"
+  };
+  function lobbyCands(id) {
+    var out = []; if (!id) return out;
+    if (LOBBY_GEAR_ART[id]) return [LOBBY_GEAR_ART[id]];
+    try {
+      var T = window.__RIDER_TOURING_197__ || {};
+      var arr = T.items || [];
+      for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === id && arr[i].lobby) out.push(arr[i].lobby);
+    } catch (e) { }
+    try { var pm = ECON_ITEM_MAP["part_" + id]; if (pm && pm.asset) out.push(pm.asset); } catch (e2) { }
+    try { var em = ECON_ITEM_MAP[id]; if (em && em.asset) out.push(em.asset); } catch (e3) { }
+    out.push("assets/parts_v1/" + id + ".webp", "assets/parts_128/wave2/" + id + ".webp", "assets/shop/gear/" + id + ".webp", "assets/map_avatars/" + id + "_side.webp");
+    return out;
+  }
+  var CROWN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16l1.5-9-5 3.5L12 6 7.5 12.5l-5-3.5z"/></svg>';
+  function decorateEquipLobby() {
+    var eq = document.querySelector(".sheet-v77-equip .v77-equip"); if (!eq) return;
+    var D = window.DualMode77; var mode = (D && D.mode) ? D.mode() : "delivery";
+    var items = {};
+    try { var p = (D && D.presetOf) ? D.presetOf(mode) : null; items = (p && p.items) || {}; } catch (e) { }
+    var ids = { bike: items.bike || "", helmet: items.helmet || "", outfit: items.outfit || "", box: items.box || "", gloves: items.gloves || items.boots || "", deco: (items.deco && items.deco.title) || "" };
+    $$(".v77-slot", eq).forEach(function (b) {
+      var key = b.getAttribute("data-v77-slot") || "";
+      var id = ids[key] || "";
+      var th = b.querySelector(".v77-slot-thumb");
+      if (!th) { th = document.createElement("span"); th.className = "v77-slot-thumb"; th.setAttribute("aria-hidden", "true"); b.insertBefore(th, b.firstChild); }
+      var sig = id + "|" + (key === "deco" ? "crown" : (id ? "img" : "empty"));
+      if (th.getAttribute("data-sig") !== sig) {
+        th.setAttribute("data-sig", sig);
+        th.innerHTML = "";
+        if (id && key !== "deco") {
+          var cands = lobbyCands(id);
+          var img = document.createElement("img"); img.alt = ""; img.decoding = "async";
+          img.setAttribute("data-cands", cands.join("|")); img.setAttribute("data-ci", "0");
+          img.onerror = function () {
+            var el = this; var arr = String(el.getAttribute("data-cands") || "").split("|"); var ci = (+el.getAttribute("data-ci")) + 1;
+            if (ci < arr.length) { el.setAttribute("data-ci", String(ci)); el.src = arr[ci]; } else { el.style.display = "none"; }
+          };
+          img.src = cands[0];
+          th.appendChild(img);
+        } else if (key === "deco") th.innerHTML = CROWN_SVG;
+      }
+      b.classList.toggle("is-empty", !id && key !== "deco");
+    });
+    eq.setAttribute("data-spp120", "1");
+  }
+
   /* ═══════════════════════ 5) 틱 · 관찰 · 부팅 ═══════════════════════ */
   var ticking = false;
   function tick() {
@@ -1079,6 +1285,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       try { decorateProfile(); } catch (e3) { }
       try { syncMyAvatarSurfaces(); } catch (e4) { }
       try { syncMapTitleChip(); } catch (e5) { }
+      try { decorateEquipLobby(); } catch (e6) { }
     } finally { ticking = false; }
   }
 
@@ -1135,6 +1342,21 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     setTimeout(function () { waitReady(tries + 1); }, 120);
   }
 
+  function focusItem(id) {
+    var def = ECON_ITEM_MAP[id]; var st = econState(); if (!def || !st) return false;
+    UI.cat = (def.type === "title") ? "title" : "all"; UI.page = 1;
+    var list = listFor(UI.cat, st); var idx = -1;
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) { idx = i; break; }
+    if (idx >= 0) UI.page = Math.ceil((idx + 1) / PAGE);
+    renderShopAll(true);
+    var card = document.querySelector('#spp-grid .spp-card[data-spp-item="' + id + '"]');
+    if (!card) return false;
+    try { card.scrollIntoView({ block: "center" }); } catch (e) { }
+    card.classList.add("is-focus");
+    setTimeout(function () { try { card.classList.remove("is-focus"); } catch (e2) { } }, 2600);
+    return true;
+  }
+
   window.__MXM118__ = {
     version: VERSION,
     look: function () { return LOOK.look; },
@@ -1145,6 +1367,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     closeDetail: function () { try { window.__rider.closeSheet(); } catch (e) { } },
     ensureShop: ensureShopMounted,
     setCat: function (cat, slot) { UI.cat = cat || "all"; if (slot) UI.slot = slot; UI.page = 1; renderShopAll(true); },
+    focusItem: focusItem,
     ensureLookMap: ensureLookMap,
     composeLookMap: composeLookMap,
     lookLoadout: lookLoadout,

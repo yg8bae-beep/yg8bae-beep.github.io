@@ -330,13 +330,14 @@
         var days = Math.max(0, Math.ceil((Number(it.remainingMs) || 0) / 86400000));
         var label = (it.season && it.season.label) || it.label || "기간 한정";
         season.push({
-          id: "season:" + it.id, kind: "season", group: 1, icon: it.type === "title" ? "🏷️" : (it.type === "set" ? "🎨" : "🎁"),
+          id: "season:" + it.id, kind: "season", group: 1, icon: it.type === "title" ? "✦" : (it.type === "set" ? "◆" : "✧"),
+          itemId: it.id, itemKind: it.type || "", itemRarity: it.rarity || "", seasonLabel: label,
           title: it.name || "시즌 아이템", kicker: "시즌 한정 · " + label,
           cond: label + " — 기간이 끝나면 상점에서 내려가요",
-          tip: "맥시미 샵에서 확인할 수 있어요 · 남은 기간이 지나면 다시 구할 수 없어요.",
+          tip: "남은 기간이 지나면 다시 구할 수 없어요 — 아래 [시즌 아이템 보러 가기]에서 지금 바로 확인할 수 있어요.",
           rewardText: "시즌 한정", noBar: true, subText: "기간 한정 · 기간이 끝나면 상점에서 내려가요",
           pct: 0, val: days, need: 60,
-          progText: "남은 기간 " + days + "일", rem: "D-" + days + " 남음", stateText: "시즌 한정 — 기간이 끝나면 내려가요",
+          progText: "마감까지 " + days + "일", rem: "D-" + days + " 남음", stateText: "시즌 한정 — 기간이 끝나면 내려가요",
           done: false, claimed: false, claimable: false, season: true
         });
       });
@@ -529,7 +530,7 @@
     var h = '<div class="qrpg-d-scrim" data-qrpg-dclose="1"></div>' +
       '<div class="qrpg-d-panel" role="dialog" aria-modal="true" aria-labelledby="qrpg-d-title">' +
       '<div class="qrpg-d-grip"></div>' +
-      '<div class="qrpg-d-head"><span class="qrpg-d-ic" aria-hidden="true">' + it.icon + '</span>' +
+      '<div class="qrpg-d-head"><span class="qrpg-d-ic' + (it.season ? ' qrpg-d-ic-season' : '') + '" aria-hidden="true">' + (it.season ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/><path d="M12 6.6 10 4.8M12 6.6l2-1.8M12 17.4l-2 1.8M12 17.4l2 1.8"/></svg>' : it.icon) + '</span>' +
       '<div class="qrpg-d-ht"><b id="qrpg-d-title">' + esc(it.title) + '</b><small>' + esc(it.kicker || "") + '</small></div>' +
       '<button class="qrpg-d-x" type="button" data-qrpg-dclose="1" aria-label="설명 닫기">✕</button></div>';
     if (it.locked) {
@@ -540,7 +541,13 @@
         '<div class="qrpg-d-act"><div class="qrpg-d-state">아직 잠긴 비밀 칭호예요</div></div>';
     } else {
       var pct = Math.max(0, Math.min(100, Math.round(it.pct || 0)));
-      if (it.noBar) {
+      if (it.season) {
+        /* v4.3.120: 시즌 대표 쇼케이스 — 이모지 하나 대신 실제 칭호 칩 + 한 줄 메타 (남은 기간은 한 번만) */
+        var _sbase = String(it.itemId || it.id || "").replace(/^season:/, "");
+        var _stier = String(it.itemRarity || "rare");
+        h += '<div class="qrpg-d-season-art"><span class="es-titlechip rar-' + esc(_stier) + ' tt-' + esc(_sbase) + '">' + esc(it.title || "시즌 아이템") + '</span>' +
+          '<span class="qrpg-d-season-meta">' + esc(it.seasonLabel || "기간 한정") + ' · <b>' + esc(it.progText || "") + '</b></span></div>';
+      } else if (it.noBar) {
         h += '<div class="qrpg-d-prog"><div class="qrpg-d-num"><b>' + esc(it.progText || "") + '</b><em>' + esc(it.rem || "") + '</em></div></div>';
       } else {
         h += '<div class="qrpg-d-prog"><div class="qrpg-d-num"><b>' + esc(it.progText || "") + '</b><em>' + pct + '%</em></div>' +
@@ -553,6 +560,8 @@
         h += '<div class="qrpg-d-act"><button class="qrpg-claim" type="button" data-qrpg-claim="' + esc(it.id) + '">보상 받기</button></div>';
       } else if (it.special === "pick") {
         h += '<div class="qrpg-d-act"><button class="qrpg-btn2" type="button" data-qrpg-pick="1">' + esc(it.pickLabel || "도전 고르기") + '</button></div>';
+      } else if (it.season) {
+        h += '<div class="qrpg-d-act"><button class="qrpg-season-go" type="button" data-qrpg-season-go="' + esc(String(it.itemId || it.id || "").replace(/^season:/, "")) + '">시즌 아이템 보러 가기<span aria-hidden="true"> ›</span></button></div>';
       } else if (it.claimed) {
         h += '<div class="qrpg-d-act"><div class="qrpg-d-state on">' + (it.kind === "hidden" ? "해금 완료" : (it.kind === "season" ? "시즌 한정" : "오늘 보상 수령 완료")) + '</div></div>';
       } else {
@@ -731,6 +740,25 @@
         closeDetail();
         var q = ql();
         if (q && typeof q.openGate === "function") q.openGate({ after: false });
+        return;
+      }
+      var sgo = t.closest("[data-qrpg-season-go]");
+      if (sgo) {
+        e.preventDefault(); e.stopPropagation();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        sfx("tick");
+        var _sid = sgo.getAttribute("data-qrpg-season-go") || "";
+        closeDetail();
+        try { if (window.__rider && typeof window.__rider.closeSheet === "function") window.__rider.closeSheet(); } catch (eS0) {}
+        setTimeout(function () {
+          try { window.ECON && window.ECON.openShop && window.ECON.openShop(); } catch (eS1) {}
+          setTimeout(function () {
+            try {
+              if (window.__MXM118__ && window.__MXM118__.focusItem) window.__MXM118__.focusItem(_sid);
+              else if (window.__MXM118__ && window.__MXM118__.setCat) window.__MXM118__.setCat(/^tt_/.test(_sid) ? "title" : "all");
+            } catch (eS2) {}
+          }, 380);
+        }, 80);
         return;
       }
       if (t.closest("[data-qrpg-dclose]")) {

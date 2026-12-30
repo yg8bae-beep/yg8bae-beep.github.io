@@ -251,17 +251,25 @@
     if (preset === "off") return;
     var canSpeak = H.userVoicePref && !(S.settings && S.settings.cameraSound === false);
     if (!canSpeak) return;
+    /* v4.3.120 #81313: 안내 멘트 구분 — 후방(양방향 포함)="후방 단속 구간" · 방향 미상="단속 구간(방향 미상)" */
+    var dirPhrase = camDirPhrase(cam);
     if (!H.voiceCam.v300 && d <= FAR_M && d > NEAR_M) {
       H.voiceCam.v300 = true;
-      doVoice("300미터 앞 단속 카메라, 제한속도 " + limit + "킬로", "300", key);
+      doVoice("300미터 앞, 시속 " + limit + "킬로미터 " + dirPhrase + "입니다.", "300", key);
     }
     if (!H.voiceCam.v100 && d <= NEAR_M) {
       H.voiceCam.v100 = true; H.voiceCam.v300 = true;
-      doVoice("100미터 앞 단속 카메라, 제한속도 " + limit + "킬로", "100", key);
+      doVoice("100미터 앞, 시속 " + limit + "킬로미터 " + dirPhrase + "입니다.", "100", key);
     }
   }
 
   var FACE_SHORT = { rear: "후방", front: "전방", section: "구간" };
+  function camDirPhrase(cam) {
+    if (cam && (cam.type === "rear" || cam.twoWay === true)) return "후방 단속 구간";
+    if (cam && cam.dirUnknown === true) return "단속 구간(방향 미상)";
+    if (cam && cam.type === "section") return "구간 단속 구간";
+    return "전방 단속 구간";
+  }
 
   function updateSign(a, info) {
     var sc = q("#screen-map"), sign = q("#navhud-sign");

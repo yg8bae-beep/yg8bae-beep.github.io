@@ -229,9 +229,9 @@
                   <span class="mc-lbl fab-lbl">음악</span>
                   <span class="mc-sub" id="fab-music-sub"></span>
                 </button>
-                <button class="map-ctl fab map-toggle" id="fab-mapopts" data-layer="opts" type="button" aria-label="지도 · 운행 옵션 열기 — 차종·과속 · 플로팅 세부 옵션">
+                <button class="map-ctl fab map-toggle" id="fab-mapopts" data-layer="opts" type="button" aria-label="설정 — 지도 · 운행 옵션 · 차종 · 과속 · 플로팅 세부 옵션">
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.54V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.54 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.54-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.96 4.6h.08A1.7 1.7 0 0 0 10 3.06V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.54 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.54 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
-                  <span class="mc-lbl fab-lbl">옵션</span>
+                  <span class="mc-lbl fab-lbl">설정</span>
                 </button>
                 <!-- v4.3.112 (#72919/#72921 "내꺼에 오류랑 관리자 버튼 메뉴쪽으로") — 지도 화면에서 빼서 메뉴 안으로 이동 · 관리자(마스터) 계정에서만 노출 -->
                 <button class="map-ctl fab map-toggle menu-admin-only hidden" id="map-log-btn" type="button" aria-label="오류 신고 — 불편한 점 알려 주기" hidden aria-hidden="true">
@@ -859,7 +859,11 @@
   <link rel="stylesheet" href="css/mode_split_v43119.css"> <!-- v4.3.119 모드 분리(일반·배달) 누출 차단 -->
   <link rel="stylesheet" href="css/fix_v43119.css"> <!-- v4.3.119: 메뉴 구분선·빈 구멍 · HUD 투명도 슬라이더 · 롤링 팁 닫기 · 크루 사진 버튼 · RPM +N -->
   <script type="module" src="js/shop_profile_pro_v43118.js"></script> <!-- v4.3.118: 아이템샵 쇼케이스 · 멤버십 프로필 · LOOK 단일 상태 드롭인 -->
-  <link rel="stylesheet" href="css/play_banner_hotfix_v43120.css"> <!-- v4.3.120 hotfix: 상단 배너 상태바 잘림 방지 -->
-  <script src="js/play_banner_hotfix_v43120.js"></script> <!-- v4.3.120 hotfix: 배너 → Play 스토어 업데이트(#81615) -->
+  <link rel="stylesheet" href="css/profile_1chon_v43120.css"> <!-- v4.3.120: 맥시메이트(맥시메이트·사진첩·메이트 한마디·TODAY/TOTAL·♥) -->
+  <script type="module" src="js/profile_1chon_v43120.js"></script> <!-- v4.3.120: 맥시메이트 프로필 팩 드롭인 (일반/배달 모드 게이트) -->
+  <link rel="stylesheet" href="css/fix_v43120.css"> <!-- v4.3.120: [! 오류] 일직선 정렬 · 맛집 본인 인증 숨김 · 정비센터 파랑 바 · 배너 상단 여백 · S26 상태바/내비바 여백 -->
+  <script type="module" src="js/beta_report_v43120.js"></script> <!-- v4.3.120: 지도 [! 오류] 테스터 오류 제보 버튼 (탭 1번 → 기존 오류 신고 시트) -->
+  <link rel="stylesheet" href="css/map_layout_v43120.css"> <!-- v4.3.120 #81924·#81938: 레일/퀘스트 상단 스냅 + 1열 메뉴 가나다순·설정 고정 -->
+  <script type="module" src="js/map_layout_v43120.js"></script> <!-- v4.3.120 #81924·#81938: 보이는 상단 요소 하단 실측 + 10px 스냅 · 메뉴 가나다순 정렬 -->
 </body>
 </html>
