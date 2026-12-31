@@ -21,11 +21,11 @@ html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open.open {
   overflow-x: hidden !important;
   padding: 0 !important;
   border-radius: 14px !important;
-  background: rgba(14, 17, 22, .93) !important;
+  background: rgba(14,17,22,0.95) !important;
   border: 1px solid rgba(255, 255, 255, .08) !important;
   box-shadow: 0 16px 36px rgba(0, 0, 0, .46), inset 0 1px 0 rgba(255, 255, 255, .06) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(1.2) !important;
-  backdrop-filter: blur(16px) saturate(1.2) !important;
+  
+  backdrop-filter:none !important;
   -webkit-overflow-scrolling: touch !important;
   overscroll-behavior: contain !important;
   touch-action: pan-y !important;

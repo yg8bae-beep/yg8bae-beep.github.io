@@ -1,0 +1,60 @@
+/* v4.3.123 후속 — 지도 왼쪽 1열 펼침 메뉴 레일 슬림화
+   사용자 실기기 제보 #88359 "버튼 슬림하게 만들어야지" (지도 가림 최소화) ·
+   1열 고정 유지 · 폭 112px → 88px (393 기준 22%, 360 기준 24%) · 터치 높이 40px 유지(작은 화면 포함).
+   로드 위치: 마지막 스타일시트 — ui_fix_v43116.css 의 width:112px / large_font_v43121.css 의 38px 를 덮는다. */
+
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open,
+html[data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open.open{
+  width:88px !important;
+  min-width:88px !important;
+  max-width:88px !important;
+}
+
+/* 항목: 좌패딩 7 + 아이콘 17 + 간격 5 + 라벨 2글자(큰 글씨 1.25×=16.25px, ≈27px) + 우패딩 6 = 62px → 86px 안에 여유 */
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl{
+  gap:5px !important;
+  padding:0 6px 0 7px !important;
+}
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl .mc-lbl{
+  letter-spacing:-.03em !important;
+}
+/* 상태 보조 라벨(예: 콜맵 "전체")은 슬림 폭에서도 2글자가 잘리지 않게 최소 여백만 */
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl .mc-sub{
+  margin-left:auto !important;
+  font-size:max(9px, calc(8.5px * var(--font-scale, 1))) !important;
+  letter-spacing:-.04em !important;
+}
+
+/* 닫기 줄(토글) — 가운데 정렬 유지 */
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #fab-menu-toggle.map-ctl.fab-map-btn,
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .fab-menu-toggle{
+  padding:0 6px !important;
+  gap:5px !important;
+}
+
+/* 레일 안에 펼쳐지는 하위 선택(과속 범위·콜맵 필터·WC) — 슬림 폭에서는 세로 1열로 쌓아 라벨 잘림 0 */
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #map-subpop .msp-list{
+  flex-direction:column !important;
+  align-items:stretch !important;
+  gap:4px !important;
+}
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #map-subpop .msp-chip{
+  width:100% !important;
+  flex:0 0 auto !important;
+  min-width:0 !important;
+  height:34px !important;
+  min-height:34px !important;
+}
+
+/* 아주 작은 화면(높이 ≤700, 예: 360×640)에서도 터치 40px 유지.
+   9행×40+2 = 362px — 360×640 실측 여유(레일 하단 510px < 탭바 572px) 안에 들어가 스크롤 없이 전부 보인다. */
+@media (max-height: 700px){
+  html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .map-ctl.map-ctl,
+  html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > #fab-menu-toggle.map-ctl.fab-map-btn,
+  html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open > .fab-menu-toggle{
+    height:40px !important;
+    min-height:40px !important;
+    max-height:40px !important;
+    flex:0 0 40px !important;
+  }
+}

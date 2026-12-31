@@ -175,9 +175,9 @@ html[data-theme="light"] .sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop{
 .og-guide-scrim{
   position:absolute;
   inset:0;
-  background:rgba(5,7,10,.80);
-  -webkit-backdrop-filter:blur(3px);
-  backdrop-filter:blur(3px);
+  background:rgba(5,7,10,0.95);
+  
+  backdrop-filter:none;
   animation:ogFade .18s ease;
 }
 .og-guide-card{
@@ -438,9 +438,9 @@ html[data-theme="light"] .sheet.og-shop > .og-shop-bar > .og-qbtn.og-qbtn-shop{
 .og-help-backdrop{
   position:absolute;
   inset:0;
-  background:rgba(5,7,10,.64);
-  -webkit-backdrop-filter:blur(2px);
-  backdrop-filter:blur(2px);
+  background:rgba(5,7,10,0.95);
+  
+  backdrop-filter:none;
   animation:ogFade .16s ease;
 }
 .og-help-sheet{

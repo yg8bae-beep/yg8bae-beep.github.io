@@ -212,6 +212,7 @@ import { RADIO_CHANNELS } from "./radio-data.js";
   function normalizeOnoff() {
     try {
       document.querySelectorAll(TOGGLE_TEXT_SEL).forEach((el) => {
+        if (el.getAttribute("role") === "switch" || el.hasAttribute("data-ds-name")) return;
         const raw = (el.textContent || "").trim();
         const m = raw.match(ONOFF_SUFFIX);
         if (!m) return;

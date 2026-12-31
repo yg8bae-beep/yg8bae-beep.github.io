@@ -1,0 +1,44 @@
+/* v4.3.122 — GPU 다이어트 (v4.3.121 → v4.3.122)
+   1) backdrop-filter blur 전면 제거 → 매트 불투명 표면(대기업 다크 톤 유지)
+   2) prefers-reduced-motion 존중 + 숨김 시 애니메이션 정지
+   3) 상시 글로우/오라(장식)는 정적으로, 상태 표시(말하는 중·로딩·경고)만 유지 */
+:root{
+  --glass-bg:rgba(255,255,255,.98);--glass-bg-2:rgba(255,255,255,.97);
+  --glass-sheet:linear-gradient(180deg,#FFFFFF,#F8F6F0);
+  --map-glass:rgba(255,255,255,.98);
+  --pol-glass-bg:rgba(255,255,255,.98);--pol-glass-bg-strong:rgba(255,255,255,.99);
+  --pol-card-bg:rgba(255,255,255,.99);
+}
+html[data-theme="dark"]{
+  --glass-bg:rgba(17,20,26,.98);--glass-bg-2:rgba(22,25,32,.97);
+  --glass-sheet:linear-gradient(180deg,#15181E,#101216);
+  --map-glass:rgba(12,14,20,.97);
+  --pol-glass-bg:rgba(17,20,26,.98);--pol-glass-bg-strong:rgba(14,17,22,.99);
+  --pol-card-bg:rgba(14,16,21,.98);
+}
+/* 안전망: 남아 있는 어떤 backdrop-filter 도 계산값 none */
+*,*::before,*::after{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
+/* 숨김 상태(앱 백그라운드) — 모든 애니메이션/전환 정지 */
+html[data-diet-hidden="1"] *,html[data-diet-hidden="1"] *::before,html[data-diet-hidden="1"] *::after{
+  animation-play-state:paused !important;
+}
+/* 상시(always-on) 장식 글로우/오라 — 정적 외형 유지, 반복 애니메이션만 정지 */
+.gfx-glow,.gfx-ring::before,.gfx-core,.gfx-sparks::before,
+.cy-hero-aura,.nke-ef_gold_shimmer,.nke-ef_blue_pulse,.nke-ef_prism,
+.nke-ef_cosmic_crown,.nke-ef_thunder_god,.nke-ef_inferno_aura,
+.nke-ef_aurora_sovereign,.nke-ef_gold_lightning,
+.nke-ef_set_bluelightning,.nke-ef_set_cyberrain,.nke-ef_set_auroranight,.nke-ef_set_chromeholo,
+.hl-pass-border,.mk-me-pulse,.mk[data-econ-bd="bd_blackhole"],.avatar[data-econ-bd="bd_blackhole"],
+.mk[data-econ-bd="bd_set_bluelightning"],.avatar[data-econ-bd="bd_set_bluelightning"],
+.mk[data-econ-bd="bd_set_cyberrain"],.avatar[data-econ-bd="bd_set_cyberrain"],
+.mk[data-econ-bd="bd_set_auroranight"],.avatar[data-econ-bd="bd_set_auroranight"],
+.mk[data-econ-bd="bd_set_chromeholo"]::after,
+.ga-front .ga-em,.ga-front .ga-em::before,
+.hv-unlock-rays,.hv-pv-flame{animation:none !important;}
+/* 사용자가 기기에서 '동작 줄이기'를 켠 경우 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;scroll-behavior:auto !important;
+  }
+}

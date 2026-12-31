@@ -44,9 +44,9 @@
   };
   var ROLE_BADGE = {
     casual: { label: "라이더", cls: "role-badge--casual" },
-    delivery: { label: "전업", cls: "role-badge--delivery" }
+    delivery: { label: "배달", cls: "role-badge--delivery" }
   };
-  var MODE_LABEL = { casual: "라이더", delivery: "전업 라이더" };
+  var MODE_LABEL = { casual: "라이더", delivery: "배달 라이더" };
 
   function lsGetRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSetRaw(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -130,7 +130,7 @@
   function canEquip(item, mode) {
     var m = isMode(mode) ? mode : currentMode();
     if (visibleInMode(item, m)) return { ok: true, reason: "" };
-    return { ok: false, code: "mode_locked", reason: "mode_locked", msg: "지금은 " + (m === "casual" ? "라이더" : "전업 라이더") + " 모드에서 사용할 수 없는 아이템이에요" };
+    return { ok: false, code: "mode_locked", reason: "mode_locked", msg: "지금은 " + (m === "casual" ? "라이더" : "배달 라이더") + " 모드에서 사용할 수 없는 아이템이에요" };
   }
 
    

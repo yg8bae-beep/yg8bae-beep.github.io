@@ -372,7 +372,7 @@
     if (tb && Array.isArray(tb.badges)) {
       var bd = tb.badges.filter(function (b) { return b && !b.unlocked; });
       bd.sort(function (a, b) { return (Number(b.pct) || 0) - (Number(a.pct) || 0); });
-      if (!isDelModeNow()) bd = bd.filter(function (b) { return !/배달|전업|단가|콜맵|배차|취소율|픽업|정산/.test(String(b.name || "") + " " + String(b.catLabel || "")); });
+      if (!isDelModeNow()) bd = bd.filter(function (b) { return !/배달|단가|콜맵|배차|취소율|픽업|정산/.test(String(b.name || "") + " " + String(b.catLabel || "")); });
       bd.slice(0, 8).forEach(function (b) {
         badges.push({
           id: "bd:" + b.code, kind: "badge", group: 2, icon: "🎖️", title: b.name, kicker: "배지 · " + (b.catLabel || ""),

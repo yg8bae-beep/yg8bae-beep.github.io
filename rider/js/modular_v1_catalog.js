@@ -8,7 +8,7 @@
    
   var THUMB_ITEM = "assets/modular/v1/thumbs_item/";
    
-  var MOD_EXTRA_FLAGS = { season1: true, wave1a: true, wave1b: true, wave2: true, wave2a: true, wave2b: true, wave3a: true, wave3b: true, wave4: true, wave5a: true, wave5b: true };
+  var MOD_EXTRA_FLAGS = { season1: true, wave1a: true, wave1b: true, wave2: true, wave2a: true, wave2b: true, wave3a: true, wave3b: true, wave4: true, wave5a: true, wave5b: true, flagship6: true };
   function it(id, slot, bbox) {
     return { slot: slot, layer: SIDE + slot + "/" + id + ".webp", layer256: SIDE256 + slot + "/" + id + ".webp", thumb: THUMB + id + ".webp", thumbItem: THUMB_ITEM + id + ".webp", bbox: bbox };
   }
@@ -355,6 +355,22 @@
     { id: "mk_bike_car_suv_charcoal", slot: "bike", bbox: [182, 405, 842, 887], boxDy: -6, ground: { x: 505, y: 885 } }
   ];
   if (MOD_EXTRA_FLAGS.wave5b) modExtraApply(window.MODULAR_V1, WAVE5B_EXTRA);
+  /* v4.3.123 RC — 주력 스쿠터 6종(컬러 12종) 오리지널 실루엣 (flagship_scooters_6_20261231) · bbox=실측 · ground=제안값 */
+  var FLAGSHIP6_EXTRA = [
+    { id: "mk_bike_urban_stream_125_pearl_white", slot: "bike", bbox: [174, 460, 836, 887], ground: { x: 530, y: 887 } },
+    { id: "mk_bike_urban_stream_125_slate_blue", slot: "bike", bbox: [175, 467, 836, 888], ground: { x: 530, y: 887 } },
+    { id: "mk_bike_neo_stride_125_matte_obsidian", slot: "bike", bbox: [175, 462, 836, 888], ground: { x: 530, y: 887 } },
+    { id: "mk_bike_neo_stride_125_metallic_silver", slot: "bike", bbox: [175, 457, 835, 888], ground: { x: 530, y: 887 } },
+    { id: "mk_bike_touring_grand_300_gunmetal_dark", slot: "bike", bbox: [174, 474, 836, 888], ground: { x: 526, y: 874 } },
+    { id: "mk_bike_touring_grand_300_bronze_matte", slot: "bike", bbox: [174, 472, 836, 887], ground: { x: 526, y: 874 } },
+    { id: "mk_bike_apex_luxe_350_titanium_gray", slot: "bike", bbox: [174, 464, 836, 888], ground: { x: 526, y: 874 } },
+    { id: "mk_bike_apex_luxe_350_deep_navy", slot: "bike", bbox: [174, 476, 836, 888], ground: { x: 526, y: 874 } },
+    { id: "mk_bike_trail_scout_160_tactical_sand", slot: "bike", bbox: [174, 478, 835, 888], ground: { x: 523, y: 873 } },
+    { id: "mk_bike_trail_scout_160_charcoal_orange", slot: "bike", bbox: [174, 460, 836, 888], ground: { x: 523, y: 873 } },
+    { id: "mk_bike_classic_retro_110_cream_ivory", slot: "bike", bbox: [174, 467, 836, 887], ground: { x: 529, y: 888 } },
+    { id: "mk_bike_classic_retro_110_forest_sage", slot: "bike", bbox: [174, 454, 836, 888], ground: { x: 529, y: 888 } }
+  ];
+  if (MOD_EXTRA_FLAGS.flagship6) modExtraApply(window.MODULAR_V1, FLAGSHIP6_EXTRA);
   window.MODULAR_V1.hasHandlebarOf = function (bikeId) { var m = window.MODULAR_V1.hasHandlebar || {}; return m[bikeId] !== false; };
    
   (function () {

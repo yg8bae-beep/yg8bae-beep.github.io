@@ -1,0 +1,30 @@
+/* v4.3.122 — 가상 키보드 인셋 (#85539 오류 제보 시트 입력칸이 키보드에 가려지는 문제)
+   visualViewport 가 줄어든 만큼 --kb-inset(px) 을 js/kb_inset_v43122.js 가 설정한다. */
+html{--kb-inset:0px;}
+.sheet-backdrop{
+  padding-bottom:var(--kb-inset,0px);
+  box-sizing:border-box;
+}
+/* 키보드가 떠 있는 동안 시트는 '보이는 영역' 안에서만 스크롤 가능해야 한다 */
+html.kb-open .sheet{
+  max-height:calc(100dvh - var(--kb-inset,0px) - 8px);
+}
+html.kb-open .sheet .sheet-body{
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--kb-inset,0px));
+}
+/* 오류 제보 시트: 키보드가 뜨면 안내문·보조문구를 접고 간격을 줄여 입력칸 + 제출 버튼이 한 화면에 들어오게 */
+html.kb-open .sheet.sheet-err-report{
+  padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  max-height:calc(100dvh - var(--kb-inset,0px) - 4px);
+}
+html.kb-open .sheet.sheet-err-report .sheet-grab{margin-bottom:4px;}
+html.kb-open .sheet.sheet-err-report .sheet-top-close{height:40px;min-height:40px;margin-bottom:4px;}
+html.kb-open .sheet.sheet-err-report .sheet-head{margin-bottom:2px;}
+html.kb-open .sheet.sheet-err-report .sheet-body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px);}
+html.kb-open .sheet.sheet-err-report .err-rep-guide{display:none;}
+html.kb-open .sheet.sheet-err-report .err-rep-note{display:none;}
+html.kb-open .sheet.sheet-err-report .err-rep{gap:8px;}
+html.kb-open .sheet.sheet-err-report .err-rep-submit{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:2;}
+
+/* 키보드가 떠 있지 않을 때: 입력 포커스로 스크롤된 위치가 자연스럽게 보정되도록 */
+.sheet .sheet-body{padding-bottom:calc(2px + env(safe-area-inset-bottom,0px));}

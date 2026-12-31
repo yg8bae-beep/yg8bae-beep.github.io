@@ -132,7 +132,8 @@
       titles: {},
       badges: {},
       xp: 0,
-      log: []
+      log: [],
+      pending: {}
     };
   }
   function loadState() {
@@ -151,6 +152,8 @@
     if (!o.titles || typeof o.titles !== "object") o.titles = {};
     if (!o.badges || typeof o.badges !== "object") o.badges = {};
     if (!Array.isArray(o.log)) o.log = [];
+    if (!o.pending || typeof o.pending !== "object" || Array.isArray(o.pending)) o.pending = {};
+    Object.keys(o.pending).forEach(function (pk) { if (o.pending[pk] && typeof o.pending[pk] === "object") o.pending[pk].busy = false; });
     if (!o.today || typeof o.today !== "object" || typeof o.today !== "object") o.today = freshToday(o.day || "");
     var ft = freshToday(o.today.day || "");
     Object.keys(ft).forEach(function (k) { if (o.today[k] === undefined || o.today[k] === null) o.today[k] = ft[k]; });
@@ -187,6 +190,7 @@
     if (st.day !== dk) {
       st.day = dk;
       st.today = freshToday(dk);
+      st.pending = {};
       save();
       return true;
     }
@@ -293,6 +297,178 @@
     return amt;
   }
 
+  /* v4.3.123 (Worker v1.0.34): 퀘스트 보드 RPM 로그인 실지급 — POST /api/econ/quest-claim 연동
+   *  · 로그인 계정: econAwardRpm 이 Promise<결과> 를 반환 → 서버 응답(applyServerState 포함)을 settleClaim 이 반영
+   *  · 네트워크·5xx·429·403 not_earned: 같은 날 안에서 자동 재시도(서버 멱등키가 중복 지급 0 보장) · 소진 시 claimed 롤백
+   *  · 중복 방지: st.pending 키(day|refKey) 로 같은 보상 1회만 요청 + economy _questInflight + 서버 idempotency (3중) */
+  var CLAIM_RETRY_MS = 15000;
+  var CLAIM_NOT_EARNED_MS = 30000;
+  var CLAIM_MAX_TRIES = 8;
+  var claimRetryBusy = false;
+  function pendingMap() { if (!st.pending || typeof st.pending !== "object") st.pending = {}; return st.pending; }
+  function pendingKeyOf(day, refKey) { return String(day) + "|" + String(refKey || ""); }
+  function pendingSum() {
+    var pm = pendingMap(), s = 0;
+    for (var k in pm) if (Object.prototype.hasOwnProperty.call(pm, k)) s += Math.max(0, Number(pm[k] && pm[k].amt) || 0);
+    return s;
+  }
+  function reconcileIssued(serverUsed, day) {
+    if (typeof serverUsed !== "number" || !isFinite(serverUsed)) return false;
+    if (day && day !== st.day) return false;
+    st.today.rpmIssued = Math.max(0, Math.round(serverUsed) + pendingSum());
+    return true;
+  }
+  function findLogByRef(refKey) {
+    var ref = String(refKey || "");
+    for (var i = 0; i < st.log.length; i += 1) {
+      var r = st.log[i];
+      if (r && r.kind === "rpm" && r.ref === ref) return r;
+    }
+    return null;
+  }
+  function rollbackClaim(refKey) {
+    var rk = String(refKey || "");
+    try {
+      if (rk.indexOf("daily:") === 0) delete st.today.claimed[rk.slice(6)];
+      else if (rk === "allclear") delete st.today.claimed.allclear;
+      else if (rk.indexOf("chosen:") === 0) delete st.today.claimed.chosen;
+      else if (rk.indexOf("combo_ms:") === 0) delete st.combo.milestones[Number(rk.slice(8))];
+    } catch (e) {}
+  }
+  function claimErrText(out) {
+    var c = (out && out.code) || "";
+    if (c === "not_earned") {
+      var pr = (out && typeof out.progress === "number") ? out.progress : null;
+      var nd = (out && typeof out.need === "number" && out.need > 0) ? out.need : 10;
+      return "서버 무과속 주행 기록이 아직 " + nd + "km 미만이에요" + (pr != null ? " (" + pr + "/" + nd + "km)" : "") + " — 조금 뒤 자동으로 다시 확인할게요";
+    }
+    if (c === "day_mismatch") return "영업일이 바뀌었어요 — 다시 받아 주세요";
+    if (c === "invalid_mult") return "보상 배수를 확인하지 못했어요 — 다시 시도해 주세요";
+    if (c === "quest_not_found") return "이 보상은 서버에 등록되지 않았어요";
+    if (c === "auth_required" || c === "session_replaced" || c === "REFRESH_FAILED" || c === "not_signed_in") return "로그인이 풀렸어요 — 다시 로그인하면 받을 수 있어요";
+    if (c === "rate_limited") return "요청이 잠시 많았어요 — 자동으로 다시 시도할게요";
+    if (c === "network" || c === "timeout" || c === "server_error" || /^http_5/.test(c)) return "연결이 불안정해요 — 자동으로 다시 시도할게요";
+    return "보상 지급을 확인하지 못했어요 (" + (c || "error") + ")";
+  }
+  function settleClaim(pk, out) {
+    var pm = pendingMap();
+    var entry = pm[pk];
+    if (!entry) return { ok: false, granted: 0, status: "expired", code: "" };
+    entry.busy = false;
+    var granted = 0;
+    if (out && out.ok) {
+      granted = Math.max(0, Math.round(Number(out.rpm) || 0));
+      var status = out.already ? "already" : (granted > 0 ? "granted" : (out.capped ? "capped" : "zero"));
+      delete pm[pk];
+      if (!reconcileIssued(typeof out.dailyUsed === "number" ? out.dailyUsed : null, entry.day)) {
+        st.today.rpmIssued = Math.max(0, (Number(st.today.rpmIssued) || 0) - (Number(entry.amt) || 0) + granted);
+      }
+      var lg = findLogByRef(entry.refKey);
+      if (lg) {
+        delete lg.pending;
+        if (granted > 0) { lg.amount = granted; lg.ok = 1; }
+        else if (out.already) { lg.already = 1; }
+        else { lg.amount = 0; lg.capped = 1; }
+      }
+      save();
+      try { renderHud(true); } catch (e) {}
+      try { refreshBoard(); } catch (e) {}
+      return { ok: true, granted: granted, status: status, already: !!out.already, capped: !!out.capped, code: "" };
+    }
+    var code = (out && out.code) || "error";
+    var retryable = !!(out && out.retryable);
+    var tries = Number(entry.tries) || 0;
+    if (retryable && tries < CLAIM_MAX_TRIES) {
+      entry.tries = tries + 1;
+      var wait = (code === "not_earned") ? CLAIM_NOT_EARNED_MS : CLAIM_RETRY_MS;
+      if (code === "rate_limited" && out.retryAfterSec) wait = Math.max(1000, Math.min(60000, Number(out.retryAfterSec) * 1000));
+      if (entry.tries >= 3) wait = Math.max(wait, CLAIM_NOT_EARNED_MS * 2);
+      entry.nextAt = Date.now() + wait;
+      entry.busy = false;
+      save();
+      return { ok: false, granted: 0, status: "pending", retryable: true, code: code, progress: out && out.progress, need: out && out.need };
+    }
+    delete pm[pk];
+    rollbackClaim(entry.refKey);
+    st.today.rpmIssued = Math.max(0, (Number(st.today.rpmIssued) || 0) - (Number(entry.amt) || 0));
+    var lg2 = findLogByRef(entry.refKey);
+    if (lg2) { delete lg2.pending; lg2.amount = 0; lg2.failed = code; }
+    save();
+    try { renderHud(true); } catch (e) {}
+    try { refreshBoard(); } catch (e) {}
+    return { ok: false, granted: 0, status: "failed", retryable: false, code: code, progress: out && out.progress, need: out && out.need };
+  }
+  function claimOutcomeToast(mode, title, out, rx) {
+    try {
+      if (!out || out.status === "expired") return;
+      if (out.status === "already") {
+        if (mode === "daily" || mode === "milestone") toast("✅ " + title + " — 이미 받은 보상이에요", "");
+        else if (mode === "allclear") toast("🎁 3줄 올클 보너스 — 이미 받은 보상이에요", "");
+        else if (mode === "chosen") toast("🎉 오늘의 도전 — 이미 받은 보상이에요", "");
+        return;
+      }
+      if (mode === "daily") {
+        if (out.granted > 0) toast("✅ " + title + " 보상 수령 — +" + out.granted + " RPM · +" + rx + " XP", "ok");
+        else if (out.status === "pending") toast("⏳ " + title + " — " + claimErrText(out), "");
+        else if (out.status === "failed") toast("⚠️ " + title + " 보상 보류 — " + claimErrText(out), "err");
+        else toast("✅ " + title + " 완료 — 오늘 RPM 상한 도달, +" + rx + " XP 지급", "ok");
+      } else if (mode === "allclear") {
+        if (out.granted > 0) toast("🎁 3줄 올클! +" + out.granted + " RPM · +" + rx + " XP", "ok");
+        else if (out.status === "pending") toast("⏳ 3줄 올클 보너스 — " + claimErrText(out), "");
+        else if (out.status === "failed") toast("⚠️ 3줄 올클 보너스 보류 — " + claimErrText(out), "err");
+        else toast("🎁 3줄 올클! 오늘 RPM 상한 도달 — +" + rx + " XP 지급", "ok");
+      } else if (mode === "chosen") {
+        if (out.granted > 0) toast("🎉 오늘의 도전 완료 — " + title + "! +" + out.granted + " RPM · +" + rx + " XP", "ok");
+        else if (out.status === "pending") toast("⏳ 오늘의 도전 — " + claimErrText(out), "");
+        else if (out.status === "failed") toast("⚠️ 오늘의 도전 보상 보류 — " + claimErrText(out), "err");
+        else toast("🎉 오늘의 도전 완료 — " + title + "! 오늘 RPM 상한 도달 · +" + rx + " XP", "ok");
+      } else if (mode === "milestone") {
+        if (out.granted > 0) toast("🏆 " + title + "! +" + out.granted + " RPM", "ok");
+        else if (out.status === "pending") toast("⏳ " + title + " — " + claimErrText(out), "");
+        else if (out.status === "failed") toast("⚠️ " + title + " 보류 — " + claimErrText(out), "err");
+      }
+    } catch (e) {}
+  }
+  function retryPendingClaims(now) {
+    if (claimRetryBusy) return;
+    try {
+      var pm = pendingMap();
+      var keys = Object.keys(pm);
+      if (!keys.length) return;
+      var alive = [];
+      for (var i = 0; i < keys.length; i += 1) {
+        var k = keys[i], it = pm[k];
+        if (!it || typeof it !== "object") { delete pm[k]; continue; }
+        if (it.day !== st.day) { delete pm[k]; continue; }
+        alive.push(k);
+      }
+      if (!alive.length) return;
+      var EC = window.ECON;
+      if (!EC || !EC.actions || typeof EC.actions.econQuestClaim !== "function") return;
+      for (var j = 0; j < alive.length; j += 1) {
+        var pk = alive[j], e = pm[pk];
+        if (e.busy) continue;
+        if ((Number(e.nextAt) || 0) > now) continue;
+        e.busy = true;
+        claimRetryBusy = true;
+        (function (key, entry) {
+          Promise.resolve().then(function () { return EC.actions.econQuestClaim(entry.refKey, entry.day, entry.mult); }).then(function (out) {
+            var res = null;
+            try { res = settleClaim(key, out); } catch (e0) {}
+            if (res) {
+              if (res.status === "granted") toast("✅ " + (entry.reason || "퀘스트 보상") + " — +" + res.granted + " RPM 지급됐어요", "ok");
+              else if (res.status === "failed") toast("⚠️ " + (entry.reason || "퀘스트 보상") + " — " + claimErrText(res), "err");
+            }
+            entry.busy = false; save(); claimRetryBusy = false;
+          }, function () {
+            try { settleClaim(key, { ok: false, code: "network", retryable: true }); } catch (e1) {}
+            entry.busy = false; save(); claimRetryBusy = false;
+          });
+        })(pk, e);
+        break;
+      }
+    } catch (e) {}
+  }
   function awardRpm(base, reason, refKey, opts) {
     opts = opts || {};
     var b = Number(base) || 0;
@@ -303,12 +479,27 @@
     var amt = Math.max(0, Math.min(want, remain));
     if (amt <= 0) { toast("오늘 퀘스트 RPM 상한(" + RPM_DAILY_CAP + ")을 다 채웠어요 — 내일 다시!", ""); return 0; }
     var ref = "ql110:" + st.day + ":" + String(refKey || "");
-    var granted = 0;
+    var pm = pendingMap();
+    var pk = pendingKeyOf(st.day, refKey || "");
+    if (pm[pk]) return 0;
+    var res = null;
     try {
       if (window.ECON && window.ECON.actions && typeof window.ECON.actions.econAwardRpm === "function") {
-        granted = Number(window.ECON.actions.econAwardRpm(amt, reason || "퀘스트 보상", ref)) || 0;
+        res = window.ECON.actions.econAwardRpm(amt, reason || "퀘스트 보상", ref, { mult: mult, questId: String(refKey || "") });
       }
-    } catch (e) { granted = 0; }
+    } catch (e) { res = null; }
+    if (res && typeof res.then === "function") {
+      pm[pk] = { day: st.day, refKey: String(refKey || ""), reason: String(reason || "퀘스트 보상").slice(0, 60), mult: mult, amt: amt, tries: 0, nextAt: 0, busy: true, at: Date.now() };
+      st.today.rpmIssued = (Number(st.today.rpmIssued) || 0) + amt;
+      pushLog("rpm", amt, reason, { pending: 1, ref: String(refKey || "") });
+      save();
+      return res.then(function (out) {
+        try { return settleClaim(pk, out); } catch (e) { return { ok: false, granted: 0, status: "failed", code: "client_error" }; }
+      }, function () {
+        try { return settleClaim(pk, { ok: false, code: "network", retryable: true }); } catch (e) { return { ok: false, granted: 0, status: "failed", code: "client_error" }; }
+      });
+    }
+    var granted = Number(res) || 0;
     st.today.rpmIssued = (Number(st.today.rpmIssued) || 0) + amt;
     pushLog("rpm", amt, reason, granted > 0 ? null : { pending: 1 });
     save();
@@ -383,6 +574,11 @@
     var rr = awardRpm(r.rpm, "일일 퀘스트 · " + q.title, "daily:" + id);
     st.today.claimed[id] = Date.now();
     save();
+    if (rr && typeof rr.then === "function") {
+      rr.then(function (out) { claimOutcomeToast("daily", q.title, out, rx); });
+      sfx("double");
+      return true;
+    }
     if (rr > 0) toast("✅ " + q.title + " 보상 수령 — +" + rr + " RPM · +" + rx + " XP", "ok");
     else toast("✅ " + q.title + " 완료 — 오늘 RPM 상한 도달, +" + rx + " XP 지급", "ok");
     sfx("double");
@@ -398,6 +594,11 @@
     var rr = awardRpm(REWARD.allclear.rpm, "3줄 올클 보너스", "allclear");
     st.today.claimed.allclear = Date.now();
     save();
+    if (rr && typeof rr.then === "function") {
+      rr.then(function (out) { claimOutcomeToast("allclear", "3줄 올클 보너스", out, rx); });
+      sfx("double");
+      return true;
+    }
     if (rr > 0) toast("🎁 3줄 올클! +" + rr + " RPM · +" + rx + " XP", "ok");
     else toast("🎁 3줄 올클! 오늘 RPM 상한 도달 — +" + rx + " XP 지급", "ok");
     sfx("double");
@@ -412,6 +613,11 @@
     var rr = awardRpm(REWARD.chosen.rpm, "오늘의 도전 · " + cv.def.title, "chosen:" + cv.id);
     st.today.claimed.chosen = Date.now();
     save();
+    if (rr && typeof rr.then === "function") {
+      rr.then(function (out) { claimOutcomeToast("chosen", cv.def.title, out, rx); });
+      sfx("double");
+      return true;
+    }
     if (rr > 0) toast("🎉 오늘의 도전 완료 — " + cv.def.title + "! +" + rr + " RPM · +" + rx + " XP", "ok");
     else toast("🎉 오늘의 도전 완료 — " + cv.def.title + "! 오늘 RPM 상한 도달 · +" + rx + " XP", "ok");
     sfx("double");
@@ -657,7 +863,11 @@
       if (ms && !st.combo.milestones[st.combo.streak]) {
         st.combo.milestones[st.combo.streak] = Date.now();
         var rr = awardRpm(ms, "무사고 콤보 " + st.combo.streak + "연속 마일스톤", "combo_ms:" + st.combo.streak, { noCombo: true });
-        toast("🏆 무사고 콤보 " + st.combo.streak + "연속 마일스톤! +" + rr + " RPM", "ok");
+        if (rr && typeof rr.then === "function") {
+          (function (msN) { rr.then(function (out) { claimOutcomeToast("milestone", "무사고 콤보 " + msN + "연속 마일스톤", out, 0); }); })(st.combo.streak);
+        } else {
+          toast("🏆 무사고 콤보 " + st.combo.streak + "연속 마일스톤! +" + rr + " RPM", "ok");
+        }
       }
     } else if (score < 95 && (Number(st.combo.streak) || 0) > 0) {
       resetCombo("안전점수 " + score + "점", now);
@@ -674,6 +884,7 @@
     var now = Number.isFinite(+nowArg) ? +nowArg : Date.now();
     try {
       ensureInit();
+      retryPendingClaims(now);
       var S = appS(); if (!S) return;
       if (ensureDay()) renderHud(true);
       var driving = !!S.driving;

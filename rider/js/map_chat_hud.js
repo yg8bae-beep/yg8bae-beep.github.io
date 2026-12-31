@@ -61,6 +61,7 @@ const MCH_TEMPLATE = `
       <span class="mch-tk-tag" id="mch-tk-tag">전국</span>
       <span class="mch-tk-text empty" id="mch-tk-text">아직 글이 없어요 — 첫 글을 써 보세요</span>
       <span class="mch-tk-new hidden" id="mch-tk-new">새 글</span>
+      <span class="mch-tk-go" id="mch-tk-go" aria-hidden="true">›</span>
     </div>
   </div>`;
 
@@ -700,7 +701,7 @@ function mchRender(reason) {
       const short = r.kind === 'crew' ? mchShortName(r.name || r.short || '크루', 5) : (r.short || r.label || '');
       const on = !!(sel && sel.key === r.key);
       const cnt = Number(r.online) > 0 ? `<span class="mch-ct">${Number(r.online)}</span>` : '';
-      return `<button type="button" class="mch-chip${on ? ' on' : ''}" role="tab" aria-selected="${on ? 'true' : 'false'}" data-mch-key="${mchEsc(r.key)}" data-mch-kind="${mchEsc(r.kind)}" data-mch-code="${mchEsc(r.code || '')}" data-kind="${mchEsc(r.kind)}" aria-label="${mchEsc(r.label || short)}${Number(r.online) > 0 ? ' — 접속 ' + Number(r.online) + '명' : ''}">${icon}<span>${mchEsc(short)}</span>${cnt}</button>`;
+      return `<button type="button" class="mch-chip${on ? ' on' : ''}" role="tab" aria-selected="${on ? 'true' : 'false'}" data-mch-key="${mchEsc(r.key)}" data-mch-kind="${mchEsc(r.kind)}" data-mch-code="${mchEsc(r.code || '')}" data-kind="${mchEsc(r.kind)}" aria-label="${mchEsc(r.label || short)}${Number(r.online) > 0 ? ' — 접속 ' + Number(r.online) + '명' : ''} — 눌러서 이 방 채팅 열기">${icon}<span>${mchEsc(short)}</span>${cnt}<span class="mch-chip-go" aria-hidden="true">›</span></button>`;
     }).join('');
     const onChip = mchEls.chips.querySelector('.mch-chip.on');
     if (onChip && mchEls.chips.scrollWidth > mchEls.chips.clientWidth) {
@@ -819,6 +820,28 @@ async function mchSelectChip(el) {
 
 
 
+/* v4.3.122 (#85600/#85616) — HUD 방 이름/최신 채팅 줄 탭 → 그 방의 원래 전체 채팅 화면으로 1탭 직행 */
+async function mchOpenRoomChat(kind, code) {
+  if (mchSending) return false;
+  try {
+    const res = await mchBr().select(kind, code || '');
+    if (!res || !res.ok) return false;
+    mchNewCount = 0; mchRoomSig = ''; mchLogSig = ''; mchTickerSig = '';
+    mchRender('select');
+  } catch (e) { return false; }
+  try {
+    const s = mchSt();
+    if (s) { s.chatListOpen = false; }
+    const sc = document.getElementById('screen-chat');
+    if (sc) sc.classList.remove('chat-listview');
+    const acts = window.__rider && window.__rider.actions;
+    if (acts && typeof acts.switchScreen === 'function') acts.switchScreen('chat');
+    else { const tb = document.querySelector('#tabbar [data-screen="chat"]'); if (tb) tb.click(); }
+    setTimeout(() => { try { const cl = document.getElementById('chat-list'); if (cl) cl.scrollTop = cl.scrollHeight; } catch (e2) {} }, 140);
+  } catch (e) {}
+  return true;
+}
+
 async function mchOpenCrewAttach(mode) {
   const { sel, activeMatch } = mchResolveRooms();
   if (!sel || sel.kind !== 'crew') return { ok: false, code: 'not_crew_room' };
@@ -884,7 +907,7 @@ function mchBind() {
     const t = e.target;
     if (!t || !t.closest) return;
     const chip = t.closest('[data-mch-key]');
-    if (chip) { e.preventDefault(); mchSelectChip(chip); return; }
+    if (chip) { e.preventDefault(); mchOpenRoomChat(chip.dataset.mchKind || 'national', chip.dataset.mchCode || ''); return; }
     if (t.closest('#mch-more')) {
       e.preventDefault();
       mchPopOpen = !mchPopOpen;
@@ -901,7 +924,7 @@ function mchBind() {
     }
     if (t.closest('#mch-fold')) { e.preventDefault(); mchSetFolded(true); return; }
     if (t.closest('#mch-quick-write')) { e.preventDefault(); e.stopPropagation(); mchSetFolded(false); return; }
-    if (t.closest('#mch-ticker') && !t.closest('button')) { e.preventDefault(); mchSetFolded(false); return; }
+    if (t.closest('#mch-ticker') && !t.closest('button')) { e.preventDefault(); const _rs = mchResolveRooms(); const _sel = _rs && _rs.sel; if (_sel) { mchOpenRoomChat(_sel.kind, _sel.code || ''); return; } mchSetFolded(false); return; }
      
     const who = t.closest('.mch-who[data-mch-uid]');
     if (who) {
@@ -909,7 +932,7 @@ function mchBind() {
       mchOpenProfile(who.dataset.mchUid || '', who.dataset.mchName || '');
       return;
     }
-    if (t.closest('#mch-log')) return;
+    if (t.closest('#mch-log')) { if (t.closest('.mch-txt') || t.closest('.mch-empty')) { e.preventDefault(); const _rs2 = mchResolveRooms(); const _sel2 = _rs2 && _rs2.sel; if (_sel2) mchOpenRoomChat(_sel2.kind, _sel2.code || ''); } return; }
     const ab = t.closest('.mch-alpha-btn[data-mch-alpha]');
     if (ab) {
       e.preventDefault();

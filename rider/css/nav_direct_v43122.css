@@ -1,0 +1,27 @@
+/* v4.3.122 — 지도 직접 진입(#85600/#85616/#85629)
+   1) 채팅 HUD 방 이름(칩)·최신 채팅 줄 → 찐 채팅방 1탭 진입 (› 셰브론 + 44px 터치) */
+.mch-chip{min-height:44px !important;padding:0 8px !important;gap:4px !important;font-size:calc(12px * var(--font-scale,1)) !important;border-radius:12px !important;}
+.mch-chip .mch-chip-go{flex:0 0 auto;font-size:calc(15px * var(--font-scale,1));font-weight:900;line-height:1;color:inherit;opacity:.7;margin-left:1px;}
+.mch-chip.on .mch-chip-go{opacity:1;}
+.mch-ticker{min-height:44px;cursor:pointer;}
+.mch-tk-go{flex:0 0 auto;font-size:calc(17px * var(--font-scale,1));font-weight:900;line-height:1;color:var(--mch-gold-hi,#E5B935);opacity:.9;}
+.mch-txt{cursor:pointer;}
+.mch-head{min-height:44px !important;}
+
+/* #85761 안전제보 시트 단순화 */
+.sheet-safety-quick .sheet-desc{font-size:calc(14px * var(--font-scale,1));font-weight:700;color:var(--muted);margin:0 0 8px;}
+.sheet-safety-quick .sq-pos{font-size:calc(12.5px * var(--font-scale,1));font-weight:800;color:var(--muted);margin:0 0 8px;}
+.sheet-safety-quick .sq-pos.ok{color:#3FBF6E;}
+.sheet-safety-quick .sq-memo{margin-top:10px;margin-bottom:10px;}
+.sheet-safety-quick .sq-more-one{width:100%;margin-top:2px;}
+.sheet-safety-quick .sq-legal-one{margin-top:12px;font-size:calc(12.5px * var(--font-scale,1));font-weight:800;color:var(--muted);}
+.sheet-safety-quick .sq-legal-more{margin-top:4px;}
+.sheet-safety-quick .sq-legal-more summary{cursor:pointer;font-size:calc(12.5px * var(--font-scale,1));font-weight:800;color:var(--blue);padding:6px 0;min-height:32px;display:flex;align-items:center;}
+.sheet-safety-quick .sq-legal-more .hint{margin-top:4px;line-height:1.5;}
+
+.mch-msg .mch-txt{cursor:pointer;}
+.mch-msg .mch-txt::after{content:" ›";font-weight:900;opacity:.55;}
+.mch-empty{cursor:pointer;}
+
+/* #85629 단속 배너/표지판 → 단속 설정 1탭 */
+#cam-big-alert,#map-cam-sign{cursor:pointer;}

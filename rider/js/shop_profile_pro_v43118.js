@@ -29,7 +29,13 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     mk_bike_fullsup_moped_ebike: ["ev", "scooter"], mk_bike_trekking_mtb_ebike: ["ev", ""], mk_bike_cargo_longtail_ebike: ["ev", ""],
     mk_bike_micro_fold_ebike: ["ev", ""], mk_bike_car_sedan_pearl: ["", ""], mk_bike_car_suv_charcoal: ["", ""],
     mk_bike_tk_luxe_commuter_125: ["le125", "scooter"], mk_bike_tk_sport_scooter_155: ["le125", "scooter"], mk_bike_tp_flat_utility_125: ["le125", "scooter"],
-    mk_bike_bv_urban_adv_scooter_400: ["cc250", "adventure"], mk_bike_ev_swap_scooter_68: ["ev", "scooter"]
+    mk_bike_bv_urban_adv_scooter_400: ["cc250", "adventure"], mk_bike_ev_swap_scooter_68: ["ev", "scooter"],
+    mk_bike_urban_stream_125_pearl_white: ["le125", "scooter"], mk_bike_urban_stream_125_slate_blue: ["le125", "scooter"],
+    mk_bike_neo_stride_125_matte_obsidian: ["le125", "scooter"], mk_bike_neo_stride_125_metallic_silver: ["le125", "scooter"],
+    mk_bike_touring_grand_300_gunmetal_dark: ["cc250", "tourer"], mk_bike_touring_grand_300_bronze_matte: ["cc250", "tourer"],
+    mk_bike_apex_luxe_350_titanium_gray: ["cc250", "tourer"], mk_bike_apex_luxe_350_deep_navy: ["cc250", "tourer"],
+    mk_bike_trail_scout_160_tactical_sand: ["le125", "adventure"], mk_bike_trail_scout_160_charcoal_orange: ["le125", "adventure"],
+    mk_bike_classic_retro_110_cream_ivory: ["le125", "scooter"], mk_bike_classic_retro_110_forest_sage: ["le125", "scooter"]
   };
   function bikeClassOf(id) { var c = BIKE_CLASS[id]; return c ? { cc: c[0], genre: c[1] } : { cc: "", genre: "" }; }
   function bikeSlotAll() { try { var st = econState(); var items = (st && st.items) || []; return items.filter(function (it) { return it.type === "bike" && isMk(it.id); }); } catch (e) { return []; } }
@@ -402,6 +408,9 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
 
   function sortMod(arr) {
     return arr.slice().sort(function (a, b) {
+      /* v4.3.123 RC — 주력 스쿠터 6종(shopTop 620..110) 최상단 고정 */
+      var as = +(ECON_ITEM_MAP[a.id] && ECON_ITEM_MAP[a.id].shopTop) || 0, bs = +(ECON_ITEM_MAP[b.id] && ECON_ITEM_MAP[b.id].shopTop) || 0;
+      if (as || bs) return bs - as;
       var at = isTop5(a.id) ? 0 : 1, bt = isTop5(b.id) ? 0 : 1;
       if (at !== bt) return at - bt;
       if (!!a.equipped !== !!b.equipped) return a.equipped ? -1 : 1;

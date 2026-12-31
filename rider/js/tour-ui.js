@@ -56,7 +56,7 @@
     if (D && typeof D.mode === "function") { try { return D.mode() === "delivery" ? "delivery" : "casual"; } catch (e) {} }
     return loadMode().mode === "delivery" ? "delivery" : "casual";
   }
-  function modeLabel(m) { return m === "delivery" ? "전업 라이더" : "라이더"; }
+  function modeLabel(m) { return m === "delivery" ? "배달 라이더" : "라이더"; }
    
    
   var AVATAR_FALLBACK = { boots_touring_highcut: "suit_touring_adventure", glove_allseason_short: "kit_cafe_starter", glove_half_finger_tour: "kit_cafe_starter", glove_long_racing: "suit_onepiece_racing" };    
@@ -344,7 +344,7 @@
     });
     var seg = '<div class="v77-modeseg" role="tablist" aria-label="라이더 유형">' +
       '<button type="button" role="tab" data-v77-mode-tab="casual" aria-selected="' + (mode === "casual") + '" class="' + (mode === "casual" ? "on" : "") + '"><i class="role-dot role-dot--casual"></i>라이더</button>' +
-      '<button type="button" role="tab" data-v77-mode-tab="delivery" aria-selected="' + (mode === "delivery") + '" class="' + (mode === "delivery" ? "on" : "") + '"><i class="role-dot role-dot--delivery"></i>전업 라이더</button></div>';
+      '<button type="button" role="tab" data-v77-mode-tab="delivery" aria-selected="' + (mode === "delivery") + '" class="' + (mode === "delivery" ? "on" : "") + '"><i class="role-dot role-dot--delivery"></i>배달 라이더</button></div>';
     return '<div class="v77-equip" data-v77-mode="' + mode + '">' +
       '<div class="v77-head"><button class="v77-close" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
       '<div class="v77-title"><small>MAXIMUM RIDER</small><b>장착창</b></div>' +
@@ -362,7 +362,7 @@
       '</section>' +
       '<div class="v77-presets" role="tablist" aria-label="모드별 프리셋">' +
       '<button class="v77-ptab' + (mode === "casual" ? " on" : "") + '" type="button" role="tab" aria-selected="' + (mode === "casual") + '" data-v77-mode-tab="casual"><i class="role-dot role-dot--casual"></i>라이더 프리셋</button>' +
-      '<button class="v77-ptab' + (mode === "delivery" ? " on" : "") + '" type="button" role="tab" aria-selected="' + (mode === "delivery") + '" data-v77-mode-tab="delivery"><i class="role-dot role-dot--delivery"></i>전업 프리셋</button></div>' +
+      '<button class="v77-ptab' + (mode === "delivery" ? " on" : "") + '" type="button" role="tab" aria-selected="' + (mode === "delivery") + '" data-v77-mode-tab="delivery"><i class="role-dot role-dot--delivery"></i>배달 프리셋</button></div>' +
       '<div class="v77-lobbyfoot"><button class="v77-btn ghost" type="button" id="v77-eq-shop">맥시미샵</button>' +
       '<button class="v77-btn primary" type="button" id="v77-eq-done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7"/></svg>장착 완료 · 지도에 적용</button></div>' +
       '</div>';
@@ -1141,7 +1141,7 @@
     var av = avatarEnabled();
     var body = '<div class="tour-settings">' +
       '<div class="tour-set-row"><div><b>모드</b><small>라이더가 기본이에요</small></div>' +
-      '<div class="tour-seg" id="tour-set-mode"><button type="button" data-set-mode="casual" class="' + (mode === "casual" ? "on" : "") + '">라이더</button><button type="button" data-set-mode="delivery" class="' + (mode === "delivery" ? "on" : "") + '">전업</button></div></div>' +
+      '<div class="tour-seg" id="tour-set-mode"><button type="button" data-set-mode="casual" class="' + (mode === "casual" ? "on" : "") + '">라이더</button><button type="button" data-set-mode="delivery" class="' + (mode === "delivery" ? "on" : "") + '">배달</button></div></div>' +
       '<div class="tour-set-row"><div><b>지도 맥시미</b><small>장착한 바이크가 8방향으로 달려요</small></div>' +
       '<div class="tour-seg" id="tour-set-avatar"><button type="button" data-set-avatar="1" class="' + (av ? "on" : "") + '">ON</button><button type="button" data-set-avatar="0" class="' + (!av ? "on" : "") + '">OFF</button></div></div>' +
       '<button class="tour-btn tour-btn-ghost tour-btn-block" type="button" id="tour-set-garage">내 차고 열기</button>' +
@@ -1175,10 +1175,10 @@
     el.id = "tour-modebar";
     el.className = "tour-modebar";
     el.setAttribute("role", "tablist");
-    el.setAttribute("aria-label", "라이더 모드 — 라이더 · 전업 라이더");
+    el.setAttribute("aria-label", "라이더 모드 — 라이더 · 배달 라이더");
     el.innerHTML =
       '<button class="tour-mode-btn" type="button" role="tab" data-tour-mode="casual" aria-selected="true"><span class="tmb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l3.5-7h5.5l2 7M9 9.5h5M14 9.5l4 7"/></svg></span>라이더</button>' +
-      '<button class="tour-mode-btn" type="button" role="tab" data-tour-mode="delivery" aria-selected="false"><span class="tmb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="11" rx="2.5"/><path d="M8 7V4.5h8V7M9 13h6"/></svg></span>전업 라이더</button>' +
+      '<button class="tour-mode-btn" type="button" role="tab" data-tour-mode="delivery" aria-selected="false"><span class="tmb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="11" rx="2.5"/><path d="M8 7V4.5h8V7M9 13h6"/></svg></span>배달 라이더</button>' +
       '<button class="tour-mode-garage" type="button" id="tour-open-garage" aria-label="내 차고 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M8 20v-6h8v6"/></svg></button>';
     document.body.appendChild(el);
     el.addEventListener("click", function (e) {

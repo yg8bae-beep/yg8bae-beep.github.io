@@ -55,10 +55,10 @@ html[data-theme="light"] #map-chat-hud {
   border-radius: 11px;
   border: 1px solid var(--mch-line);
   color: var(--mch-ink);
-  background: linear-gradient(164deg, rgba(18,21,27,.64) 0%, rgba(9,11,15,.56) 100%);
+  background: linear-gradient(164deg, rgba(18,21,27,0.95) 0%, rgba(9,11,15,0.95) 100%);
   box-shadow: 0 4px 14px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);
-  backdrop-filter: blur(8px) saturate(130%);
-  -webkit-backdrop-filter: blur(8px) saturate(130%);
+  backdrop-filter:none;
+  
   overflow: visible;
   isolation: isolate;
 }
@@ -607,9 +607,9 @@ html[data-theme="light"] #map-chat-hud .mch-new { box-shadow: 0 0 0 1.5px rgba(2
   padding: 0 9px 0 7px;
   border-radius: 999px;
   border: 1px solid rgba(229,185,53,.50);
-  background: linear-gradient(164deg, rgba(20,23,30,.76), rgba(9,11,15,.66));
-  backdrop-filter: blur(8px) saturate(130%);
-  -webkit-backdrop-filter: blur(8px) saturate(130%);
+  background: linear-gradient(164deg, rgba(20,23,30,0.95), rgba(9,11,15,0.95));
+  backdrop-filter:none;
+  
   color: #F3DB8F;
   font: inherit;
   font-size: calc(10.5px * var(--font-scale, 1));

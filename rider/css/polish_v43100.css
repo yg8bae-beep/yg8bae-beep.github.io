@@ -57,7 +57,7 @@ html[data-theme] #app #topbar .tb-actions>#btn-settings.icon-btn{
   background:var(--pol-glass-bg) !important;
   color:var(--pol-ink) !important;
   box-shadow:var(--pol-glass-shadow) !important;
-  -webkit-backdrop-filter:blur(12px) saturate(1.15) !important;backdrop-filter:blur(12px) saturate(1.15) !important;
+  backdrop-filter:none !important;
 }
 html[data-theme] #app #topbar .tb-actions>#btn-settings.icon-btn{width:38px !important;min-width:38px !important;padding:0 !important;}
 html[data-theme] #app #topbar .tb-actions>#btn-theme.theme-capsule{min-width:64px !important;padding:0 11px 0 9px !important;gap:5px !important;}
@@ -107,7 +107,7 @@ html #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard{
   background:var(--pol-card-bg) !important;
   border:1px solid var(--pol-card-bd) !important;
   box-shadow:var(--pol-card-shadow) !important;
-  -webkit-backdrop-filter:blur(16px) saturate(1.2) !important;backdrop-filter:blur(16px) saturate(1.2) !important;
+  backdrop-filter:none !important;
   overflow:hidden !important;box-sizing:border-box !important;width:100% !important;
 }
 
@@ -412,7 +412,7 @@ html[data-theme] #app #screen-map .map-ui>#map-fit-chip.mt-fit{
   background:var(--pol-glass-bg) !important;
   color:var(--pol-ink) !important;
   box-shadow:var(--pol-glass-shadow) !important;
-  -webkit-backdrop-filter:blur(14px) saturate(1.15) !important;backdrop-filter:blur(14px) saturate(1.15) !important;
+  backdrop-filter:none !important;
   display:inline-flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;
   gap:3px !important;
   font-family:inherit !important;font-size:min(calc(11.5px * var(--font-scale,1)),12px) !important;font-weight:800 !important;
@@ -504,7 +504,7 @@ html #app #screen-map.menu-open .map-ui .map-mid>#map-fabs.open{
   border:1px solid var(--pol-glass-bd) !important;
   border-radius:18px !important;
   box-shadow:0 16px 36px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.06) !important;
-  -webkit-backdrop-filter:blur(16px) saturate(1.2) !important;backdrop-filter:blur(16px) saturate(1.2) !important;
+  backdrop-filter:none !important;
   flex:0 1 auto !important;min-height:0 !important;overflow-y:auto !important;overflow-x:hidden !important;
   overscroll-behavior:contain;
 }
@@ -1111,7 +1111,7 @@ html[data-theme="dark"] .dv-chip.on small{color:#FFE7A6;}
 html .dv-hint{margin-top:8px;font-size:calc(11.5px * var(--font-scale,1));font-weight:600;color:var(--muted);line-height:1.5;word-break:keep-all;}
 html .map-veh-wrap{display:flex;justify-content:flex-start;margin-top:6px !important;padding:0 6px;pointer-events:none;}
 html .map-veh-wrap.hidden{display:none !important;}
-html .map-veh-chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px 0 7px;border-radius:999px;background:rgba(13,15,18,.90);border:1px solid rgba(229,185,53,.55);color:#FFE7A6;font-size:calc(11px * var(--font-scale,1));font-weight:900;letter-spacing:-.01em;white-space:nowrap;backdrop-filter:blur(10px) saturate(1.15);-webkit-backdrop-filter:blur(10px) saturate(1.15);box-shadow:0 4px 12px rgba(0,0,0,.22);}
+html .map-veh-chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px 0 7px;border-radius:999px;background:rgba(13,15,18,0.95);border:1px solid rgba(229,185,53,.55);color:#FFE7A6;font-size:calc(11px * var(--font-scale,1));font-weight:900;letter-spacing:-.01em;white-space:nowrap;backdrop-filter:none;box-shadow:0 4px 12px rgba(0,0,0,.22);}
 html .map-veh-chip svg{width:14px;height:14px;flex:0 0 auto;}
 html[data-theme="light"] .map-veh-chip{background:rgba(255,255,255,.94);border-color:rgba(180,140,30,.5);color:#5C4400;box-shadow:0 4px 12px rgba(80,60,15,.12);}
 
@@ -1326,11 +1326,11 @@ html[data-map-log="center"] #app #screen-map .map-ui .map-mid>.map-quick-left>#m
   display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;
   padding:0 !important;z-index:1180 !important;
   border:1px solid var(--v77-mapbtn-bd, rgba(255,255,255,.14)) !important;
-  background:var(--v77-mapbtn-bg, rgba(15,17,22,.92)) !important;
+  background:var(--v77-mapbtn-bg, rgba(15,17,22,0.95)) !important;
   color:#FFD166 !important;
   box-shadow:0 10px 22px rgba(0,0,0,.42) !important;
   font-size:calc(11px * var(--font-scale,1)) !important;font-weight:900 !important;letter-spacing:.02em !important;
-  backdrop-filter:blur(14px) saturate(1.2) !important;-webkit-backdrop-filter:blur(14px) saturate(1.2) !important;
+  backdrop-filter:none !important;
 }
 html[data-theme="light"][data-map-log="center"] #app #screen-map .map-ui .map-mid>.map-quick-left>#map-log-btn.map-log-btn{
   color:#7A5200 !important;background:var(--v77-mapbtn-bg, rgba(255,255,255,.95)) !important;border-color:var(--v77-mapbtn-bd, rgba(15,17,20,.14)) !important;
@@ -1700,10 +1700,10 @@ html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-admin-btn.map-admin-
   width:56px !important;min-width:56px !important;max-width:56px !important;height:56px !important;min-height:56px !important;max-height:56px !important;
   border-radius:16px !important;display:flex !important;align-items:center !important;justify-content:center !important;
   padding:0 !important;z-index:1180 !important;margin:0 !important;
-  border:1px solid rgba(229,185,53,.55) !important;background:rgba(15,17,22,.92) !important;color:#FFD166 !important;
+  border:1px solid rgba(229,185,53,.55) !important;background:rgba(15,17,22,0.95) !important;color:#FFD166 !important;
   box-shadow:0 10px 22px rgba(0,0,0,.42) !important;
   font-size:calc(11px * var(--font-scale,1)) !important;font-weight:900 !important;letter-spacing:.02em !important;
-  backdrop-filter:blur(14px) saturate(1.2) !important;-webkit-backdrop-filter:blur(14px) saturate(1.2) !important;
+  backdrop-filter:none !important;
 }
 html[data-theme="light"] #app #screen-map .map-ui .map-mid>.map-quick-left>#map-admin-btn.map-admin-btn{color:#7A5200 !important;background:rgba(255,255,255,.95) !important;border-color:rgba(168,123,8,.6) !important;}
 html #app #screen-map .map-ui .map-mid>.map-quick-left>#map-admin-btn.map-admin-btn:active{transform:scale(.95) !important;}

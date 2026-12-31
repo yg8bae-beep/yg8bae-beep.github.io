@@ -790,8 +790,8 @@ html .fii-root{position:fixed;inset:0;z-index:9300;display:none;}
 html .fii-root.fii-show{display:block;}
 html .fii-scrim{
   position:absolute;inset:0;
-  background:rgba(8,10,13,.62);
-  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  background:rgba(8,10,13,0.95);
+  backdrop-filter:none;
   animation:fiiFade .18s ease both;
   touch-action:none;
 }

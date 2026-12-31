@@ -24,9 +24,9 @@
   height:38px;
   padding:0 11px 0 9px;
   border-radius:13px;
-  background:rgba(15,17,20,.68);
-  -webkit-backdrop-filter:blur(10px) saturate(1.15);
-  backdrop-filter:blur(10px) saturate(1.15);
+  background:rgba(15,17,20,0.95);
+  
+  backdrop-filter:none;
   border:1px solid rgba(229,185,53,.28);
   box-shadow:0 4px 12px rgba(0,0,0,.20);
   color:#F5F3EC;

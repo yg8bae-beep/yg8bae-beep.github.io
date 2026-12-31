@@ -1,0 +1,9 @@
+/* v4.3.123 — 지도 떨림(지터) 방지 (사용자 제보 #86839 "또 부르르 떨었다 맵이")
+   · 내 위치 마커는 CSS transition 없이 프레임마다 좌표만 갱신(전환·재시작 금지)
+   · 정지/저속에서 자동 맞춤 애니메이션 금지(즉시 이동) — JS 픽셀 데드밴드와 함께 동작 */
+html #screen-map .leaflet-marker-icon.mk-rider-me,
+html #screen-map .leaflet-marker-icon.mk-rider-me *{
+  transition: none !important;
+  animation-duration: 0s !important;
+}
+html #screen-map .leaflet-zoom-animated{ will-change: auto; }

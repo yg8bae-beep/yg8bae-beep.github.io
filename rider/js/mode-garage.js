@@ -48,7 +48,7 @@
     }),
     delivery: Object.freeze({
       id: 'delivery',
-      label: '전업 라이더',
+      label: '배달 라이더',
       shortLabel: '배달',
       side: 'right',
       order: 1,
