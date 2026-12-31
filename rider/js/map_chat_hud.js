@@ -479,6 +479,27 @@ function mchPlaceStack(topLimit) {
   }
 }
 
+ 
+/* OSM 저작자 표기(© OpenStreetMap contributors)가 지도 채팅 HUD 뒤에 깔려 글자가 겹치지 않도록,
+   겹치는 동안에만 표기 컨트롤을 HUD 위로 올린다. (겹치지 않으면 CSS 기본 위치 그대로) */
+function mchKeepAttributionClear() {
+  const wrap = document.querySelector('#screen-map .leaflet-bottom.leaflet-right');
+  if (!wrap) return;
+  const ac = wrap.querySelector('.leaflet-control-attribution');
+  const hudOff = !mchHud || mchHud.classList.contains('hidden') || mchHud.classList.contains('mch-squeezed');
+  const card = (mchEls && mchEls.card) || (mchHud ? mchHud.querySelector('.mch-card') : null);
+  if (wrap.style.getPropertyValue('bottom')) wrap.style.removeProperty('bottom');
+  if (hudOff || !ac || !card) return;
+  const hr = card.getBoundingClientRect();
+  const ar = ac.getBoundingClientRect();
+  if (hr.width < 2 || hr.height < 2 || ar.width < 2 || ar.height < 2) return;
+  if (ar.right <= hr.left || ar.left >= hr.right) return;      // 가로로 안 겹치면 그대로
+  const shift = Math.ceil(ar.bottom - hr.top) + 6;               // 표기 하단이 HUD 윗변보다 6px 위로
+  if (shift <= 0) return;
+  const base = parseFloat(getComputedStyle(wrap).bottom) || 0;
+  wrap.style.setProperty('bottom', Math.ceil(base + shift) + 'px', 'important');
+}
+
 function mchPosition() {
   const screenEl = document.getElementById('screen-map');
   if (!mchHud || !screenEl) return;
@@ -570,6 +591,7 @@ function mchPosition() {
     mchReopen.style.setProperty('--mch-bottom', bottomCss + 'px');
   }
   try { mchPlaceStack(sr.top + topLimit); } catch (e) {}
+  try { mchKeepAttributionClear(); } catch (e) {}
   if (mchHud.classList.contains('hidden')) return;
 
   const card = mchEls.card;

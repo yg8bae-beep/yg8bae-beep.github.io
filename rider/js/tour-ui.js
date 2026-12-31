@@ -249,6 +249,19 @@
     });
     return out;
   }
+   
+  function pickArtOf(id) {
+    try { var G = window.__RIDER_GEAR_ART__; if (G && typeof G.url === "function") { var u = G.url(id); if (u) return u; } } catch (e) { }
+    var t = touringItem(id);
+    if (t && t.lobby) return t.lobby;
+    try { if (/^fig_/.test(String(id || ""))) return "assets/figurines/thumbs/" + id + ".webp"; } catch (e2) { }
+    return "";
+  }
+  function pickArtFbOf(id) {
+    var a = pickArtOf(id);
+    if (a && a.indexOf("assets/shop/gear/") === 0) { var t = touringItem(id); if (t && t.lobby && t.lobby !== a) return t.lobby; }
+    return "";
+  }
   function equipPickerSheet(slotDef) {
     var mode = currentMode();
     var p = dmDoc() ? dmDoc().presetOf(mode) : null;
@@ -257,7 +270,10 @@
     var cur = slotValue(slotDef, items);
     var rows = cands.map(function (c) {
       var on = (slotDef.key === "deco") ? (items.deco && items.deco[c.slot] === c.id) : (c.id === cur.id || c.id === (items.boots || "") || c.id === (items.gloves || ""));
+      var _art = c.art || pickArtOf(c.id); var _fb = pickArtFbOf(c.id);
+      var _img = _art ? ('<span class="v77-pick-art"><img src="' + esc(_art) + '" alt="" loading="lazy" decoding="async"' + (_fb ? ' data-fb="' + esc(_fb) + '" onerror="this.onerror=null;var f=this.getAttribute(&quot;data-fb&quot;)||&quot;&quot;;if(f){this.src=f;}else{var w=this.parentNode;if(w)w.style.display=&quot;none&quot;;}"' : ' onerror="this.onerror=null;var w=this.parentNode;if(w)w.style.display=&quot;none&quot;"') + '></span>') : "";
       return '<button class="v77-pick' + (on ? " on" : "") + (c.owned ? "" : " off") + '" type="button" data-v77-pick="' + esc(c.id) + '" data-v77-pick-slot="' + esc(c.slot) + '" data-v77-owned="' + (c.owned ? "1" : "0") + '">' +
+        _img +
         '<span class="v77-pick-txt"><b>' + esc(c.name) + '</b><small>' + esc(c.sub || "") + '</small></span>' +
         '<span class="v77-pick-go">' + (on ? "장착 중" : (c.owned ? "장착" : "샵에서 보기")) + '</span></button>';
     }).join("");

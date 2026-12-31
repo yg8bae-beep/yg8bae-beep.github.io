@@ -2,7 +2,7 @@
 
 (function () {
   "use strict";
-  var VERSION = "4.3.120";
+  var VERSION = "4.3.123";
   if (window.__MXM120__) return;
 
    
@@ -55,13 +55,33 @@
   }
   function actorId() { return ACT_AS || myUid() || "me"; }
   function keyOfProfile(p) { return p.uid || (p.isMe ? "me" : "n:" + p.name); }
+  function initialOf(v) { var t = String(v == null ? "" : v).trim(); return t ? t.slice(0, 1) : "?"; }
+  function nameFor(uid) {
+    var u = String(uid == null ? "" : uid);
+    if (!u) return "라이더";
+    if (u === "me" || u === myUid()) return myName() || ACT_NAME || "라이더";
+    if (NAMES[u]) return NAMES[u];
+    try {
+      var all = load(LSKEY.log, {});
+      for (var k in all) { var o = all[k]; for (var a in (o || {})) { if (a === u && o[a] && o[a].name) return o[a].name; } }
+    } catch (e) { }
+    try {
+      var mt = load(LSKEY.mates, {});
+      for (var kk in mt) { var arr = mt[kk]; if (Array.isArray(arr)) for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].uid === u && arr[i].name) return arr[i].name; }
+    } catch (e) { }
+    return "라이더";
+  }
 
    
   var LSKEY = {
     album: "rider_120_album_v1",      
     log: "rider_120_matelog_v1",      
     visits: "rider_120_visits_v1",    
-    plikes: "rider_120_plikes_v1"     
+    plikes: "rider_120_plikes_v1",    
+    cmts: "rider_120_photo_comments_v1",   /* 사진첩 댓글(데모) */
+    cmtRep: "rider_120_cmt_reports_v1",    /* 댓글 신고(데모 · 3회 가림) */
+    mates: "rider_120_mates_v1",           /* 파도타기: 프로필별 1촌 목록(데모) */
+    swim: "rider_120_swim_v1"              /* 파도타기 공개 설정(내 1촌 목록 보여주기) */
   };
   var MEM = {};                       
   function load(k, fb) {
@@ -117,6 +137,32 @@
   function plikesOf(key) { var all = load(LSKEY.plikes, {}); var o = all[key]; return (o && typeof o === "object") ? o : {}; }
   function writePlikes(key, o) { var all = load(LSKEY.plikes, {}); all[key] = o || {}; if (!Object.keys(all[key]).length) delete all[key]; save(LSKEY.plikes, all); bump(); }
 
+  /* ── 사진첩 댓글 (데모 저장 · 서버 모드에서는 useApi 어댑터가 같은 동작을 함께 보낸다) ── */
+  function cmtsOf(photoId) { var all = load(LSKEY.cmts, {}); var a = all[photoId]; return Array.isArray(a) ? a.slice() : []; }
+  function writeCmts(photoId, arr) {
+    var all = load(LSKEY.cmts, {});
+    if (arr && arr.length) all[photoId] = arr.slice(-200); else delete all[photoId];
+    save(LSKEY.cmts, all); bump();
+  }
+  function cmtReports() { var r = load(LSKEY.cmtRep, {}); return (r && typeof r === "object") ? r : {}; }
+  function cmtReportedBy(actor, cid) { var r = cmtReports(); var a = r[cid]; return Array.isArray(a) && a.indexOf(actor) >= 0; }
+
+  /* ── 파도타기 (1촌의 1촌) ── */
+  function matesOf(st) {
+    var all = load(LSKEY.mates, {});
+    var list = all[st.key];
+    if (!Array.isArray(list) && st.isMe) {
+      try {
+        var fr = (window.__rider && window.__rider.getFriends && window.__rider.getFriends()) || [];
+        list = fr.map(function (f) { return { uid: "", name: f && f.nickname }; });
+      } catch (e) { list = []; }
+    }
+    return (Array.isArray(list) ? list : []).filter(function (x) { return x && (x.name || x.nickname); })
+      .map(function (x) { return { uid: String(x.uid || ""), name: String(x.name || x.nickname), allow: x.allow !== false }; });
+  }
+  function swimAllow() { var sw = load(LSKEY.swim, {}); return sw.allow !== false; }
+  function setSwimAllow(v) { save(LSKEY.swim, { allow: !!v }); apiCall("swimSetting", [!!v]); }
+
   function likeCount(map) { try { return map ? Object.keys(map).length : 0; } catch (e) { return 0; } }
   function likedBy(map, id) { try { return !!(map && map[id]); } catch (e) { return false; } }
   function toggleIn(map, id) {
@@ -130,6 +176,8 @@
    
   function bumpVisit(key, isMe) {
     if (!key || isMe) return visitsOf(key);
+    /* v4.3.123 #90284: 본인 키(내 uid·me)는 어떤 경로로 불려도 카운트 0 */
+    try { var _au = (window.__rider && window.__rider.state && window.__rider.state.riderAuth && window.__rider.state.riderAuth.session) || {}; var _aids = [(_au.uid || ""), ((_au.user && _au.user.uid) || "")]; if (key === "me" || (myUid() && key === "u:" + myUid()) || (_aids[0] && key === "u:" + _aids[0]) || (_aids[1] && key === "u:" + _aids[1])) return visitsOf(key); } catch (eSelf) { }
     var v = visitsOf(key);
     var me = actorId();
     if (v.seen[me] === v.day) return v;
@@ -157,6 +205,15 @@
   var PHOTO_BYTES = 100 * 1024;
   var PHOTO_DIM = 720;
   var GRID_SHOW = 6;
+  var CMT_MAX = 60;                 /* 사진첩 댓글 한 줄 최대 60자 (서버 · DB 트리거와 동일) */
+  var CMT_PER_MIN = 10;             /* 계정당 1분 10개 */
+  var CMT_PER_DAY = 100;            /* 계정당 하루 100개 */
+  var CMT_HIDE_NEED = 3;            /* 서로 다른 3명이 신고하면 자동 가림 */
+  var MOOD_EMOJI = { "최고": "😆", "좋아요": "😊", "평온": "😌", "집중": "🧐", "신남": "🤩", "여유": "😎", "피곤": "😪", "배고파": "😋" };
+  var NAMES = {};                   /* 데모: 알려진 계정 이름(uid → name) */
+  var ACT_NAME = "";                /* as(uid, name) 로 빌려 쓰는 배우의 표시 이름 */
+  var VIEW_DRAW = null;             /* 사진 상세 시트 다시 그리기 핸들 */
+  function moodEmoji(label) { return MOOD_EMOJI[String(label || "")] || "🙂"; }
 
   function bytesOfDataUrl(url) {
     try {
@@ -266,6 +323,10 @@
     var name = txt(p115.querySelector(".p115-name")) || "라이더";
     var uid = "";
     if (LAST && LAST.name && LAST.name === name) uid = LAST.uid || "";
+    /* v4.3.123 #90284: 표시가 isMe 로 안 잡혀도 내 uid/내 이름이면 본인으로 판정 */
+    try { if (!isMe && myUid() && uid && String(uid) === String(myUid())) isMe = true; } catch (eM) { }
+    try { if (!isMe && uid) { var _ar = (window.__rider && window.__rider.state && window.__rider.state.riderAuth && window.__rider.state.riderAuth.session) || {}; var _auid = String(_ar.uid || (_ar.user && _ar.user.uid) || ""); if (_auid && String(uid) === _auid) isMe = true; } } catch (eM3) { }
+    try { if (!isMe && !uid && myName() && name === myName() && p115.getAttribute("data-p115-act") === null && !!$("#cy-edit-profile", p115)) isMe = true; } catch (eM2) { }
     var key = uid ? "u:" + uid : (isMe ? (myUid() ? "u:" + myUid() : "me") : "n:" + name);
     var mode = modeNow();
     var readOnly = !!p115.querySelector("#cy-readonly-note") || !!(LAST && LAST.readOnly);
@@ -274,8 +335,13 @@
     if (!isMe) visits = bumpVisit(key, false);
     var pl = plikesOf(key);
     var actor = actorId();
+    var hostEl = document.getElementById("econ-profile-host");
+    var moodTxt = hostEl ? txt(hostEl.querySelector("#cy-mood-show b")) : "";
+    var bubbleEl = hostEl ? hostEl.querySelector("#cy-bubble") : null;
+    var statusTxt = bubbleEl ? txt(bubbleEl) : "";
     return {
       key: key, uid: uid, name: name, isMe: isMe, mode: mode, mate: mate, readOnly: readOnly,
+      mood: moodTxt, statusText: statusTxt,
       actor: actor, selfActor: (isMe && (actor === (uid || "me") || actor === myUid() || actor === "me")),
       visits: { today: +visits.today || 0, total: +visits.total || 0 },
       album: albumOf(key),
@@ -294,21 +360,66 @@
       p115.insertBefore(el, p115.firstChild);
     }
     var self = st.selfActor || st.isMe;
-    var sig = [st.visits.today, st.visits.total, st.plikeN, st.plikeOn, self, st.name].join("|");
+    var sig = [st.visits.today, st.visits.total, st.plikeN, st.plikeOn, self, st.name, st.mood, st.statusText].join("|");
     if (el.getAttribute("data-sig") === sig) return;
     el.setAttribute("data-sig", sig);
     var likeHtml = self
       ? '<span class="p120-plike is-self" aria-label="프로필 좋아요 ' + fmtInt(st.plikeN) + '개"><i aria-hidden="true">♥</i><b>' + fmtInt(st.plikeN) + "</b></span>"
       : '<button class="p120-plike" type="button" data-p120-plike aria-pressed="' + (st.plikeOn ? "true" : "false") + '" aria-label="프로필 좋아요 ' + fmtInt(st.plikeN) + '개' + (st.plikeOn ? " — 다시 누르면 취소" : "") + '"><i aria-hidden="true">♥</i><b>' + fmtInt(st.plikeN) + "</b></button>";
+    var moodHtml = st.mood
+      ? '<b class="p120-mood-v">' + moodEmoji(st.mood) + " " + esc(st.mood) + "</b>"
+      : '<b class="p120-mood-v is-empty">🙂 아직 없음</b>';
     el.innerHTML =
+      '<div class="p120-top-row">' +
       '<span class="p120-visits" role="group" aria-label="프로필 방문자 — 오늘 ' + fmtInt(st.visits.today) + '명, 전체 ' + fmtInt(st.visits.total) + '명">' +
       '<span class="p120-v"><small>TODAY</small><b>' + fmtInt(st.visits.today) + "</b></span>" +
       '<i class="p120-dot" aria-hidden="true">·</i>' +
       '<span class="p120-v"><small>TOTAL</small><b>' + fmtInt(st.visits.total) + "</b></span>" +
-      "</span>" + likeHtml;
+      "</span>" + likeHtml + "</div>" +
+      '<div class="p120-mood" role="status" aria-label="오늘의 기분 — ' + (st.mood ? esc(st.mood) : "아직 없음") + '">' +
+      '<span class="p120-mood-k">오늘의 기분</span>' + moodHtml +
+      (st.statusText ? '<span class="p120-mood-t">“' + esc(st.statusText) + '”</span>' : "") +
+      "</div>";
   }
 
-   
+  /* ── 미니룸 (맥시미 방) — 방 배경 + 맥시미 + 말풍선 + [🌊 파도타기] ── */
+  function renderRoom(p115, st) {
+    var el = $("#p120-room", p115);
+    if (st.mode === "delivery") { if (el) el.remove(); return; }
+    var host = document.getElementById("econ-profile-host");
+    var show = $(".p115-show", p115);
+    if (!el) {
+      el = document.createElement("section"); el.id = "p120-room"; el.className = "p120-room";
+      el.setAttribute("aria-label", "미니룸 — 맥시미 방");
+      if (show && show.parentNode === p115) p115.insertBefore(el, show.nextSibling);
+      else p115.appendChild(el);
+    }
+    var figImg = host ? host.querySelector("#cy-fighero img.cy-hero-fig, .p115-thumb img") : null;
+    var src = figImg ? (figImg.getAttribute("src") || "") : "";
+    var figName = host ? txt(host.querySelector("#cy-fighero-name")) : "";
+    if (figName === "내 프로필 사진") figName = "";
+    var figShort = String(figName || "맥시미").split(" · ")[0].trim() || "맥시미";
+    var say = st.statusText || "오늘도 안전운전!";
+    var sig = [src, figName, say, st.name, st.isMe].join("|");
+    if (el.getAttribute("data-sig") === sig) return;
+    el.setAttribute("data-sig", sig);
+    el.innerHTML =
+      '<div class="p120-room-hd">' +
+      '<b class="p120-room-t">미니룸 <em>맥시미 방</em></b>' +
+      '<span class="p120-room-nm">🏠 ' + esc(st.name) + "의 방</span>" +
+      '<button class="p120-swim" type="button" data-p120-swim aria-label="파도타기 — 1촌의 1촌 미니홈피 구경">🌊 파도타기</button>' +
+      "</div>" +
+      '<div class="p120-room-scene" role="img" aria-label="' + esc(st.name) + "의 미니룸 — 맥시미 " + esc(figShort) + '">' +
+      '<span class="p120-room-win" aria-hidden="true"></span>' +
+      '<span class="p120-room-pic" aria-hidden="true"></span>' +
+      '<span class="p120-room-plant" aria-hidden="true">🪴</span>' +
+      '<span class="p120-room-rug" aria-hidden="true"></span>' +
+      (src ? '<img class="p120-room-fig" src="' + esc(src) + '" alt="" draggable="false" onerror="this.style.display=\'none\'">' : "") +
+      '<span class="p120-room-say">' + esc(say) + "</span>" +
+      '<span class="p120-room-plate">✦ ' + esc(figShort) + "</span>" +
+      "</div>";
+  }
+  
   function lockCardHTML(st, kind) {
     var pending = st.mate === "pending";
     var note = kind === "album"
@@ -390,12 +501,12 @@
     var show = $(".p115-show", p115);
     if (!el) {
       el = document.createElement("section"); el.id = "p120-gb"; el.className = "p120-gb";
-      el.setAttribute("aria-label", delivery ? "한 줄 방명록" : "메이트 한마디");
+      el.setAttribute("aria-label", delivery ? "한 줄 방명록" : "방명록 · 한마디");
       if (album && album.parentNode === p115) p115.insertBefore(el, album.nextSibling);
       else if (show && show.parentNode === p115) p115.insertBefore(el, show.nextSibling);
       else p115.appendChild(el);
     }
-    var title = delivery ? "한 줄 방명록" : "메이트 한마디";
+    var title = delivery ? "한 줄 방명록" : "방명록 · 한마디";
     var entries = [];
     try { for (var k in st.log) if (st.log[k]) entries.push(Object.assign({ author: k }, st.log[k])); } catch (e) { }
     entries.sort(function (a, b) { return (+b.at || 0) - (+a.at || 0); });
@@ -416,8 +527,11 @@
       var del = (isOwner && !self)
         ? '<button class="p120-del" type="button" data-p120-del-row="' + esc(e.author) + '" aria-label="' + esc(e.name || "라이더") + '님 한마디 삭제">삭제</button>'
         : "";
+      var nmHtml = self
+        ? '<b class="p120-nm">' + esc(e.name || "라이더") + ' <em>나</em></b>'
+        : '<button class="p120-nm p120-visit" type="button" data-p120-visit="' + esc(e.author) + '" data-p120-vname="' + esc(e.name || "라이더") + '" aria-label="' + esc(e.name || "라이더") + ' 미니홈피로 놀러가기"><i class="p120-av" aria-hidden="true">' + esc(initialOf(e.name)) + '</i><span class="p120-nm-t">' + esc(e.name || "라이더") + '</span><i class="p120-go" aria-hidden="true">›</i></button>';
       return '<div class="p120-row' + (self ? " is-mine" : "") + (del ? " has-del" : "") + '">' +
-        '<b class="p120-nm">' + esc(e.name || "라이더") + (self ? ' <em>나</em>' : "") + "</b>" +
+        nmHtml +
         '<span class="p120-tx">' + esc(e.text) + "</span>" +
         '<small class="p120-at">' + esc(ago(e.at)) + "</small>" +
         like + del + "</div>";
@@ -431,11 +545,11 @@
           '<label class="p120-flbl" for="p120-input">내 한마디</label>' +
           '<input id="p120-input" class="p120-input" type="text" maxlength="40" autocomplete="off" value="' + esc(mine.text) + '" placeholder="한 줄로 남겨 보세요 (40자)">' +
           '<div class="p120-fbtns">' +
-          '<button class="p120-save" type="button" data-p120-save aria-label="한마디 수정 — 덮어쓰기">수정</button>' +
+          '<button class="p120-save" type="button" data-p120-save aria-label="방명록 한 줄 수정 — 덮어쓰기">수정</button>' +
           '<button class="p120-cancel" type="button" data-p120-del-mine aria-label="내 한마디 삭제">삭제</button>' +
           "</div></div>";
       } else {
-        form = '<div class="p120-form" role="group" aria-label="한마디 등록">' +
+        form = '<div class="p120-form" role="group" aria-label="방명록 한 줄 등록">' +
           '<label class="p120-flbl" for="p120-input">한 줄 남기기</label>' +
           '<input id="p120-input" class="p120-input" type="text" maxlength="40" autocomplete="off" placeholder="한 줄로 남겨 보세요 (40자)">' +
           '<div class="p120-fbtns"><button class="p120-save" type="button" data-p120-save aria-label="한마디 등록">등록</button></div>' +
@@ -449,13 +563,13 @@
       '<em class="p120-cnt">' + (entries.length ? entries.length + "줄" : "") + "</em>" +
       '<span class="p120-rule" aria-label="한 계정당 한 줄">계정당 1줄</span>' +
       "</div>" +
-      (rows ? '<div class="p120-rows">' + rows + "</div>" : '<div class="p120-empty">' + (st.isMe ? "아직 남긴 한마디가 없어요 — 맥시메이트가 한 줄씩 남길 수 있어요" : "첫 한마디를 남겨 보세요") + "</div>") +
+      (rows ? '<div class="p120-rows">' + rows + "</div>" : '<div class="p120-empty">' + (st.isMe ? "아직 남긴 방명록이 없어요 — 맥시메이트가 한 줄씩 남길 수 있어요" : "첫 방명록 한 줄을 남겨 보세요") + "</div>") +
       form;
   }
 
    
   function invalidate() {
-    $$("#p120-top, #p120-album, #p120-gb").forEach(function (n) { n.removeAttribute("data-sig"); });
+    $$("#p120-top, #p120-room, #p120-album, #p120-gb").forEach(function (n) { n.removeAttribute("data-sig"); });
   }
 
   function render() {
@@ -466,10 +580,12 @@
     if (!p115) return;
     var st;
     try { st = readProfile(p115); } catch (e) { return; }
+    LAST_ST = st;
     p115.setAttribute("data-p120-mode", st.mode);
     p115.setAttribute("data-p120-mate-state", st.isMe ? "me" : st.mate);
     try { renderTop(p115, st); } catch (e) { }
     try { renderAlbum(p115, st); } catch (e) { }
+    try { renderRoom(p115, st); } catch (e) { }
     try { renderLog(p115, st); } catch (e) { }
   }
 
@@ -518,7 +634,200 @@
     });
   }
 
+  /* ── 사진첩 댓글 UI (사진 상세 시트 안) ── */
+  function photoCommentsHTML(pid, st) {
+    var all = cmtsOf(pid);
+    var vis = all.filter(function (c) { return c && !c.hidden; });
+    var isOwner = !!st.isMe;
+    var actor = st.actor;
+    var rows = vis.map(function (c) {
+      var mine = c.author === actor;
+      var canDel = mine || isOwner;
+      var av = '<i class="p120-av" aria-hidden="true">' + esc(initialOf(c.name)) + "</i>";
+      var who = mine
+        ? '<span class="p120-cmt-who is-static">' + av + '<b class="p120-cmt-nm">' + esc(c.name || "라이더") + " <em>나</em></b></span>"
+        : '<button class="p120-cmt-who" type="button" data-p120-visit="' + esc(c.author) + '" data-p120-vname="' + esc(c.name || "라이더") + '" aria-label="' + esc(c.name || "라이더") + ' 미니홈피로 놀러가기">' + av + '<b class="p120-cmt-nm">' + esc(c.name || "라이더") + '</b><i class="p120-go" aria-hidden="true">›</i></button>';
+      var acts = "";
+      if (canDel) acts += '<button class="p120-cmt-act is-del" type="button" data-p120-cmt-del="' + esc(c.id) + '" data-p120-cmt-photo="' + esc(pid) + '" aria-label="댓글 삭제">삭제</button>';
+      if (!mine) {
+        acts += cmtReportedBy(actor, c.id)
+          ? '<span class="p120-cmt-rep is-done" aria-label="신고함">신고함</span>'
+          : '<button class="p120-cmt-act is-rep" type="button" data-p120-cmt-rep="' + esc(c.id) + '" data-p120-cmt-photo="' + esc(pid) + '" aria-label="댓글 신고">신고</button>';
+      }
+      return '<div class="p120-cmt' + (mine ? " is-mine" : "") + '" data-p120-cmt="' + esc(c.id) + '">' +
+        '<div class="p120-cmt-top">' + who + '<small class="p120-cmt-at">' + esc(ago(c.at)) + "</small>" +
+        (acts ? '<span class="p120-cmt-acts">' + acts + "</span>" : "") + "</div>" +
+        '<p class="p120-cmt-tx">' + esc(c.text) + "</p></div>";
+    }).join("");
+    return '<section class="p120-cmts" id="p120-cmts" aria-label="사진 댓글">' +
+      '<div class="p120-cmts-hd"><b>댓글</b><em class="p120-cmts-n">' + (vis.length ? vis.length + "개" : "") + "</em>" +
+      '<span class="p120-cmts-rule">맥시메이트 공개</span></div>' +
+      (rows ? '<div class="p120-cmt-list">' + rows + "</div>" : '<div class="p120-cmt-empty">' + (isOwner ? "아직 댓글이 없어요 — 맥시메이트가 사진을 보고 한마디 남길 수 있어요" : "첫 댓글을 남겨 보세요") + "</div>") +
+      '<div class="p120-cmt-form">' +
+      '<label class="p120-flbl" for="p120-cmt-input">댓글 남기기</label>' +
+      '<div class="p120-cmt-inrow"><input id="p120-cmt-input" class="p120-input" type="text" maxlength="' + CMT_MAX + '" autocomplete="off" placeholder="댓글 남기기 (' + CMT_MAX + '자)">' +
+      '<button class="p120-save p120-cmt-send" type="button" data-p120-cmt-send data-p120-cmt-photo="' + esc(pid) + '" aria-label="댓글 등록">등록</button></div>' +
+      "</div></section>";
+  }
+
+  var LAST_ST = null;   /* 사진 상세 시트가 열리면 프로필 시트 DOM 이 잠시 내려간다 → 마지막 프로필 상태를 기억 */
+  function curProfileState() {
+    var host = document.getElementById("econ-profile-host");
+    if (host) {
+      var p115 = host.querySelector("#p115");
+      if (p115) { try { return readProfile(p115); } catch (e) { } }
+    }
+    if (LAST_ST) { var c = {}; for (var k in LAST_ST) c[k] = LAST_ST[k]; c.actor = actorId(); c.mode = modeNow(); return c; }
+    return null;
+  }
+  function redrawViewer() { if (VIEW_DRAW && document.querySelector("#modal-root #p120-view")) { try { VIEW_DRAW(); } catch (e) { } } }
+
+  function photoCommentAdd(pid) {
+    var st = curProfileState(); if (!st || !pid) return false;
+    if (st.mode === "delivery") return false;
+    var inp = document.getElementById("p120-cmt-input");
+    var v = clampStr(inp && inp.value, CMT_MAX);
+    if (!v) { toast("댓글을 입력해 주세요", "err"); try { inp && inp.focus(); } catch (e) { } return false; }
+    var actor = st.actor, now = Date.now();
+    var list = cmtsOf(pid);
+    var lastMin = list.filter(function (c) { return c && c.author === actor && now - (+c.at || 0) < 60000; }).length;
+    if (lastMin >= CMT_PER_MIN) { toast("댓글은 1분에 " + CMT_PER_MIN + "개까지 달 수 있어요", "err"); return false; }
+    var lastDay = list.filter(function (c) { return c && c.author === actor && now - (+c.at || 0) < 86400000; }).length;
+    if (lastDay >= CMT_PER_DAY) { toast("오늘 달 수 있는 댓글은 " + CMT_PER_DAY + "개까지예요", "err"); return false; }
+    if (list.length >= 200) { toast("이 사진의 댓글이 가득 찼어요", "err"); return false; }
+    var id = "pc" + now.toString(36) + Math.floor(Math.random() * 900 + 100);
+    list.push({ id: id, author: actor, name: nameFor(actor), text: v, at: now, hidden: 0 });
+    writeCmts(pid, list);
+    apiCall("commentAdd", [pid, v]);
+    sfx("tick");
+    toast("댓글을 달았어요", "ok");
+    redrawViewer();
+    try { var ni = document.getElementById("p120-cmt-input"); if (ni) ni.focus(); } catch (e) { }
+    return true;
+  }
+
+  function photoCommentDelete(cid, pid) {
+    var st = curProfileState(); if (!st || !cid) return false;
+    var list = cmtsOf(pid || currentViewPhoto());
+    var c = list.filter(function (x) { return x.id === cid; })[0];
+    if (!c) return false;
+    if (c.author !== st.actor && !st.isMe) { toast("내 댓글만 삭제할 수 있어요", "err"); return false; }
+    var realPid = pid || currentViewPhoto();
+    writeCmts(realPid, list.filter(function (x) { return x.id !== cid; }));
+    var rep = cmtReports(); if (rep[cid]) { delete rep[cid]; save(LSKEY.cmtRep, rep); }
+    apiCall("commentDelete", [cid]);
+    toast("댓글을 삭제했어요");
+    redrawViewer();
+    return true;
+  }
+
+  function photoCommentReport(cid, pid) {
+    var st = curProfileState(); if (!st || !cid) return false;
+    var realPid = pid || currentViewPhoto();
+    var list = cmtsOf(realPid);
+    var c = list.filter(function (x) { return x.id === cid; })[0];
+    if (!c) return false;
+    if (c.author === st.actor) { toast("내 댓글은 삭제할 수 있어요", "err"); return false; }
+    var rep = cmtReports();
+    var arr = Array.isArray(rep[cid]) ? rep[cid].slice() : [];
+    if (arr.indexOf(st.actor) >= 0) { toast("이미 신고한 댓글이에요", ""); return false; }
+    arr.push(st.actor); rep[cid] = arr; save(LSKEY.cmtRep, rep);
+    if (arr.length >= CMT_HIDE_NEED) {
+      writeCmts(realPid, list.map(function (x) { return x.id === cid ? Object.assign({}, x, { hidden: 1 }) : x; }));
+      toast("신고가 모여 댓글이 가려졌어요", "ok");
+    } else {
+      toast("신고했어요 — 신고 " + CMT_HIDE_NEED + "회가 모이면 가려져요 (" + arr.length + "/" + CMT_HIDE_NEED + ")", "ok");
+    }
+    apiCall("commentReport", [cid]);
+    redrawViewer();
+    return true;
+  }
+  var VIEW_PID = "";
+  function currentViewPhoto() { return VIEW_PID || ""; }
+
+  /* ── 파도타기 · 놀러가기 ── */
+  function closeProfileSheets() {
+    for (var i = 0; i < 4; i++) {
+      var open = document.querySelector("#modal-root .sheet.sheet-profile, #modal-root .sheet.sheet-p120-photo, #modal-root .sheet.sheet-p120-all, #modal-root .sheet.sheet-p120-swim");
+      if (!open) break;
+      try { window.__rider.closeSheet(); } catch (e) { break; }
+    }
+  }
+  function goVisit(uid, name) {
+    var id = String(uid == null ? "" : uid);
+    var nm = String(name == null ? "" : name);
+    var self = (id === "me") || (!!myUid() && id === myUid());
+    closeProfileSheets();
+    sfx("tick");
+    setTimeout(function () {
+      try {
+        if (self) window.ECON.openMiniProfile("me", nm || undefined);
+        else if (!id) window.ECON.openMiniProfile({ id: "", name: nm || "라이더", me: false }, nm);
+        else window.ECON.openMiniProfile(id, nm);
+      } catch (e) { }
+    }, 90);
+  }
+
+  function openSwimSheet() {
+    var st = curProfileState(); if (!st) return false;
+    if (st.mode === "delivery") { toast("파도타기는 일반 라이더 모드에서 쓸 수 있어요", ""); return false; }
+    if (!window.__rider || typeof window.__rider.openSheet !== "function") return false;
+    var allMates = matesOf(st);
+    var list = allMates.filter(function (m) { return m.allow !== false; });
+    var hiddenN = allMates.length - list.length;
+    var allowMe = swimAllow();
+    window.__rider.openSheet({
+      title: "파도타기",
+      desc: "1촌의 1촌 미니홈피 구경 — " + (st.isMe ? "내 1촌" : st.name + "님의 1촌"),
+      sheetClass: "sheet-p120-swim",
+      body: '<div class="p120-swim-wrap" id="p120-swim-wrap"></div>',
+      onMount: function (el, close) {
+        var box = el.querySelector("#p120-swim-wrap");
+        function rowHTML(m) {
+          return '<button class="p120-swim-row" type="button" data-p120-visit="' + esc(m.uid || "") + '" data-p120-vname="' + esc(m.name) + '" aria-label="' + esc(m.name) + ' 미니홈피로 놀러가기">' +
+            '<i class="p120-av p120-av-lg" aria-hidden="true">' + esc(initialOf(m.name)) + '</i>' +
+            '<b class="p120-swim-nm">' + esc(m.name) + '</b><span class="p120-swim-go" aria-hidden="true">놀러가기 ›</span></button>';
+        }
+        function draw() {
+          box.innerHTML =
+            '<button class="p120-swim-rand" type="button" data-p120-swim-rand aria-label="랜덤 메이트 놀러가기"' + (list.length ? "" : " disabled") + '>🎲 랜덤 메이트 놀러가기</button>' +
+            '<div class="p120-swim-sub"><b>' + (st.isMe ? "내 1촌" : esc(st.name) + "님의 1촌") + "</b> <em>" + list.length + "명</em>" + (hiddenN ? ' <span class="p120-swim-hid">비공개 ' + hiddenN + "명</span>" : "") + "</div>" +
+            (list.length
+              ? '<div class="p120-swim-list" role="list">' + list.map(rowHTML).join("") + "</div>"
+              : '<div class="p120-cmt-empty">' + (st.isMe ? "아직 1촌이 없어요 — 맥시메이트를 맺으면 여기에 모여요" : "아직 공개한 1촌이 없어요") + "</div>") +
+            (st.isMe
+              ? '<label class="p120-swim-set" for="p120-swim-allow"><input type="checkbox" id="p120-swim-allow" ' + (allowMe ? "checked" : "") + '><span>파도타기에서 내 1촌 목록 보여주기</span></label>'
+              : "") +
+            '<div class="p120-fine">1촌에게만 보여요 · 공개를 끈 라이더는 목록에서 빠져요 · 이름을 누르면 그 미니홈피로 바로 이동해요</div>';
+        }
+        draw();
+        box.addEventListener("click", function (ev) {
+          var t = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+          if (!t || t.disabled) return;
+          if (t.hasAttribute("data-p120-swim-rand")) {
+            if (!list.length) return;
+            var curKey = st.isMe ? "me" : (st.uid ? "u:" + st.uid : "n:" + st.name);
+            var pool = list.filter(function (m) { return (m.uid ? "u:" + m.uid : "n:" + m.name) !== curKey; });
+            if (!pool.length) pool = list;
+            var pick = pool[Math.floor(Math.random() * pool.length)];
+            ev.preventDefault(); ev.stopPropagation();
+            goVisit(pick.uid || "", pick.name);
+          }
+        });
+        box.addEventListener("change", function (ev) {
+          var c = ev.target;
+          if (c && c.id === "p120-swim-allow") {
+            setSwimAllow(!!c.checked);
+            toast(c.checked ? "파도타기에 내 1촌 목록을 보여줄게요" : "파도타기에서 내 1촌 목록을 숨겼어요", "ok");
+          }
+        });
+      }
+    });
+    return true;
+  }
+
   function photoViewer(pid) {
+    VIEW_PID = String(pid || "");
     var host = document.getElementById("econ-profile-host"); if (!host) return;
     var p115 = host.querySelector("#p115"); if (!p115) return;
     var st = readProfile(p115);
@@ -555,8 +864,10 @@
               "</div>" +
               '<div class="p120-capform" id="p120-capform" hidden><input class="p120-input" id="p120-capinput" type="text" maxlength="24" placeholder="한 줄 캡션 (24자)" value="' + esc(cur.cap || "") + '"><button class="p120-save" type="button" data-p120-capsave="' + esc(cur.id) + '">저장</button></div>'
               : "") +
+            photoCommentsHTML(cur.id, st) +
             '<div class="p120-fine">사진은 내 프로필 · 맥시메이트에게만 보여요 · 지역방·공개 랭킹에는 표시되지 않아요</div>';
         }
+        VIEW_DRAW = draw;
         draw();
         box.addEventListener("click", function (ev) {
           var t = ev.target && ev.target.closest ? ev.target.closest("button") : null;
@@ -740,7 +1051,7 @@
 
    
   document.addEventListener("click", function (ev) {
-    var t = ev.target && ev.target.closest ? ev.target.closest("[data-p120-plike],[data-p120-like],[data-p120-open],[data-p120-add],[data-p120-all],[data-p120-mate-cta],[data-p120-save],[data-p120-del-mine],[data-p120-del-row]") : null;
+    var t = ev.target && ev.target.closest ? ev.target.closest("[data-p120-plike],[data-p120-like],[data-p120-open],[data-p120-add],[data-p120-all],[data-p120-mate-cta],[data-p120-save],[data-p120-del-mine],[data-p120-del-row],[data-p120-visit],[data-p120-swim],[data-p120-cmt-send],[data-p120-cmt-del],[data-p120-cmt-rep]") : null;
     if (!t) return;
     if (t.disabled) return;
     var d = t.dataset || {};
@@ -754,6 +1065,11 @@
       if (d.p120Save !== undefined) { ev.preventDefault(); ev.stopPropagation(); saveMine(); return; }
       if (d.p120DelMine !== undefined) { ev.preventDefault(); ev.stopPropagation(); delMine(); return; }
       if (d.p120DelRow) { ev.preventDefault(); ev.stopPropagation(); delRow(d.p120DelRow); return; }
+      if (d.p120Visit !== undefined) { ev.preventDefault(); ev.stopPropagation(); goVisit(d.p120Visit, t.getAttribute("data-p120-vname") || ""); return; }
+      if (t.hasAttribute("data-p120-swim")) { ev.preventDefault(); ev.stopPropagation(); openSwimSheet(); return; }
+      if (t.hasAttribute("data-p120-cmt-send")) { ev.preventDefault(); ev.stopPropagation(); photoCommentAdd(t.getAttribute("data-p120-cmt-photo") || currentViewPhoto()); return; }
+      if (d.p120CmtDel) { ev.preventDefault(); ev.stopPropagation(); photoCommentDelete(d.p120CmtDel, t.getAttribute("data-p120-cmt-photo") || ""); return; }
+      if (d.p120CmtRep) { ev.preventDefault(); ev.stopPropagation(); photoCommentReport(d.p120CmtRep, t.getAttribute("data-p120-cmt-photo") || ""); return; }
     } catch (e) { }
   }, true);
 
@@ -779,6 +1095,7 @@
       var t = ev.target;
       if (t && t.id === "p120-input") { ev.preventDefault(); saveMine(); }
       if (t && t.id === "p120-capinput") { ev.preventDefault(); var b = t.parentNode && t.parentNode.querySelector("[data-p120-capsave]"); if (b) b.click(); }
+      if (t && t.id === "p120-cmt-input") { ev.preventDefault(); var sb = t.parentNode && t.parentNode.querySelector("[data-p120-cmt-send]"); if (sb) sb.click(); }
     } catch (e) { }
   }, true);
 
@@ -816,7 +1133,8 @@
    
   function resetDemo() {
     try {
-      [LSKEY.album, LSKEY.log, LSKEY.visits, LSKEY.plikes].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } delete MEM[k]; });
+      [LSKEY.album, LSKEY.log, LSKEY.visits, LSKEY.plikes, LSKEY.cmts, LSKEY.cmtRep, LSKEY.mates, LSKEY.swim].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } delete MEM[k]; });
+      NAMES = {};
     } catch (e) { }
     S.force += 1; bump(); invalidate(); render();
   }
@@ -856,7 +1174,51 @@
       opts.log.forEach(function (e) { obj[e.author] = { text: e.text, at: Date.now() - (e.agoMin || 60) * 60000, name: e.name || "라이더", likes: e.likes || {} }; });
       writeLog(key, obj);
     }
+    if (opts.comments) {
+      var cAll = load(LSKEY.cmts, {});
+      for (var pidc in opts.comments) {
+        cAll[pidc] = (opts.comments[pidc] || []).map(function (c, ix) {
+          return { id: c.id || ("pcseed_" + ix), author: c.author || ("u_c" + ix), name: c.name || "라이더", text: c.text || "", at: Date.now() - (c.agoMin == null ? 10 : c.agoMin) * 60000, hidden: c.hidden ? 1 : 0 };
+        });
+      }
+      save(LSKEY.cmts, cAll);
+    }
+    if (opts.mates) {
+      var mkeys = {}, mk = (myUid() ? "u:" + myUid() : "me");
+      for (var kk in opts.mates) mkeys[kk === "me" ? mk : kk] = opts.mates[kk];
+      save(LSKEY.mates, mkeys);
+    }
+    if (opts.swim) { save(LSKEY.swim, opts.swim); }
     S.force += 1; bump(); invalidate(); render();
+  }
+
+   
+  /* 선택형 서버 어댑터 — 미니홈피 모듈의 useApi(makeApi({base, token})) 한 줄로 켠다.
+   *  기본값은 꺼짐(로컬 데모 저장). 켜면 아래 쓰기 동작이 Worker v1.0.35 라우트로도 전송된다. */
+  function makeApi(opts) {
+    opts = opts || {};
+    var base = String(opts.base || "").replace(/\/+$/, "");
+    function enc(v) { return encodeURIComponent(String(v == null ? "" : v)); }
+    function hdr() { var h = { "Content-Type": "application/json" }; try { var tk = typeof opts.token === "function" ? opts.token() : opts.token; if (tk) h.Authorization = "Bearer " + tk; } catch (e) { } return h; }
+    function req(method, path, body) { try { fetch(base + path, { method: method, headers: hdr(), body: body === undefined ? undefined : JSON.stringify(body) }).catch(function () { }); } catch (e) { } }
+    function uidOf(key) { var k = String(key || ""); return k.indexOf("u:") === 0 ? k.slice(2) : ""; }
+    return {
+      visit: function (key) { var u = uidOf(key); if (u) req("POST", "/api/profile/" + enc(u) + "/visit"); },
+      photoAdd: function (o) { if (o && o.src) req("POST", "/api/profile/photos", { b64: o.src, cap: o.cap || "" }); },
+      photoMain: function (id) { req("POST", "/api/profile/photos/" + enc(id) + "/main"); },
+      photoCaption: function (id, cap) { req("PATCH", "/api/profile/photos/" + enc(id), { cap: cap }); },
+      photoDelete: function (id) { req("DELETE", "/api/profile/photos/" + enc(id)); },
+      photoLike: function (id) { req("POST", "/api/profile/photo/" + enc(id) + "/like"); },
+      logUpsert: function (key, text) { var u = uidOf(key); if (u) req("POST", "/api/profile/" + enc(u) + "/guestbook", { text: text }); },
+      logDelete: function (key) { var u = uidOf(key); if (u) req("DELETE", "/api/profile/" + enc(u) + "/guestbook/mine"); },
+      logOwnerDelete: function (key, author) { var u = uidOf(key); if (u) req("DELETE", "/api/profile/" + enc(u) + "/guestbook/" + enc(author)); },
+      logLike: function (key, author) { var u = uidOf(key); if (u) req("POST", "/api/profile/" + enc(u) + "/guestbook/" + enc(author) + "/like"); },
+      profileLike: function (key) { var u = uidOf(key); if (u) req("POST", "/api/profile/" + enc(u) + "/like"); },
+      commentAdd: function (pid, text) { if (pid) req("POST", "/api/profile/photo/" + enc(pid) + "/comments", { text: text }); },
+      commentDelete: function (cid) { if (cid) req("DELETE", "/api/profile/photo/comments/" + enc(cid)); },
+      commentReport: function (cid) { if (cid) req("POST", "/api/profile/photo/comments/" + enc(cid) + "/report", {}); },
+      swimSetting: function (allow) { req("POST", "/api/profile/swim/setting", { allow: !!allow }); }
+    };
   }
 
    
@@ -879,7 +1241,19 @@
       var st = readProfile(p115);
       return { key: st.key, name: st.name, isMe: st.isMe, mode: st.mode, mate: st.mate, actor: st.actor, visits: st.visits };
     },
-    as: function (id) { ACT_AS = String(id || ""); S.force += 1; invalidate(); render(); return actorId(); },
+    comments: function (pid) { return cmtsOf(pid); },
+    redrawViewer: redrawViewer,
+    addComment: photoCommentAdd,
+    deleteComment: photoCommentDelete,
+    reportComment: photoCommentReport,
+    photoViewer: photoViewer,
+    matesOf: function () { var st = curProfileState(); return st ? matesOf(st) : []; },
+    openSwim: openSwimSheet,
+    goVisit: goVisit,
+    swimAllow: swimAllow,
+    setSwimAllow: setSwimAllow,
+    makeApi: makeApi,
+    as: function (id, name) { ACT_AS = String(id || ""); ACT_NAME = String(name || ""); if (ACT_AS && ACT_NAME) NAMES[ACT_AS] = ACT_NAME; S.force += 1; invalidate(); render(); return actorId(); },
     seedDemo: seedDemo,
     resetDemo: resetDemo,
     useApi: useApi,
@@ -889,7 +1263,7 @@
     profileLike: profileLike,
     saveMine: saveMine,
     delMine: delMine,
-    bumpVisit: function (key) { return bumpVisit(key, false); }
+    bumpVisit: function (key) { return bumpVisit(key, false); } /* self guard inside bumpVisit */
   };
 
    

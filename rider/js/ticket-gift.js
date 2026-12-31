@@ -273,6 +273,7 @@
   function init() {
     if (bound) return; bound = true;
     document.addEventListener("click", function (e) { try { if (onClick(e)) { e.preventDefault(); e.stopPropagation(); } } catch (err) {} }, true);
+    try{render();}catch(e){}
     refresh().then(render);
     timer = setInterval(function () { try { if (pollStopped) { if (timer) { clearInterval(timer); timer = null; } return; } if (document.visibilityState === "visible") { refresh().then(render); } } catch (e) {} }, 30000);
   }

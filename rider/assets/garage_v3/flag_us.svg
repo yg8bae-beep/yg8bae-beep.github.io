@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true">
+  <rect width="24" height="16" fill="#F4F4F2"/>
+  <g fill="#C9252D">
+    <rect y="0" width="24" height="1.85"/><rect y="3.7" width="24" height="1.85"/><rect y="7.4" width="24" height="1.85"/>
+    <rect y="11.1" width="24" height="1.85"/><rect y="14.15" width="24" height="1.85"/>
+  </g>
+  <rect width="10.8" height="9.25" fill="#1F3A7A"/>
+  <g fill="#fff">
+    <circle cx="2" cy="2" r=".55"/><circle cx="4.6" cy="2" r=".55"/><circle cx="7.2" cy="2" r=".55"/><circle cx="9.6" cy="2" r=".55"/>
+    <circle cx="3.3" cy="3.6" r=".55"/><circle cx="5.9" cy="3.6" r=".55"/><circle cx="8.4" cy="3.6" r=".55"/>
+    <circle cx="2" cy="5.2" r=".55"/><circle cx="4.6" cy="5.2" r=".55"/><circle cx="7.2" cy="5.2" r=".55"/><circle cx="9.6" cy="5.2" r=".55"/>
+    <circle cx="3.3" cy="6.8" r=".55"/><circle cx="5.9" cy="6.8" r=".55"/><circle cx="8.4" cy="6.8" r=".55"/>
+    <circle cx="2" cy="8.3" r=".55"/><circle cx="4.6" cy="8.3" r=".55"/><circle cx="7.2" cy="8.3" r=".55"/><circle cx="9.6" cy="8.3" r=".55"/>
+  </g>
+  <rect width="24" height="16" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/>
+</svg>

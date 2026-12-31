@@ -166,7 +166,7 @@ const _peerNameCache = new Map();
  
 let _storageUnavailUntil = 0;
 const STORAGE_UNAVAIL_MSG = "크루방 사진은 아직 준비 중이에요 — 저장소가 연결되면 열려요 (사진은 전송되지 않았어요)";
-function isStorageUnavailable(e) { return !!(e && (e.code === "photo_storage_unavailable" || e.code === "http_503" || +e.status === 503)); }
+function isStorageUnavailable(e) { const c=String((e&&(e.code||e.status))||""); return !!(e && (e.code === "photo_storage_unavailable" || e.code === "http_503" || c === "http_503" || +e.status === 503 || +e.status === 502 || +e.status === 504 || c === "http_404" || c === "NETWORK")); }
 
 function appState() { try { return (window.__rider && window.__rider.state) || null; } catch (e) { return null; } }
 function appActions() { try { return (window.__rider && window.__rider.actions) || null; } catch (e) { return null; } }

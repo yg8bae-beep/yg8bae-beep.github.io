@@ -13,7 +13,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   var MAP_SIZE = 184, MAP_ANCHOR = { x: 46, y: 83.375 };
   var SLOT_LABEL = { bike: "바이크", box: "배달통", jacket: "재킷", helmet: "헬멧", gloves: "장갑", pants: "바지", shoes: "신발", mount: "거치대", cupholder: "물병거치대", bluetooth: "블루투스", base: "캐릭터" };
   var SLOT_ORDER = ["bike", "box", "jacket", "helmet", "gloves", "pants", "shoes", "mount", "cupholder", "bluetooth", "base"];
-  var BIKE_CC_CHIPS = [{ k: "all", l: "전체" }, { k: "ev", l: "전기" }, { k: "le125", l: "125cc 이하" }, { k: "cc250", l: "250~500cc" }, { k: "cc500", l: "500cc+" }];
+  var BIKE_CC_CHIPS = [{ k: "all", l: "전체" }, { k: "ev", l: "전기" }, { k: "le125", l: "125cc 이하" }, { k: "cc126", l: "126~249cc" }, { k: "cc250", l: "250~500cc" }, { k: "cc500", l: "500cc+" }, { k: "other", l: "차량·자전거" }];
   var BIKE_GENRE_CHIPS = [{ k: "all", l: "전체" }, { k: "scooter", l: "스쿠터" }, { k: "naked", l: "네이키드" }, { k: "replica", l: "레플리카" }, { k: "cruiser", l: "크루저" }, { k: "adventure", l: "어드벤처" }, { k: "tourer", l: "투어러" }];
   var BIKE_CLASS = {
     mk_bike_pulse_white: ["le125", "scooter"], mk_bike_retro_mint: ["le125", "scooter"], mk_bike_cafe_amber: ["cc250", "naked"],
@@ -28,19 +28,19 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     mk_bike_car_kei_mint: ["", ""], mk_bike_fold_minivelo_ebike: ["ev", ""], mk_bike_stepthru_city_ebike: ["ev", ""],
     mk_bike_fullsup_moped_ebike: ["ev", "scooter"], mk_bike_trekking_mtb_ebike: ["ev", ""], mk_bike_cargo_longtail_ebike: ["ev", ""],
     mk_bike_micro_fold_ebike: ["ev", ""], mk_bike_car_sedan_pearl: ["", ""], mk_bike_car_suv_charcoal: ["", ""],
-    mk_bike_tk_luxe_commuter_125: ["le125", "scooter"], mk_bike_tk_sport_scooter_155: ["le125", "scooter"], mk_bike_tp_flat_utility_125: ["le125", "scooter"],
+    mk_bike_tk_luxe_commuter_125: ["le125", "scooter"], mk_bike_tk_sport_scooter_155: ["cc126", "scooter"], mk_bike_tp_flat_utility_125: ["le125", "scooter"],
     mk_bike_bv_urban_adv_scooter_400: ["cc250", "adventure"], mk_bike_ev_swap_scooter_68: ["ev", "scooter"],
     mk_bike_urban_stream_125_pearl_white: ["le125", "scooter"], mk_bike_urban_stream_125_slate_blue: ["le125", "scooter"],
     mk_bike_neo_stride_125_matte_obsidian: ["le125", "scooter"], mk_bike_neo_stride_125_metallic_silver: ["le125", "scooter"],
     mk_bike_touring_grand_300_gunmetal_dark: ["cc250", "tourer"], mk_bike_touring_grand_300_bronze_matte: ["cc250", "tourer"],
     mk_bike_apex_luxe_350_titanium_gray: ["cc250", "tourer"], mk_bike_apex_luxe_350_deep_navy: ["cc250", "tourer"],
-    mk_bike_trail_scout_160_tactical_sand: ["le125", "adventure"], mk_bike_trail_scout_160_charcoal_orange: ["le125", "adventure"],
+    mk_bike_trail_scout_160_tactical_sand: ["cc126", "adventure"], mk_bike_trail_scout_160_charcoal_orange: ["cc126", "adventure"],
     mk_bike_classic_retro_110_cream_ivory: ["le125", "scooter"], mk_bike_classic_retro_110_forest_sage: ["le125", "scooter"]
   };
   function bikeClassOf(id) { var c = BIKE_CLASS[id]; return c ? { cc: c[0], genre: c[1] } : { cc: "", genre: "" }; }
   function bikeSlotAll() { try { var st = econState(); var items = (st && st.items) || []; return items.filter(function (it) { return it.type === "bike" && isMk(it.id); }); } catch (e) { return []; } }
-  function bikeFilterCounts() { var all = bikeSlotAll(); var cc = {}, g = {}; all.forEach(function (it) { var c = bikeClassOf(it.id); if (c.cc) cc[c.cc] = (cc[c.cc] || 0) + 1; if (c.genre) g[c.genre] = (g[c.genre] || 0) + 1; }); return { cc: cc, genre: g, total: all.length }; }
-  function applyBikeFilters(list) { var cc = UI.cc || "all", g = UI.genre || "all"; if (cc === "all" && g === "all") return list; return list.filter(function (it) { var c = bikeClassOf(it.id); if (cc !== "all" && c.cc !== cc) return false; if (g !== "all" && c.genre !== g) return false; return true; }); }
+  function bikeFilterCounts() { var all = bikeSlotAll(); var cc = {}, g = {}; all.forEach(function (it) { var c = bikeClassOf(it.id); if (c.cc) cc[c.cc] = (cc[c.cc] || 0) + 1; else cc.other = (cc.other || 0) + 1; if (c.genre) g[c.genre] = (g[c.genre] || 0) + 1; }); return { cc: cc, genre: g, total: all.length }; }
+  function applyBikeFilters(list) { var cc = UI.cc || "all", g = UI.genre || "all"; if (cc === "all" && g === "all") return list; return list.filter(function (it) { var c = bikeClassOf(it.id); if (cc === "other") { if (c.cc) return false; } else if (cc !== "all" && c.cc !== cc) return false; if (g !== "all" && c.genre !== g) return false; return true; }); }
   function bikeFilterChipsHTML() {
     if ((UI.slot || "bike") !== "bike") return "";
     var cnt = bikeFilterCounts();
@@ -59,6 +59,60 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       h += '<button class="spp-sub spp-bf' + (on ? " on" : "") + '" type="button" role="tab" aria-selected="' + on + '" data-spp-genre="' + esc(c.k) + '">' + esc(c.l) + ' <i class="spp-bf-n">' + n + "</i></button>";
     });
     return h + "</div>";
+  }
+
+  
+  var GEAR_REMASTER = {
+    bag_side_leather_tool: 1, bag_tank_magnetic: 1, bike_adventure_desert_tan: 1, bike_adventure_dual: 1,
+    bike_cafe_cream_white: 1, bike_naked_olive_matte: 1, bike_sport_superbike: 1, bike_touring_gt: 1,
+    boots_touring_highcut: 1, deco_barend_mirror_chrome: 1, glove_allseason_short: 1, glove_half_finger_tour: 1,
+    glove_long_racing: 1, goggles_bubble_shield: 1, helmet_half_matte_black: 1, jacket_black_denim: 1,
+    jacket_touring_windbreaker: 1, neck_gaiter_touring: 1, neck_retro_check_muffler: 1, neck_warmer_classic_check: 1,
+    pants_kevlar_denim: 1, shirt_flannel_protector: 1, vest_summer_cool_mesh: 1,
+    bike_classic_cafe: 1, bike_cruiser_matte_black: 1, bike_mid_cruiser: 1, bike_street_naked: 1, box_black_alu_top: 1, box_monoblack_slim: 1, box_silver_alu_top: 1, box_touring_trilogy_set: 1, helmet_aero_fullface: 1, helmet_modular_touring: 1, helmet_retro_openface: 1, jacket_classic_leather: 1, neck_classic_muffler_wrap: 1, suit_onepiece_racing: 1, suit_touring_adventure: 1
+  };
+  function gearRemasterURL(id) { var k = String(id == null ? "" : id); return GEAR_REMASTER[k] ? ("assets/shop/gear/" + k + ".webp") : ""; }
+  try { window.__RIDER_GEAR_ART__ = { ids: Object.keys(GEAR_REMASTER), has: function (id) { return !!GEAR_REMASTER[String(id == null ? "" : id)]; }, url: gearRemasterURL }; } catch (eGA) { }
+
+  
+  var TOUR_SLOT = { bike: "bike", helmet: "helmet", eyewear: "eyewear", outfit: "outfit", glove: "gloves", shoes: "boots", pants: "pants", neck: "neck", bag: "bag", deco: "deco", cargo_box: "box" };
+  function tourItems() { try { return (window.__RIDER_TOURING_197__ && window.__RIDER_TOURING_197__.items) || []; } catch (e) { return []; } }
+  function tourItemById(id) { var a = tourItems(); for (var i = 0; i < a.length; i++) if (a[i] && a[i].id === id) return a[i]; return null; }
+  function tourEquipped() {
+    var out = {};
+    try {
+      var D = window.DualMode77; if (!D || typeof D.presetOf !== "function") return out;
+      var p = D.presetOf("casual") || {}; var it = p.items || {};
+      var ex = (it && typeof it.extra === "object" && it.extra) ? it.extra : {};
+      out.bike = it.bike || ""; out.helmet = it.helmet || ""; out.outfit = it.outfit || ""; out.box = it.box || "";
+      out.gloves = it.gloves || ""; out.boots = it.boots || "";
+      out.pants = ex.pants || ""; out.neck = ex.neck || ""; out.bag = ex.bag || ""; out.eyewear = ex.eyewear || ""; out.deco = ex.deco || "";
+    } catch (e) { }
+    return out;
+  }
+  function tourList() {
+    var eq = tourEquipped();
+    return tourItems().map(function (t) {
+      var slot = TOUR_SLOT[t.slot] || "";
+      var art = gearRemasterURL(t.id);
+      var fb = t.lobby || (slot ? ("assets/touring/lobby/" + t.id + ".webp") : "");
+      return { id: t.id, type: "touring", name: t.label || t.id, rarity: t.grade || "common", price: 0, owned: false,
+        equipped: !!(slot && eq[slot] === t.id), slotLabel: t.slotLabel || "", tourSlot: t.slot || "",
+        art: art || fb, artFb: art ? fb : "" };
+    });
+  }
+  function equipTourItem(id) {
+    var t = tourItemById(id); if (!t) return;
+    var slot = TOUR_SLOT[t.slot] || "";
+    var D = window.DualMode77;
+    if (!slot || !D || typeof D.equip !== "function") { toast("지금은 장착할 수 없어요", "err"); return; }
+    var r = D.equip(slot, id, "casual");
+    if (!r || r.ok === false) { toast((r && r.code === "mode_locked") ? "라이더(취미) 모드 전용 아이템이에요" : "장착에 실패했어요", "err"); return; }
+    try { if (D.refresh) D.refresh(); } catch (e1) { }
+    try { if (window.__riderTour && typeof window.__riderTour._refreshGarage === "function") window.__riderTour._refreshGarage(); } catch (e2) { }
+    try { if (window.__syncAllEquippedSurfaces) window.__syncAllEquippedSurfaces(); } catch (e3) { }
+    sfx("toggle"); toast("장착했어요 — 라이더(취미) 프리셋에 반영됐어요", "ok");
+    shopDirty = true; renderShopAll(false);
   }
 
   var RAR_ORDER = ["common", "advanced", "rare", "epic", "unique", "legend", "mythic", "master", "grand", "imperial", "eternal", "maximum_black"];
@@ -397,6 +451,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   var CATS = [
     { k: "all", l: "전체" },
     { k: "bike", l: "바이크·리페인트" },
+    { k: "tour", l: "라이더 투어링" },
     { k: "theme", l: "올인원 테마" },
     { k: "title", l: "칭호" },
     { k: "rack", l: "짐대" },
@@ -451,6 +506,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
 
   function listFor(cat, st) {
     var items = st.items || []; var byId = mapById(st);
+    if (cat === "tour") return tourList();
     if (cat === "bike") {
       var slot = UI.slot || "bike";
       var bl = items.filter(function (it) { return it.type === slot && isMk(it.id); });
@@ -555,6 +611,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   }
 
   function cardSub(it, def, st) {
+    if (it.type === "touring") return (it.slotLabel || "라이더 장비") + " · 무료 기본 제공";
     switch (it.type) {
       case "bike": if (isTop5(it.id)) { var ch = repChoice(it.id); return "바이크 · 리페인트 4색" + (ch.rack ? " · 짐대" : ""); } return "바이크";
       case "set": if (def && def.partBundle) return "세트 번들 · " + ((def.setItems || []).length) + "종"; return "올인원 테마";
@@ -573,6 +630,10 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
 
   function artInner(it, def) {
     var id = it.id, type = it.type;
+    if (type === "touring") {
+      var _fb = it.artFb ? ' onerror="this.onerror=null;this.src=\'' + esc(it.artFb) + '\'"' : "";
+      return '<img class="spp-art-img" src="' + esc(it.art || "") + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async"' + _fb + '>';
+    }
     if (type === "bike" && isMk(id)) {
       var t5 = isTop5(id);
       var ch = t5 ? repChoice(id) : { color: "stock", rack: false };
@@ -658,6 +719,9 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   }
 
   function subChipsHTML() {
+    if (UI.cat === "tour") {
+      return '<div class="spp-subchips" id="spp-subchips"><span class="spp-tournote">라이더(취미) 38종 · 무료 기본 제공 · 카드를 누르면 장착돼요</span></div>';
+    }
     if (UI.cat === "bike") {
       var h = '<div class="spp-subchips" id="spp-subchips" role="tablist" aria-label="모듈 파츠 슬롯">';
       SLOT_ORDER.forEach(function (k) {
@@ -680,6 +744,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     switch (cat) {
       case "all": return "전체 아이템";
       case "bike": return SLOT_LABEL[UI.slot] || "바이크";
+      case "tour": return "라이더 투어링";
       case "theme": return "올인원 테마";
       case "title": return "칭호";
       case "rack": return "슬라이드 짐대 5대";
@@ -792,7 +857,9 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       }
       if (t.hasAttribute("data-spp-item")) {
         ev.preventDefault();
-        openDetail(t.getAttribute("data-spp-item") || ""); return;
+        var _sid = t.getAttribute("data-spp-item") || "";
+        if (tourItemById(_sid)) { equipTourItem(_sid); return; }
+        openDetail(_sid); return;
       }
       var act = t.getAttribute("data-spp-act");
       if (act === "hero") { ev.preventDefault(); openDetail(HERO_ITEM); return; }
@@ -1266,6 +1333,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   
 
   var LOBBY_GEAR_ART = {
+    kit_touring_gt: "assets/map_avatars/kit_touring_gt_side.webp",
     scooter_white: "assets/shop/gear/scooter_white.webp",
     helm_open_black: "assets/parts_v1/helm_open_black.webp",
     outfit_techwear_shell: "assets/parts_128/wave2/outfit_techwear_shell.webp",
@@ -1275,6 +1343,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   };
   function lobbyCands(id) {
     var out = []; if (!id) return out;
+    var _ga = gearRemasterURL(id); if (_ga) return [_ga];   
     if (LOBBY_GEAR_ART[id]) return [LOBBY_GEAR_ART[id]];
     try {
       var T = window.__RIDER_TOURING_197__ || {};
