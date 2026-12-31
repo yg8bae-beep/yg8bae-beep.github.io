@@ -34,7 +34,7 @@
           sheet.dataset.pq115Retake = String(Date.now());
         }
       } catch (e) {}
-    }, 450);
+    }, 1000);   /* v4.3.124: 450ms → 1000ms */
   } catch (e) {}
 
    
@@ -292,7 +292,7 @@
     var mo = new MutationObserver(function () { schedule(); });
     mo.observe(document.body, { childList: true, subtree: true });
   } catch (e) {}
-  setInterval(ensure, 400);
+  setInterval(ensure, 800);   /* v4.3.124: 400ms → 800ms */
 
   try {
     window.__P115 = {

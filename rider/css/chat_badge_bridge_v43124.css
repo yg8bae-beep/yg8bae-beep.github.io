@@ -1,0 +1,37 @@
+/*!
+ * MAXIMUM RIDER v4.3.124 — 채팅 배지 브리지 보정 CSS (모듈 CSS 위에 덧댄다)
+ *  · 벨 토글(mxcb-mute-wrap)은 #chat-head 바로 아래로 옮겨진다(지역방·크루방에서 .chat-head-btns 가 숨기 때문).
+ *  · 헤더 1줄 높이 44px 유지 + 방 이름이 덜 잘리도록 벨 폭을 헤더 오른쪽 여백(8px)으로 흡수한다.
+ *  · 372px 이하(360×640)에서는 뒤로 버튼을 아이콘만으로 줄여 방 이름 자리를 확보한다(앱 상단바가 360에서
+ *    브랜드명을 2줄로 감싸는 것과 같은 좁은 화면 대응).
+ */
+#chat-head > .mxcb-mute-wrap {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-left: -2px;
+  margin-right: -8px;
+}
+#chat-head > .mxcb-mute-wrap .mxcb-mute-btn {
+  width: 40px;
+  height: 44px;
+  min-width: 40px;
+  min-height: 44px;
+  border-radius: 12px;
+}
+#chat-head > .mxcb-mute-wrap .mxcb-mute-pop {
+  z-index: 1300;
+}
+@media (max-width: 372px) {
+  #chat-head > .mxcb-mute-wrap .mxcb-mute-btn {
+    width: 38px;
+    min-width: 38px;
+    height: 44px;
+    min-height: 44px;
+  }
+  #chat-head .chat-back-btn > span {
+    display: none;
+  }
+  #chat-head .chat-back-btn {
+    padding: 0 9px !important;
+  }
+}

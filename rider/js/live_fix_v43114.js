@@ -193,7 +193,7 @@
       try { kmTick(); } catch (e) {}
       try { guardNewsTicker(); } catch (e) {}
       try { pruneStaleInflight(); } catch (e) {}
-    }, 400);
+    }, 1000);   /* v4.3.124: 400ms → 1000ms */
     try { setTimeout(function () { watchTicketStopped(); kmTick(); }, 50); } catch (e) {}
     
 
@@ -228,6 +228,6 @@
   (function wait() {
     if (boot()) return;
     var n = 0;
-    var t = setInterval(function () { n += 1; if (boot() || n > 600) clearInterval(t); }, 100);
+    var t = setInterval(function () { n += 1; if (boot() || n > 600) clearInterval(t); }, 300);
   })();
 })();

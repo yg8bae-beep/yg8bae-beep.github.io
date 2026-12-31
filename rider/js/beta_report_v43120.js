@@ -26,7 +26,7 @@ function _reposition() {
   const tr = toggle.getBoundingClientRect();
   if (hr.height < 1 || tr.height < 1) return;
   const left = tr.left - hr.left;           
-  const top = tr.bottom - hr.top + 10;      
+  const top = tr.bottom - hr.top + 6;      /* v4.3.124: 10 → 6 (버튼 간격 균일) */
   el.style.setProperty("left", left.toFixed(2) + "px", "important");
   el.style.setProperty("top", top.toFixed(2) + "px", "important");
 }

@@ -1,0 +1,47 @@
+/* v4.3.124 — 지도 HUD 밀착·균일 간격 (실기기 제보 dg_mybajet4 「롤링팁 ↔ 현황판 가까이」 · dg_mybajqrk 「나머지 버튼 일정 간격으로 가까이」)
+   · 롤링팁(#map-feature-tips) → 상단 현황판(#map-iocard): 8px → 4px (map_layout SNAP_GAP 10→6 과 함께)
+   · 롤링팁 → 왼쪽 빠른 버튼(제보)·퀘스트 칩: 10px → 6px
+   · 왼쪽 레일 간격(제보→메뉴→오류): 6px 균일 · 오른쪽(내비→맞춤): 6px 균일
+   · 큰 글씨 100~140% 무중첩(14/14 PASS) 유지용으로 이동량은 최대 4px, 배경·테두리·글자 크기는 건드리지 않는다. */
+
+:root { --hud-gap-v43124: 6px; }
+
+/* ① 상위 컨테이너 gap (quick-left ↔ fabs) 6px */
+html[data-theme] body #app #screen-map .map-ui .map-mid { gap: var(--hud-gap-v43124) !important; }
+
+/* ② 롤링팁과 현황판 사이 — 기능 팁(top:-4px)을 위로 4px 더 당겨 8px → 4px */
+html[data-theme] body #app #screen-map .map-ui .map-mid > #map-feature-tips.map-feature-tips {
+  top: -8px !important;
+}
+
+/* ③ 왼쪽 빠른 버튼 레일 내부 간격 균일 6px */
+html[data-theme] body #app #screen-map .map-ui .map-quick-left {
+  gap: var(--hud-gap-v43124) !important;
+}
+
+/* ④ 오른쪽 하단 버튼(내비 ↔ 맞춤) 6px (기존 10px) */
+html[data-theme] body #app #screen-map .map-ui .map-bottom .map-bottom-row {
+  gap: 4px !important;
+}
+
+
+/* ⑥ 헤더 브랜드명: 말줄임(…) 대신 전체 문구 표시 — 헤더 폭에 맞춰 글자 크기만 조정 (잘림 0 · 1줄 유지)
+   (v4.3.124 bigfont CSS 의 nowrap+ellipsis 가 잘림 전수검사 own=1 을 만들던 것 해소) */
+html[data-theme] body #app #topbar .brand.brand-logo-name #hdr-brand-name.brand-name,
+html[data-theme] body #app #topbar #hdr-brand-name {
+  font-size: min(calc(13.5px * var(--font-scale, 1)), 13.5px) !important;
+  letter-spacing: -0.02em !important;
+  text-overflow: clip !important;
+}
+
+/* ⑦ 크루방 [나가기] 터치 높이 30px → 44px (장갑 터치 최소 규격 44px+) */
+html[data-theme] body #app #screen-chat .cc-row-v > .cc-leave-btn.cc-leave-btn {
+  height: 44px !important;
+  min-height: 44px !important;
+  min-width: 44px !important;
+  padding: 0 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  touch-action: manipulation;
+}

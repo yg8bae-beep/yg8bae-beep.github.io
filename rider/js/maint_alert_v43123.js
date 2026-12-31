@@ -936,7 +936,7 @@
       tries++;
       if (appS()) { clearInterval(iv); try { neutralizeLegacyAlerts(); } catch (e0) {} try { if (totalKm() != null) syncAppTotal(); } catch (e1) {} try { poll(); } catch (e) {} refreshUI(); }
       else if (tries > 60) clearInterval(iv);
-    }, 250);
+    }, 600);   /* v4.3.124: 250ms → 600ms */
     setInterval(function () { try { poll(); } catch (e) {} try { neutralizeLegacyAlerts(); } catch (e2) {} }, POLL_MS);
     // 앱 화면 전환/재렌더 후 배지·카드 재부착 (가벼운 감시)
     setInterval(function () { try { if (!byId("care-panel")) return; observeCarePanel(); ensureDriveTabBadge(); } catch (e) {} }, 1500);

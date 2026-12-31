@@ -1,0 +1,16 @@
+/* v4.3.124 — 플로팅/지도 과속카메라 level 0: "근처 후방 카메라 N대" 상시 안내 (기존 #map-cam-sign 자리 재사용) */
+#map-cam-sign .mcs-near[hidden] { display: none !important; }
+html #app #screen-map .map-ui #map-cam-sign.map-cam-sign.near { padding: 5px 11px !important; gap: 6px !important; cursor: default; }
+html #app #screen-map .map-ui #map-cam-sign.map-cam-sign.near .mcs-sign,
+html #app #screen-map .map-ui #map-cam-sign.map-cam-sign.near .mcs-m { display: none !important; }
+html #app #screen-map .map-ui #map-cam-sign.map-cam-sign.near .mcs-near {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: calc(12px * var(--font-scale, 1)); font-weight: 800; line-height: 1.15;
+  letter-spacing: -.01em; white-space: nowrap; color: #F8FAFC;
+}
+html[data-theme="light"] #app #screen-map .map-ui #map-cam-sign.map-cam-sign.near {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-color: rgba(168, 123, 8, 0.55) !important;
+  box-shadow: 0 6px 18px rgba(15, 17, 20, 0.16) !important;
+}
+html[data-theme="light"] #app #screen-map .map-ui #map-cam-sign.map-cam-sign.near .mcs-near { color: #5A3D00 !important; }

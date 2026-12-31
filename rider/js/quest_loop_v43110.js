@@ -1417,7 +1417,7 @@
     var t = setInterval(function () {
       n += 1;
       if (boot() || n > 600) clearInterval(t);
-    }, 250);
+    }, 500);
   })();
 
   window.__QL110 = {

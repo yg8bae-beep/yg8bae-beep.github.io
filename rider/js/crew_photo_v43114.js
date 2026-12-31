@@ -167,6 +167,38 @@ const _peerNameCache = new Map();
 let _storageUnavailUntil = 0;
 const STORAGE_UNAVAIL_MSG = "크루방 사진은 아직 준비 중이에요 — 저장소가 연결되면 열려요 (사진은 전송되지 않았어요)";
 function isStorageUnavailable(e) { const c=String((e&&(e.code||e.status))||""); return !!(e && (e.code === "photo_storage_unavailable" || e.code === "http_503" || c === "http_503" || +e.status === 503 || +e.status === 502 || +e.status === 504 || c === "http_404" || c === "NETWORK")); }
+/* v4.3.124 — 503 폭주 차단: 실패 시 지수 백오프(60s→120s→…→30분, localStorage 지속) + 동시 호출 합치기(in-flight dedupe).
+   새로고침·탭 전환에도 백오프가 유지돼 반복 POST /api/crew/photo/room 0건. */
+const CP24_BACKOFF_LS = "rider_cp24_backoff_v1";
+const CP24_BACKOFF_BASE_MS = 60 * 1000;
+const CP24_BACKOFF_MAX_MS = 30 * 60 * 1000;
+let _memberPending = {};
+function cp24BackoffRead() {
+  try { const v = JSON.parse(localStorage.getItem(CP24_BACKOFF_LS) || "null"); if (v && typeof v === "object") return { until: Math.max(0, +v.until || 0), tries: Math.max(0, +v.tries || 0), at: +v.at || 0 }; } catch (e) {}
+  return { until: 0, tries: 0, at: 0 };
+}
+function cp24BackoffUntil() {
+  let u = _storageUnavailUntil || 0;
+  const b = cp24BackoffRead();
+  if (b.until > Date.now() && b.until > u) u = b.until;
+  return u;
+}
+function cp24BackoffFail() {
+  const now = Date.now();
+  let b = cp24BackoffRead();
+  if (now - (b.at || 0) > 24 * 3600 * 1000) b = { until: 0, tries: 0, at: 0 };   // 24시간 지난 실패 이력은 리셋
+  b.tries = Math.min(10, (b.tries || 0) + 1);
+  const delay = Math.min(CP24_BACKOFF_MAX_MS, CP24_BACKOFF_BASE_MS * Math.pow(2, b.tries - 1));
+  b.at = now; b.until = now + delay;
+  _storageUnavailUntil = Math.max(_storageUnavailUntil || 0, b.until);
+  try { localStorage.setItem(CP24_BACKOFF_LS, JSON.stringify(b)); } catch (e) {}
+  try { if (window.__MR_DIAG && window.__MR_DIAG.log) window.__MR_DIAG.log("cp24.backoff", { tries: b.tries, sec: Math.round(delay / 1000) }); } catch (e2) {}
+  return b;
+}
+function cp24BackoffReset() {
+  _storageUnavailUntil = 0;
+  try { localStorage.removeItem(CP24_BACKOFF_LS); } catch (e) {}
+}
 
 function appState() { try { return (window.__rider && window.__rider.state) || null; } catch (e) { return null; } }
 function appActions() { try { return (window.__rider && window.__rider.actions) || null; } catch (e) { return null; } }
@@ -304,12 +336,17 @@ export async function compressToWebp(file, opts = {}) {
 async function ensureMember(roomCode) {
   const code = String(roomCode || "").toUpperCase();
   if (_joinedRooms.has(code)) return { ok: true, cached: true };
-  if (Date.now() < _storageUnavailUntil) throw Object.assign(new Error("사진 보관함을 지금 사용할 수 없어요"), { code: "photo_storage_unavailable" });
+  if (Date.now() < cp24BackoffUntil()) throw Object.assign(new Error("사진 보관함을 지금 사용할 수 없어요"), { code: "photo_storage_unavailable" });
   const a = authObj();
   if (!a || !signedIn()) throw Object.assign(new Error("크루방 사진은 로그인 후 사용할 수 있어요"), { code: "auth_required" });
+  if (_memberPending[code]) return _memberPending[code];   // 동시 호출 합치기
   let r;
-  try { r = await a.api("/crew/photo/room", { method: "POST", body: { room: code } }); }
-  catch (e) { if (isStorageUnavailable(e)) _storageUnavailUntil = Date.now() + 5 * 60 * 1000; throw e; }
+  try {
+    _memberPending[code] = a.api("/crew/photo/room", { method: "POST", body: { room: code } });
+    r = await _memberPending[code];
+  } catch (e) { if (isStorageUnavailable(e)) cp24BackoffFail(); throw e; }
+  finally { delete _memberPending[code]; }
+  cp24BackoffReset();
   _joinedRooms.add(code);
   return r || { ok: true };
 }
@@ -428,7 +465,7 @@ export async function syncNow(force = false) {
   if (!room || regionTextOnlyNow()) return { ok: false, reason: "not_crew" };
   if (!force && S.screen !== "chat") return { ok: false, reason: "not_in_chat" };
   if (!signedIn()) return { ok: false, reason: "auth_required" };
-  if (Date.now() < _storageUnavailUntil) return { ok: false, reason: "storage_unavailable" };
+  if (Date.now() < cp24BackoffUntil()) return { ok: false, reason: "storage_unavailable" };
   if (_syncBusy) return { ok: false, reason: "busy" };
   const code = String(room.code || "").toUpperCase();
   if (!isSafeRoomCode(code)) return { ok: false, reason: "invalid_room" };
@@ -803,7 +840,8 @@ function exposeDebug() {
       decorate: () => { _decorateNow(); return true; },
       savePhoto: (mid) => savePhoto(mid),
       lastResult: () => _lastResult,
-      storageUnavailUntil: () => _storageUnavailUntil,
+      storageUnavailUntil: () => cp24BackoffUntil(),
+      backoffInfo: () => cp24BackoffRead(),
       storageUnavailMsg: () => STORAGE_UNAVAIL_MSG,
       state: () => {
         const S = appState() || {};

@@ -103,6 +103,7 @@
   var imgCache = {}, urlCache = {}, urlPending = {};
 
   function loadImg(url) {
+    if (!url) return Promise.reject(new Error("no_url"));   /* v4.3.124: 마스크 없는 바이크 404 요청 0 */
     if (imgCache[url]) return imgCache[url];
     imgCache[url] = new Promise(function (res, rej) {
       var im = new Image();
@@ -112,7 +113,9 @@
     });
     return imgCache[url];
   }
-  function maskURL(bikeId) { return MASK_DIR + bikeId + ".png"; }
+  /* v4.3.124: 실제 존재하는 cowl_masks(36종)만 요청 — 리페인트 5종 등 마스크 없는 바이크의 404 폴백 */
+  var MASK_IDS = {"mk_bike_adv_sand":1,"mk_bike_bobber_cream":1,"mk_bike_cafe_amber":1,"mk_bike_car_kei_mint":1,"mk_bike_car_sedan_pearl":1,"mk_bike_car_suv_charcoal":1,"mk_bike_cargo_longtail_ebike":1,"mk_bike_cargo_yellow":1,"mk_bike_city_hybrid_cycle":1,"mk_bike_cruiser_matte":1,"mk_bike_cub_cream":1,"mk_bike_eco_swap_white":1,"mk_bike_electric_lime":1,"mk_bike_fold_minivelo_ebike":1,"mk_bike_fullsup_moped_ebike":1,"mk_bike_longtail_ev_teal":1,"mk_bike_maxi_obsidian":1,"mk_bike_metro_pearl":1,"mk_bike_micro_fold_ebike":1,"mk_bike_pas_fat_ebike":1,"mk_bike_plum_classic_scooter":1,"mk_bike_pulse_white":1,"mk_bike_retro_mint":1,"mk_bike_s1_obsidian_gold":1,"mk_bike_scrambler_bronze":1,"mk_bike_sport_crimson":1,"mk_bike_step_blue":1,"mk_bike_stepthru_city_ebike":1,"mk_bike_supermoto_orange":1,"mk_bike_throttle_ev_mini":1,"mk_bike_tourer_cobalt":1,"mk_bike_trail_olive":1,"mk_bike_trekking_mtb_ebike":1,"mk_bike_trike_silver":1,"mk_bike_underbone_mint":1,"mk_bike_wine_cafe_racer":1};
+  function maskURL(bikeId) { return MASK_IDS[bikeId] ? (MASK_DIR + bikeId + ".png") : ""; }
   function masked(bikeId) { return false; }    
 
   function hasActivePaint(spec) {
@@ -679,7 +682,7 @@
   }
   function schedulePrewarm() {
     var tries = 0;
-    var timer = setInterval(function () { tries += 1; if (prewarmMap() || tries >= 40) clearInterval(timer); }, 150);
+    var timer = setInterval(function () { tries += 1; if (prewarmMap() || tries >= 40) clearInterval(timer); }, 500);
   }
 
   function boot() {
@@ -713,6 +716,8 @@
     factoryFor: function (id) { return factoryColorsOf(id); },
     customFor: function (id) { return customListFor(id); },
     hasMask: function (id) { return loadImg(maskURL(id)).then(function () { return true; }, function () { return false; }); },
+    /* v4.3.124: onTrimMemory(level 15) 즉시 호출 — 페인트 이미지 캐시·blob URL 비우기 */
+    trimCaches: function () { try { var k; for (k in urlCache) { try { if (urlCache[k] && String(urlCache[k]).indexOf("blob:") === 0) URL.revokeObjectURL(urlCache[k]); } catch (e1) {} } for (k in imgCache) delete imgCache[k]; for (k in urlCache) delete urlCache[k]; for (k in urlPending) delete urlPending[k]; return true; } catch (e) { return false; } },
     apply: apply,
     spendRpm: spendRpm,
     COLOR: COLOR

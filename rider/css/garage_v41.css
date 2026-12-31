@@ -1,0 +1,305 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * v4.3.124 — 🏠 맥시미 멀티 개러지 v4.1 · 직접 칸 배치 + RPM 구매 + 3/4 SD 클레이
+ *   (garage_v41.css)
+ *   무대 = 5:4 SD 코너 룸(100cqw × 80cqw). 칸(슬롯) = cqw 절대 좌표(겹침 0).
+ *   주의: html #modal-root #p115 ... (기존 profile_1chon_v43120.css 뒤에 로드)
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+html #modal-root #p115 #p120-room.gv4 { display: flex; flex-direction: column; gap: 8px; min-width: 0; width: 100%; }
+html #modal-root #p115 #p120-room.gv4 .p120-room-hd { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
+html #modal-root #p115 #p120-room.gv4 .p120-room-nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── 테마 탭 3종 ── */
+html #modal-root #p115 .gv4-themebar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; min-width: 0; }
+html #modal-root #p115 .gv4-tab {
+  display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 46px; padding: 5px 7px;
+  border-radius: 12px; border: 1px solid var(--p120-line2, #3A404A); background: var(--p120-surface2, #1E2228);
+  color: var(--p120-text, #F5F3EC); font-family: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+html #modal-root #p115 .gv4-tab:active { transform: scale(.98); }
+html #modal-root #p115 .gv4-tab-flag { flex: 0 0 auto; width: 18px; height: 12px; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); }
+html #modal-root #p115 .gv4-tab-tx { display: flex; flex-direction: column; min-width: 0; line-height: 1.18; }
+html #modal-root #p115 .gv4-tab-tx b { font-size: max(11px, calc(10.5px * var(--font-scale, 1))); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html #modal-root #p115 .gv4-tab-tx small { font-size: max(9.5px, calc(9px * var(--font-scale, 1))); font-weight: 800; color: var(--p120-muted, #A8ABB2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html #modal-root #p115 .gv4-tab.is-owned small { color: #9BE7B6; }
+html #modal-root #p115 .gv4-tab.is-lock small { color: #FFB27A; }
+html[data-theme="light"] #modal-root #p115 .gv4-tab.is-owned small { color: #1B6B3A; }
+html[data-theme="light"] #modal-root #p115 .gv4-tab.is-lock small { color: #A6460C; }
+html #modal-root #p115 .gv4-tab.is-on {
+  border-color: #FF6B1A;
+  background: linear-gradient(180deg, rgba(255, 107, 26, .24), rgba(255, 107, 26, .07));
+  box-shadow: inset 0 0 0 1px rgba(255, 107, 26, .35), 0 0 12px rgba(255, 107, 26, .16);
+}
+html #modal-root #p115 .gv4-tab.is-on .gv4-tab-tx small { color: #FFB27A; }
+html[data-theme="light"] #modal-root #p115 .gv4-tab.is-on { background: linear-gradient(180deg, rgba(255, 107, 26, .18), rgba(255, 107, 26, .05)); }
+html[data-theme="light"] #modal-root #p115 .gv4-tab.is-on .gv4-tab-tx small { color: #A6460C; }
+
+/* ── 무대 (카드 가장자리까지 꽉 차게 · SD 3/4 정면 코너 룸 5:4) ── */
+html #modal-root #p115 .gv4-stage { position: relative; width: auto; margin: 0 -13px; min-width: 0; }
+html #modal-root #p115 .gv4-room {
+  position: relative; width: 100%; aspect-ratio: 5 / 4; overflow: hidden;
+  background: #1a120c; container-type: inline-size; isolation: isolate;
+  user-select: none; -webkit-user-select: none;
+  border-top: 1px solid rgba(255, 255, 255, .08); border-bottom: 1px solid rgba(0, 0, 0, .55);
+  font-family: inherit;
+}
+html #modal-root #p115 .gv4-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; z-index: 1; pointer-events: none; }
+html #modal-root #p115 .gv4-vig { position: absolute; inset: 0; z-index: 21; pointer-events: none; box-shadow: inset 0 0 3.2cqw rgba(0, 0, 0, .30); border-radius: inherit; }
+
+/* ── 고정 칸(슬롯) — 편집 모드에서만 보이는 점선 그리드 ── */
+html #modal-root #p115 .gv4-slots { position: absolute; inset: 0; z-index: 11; pointer-events: none; display: none; }
+html #modal-root #p115 .gv4-room[data-gv4-editmode="1"] .gv4-slots { display: block; }
+html #modal-root #p115 .gv4-room[data-gv4-editmode="1"].is-selecting .gv4-slots { z-index: 13; }
+html #modal-root #p115 .gv4-slot {
+  position: absolute; box-sizing: border-box; border-radius: 2.2cqw;
+  border: 0.55cqw dashed rgba(255, 255, 255, .88);
+  background: rgba(255, 176, 94, .14);
+  box-shadow: inset 0 0 0 0.25cqw rgba(0, 0, 0, .30), 0 0 1.2cqw rgba(0, 0, 0, .28);
+  pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  display: flex; align-items: center; justify-content: center;
+}
+html #modal-root #p115 .gv4-slot.is-occ { border-style: solid; border-color: rgba(255, 255, 255, .26); background: rgba(0, 0, 0, .04); }
+html #modal-root #p115 .gv4-slot.is-target {
+  border-color: #7CFFA8; background: rgba(96, 255, 150, .22);
+  box-shadow: inset 0 0 0 .25cqw rgba(0, 0, 0, .22), 0 0 2cqw rgba(110, 255, 160, .55);
+  animation: gv4-target 1.1s ease-in-out infinite;
+}
+html #modal-root #p115 .gv4-slot.is-locked { border-style: dotted; border-color: rgba(255, 120, 120, .95); background: rgba(255, 80, 80, .16); }
+html #modal-root #p115 .gv4-slot.is-locked .gv4-slot-plus { display: none; }
+html #modal-root #p115 .gv4-slot-M { border-color: rgba(255, 214, 120, .92); border-style: dashed; background: rgba(255, 214, 120, .10); pointer-events: none; cursor: default; z-index: 15; }
+html #modal-root #p115 .gv4-slot-id {
+  position: absolute; left: .7cqw; top: .7cqw; z-index: 2; padding: .25cqw 1.05cqw; border-radius: 1cqw;
+  background: rgba(10, 13, 18, .80); color: #FFE0BE;
+  font-size: max(9px, calc(8.5px * var(--font-scale, 1))); font-weight: 900; line-height: 1.5; letter-spacing: .02em;
+  pointer-events: none;
+}
+html #modal-root #p115 .gv4-slot-M .gv4-slot-id { z-index: 20; }
+html #modal-root #p115 .gv4-m1tag {
+  position: absolute; left: 41.5cqw; top: 57.8cqw; z-index: 17; display: none; pointer-events: none;
+  padding: .25cqw 1.05cqw; border-radius: 1cqw; background: rgba(10, 13, 18, .80); color: #FFE0BE;
+  font-size: max(9px, calc(8.5px * var(--font-scale, 1))); font-weight: 900; line-height: 1.5; letter-spacing: .02em; white-space: nowrap;
+}
+html #modal-root #p115 .gv4-room[data-gv4-editmode="1"] .gv4-m1tag { display: inline-block; }
+html #modal-root #p115 .gv4-slot-plus { font-size: max(17px, calc(15px * var(--font-scale, 1))); font-weight: 900; color: rgba(255, 255, 255, .92); text-shadow: 0 .2cqw .5cqw rgba(0, 0, 0, .55); pointer-events: none; line-height: 1; }
+@keyframes gv4-target {
+  0%, 100% { box-shadow: inset 0 0 0 .25cqw rgba(0, 0, 0, .22), 0 0 1.1cqw rgba(110, 255, 160, .35); }
+  50% { box-shadow: inset 0 0 0 .25cqw rgba(0, 0, 0, .22), 0 0 2.8cqw rgba(110, 255, 160, .85); }
+}
+@media (prefers-reduced-motion: reduce) { html #modal-root #p115 .gv4-slot.is-target { animation: none; } }
+
+/* ── 배치된 아이템 ── */
+html #modal-root #p115 .gv4-items { position: absolute; inset: 0; z-index: 12; pointer-events: none; }
+html #modal-root #p115 .gv4-it {
+  position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: transparent;
+  display: flex; align-items: center; justify-content: center; line-height: 0; pointer-events: none;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; font-family: inherit;
+}
+html #modal-root #p115 .gv4-it.is-btn { pointer-events: auto; cursor: pointer; }
+html #modal-root #p115 .gv4-it-floor { align-items: flex-end; }
+html #modal-root #p115 .gv4-it-img { display: block; width: auto; height: auto; max-width: none; pointer-events: none; }
+html #modal-root #p115 .gv4-it-floor .gv4-it-img { margin-bottom: .4cqw; filter: drop-shadow(0 .35cqw .55cqw rgba(0, 0, 0, .32)); }
+html #modal-root #p115 .gv4-it-wall .gv4-it-img { filter: drop-shadow(0 .55cqw .9cqw rgba(0, 0, 0, .38)); }
+html #modal-root #p115 .gv4-it-neon .gv4-it-img { filter: drop-shadow(0 .4cqw .7cqw rgba(0, 0, 0, .35)) drop-shadow(0 0 1.4cqw rgba(255, 132, 40, .55)); }
+/* 바이크: 스프라이트가 칸을 꽉 채움(364×252 = 칸 비율 1.444) + 바퀴 접촉 그림자 2개 */
+html #modal-root #p115 .gv4-it-bike .gv4-it-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 .28cqw .4cqw rgba(0, 0, 0, .26)); }
+html #modal-root #p115 .gv4-it-sh {
+  position: absolute; height: 7.2%; border-radius: 50%; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, .70) 0%, rgba(0, 0, 0, .38) 46%, transparent 74%);
+  filter: blur(.2cqw);
+}
+html #modal-root #p115 .gv4-it-bike .gv4-it-img { position: relative; z-index: 1; }
+/* 선택된 아이템 */
+html #modal-root #p115 .gv4-it.is-sel {
+  outline: .7cqw solid #FFD24A; outline-offset: -.2cqw; border-radius: 2.2cqw;
+  box-shadow: 0 0 2.4cqw rgba(255, 205, 70, .78); z-index: 13;
+}
+
+/* ── 맥시미 — 앱 실제 장착 그대로(composePNG / 완성 피규어) · 중앙 M1 ── */
+html #modal-root #p115 .gv4-maxime {
+  position: absolute; left: 50%; bottom: 1.2cqw; height: 21cqw; transform: translateX(-50%); z-index: 14; pointer-events: none;
+}
+html #modal-root #p115 .gv4-maxime .gv4-max-img { position: relative; z-index: 2; height: 100%; width: auto; max-width: none; display: block; filter: drop-shadow(0 .35cqw .55cqw rgba(0, 0, 0, .32)); }
+html #modal-root #p115 .gv4-maxime[data-gv4-max-mode="figurine"] .gv4-max-img { transform: scale(1.06); transform-origin: 50% 100%; }
+html #modal-root #p115 .gv4-maxime[data-gv4-max-mode="figurine"] .gv4-max-sh { left: 12%; right: 10%; }
+html #modal-root #p115 .gv4-max-sh {
+  position: absolute; left: 2%; right: 2%; bottom: -.8%; height: 12%; border-radius: 50%; z-index: 1;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, .68) 0%, rgba(0, 0, 0, .36) 46%, transparent 74%);
+  filter: blur(.3cqw);
+}
+
+/* ── 말풍선 (무대 좌상단 배지형 · 바닥 칸/가구를 안 가림 · 편집 모드에서는 숨김) ── */
+html #modal-root #p115 .gv4-say {
+  position: absolute; left: 2.6cqw; top: 2.4cqw; max-width: 36%; z-index: 16;
+  padding: .95cqw 1.7cqw; border-radius: 1.5cqw;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, .07) 24%, rgba(255, 255, 255, 0) 42%),
+    linear-gradient(180deg, rgba(30, 35, 44, .80), rgba(12, 15, 20, .72));
+  border: 1px solid rgba(255, 255, 255, .28);
+  color: #F7F4EC; font-size: max(11px, calc(11px * var(--font-scale, 1))); font-weight: 800; line-height: 1.25;
+  word-break: keep-all; overflow-wrap: anywhere;
+  box-shadow: 0 .45cqw 1.1cqw rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -1px 0 rgba(0, 0, 0, .3);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: visible; pointer-events: none;
+}
+html #modal-root #p115 .gv4-say::after {
+  content: ""; position: absolute; left: 2.6cqw; top: auto; bottom: -1.0cqw; width: 1.9cqw; height: 1.9cqw; transform: rotate(45deg);
+  background: rgba(18, 22, 28, .74); border-right: 1px solid rgba(255, 255, 255, .24); border-bottom: 1px solid rgba(255, 255, 255, .24);
+  border-radius: .3cqw;
+}
+html #modal-root #p115 .gv4-room[data-gv4-editmode="1"] .gv4-say { display: none; }
+
+/* ── 👍 감각 칭찬 (메이트 개러지 · 무대 우상단 토글) ── */
+html #modal-root #p115 .gv4-like {
+  position: absolute; right: 2.2cqw; top: 2.2cqw; z-index: 18;
+  display: inline-flex; align-items: center; gap: 1cqw; min-height: 44px; min-width: 44px; padding: 0 3.2cqw;
+  border-radius: 99px; border: 1px solid rgba(255, 255, 255, .34);
+  background: linear-gradient(180deg, rgba(34, 40, 50, .84), rgba(12, 15, 20, .78));
+  color: #FFF6E6; font-family: inherit; font-size: max(12.5px, calc(12px * var(--font-scale, 1))); font-weight: 900;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  box-shadow: 0 .4cqw 1cqw rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+html #modal-root #p115 .gv4-like b { font-size: max(13.5px, calc(13px * var(--font-scale, 1))); font-variant-numeric: tabular-nums; }
+html #modal-root #p115 .gv4-like:active { transform: scale(.96); }
+html #modal-root #p115 .gv4-like.is-on {
+  border-color: #FFB347;
+  background: linear-gradient(180deg, rgba(255, 150, 60, .48), rgba(255, 107, 26, .26));
+  color: #FFF0D8; box-shadow: 0 .4cqw 1.4cqw rgba(255, 140, 40, .5), inset 0 1px 0 rgba(255, 255, 255, .38);
+}
+
+/* ── 테마 설명 · 명패 줄 ── */
+html #modal-root #p115 .gv4-tdesc { margin: 0; font-size: max(11px, calc(10.5px * var(--font-scale, 1))); font-weight: 800; color: var(--p120-muted, #A8ABB2); line-height: 1.35; word-break: keep-all; }
+html #modal-root #p115 .gv4-tdesc-flag { display: inline-block; width: 16px; height: 11px; margin-right: 5px; vertical-align: -1px; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+html #modal-root #p115 .gv4-tdesc b { color: #FFB27A; font-weight: 900; }
+html[data-theme="light"] #modal-root #p115 .gv4-tdesc b { color: #A6460C; }
+html #modal-root #p115 .gv4-figline { margin: -4px 0 0; font-size: max(11px, calc(10.5px * var(--font-scale, 1))); font-weight: 800; color: var(--p120-gold-ink, #F3DB8F); line-height: 1.35; word-break: keep-all; }
+html[data-theme="light"] #modal-root #p115 .gv4-figline { color: #7A5400; }
+
+/* ── 액션 줄 ── */
+html #modal-root #p115 .gv4-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; min-width: 0; }
+html #modal-root #p115 .gv4-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 46px; min-width: 44px; padding: 0 11px;
+  border-radius: 12px; border: 1px solid var(--p120-line2, #3A404A); background: var(--p120-surface2, #1E2228);
+  color: var(--p120-text, #F5F3EC); font-family: inherit; font-size: max(12px, calc(11.5px * var(--font-scale, 1))); font-weight: 900;
+  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+html #modal-root #p115 .gv4-btn:active { transform: scale(.97); }
+html #modal-root #p115 .gv4-btn.is-on {
+  border-color: #FF6B1A; background: linear-gradient(180deg, rgba(255, 107, 26, .26), rgba(255, 107, 26, .08));
+  color: #FFD9B8; box-shadow: inset 0 0 0 1px rgba(255, 107, 26, .32);
+}
+html[data-theme="light"] #modal-root #p115 .gv4-btn.is-on { color: #7A2E00; }
+html #modal-root #p115 .gv4-rpm { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: max(11.5px, calc(11px * var(--font-scale, 1))); font-weight: 900; color: var(--p120-gold-ink, #F3DB8F); white-space: nowrap; font-variant-numeric: tabular-nums; }
+html[data-theme="light"] #modal-root #p115 .gv4-rpm { color: #7A5400; }
+html #modal-root #p115 .gv4-charmline { margin: 0; font-size: max(11px, calc(10.5px * var(--font-scale, 1))); font-weight: 800; color: var(--p120-muted, #A8ABB2); line-height: 1.35; word-break: keep-all; }
+html #modal-root #p115 .gv4-charmline b { color: #FFB27A; }
+
+/* ── 편집 바 · 도크 ── */
+html #modal-root #p115 .gv4-editbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; box-sizing: border-box; padding: 7px 9px; border-radius: 12px; border: 1px solid rgba(255, 176, 94, .55); background: rgba(255, 150, 60, .10); }
+html #modal-root #p115 .gv4-edit-hint { flex: 1 1 100%; font-size: max(11.5px, calc(11px * var(--font-scale, 1))); font-weight: 900; color: #FFD9A8; line-height: 1.35; word-break: keep-all; }
+html[data-theme="light"] #modal-root #p115 .gv4-edit-hint { color: #8A3A00; }
+html #modal-root #p115 .gv4-btn-sm {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 11px;
+  border-radius: 11px; border: 1px solid var(--p120-line2, #3A404A); background: var(--p120-surface2, #2A2F38);
+  color: var(--p120-text, #F5F3EC); font-family: inherit; font-size: max(11.5px, calc(11px * var(--font-scale, 1))); font-weight: 900;
+  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+html #modal-root #p115 .gv4-btn-sm:active { transform: scale(.97); }
+html #modal-root #p115 .gv4-btn-done { border-color: #FF6B1A; background: linear-gradient(180deg, rgba(255, 107, 26, .3), rgba(255, 107, 26, .1)); color: #FFD9B8; }
+html #modal-root #p115 .gv4-btn-unplace { border-color: rgba(255, 120, 120, .7); color: #FFB4A6; }
+html #modal-root #p115 .gv4-dock { display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; }
+html #modal-root #p115 .gv4-dock-row { display: flex; align-items: flex-start; gap: 6px; min-width: 0; width: 100%; }
+html #modal-root #p115 .gv4-dock-k { flex: 0 0 auto; padding-top: 14px; font-size: max(11px, calc(10.5px * var(--font-scale, 1))); font-weight: 900; color: var(--p120-gold-ink, #F3DB8F); }
+html[data-theme="light"] #modal-root #p115 .gv4-dock-k { color: #7A5400; }
+html #modal-root #p115 .gv4-dock-g { display: flex; flex-wrap: wrap; gap: 5px; flex: 1 1 auto; min-width: 0; }
+html #modal-root #p115 .gv4-chip2 {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 44px; min-width: 44px; padding: 3px 8px 3px 5px;
+  border-radius: 12px; border: 1px solid var(--p120-line2, #3A404A); background: var(--p120-surface2, #1E2228);
+  color: var(--p120-text, #F5F3EC); font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+html #modal-root #p115 .gv4-chip2:active { transform: scale(.97); }
+html #modal-root #p115 .gv4-chip2 img { flex: 0 0 auto; width: 32px; height: 32px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 .2cqw .3cqw rgba(0, 0, 0, .3)); }
+html #modal-root #p115 .gv4-chip2-tx { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; min-width: 0; }
+html #modal-root #p115 .gv4-chip2-tx b { font-size: max(11px, calc(10.5px * var(--font-scale, 1))); font-weight: 900; white-space: nowrap; }
+html #modal-root #p115 .gv4-chip2-tx small { font-size: max(9.5px, calc(9px * var(--font-scale, 1))); font-weight: 800; color: var(--p120-muted, #A8ABB2); white-space: nowrap; }
+html #modal-root #p115 .gv4-chip2.is-out .gv4-chip2-tx small { color: #9BE7B6; }
+html[data-theme="light"] #modal-root #p115 .gv4-chip2.is-out .gv4-chip2-tx small { color: #1B6B3A; }
+html #modal-root #p115 .gv4-chip2.is-sel { border-color: #FFD24A; background: linear-gradient(180deg, rgba(255, 210, 74, .28), rgba(255, 210, 74, .08)); box-shadow: inset 0 0 0 1px rgba(255, 210, 74, .42); }
+html #modal-root #p115 .gv4-dock-sel { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; box-sizing: border-box; padding: 6px 8px; border-radius: 11px; border: 1px solid rgba(255, 210, 74, .55); background: rgba(255, 210, 74, .10); }
+html #modal-root #p115 .gv4-dock-seltx { flex: 1 1 120px; min-width: 0; font-size: max(11px, calc(10.5px * var(--font-scale, 1))); font-weight: 900; color: #FFE9A8; line-height: 1.3; word-break: keep-all; }
+html[data-theme="light"] #modal-root #p115 .gv4-dock-seltx { color: #6B4A00; }
+
+/* ── 꾸미기 샵 (RPM 구매) ── */
+html #modal-root #p115 .gv4-shop { display: flex; flex-direction: column; gap: 7px; width: 100%; box-sizing: border-box; padding: 10px; border-radius: 14px; border: 1px solid var(--p120-line2, #3A404A); background: var(--p120-surface2, #1E2228); }
+html #modal-root #p115 .gv4-shop-hd { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+html #modal-root #p115 .gv4-shop-hd > b { font-size: max(13px, calc(12.5px * var(--font-scale, 1))); font-weight: 900; }
+html #modal-root #p115 .gv4-shop-rpm { margin-left: auto; font-size: max(11.5px, calc(11px * var(--font-scale, 1))); font-weight: 900; color: var(--p120-gold-ink, #F3DB8F); white-space: nowrap; font-variant-numeric: tabular-nums; }
+html[data-theme="light"] #modal-root #p115 .gv4-shop-rpm { color: #7A5400; }
+html #modal-root #p115 .gv4-shop-sec { margin-top: 2px; font-size: max(11px, calc(10.5px * var(--font-scale, 1))); font-weight: 900; color: #FFB27A; }
+html[data-theme="light"] #modal-root #p115 .gv4-shop-sec { color: #A6460C; }
+html #modal-root #p115 .gv4-shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; min-width: 0; }
+html #modal-root #p115 .gv4-shop-themes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html #modal-root #p115 .gv4-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; box-sizing: border-box; padding: 7px; border-radius: 12px; border: 1px solid var(--p120-line2, #3A404A); background: rgba(0, 0, 0, .16); }
+html[data-theme="light"] #modal-root #p115 .gv4-card { background: rgba(0, 0, 0, .04); }
+html #modal-root #p115 .gv4-card-top { display: flex; align-items: center; gap: 7px; min-width: 0; }
+html #modal-root #p115 .gv4-card-th { flex: 0 0 auto; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; }
+html #modal-root #p115 .gv4-card-th img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+html #modal-root #p115 .gv4-card-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+html #modal-root #p115 .gv4-card-tx b { font-size: max(12px, calc(11.5px * var(--font-scale, 1))); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+html #modal-root #p115 .gv4-card-kind { font-size: max(9.5px, calc(9px * var(--font-scale, 1))); font-weight: 800; color: var(--p120-muted, #A8ABB2); white-space: nowrap; }
+html #modal-root #p115 .gv4-tcard { align-items: stretch; }
+html #modal-root #p115 .gv4-tcard-th { display: block; width: 100%; aspect-ratio: 5 / 4; border-radius: 8px; overflow: hidden; background: #1a120c; }
+html #modal-root #p115 .gv4-tcard-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html #modal-root #p115 .gv4-card-nm { font-size: max(11px, calc(10.5px * var(--font-scale, 1))); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html #modal-root #p115 .gv4-badge { display: inline-flex; align-items: center; min-height: 18px; padding: 1px 6px; border-radius: 99px; font-size: max(9.5px, calc(9px * var(--font-scale, 1))); font-weight: 900; white-space: nowrap; line-height: 1.4; }
+html #modal-root #p115 .gv4-badge.is-own { background: rgba(90, 220, 140, .18); color: #9BF0BC; border: 1px solid rgba(90, 220, 140, .45); }
+html #modal-root #p115 .gv4-badge.is-no { background: rgba(255, 255, 255, .06); color: var(--p120-muted, #A8ABB2); border: 1px solid rgba(255, 255, 255, .16); }
+html[data-theme="light"] #modal-root #p115 .gv4-badge.is-own { color: #1B6B3A; }
+html #modal-root #p115 .gv4-buy {
+  width: 100%; min-height: 44px; min-width: 44px; padding: 0 8px; margin-top: auto; border-radius: 10px;
+  border: 1px solid #FF6B1A; background: linear-gradient(180deg, rgba(255, 107, 26, .34), rgba(255, 107, 26, .12));
+  color: #FFD9B8; font-family: inherit; font-size: max(11px, calc(10.5px * var(--font-scale, 1))); font-weight: 900;
+  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+html[data-theme="light"] #modal-root #p115 .gv4-buy { color: #7A2E00; }
+html #modal-root #p115 .gv4-buy-t { font-size: max(10px, calc(9.5px * var(--font-scale, 1))); padding: 0 4px; }
+html #modal-root #p115 .gv4-buy:active { transform: scale(.97); }
+html #modal-root #p115 .gv4-card-own { margin-top: auto; display: flex; align-items: center; justify-content: center; min-height: 44px; font-size: max(10.5px, calc(10px * var(--font-scale, 1))); font-weight: 900; color: #9BF0BC; text-align: center; line-height: 1.3; word-break: keep-all; }
+html[data-theme="light"] #modal-root #p115 .gv4-card-own { color: #1B6B3A; }
+
+/* ── 구매 확인 카드 (샵 상단 인라인 · 무대 아래 인라인) ── */
+html #modal-root #p115 .gv4-confirm { position: static; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 0; background: transparent; box-sizing: border-box; width: 100%; }
+html #modal-root #p115 .gv4-confirm-card { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 12px 13px; border-radius: 14px; border: 1.5px solid #FFB347; background: #1B1F26; color: #F5F3EC; box-shadow: 0 0 0 3px rgba(255, 140, 40, .14), 0 8px 20px rgba(0, 0, 0, .4); font-family: inherit; }
+html[data-theme="light"] #modal-root #p115 .gv4-confirm-card { background: #FFF8EE; color: #1C1C1C; border-color: #E07A1C; }
+html #modal-root #p115 .gv4-confirm-t { font-size: max(15px, calc(14px * var(--font-scale, 1))); font-weight: 900; line-height: 1.25; word-break: keep-all; }
+html #modal-root #p115 .gv4-confirm-d { margin: 0; font-size: max(12px, calc(11.5px * var(--font-scale, 1))); font-weight: 800; line-height: 1.4; word-break: keep-all; }
+html #modal-root #p115 .gv4-confirm-warn { margin: 0; font-size: max(12px, calc(11.5px * var(--font-scale, 1))); font-weight: 900; color: #FF8A7A; line-height: 1.4; word-break: keep-all; }
+html[data-theme="light"] #modal-root #p115 .gv4-confirm-warn { color: #B3261A; }
+html #modal-root #p115 .gv4-confirm-btns { display: flex; gap: 6px; margin-top: 4px; }
+html #modal-root #p115 .gv4-ok, html #modal-root #p115 .gv4-cancel { flex: 1 1 0; min-height: 46px; border-radius: 12px; font-family: inherit; font-size: max(12.5px, calc(12px * var(--font-scale, 1))); font-weight: 900; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+html #modal-root #p115 .gv4-ok { border: 1px solid #FF6B1A; background: linear-gradient(180deg, #FF9248, #FF6B1A); color: #1B0F05; }
+html #modal-root #p115 .gv4-ok[disabled] { opacity: .42; filter: grayscale(.5); cursor: not-allowed; }
+html #modal-root #p115 .gv4-cancel { border: 1px solid var(--p120-line2, #3A404A); background: var(--p120-surface2, #2A2F38); color: var(--p120-text, #F5F3EC); }
+html[data-theme="light"] #modal-root #p115 .gv4-cancel { background: #F1F1F3; color: #1C1C1C; }
+
+/* ── 메시지 줄 ── */
+html #modal-root #p115 .gv4-msg { margin: 0; padding: 7px 10px; border-radius: 10px; font-size: max(11.5px, calc(11px * var(--font-scale, 1))); font-weight: 900; line-height: 1.35; word-break: keep-all; border: 1px solid transparent; }
+html #modal-root #p115 .gv4-msg.is-ok { background: rgba(90, 220, 140, .14); border-color: rgba(90, 220, 140, .4); color: #A9F2C4; }
+html #modal-root #p115 .gv4-msg.is-err { background: rgba(255, 110, 90, .14); border-color: rgba(255, 110, 90, .45); color: #FFB4A6; }
+html[data-theme="light"] #modal-root #p115 .gv4-msg.is-ok { color: #1B6B3A; }
+html[data-theme="light"] #modal-root #p115 .gv4-msg.is-err { color: #A22A16; }
+
+/* ── 메이트 소셜 줄 ── */
+html #modal-root #p115 .gv4-social { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; min-width: 0; }
+html #modal-root #p115 .gv4-charmnote { flex: 1 1 120px; min-width: 0; font-size: max(11px, calc(10.5px * var(--font-scale, 1))); font-weight: 800; color: var(--p120-muted, #A8ABB2); line-height: 1.35; word-break: keep-all; }
+html #modal-root #p115 .gv4-charmnote b { color: #FFB27A; font-variant-numeric: tabular-nums; }
+html #modal-root #p115 .gv4-readonly-note { margin: 0; font-size: max(11px, calc(10.5px * var(--font-scale, 1))); font-weight: 800; color: var(--p120-muted, #A8ABB2); line-height: 1.35; word-break: keep-all; }
+
+@media (hover: hover) {
+  html #modal-root #p115 .gv4-tab:hover, html #modal-root #p115 .gv4-btn:hover, html #modal-root #p115 .gv4-btn-sm:hover, html #modal-root #p115 .gv4-chip2:hover { border-color: #FF6B1A; }
+  html #modal-root #p115 .gv4-like:hover { border-color: #FFB347; }
+}
+
+/* ── 프로필 카드 '도감 ›' 버튼 1줄 고정 (v3 · 2줄 꺾임 수정 유지) ── */
+html #modal-root #p115.p118 .p118-dex { flex-direction: row; gap: 2px; padding: 0 4px; white-space: nowrap; }
+html #modal-root #p115.p118 .p118-dex b { white-space: nowrap; }
+html #modal-root #p115.p118 .p118-dex i { white-space: nowrap; }

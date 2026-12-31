@@ -319,7 +319,7 @@ import { RADIO_CHANNELS } from "./radio-data.js";
   function boot() {
     hookModal();
     tick();
-    setInterval(tick, 180);
+    setInterval(tick, 800);   /* v4.3.124: 180ms → 800ms */
     try {
       if (typeof MutationObserver !== "undefined" && document.body) {
         const moBody = new MutationObserver(() => {

@@ -566,7 +566,7 @@ function boot() {
   document.addEventListener("visibilitychange", onVisibility);
   renderEqBtn();
   applyEq(true);
-  setInterval(tick, 250);
+  setInterval(tick, 700);   /* v4.3.124: 250ms → 700ms */
    
   try {
     if (typeof MutationObserver !== "undefined" && document.body) {

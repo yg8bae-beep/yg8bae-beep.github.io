@@ -625,7 +625,7 @@ function injectAll() {
   observeSettings();
   observeFabs();
   sync();
-  setInterval(sync, 600);
+  setInterval(sync, 1200);   // v4.3.124: 600ms → 1200ms
 }
 
  
@@ -790,7 +790,7 @@ function autoPoll() {
   if (st.autoTimer) { clearInterval(st.autoTimer); st.autoTimer = 0; }
   setTimeout(() => {
     if (st.guideOpen || seenNow()) return;
-    if (blockingOverlay()) { if (!st.autoTimer) st.autoTimer = setInterval(autoPoll, 450); return; }
+    if (blockingOverlay()) { if (!st.autoTimer) st.autoTimer = setInterval(autoPoll, 1000); return; }
     openGuide();
   }, 380);
 }
@@ -802,11 +802,11 @@ function boot() {
     const t = setInterval(() => {
       injectAll();
       if (st.injected) clearInterval(t);
-    }, 250);
+    }, 500);
     setTimeout(() => clearInterval(t), 30000);
   }
   if (!seenNow()) {
-    st.autoTimer = setInterval(autoPoll, 450);
+    st.autoTimer = setInterval(autoPoll, 1000);
     setTimeout(() => { if (st.autoTimer) { clearInterval(st.autoTimer); st.autoTimer = 0; } }, 120000);
   }
 }

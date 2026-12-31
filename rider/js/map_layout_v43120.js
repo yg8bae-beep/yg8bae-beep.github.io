@@ -5,9 +5,10 @@
   if (window.__MXM_MAP_LAYOUT_120) return;
   window.__MXM_MAP_LAYOUT_120 = true;
 
-  var SNAP_GAP = 10;  
+  var SNAP_GAP = 6;  /* v4.3.124: 10 → 6 (롤링팁을 현황판에 밀착) */
   var TOP_IDS = ["map-top", "map-feature-tips", "cam-big-alert", "map-cam-sign", "map-track-chip", "center-rec", "call-verdict"];
   var PIN_LAST_ID = "fab-mapopts";  
+  var PIN_FIRST_IDS = ["mch-menu-admin", "mch-menu-log"];  // v4.3.124: 로그 분석기·관리자 도구는 서랍 맨 위 고정
 
   function $(id) { return document.getElementById(id); }
 
@@ -32,6 +33,8 @@
     var bottom = null;
     for (var i = 0; i < TOP_IDS.length; i++) {
       var el = $(TOP_IDS[i]);
+      /* v4.3.124: level 0 "근처 후방 카메라 N대" 알약(.near)은 레일 기준(top)에서 제외 — quest 칩 아래 배치로 인한 피드백 루프 0 */
+      if (el && el.id === "map-cam-sign" && el.classList.contains("near")) continue;
       if (!isVisible(el)) continue;
       var r = el.getBoundingClientRect();
       if (r.height > 0.5 && r.bottom <= mr.bottom + 1 && r.top < mr.bottom) {
@@ -52,6 +55,8 @@
       var qt = (target - ur.top).toFixed(2) + "px";
       if (ui.style.getPropertyValue("--qr-top") !== qt) ui.style.setProperty("--qr-top", qt);
     }
+    /* v4.3.124: 레일이 움직이면 level 0 과속카메라 알약도 quest 칩 아래로 재정렬 */
+    try { if (typeof window.__MXM_CAM_NEAR_POS === "function") window.__MXM_CAM_NEAR_POS(); } catch (e_np) {}
      
     try {
       if (window.__MR_BETA_REPORT && typeof window.__MR_BETA_REPORT.reposition === "function") {
@@ -79,16 +84,19 @@
       if (el.tagName === "BUTTON" && el.classList.contains("map-ctl") && el !== toggle) btns.push(el);
     }
     if (btns.length < 2) return;
-    var pinned = [], rest = [];
+    var pinned = [], first = [], rest = [];
     for (var j = 0; j < btns.length; j++) {
-      if (btns[j].id === PIN_LAST_ID) pinned.push(btns[j]); else rest.push(btns[j]);
+      if (btns[j].id === PIN_LAST_ID) pinned.push(btns[j]);
+      else if (PIN_FIRST_IDS.indexOf(btns[j].id) >= 0) first.push(btns[j]);
+      else rest.push(btns[j]);
     }
+    first.sort(function (a, b) { return PIN_FIRST_IDS.indexOf(a.id) - PIN_FIRST_IDS.indexOf(b.id); });
     rest.sort(function (a, b) {
       var c = menuLabel(a).localeCompare(menuLabel(b), "ko");
       if (c !== 0) return c;
       return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
     });
-    var want = rest.concat(pinned);
+    var want = first.concat(rest).concat(pinned);
     var same = want.length === btns.length;
     if (same) {
       for (var k = 0; k < want.length; k++) {
@@ -164,7 +172,7 @@
     window.addEventListener("orientationchange", function () { setTimeout(runAll, 80); });
     setTimeout(runAll, 300);
     setTimeout(runAll, 1200);
-    setInterval(runAll, 400);  
+    setInterval(runAll, 1000);  /* v4.3.124: 400ms → 1000ms (ResizeObserver·MutationObserver·클릭이 즉시 runAll) */
   }
 
   if (document.readyState === "loading") {

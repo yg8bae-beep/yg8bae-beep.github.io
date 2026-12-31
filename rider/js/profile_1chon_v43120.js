@@ -1127,7 +1127,7 @@
       if (document.getElementById("econ-profile-host")) render();
     } catch (e) { }
     try { if (S.mode !== modeNow()) { S.mode = modeNow(); S.force += 1; invalidate(); } } catch (e) { }
-  }, 420);
+  }, 1000);   /* v4.3.124: 420ms → 1000ms */
   watchMode();
 
    

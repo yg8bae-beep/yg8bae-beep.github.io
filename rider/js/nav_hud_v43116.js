@@ -679,7 +679,20 @@
     H.ready = true;
     window.__NAVHUD116.ready = true;
     tick();
-    setInterval(tick, 90);
+    /* v4.3.124 타이머 다이어트: 90ms 고정 → 상태 적응형 (유휴·정지 500ms / 주행·카메라경고·과속 150ms) */
+    var _nhTimer = 0;
+    (function _nhLoop() {
+      var _ms = 500;
+      try {
+        var S0 = getS();
+        var _sp = Number((S0 && S0.myPos && S0.myPos.speed) || 0) || 0;
+        if ((S0 && S0.camAlert) || H.over || _sp >= 1) _ms = 150;
+      } catch (e) {}
+      _nhTimer = setTimeout(function () {
+        if (!document.hidden) { try { tick(); } catch (e) {} }
+        _nhLoop();
+      }, _ms);
+    })();
     try { window.addEventListener("resize", function () { try { if (H.headingUp) applyHupGeometry(); layoutButtons(); layoutSign(); } catch (e) {} }); } catch (e) {}
     return true;
   }
@@ -733,6 +746,6 @@
         if (init()) clearInterval(bootTimer);
       }
     } catch (e) {}
-  }, 120);
+  }, 300);
   setTimeout(function () { try { if (!H.ready) init(); } catch (e) {} }, 4000);
 })();

@@ -7,8 +7,11 @@ export const CAM_ENGINE_V120_ORIGIN = "v4.3.119 geo.js sha256 11e58d5c1f7c87684e
 export const CAM_ENGINE = {
   TRIGGER_M: 300, MIN_M: 80, MAX_M: 500, LEAD_PER_SEC: 13.5, LEAD_SEC_MIN: 12, LEAD_SEC_MAX: 15,
   CORRIDOR_M: 35, CORRIDOR_GROW: 0.12, CORRIDOR_MAX: 75, CONE_DEG: 60,
+  REAR_CONE_DEG: 90,   /* v4.3.124: 후방 카메라 허용각 ±90° (기존 ±60°) */
   DIR_TOL_DEG: 45, OPPOSITE_DEG: 120, DEDUPE_M: 50,
   PASS_MIN_M: 12, PASS_MAX_M: 60, PASS_ANGLE_DEG: 100,
+  PASS_RECEDE_STEPS: 2, PASS_RECEDE_M: 15,   /* v4.3.124: 접근 후 2회 연속 + 15m 이상 멀어져야 통과(진동 오판 0) */
+  WARN_MIN_KMH: 20, WARN_MIN_RATIO: 0.6,     /* v4.3.124: warn(비과속) 최소 속도 = max(20, 제한×0.6) — 저속 warn 도배 차단 */
   MUTE_KMH: 8, REARM_M: 150, REARM_MS: 25000, STALE_MS: 20000,
   OVER_HOLD_MS: 2000, APPROACH_SLACK_M: 8, COOLDOWN_MS: 30000, RELEASE_M: 90,
 };
@@ -25,21 +28,31 @@ export function cameraLeadDistM(speedKmh, cfg = CAM_ENGINE) {
 
 export function cameraVectorCheck(lat, lng, headingDeg, cam, cfg = CAM_ENGINE) {
   if (!cam || cam.lat == null || cam.lng == null) return { ok: false, reason: "no_coord" };
+  const isRear = !!cam && (cam.type === "rear" || cam.twoWay === true);
+  const coneDeg = isRear ? Math.max(cfg.CONE_DEG, cfg.REAR_CONE_DEG || 90) : cfg.CONE_DEG;
   const dM = haversineKm(lat, lng, cam.lat, cam.lng) * 1000;
   const brg = bearingDeg(lat, lng, cam.lat, cam.lng);
   const ang = angDiff(brg, headingDeg);
   const along = dM * Math.cos((ang * Math.PI) / 180);
   const lateral = Math.abs(dM * Math.sin((ang * Math.PI) / 180));
-  const latLimit = Math.min(cfg.CORRIDOR_MAX, cfg.CORRIDOR_M + cfg.CORRIDOR_GROW * Math.min(dM, 600));
+  let latLimit = Math.min(cfg.CORRIDOR_MAX, cfg.CORRIDOR_M + cfg.CORRIDOR_GROW * Math.min(dM, 600));
+  /* v4.3.124: 후방(±90° 허용)은 측방 한계도 같은 각도 창에 맞춰 연다 (예: 75° 대각 접근 허용) */
+  if (isRear) latLimit = Math.max(latLimit, dM * Math.sin((coneDeg * Math.PI) / 180));
   if (along <= 0) return { ok: false, reason: "behind", dM, along, lateral, ang, latLimit };
   if (lateral > latLimit) return { ok: false, reason: "lateral", dM, along, lateral, ang, latLimit };
-  if (ang > cfg.CONE_DEG) return { ok: false, reason: "cone", dM, along, lateral, ang, latLimit };
+  if (ang > coneDeg) return { ok: false, reason: "cone", dM, along, lateral, ang, latLimit };
   if (cam.dir != null && isFinite(+cam.dir)) {
     const dirDiff = angDiff(cam.dir, headingDeg);
-    if (dirDiff >= cfg.OPPOSITE_DEG) return { ok: false, reason: "opposite", dM, along, lateral, ang, dirDiff };
-    if (dirDiff > cfg.DIR_TOL_DEG) return { ok: false, reason: "dir_mismatch", dM, along, lateral, ang, dirDiff };
+    if (isRear) {
+      /* v4.3.124: 후방 카메라는 찍히는 방향이 정방향(내 뒤) 또는 역방향(맞은편) 어느 표기든 ±90° 허용 */
+      const eff = Math.min(dirDiff, 180 - dirDiff);
+      if (eff > (cfg.REAR_CONE_DEG || 90)) return { ok: false, reason: "dir_mismatch", dM, along, lateral, ang, dirDiff };
+    } else {
+      if (dirDiff >= cfg.OPPOSITE_DEG) return { ok: false, reason: "opposite", dM, along, lateral, ang, dirDiff };
+      if (dirDiff > cfg.DIR_TOL_DEG) return { ok: false, reason: "dir_mismatch", dM, along, lateral, ang, dirDiff };
+    }
   }
-  return { ok: true, dM, along, lateral, ang, latLimit };
+  return { ok: true, dM, along, lateral, ang, latLimit, coneDeg };
 }
 
 export function createCameraAlertEngine(custom = {}) {
@@ -62,7 +75,7 @@ export function createCameraAlertEngine(custom = {}) {
     for (const [id, s] of st) {
       const idle = now - (s.lastSeen || 0);
       if (idle > cfg.STALE_MS * 4) { st.delete(id); continue; }
-      if (s.passed && idle > cfg.REARM_MS) { s.passed = false; s.minD = Infinity; s.warned = false; s.lastD = null; }
+      /* v4.3.124: passed 자동 해제는 제거 — 쿨다운(COOLDOWN_MS) 중 재경보 방지. 재무장은 다시 추적 범위에 들어왔을 때 track 루프가 판단 */
     }
   }
   function dedupe(cands) {
@@ -95,37 +108,52 @@ export function createCameraAlertEngine(custom = {}) {
       if (dM > trackR) continue;
       track.push({ cam, dM });
     }
+    /* v4.3.124 — 후보 판정을 먼저 계산: 벡터(방향·차로)를 통과한 카메라만 "진짜 접근"으로 인정 */
+    const cands = [];
+    for (const t of track) {
+      const s = stateOf(t.cam);
+      const v = cameraVectorCheck(lat, lng, hd, t.cam, cfg);
+      if (v.ok) s.hadVectorOk = now;
+      if (t.dM > lead || !v.ok) continue;
+      const prevD = s.prevD != null && now - (s.prevSeen || 0) <= cfg.STALE_MS ? s.prevD : null;
+      const approach = prevD == null ? true : t.dM <= prevD + cfg.APPROACH_SLACK_M;
+      cands.push({ cam: t.cam, dM: t.dM, approach, ang: v.ang, lateral: v.lateral });
+    }
     let passChime = false, rearmed = false;
     const passIds = [], rearmedIds = [];
     for (const t of track) {
       const s = stateOf(t.cam);
-      if (s.lastD != null && s.lastD <= cfg.PASS_MAX_M && t.dM > s.lastD + 3 && s.minD <= cfg.PASS_MAX_M && !s.passed) {
-        s.passed = true; s.passedAt = now; passChime = true; passIds.push(s.id);
+      /* v4.3.124 — cam.pass 오판정(218m 경보 직후 같은 초 pass → 2초 뒤 재발화) 차단:
+         · 같은 카메라 쿨다운(COOLDOWN_MS) 중에는 재무장·재경보 금지
+         · 통과는 "최근 벡터 통과(같은 도로)" + PASS_MAX_M 이내 접근 + 2회 연속·15m 이상 멀어짐일 때만 */
+      if (s.passed) {
+        const cooled = now - (s.passedAt || 0) >= cfg.COOLDOWN_MS;
+        if (cooled && t.dM >= cfg.REARM_M) {
+          s.passed = false; s.minD = Infinity; s.warned = false; s.rearmedAt = now; s.recedeCount = 0; s.recedeFrom = null;
+          rearmed = true; rearmedIds.push(s.id);
+        }
       }
-       
-      if (s.passed && (t.dM >= cfg.REARM_M || (t.dM >= 100 && s.lastD != null && t.dM < s.lastD - 2))) {
-        s.passed = false; s.minD = Infinity; s.warned = false; s.rearmedAt = now; rearmed = true; rearmedIds.push(s.id);
+      if (!s.passed) {
+        if (s.lastD != null && t.dM > s.lastD + 0.5) {
+          if (s.recedeFrom == null) s.recedeFrom = s.lastD;
+          s.recedeCount = (s.recedeCount || 0) + 1;
+        } else { s.recedeCount = 0; s.recedeFrom = null; }
+        const vecFresh = s.hadVectorOk && now - s.hadVectorOk <= cfg.STALE_MS;
+        if (vecFresh && (s.recedeCount || 0) >= cfg.PASS_RECEDE_STEPS && s.recedeFrom != null && s.recedeFrom <= cfg.PASS_MAX_M
+            && s.minD <= cfg.PASS_MAX_M && t.dM - s.recedeFrom >= cfg.PASS_RECEDE_M) {
+          s.passed = true; s.passedAt = now; passChime = true; passIds.push(s.id);
+        }
       }
       s.minD = Math.min(s.minD, t.dM);
       s.lastD = t.dM; s.lastSeen = now; s.limit = t.cam.limit || s.limit;
     }
 
-     
-    const cands = [];
-    for (const t of track) {
-      if (t.dM > lead) continue;
-      const v = cameraVectorCheck(lat, lng, hd, t.cam, cfg);
-      if (!v.ok) continue;
-      const s = st.get(keyOf(t.cam));
-      const prevD = s && s.prevD != null && now - (s.prevSeen || 0) <= cfg.STALE_MS ? s.prevD : null;
-      const approach = prevD == null ? true : t.dM <= prevD + cfg.APPROACH_SLACK_M;
-      cands.push({ cam: t.cam, dM: t.dM, approach, ang: v.ang, lateral: v.lateral });
-    }
     for (const t of track) {
       const s = stateOf(t.cam);
       s.prevD = t.dM; s.prevSeen = now;
     }
-    const merged = dedupe(cands.filter((c) => c.approach));
+    /* 쿨다운 중(통과 직후) 카메라는 후보에서 제외 — 같은 카메라 재경보 금지 */
+    const merged = dedupe(cands.filter((c) => c.approach && !(st.get(keyOf(c.cam)) || {}).passed));
     res.merged = merged.length;
     res.seen = cands.length;
     res.passChime = passChime;
@@ -142,7 +170,6 @@ export function createCameraAlertEngine(custom = {}) {
     if (over && !s.over) { s.over = true; s.overSince = now; }
     if (!over) { s.over = false; s.overSince = 0; }
 
-    if (s.rearmedAt && now - s.rearmedAt <= 1500) res.event = "rearm";
     res.cam = hit.cam; res.distM = Math.round(hit.dM); res.limit = lim; res.over = over;
     res.overMs = s.over ? now - (s.overSince || now) : 0;
     res.centerExpand = over && res.overMs >= cfg.OVER_HOLD_MS;
@@ -153,7 +180,15 @@ export function createCameraAlertEngine(custom = {}) {
       res.level = null;
       return res;
     }
-    res.level = over ? "over" : "warn";
+    if (over) {
+      res.level = "over";
+    } else {
+      /* v4.3.124 — 저속 warn 도배 차단: 비과속 안내는 제한속도의 60%(최소 20km/h) 이상 접근할 때만 */
+      const warnMin = Math.min(lim, Math.max(+cfg.WARN_MIN_KMH || 20, Math.round(lim * (+cfg.WARN_MIN_RATIO || 0.6))));
+      if (speed < warnMin) { res.level = null; res.warnSkipped = "slow"; return res; }
+      res.level = "warn";
+    }
+    if (s.rearmedAt && now - s.rearmedAt <= 1500) res.event = "rearm";
     if (!s.warned) { s.warned = true; warnedAny += 1; if (!res.event) res.event = "warn"; }
     return res;
   }

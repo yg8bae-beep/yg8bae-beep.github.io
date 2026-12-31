@@ -68,8 +68,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     boots_touring_highcut: 1, deco_barend_mirror_chrome: 1, glove_allseason_short: 1, glove_half_finger_tour: 1,
     glove_long_racing: 1, goggles_bubble_shield: 1, helmet_half_matte_black: 1, jacket_black_denim: 1,
     jacket_touring_windbreaker: 1, neck_gaiter_touring: 1, neck_retro_check_muffler: 1, neck_warmer_classic_check: 1,
-    pants_kevlar_denim: 1, shirt_flannel_protector: 1, vest_summer_cool_mesh: 1,
-    bike_classic_cafe: 1, bike_cruiser_matte_black: 1, bike_mid_cruiser: 1, bike_street_naked: 1, box_black_alu_top: 1, box_monoblack_slim: 1, box_silver_alu_top: 1, box_touring_trilogy_set: 1, helmet_aero_fullface: 1, helmet_modular_touring: 1, helmet_retro_openface: 1, jacket_classic_leather: 1, neck_classic_muffler_wrap: 1, suit_onepiece_racing: 1, suit_touring_adventure: 1
+    pants_kevlar_denim: 1, shirt_flannel_protector: 1, vest_summer_cool_mesh: 1
   };
   function gearRemasterURL(id) { var k = String(id == null ? "" : id); return GEAR_REMASTER[k] ? ("assets/shop/gear/" + k + ".webp") : ""; }
   try { window.__RIDER_GEAR_ART__ = { ids: Object.keys(GEAR_REMASTER), has: function (id) { return !!GEAR_REMASTER[String(id == null ? "" : id)]; }, url: gearRemasterURL }; } catch (eGA) { }
@@ -1442,7 +1441,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       var mo = new MutationObserver(scheduleTick);
       mo.observe(document.body, { childList: true, subtree: true });
     } catch (e) { }
-    setInterval(tick, 400);
+    setInterval(tick, 900);   /* v4.3.124: 400ms → 900ms */
     refreshLook(true);
     tick();
   }

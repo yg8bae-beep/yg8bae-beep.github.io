@@ -1101,7 +1101,7 @@
   (function waitBoot() {
     if (boot()) return;
     var n = 0;
-    var t = setInterval(function () { n++; if (boot() || n > 480) clearInterval(t); }, 250);
+    var t = setInterval(function () { n++; if (boot() || n > 480) clearInterval(t); }, 500);
   })();
 
    

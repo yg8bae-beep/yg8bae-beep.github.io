@@ -1,0 +1,386 @@
+/*!
+ * MAXIMUM RIDER v4.3.124 — 카톡식 채팅 배지·방별 무음·운행 중 미니 배너 (독립 모듈 CSS)
+ * 모든 셀렉터는 .mxcb-* 네임스페이스. 기존 앱 CSS 를 수정하지 않는다.
+ */
+
+:root {
+  --mxcb-red: #FF3B30;
+  --mxcb-red-ink: #FFFFFF;
+  --mxcb-grey: #8E959E;
+  --mxcb-grey-ink: #FFFFFF;
+  --mxcb-dim: #8A8F98;
+  --mxcb-icon: #6B7280;
+  --mxcb-icon-muted: #8E959E;
+  --mxcb-line: rgba(120, 120, 128, .26);
+  --mxcb-banner-bg: #171C23;
+  --mxcb-banner-ink: #F7F9FC;
+  --mxcb-banner-sub: #C3CAD4;
+  --mxcb-bn-ico-bg: rgba(255, 59, 48, .18);
+  --mxcb-bn-ico-ink: #FF7A72;
+  --mxcb-chip-bg: rgba(255, 255, 255, .14);
+  --mxcb-at-bg: rgba(255, 59, 48, .24);
+  --mxcb-at-ink: #FF938C;
+  --mxcb-pop-bg: #FFFFFF;
+  --mxcb-pop-ink: #111418;
+  --mxcb-pop-line: rgba(15, 17, 20, .10);
+  --mxcb-pop-sub: #6B7280;
+  --mxcb-shadow: 0 10px 28px rgba(0, 0, 0, .34);
+}
+
+html[data-theme="dark"], [data-theme="dark"] {
+  --mxcb-grey: #6B7280;
+  --mxcb-icon: #A8ABB2;
+  --mxcb-icon-muted: #7C8490;
+  --mxcb-banner-bg: #232A34;
+  --mxcb-banner-ink: #F7F9FC;
+  --mxcb-banner-sub: #C3CAD4;
+  --mxcb-pop-bg: #1E2228;
+  --mxcb-pop-ink: #F5F3EC;
+  --mxcb-pop-line: rgba(255, 255, 255, .10);
+  --mxcb-pop-sub: #A8ABB2;
+}
+
+/* ───────────────────────────── 빨간 원 숫자 배지 (방 목록) */
+.mxcb-badge {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--mxcb-red);
+  color: var(--mxcb-red-ink);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  vertical-align: middle;
+  flex: 0 0 auto;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .18);
+}
+.mxcb-badge.mxcb-badge--muted {
+  background: var(--mxcb-grey);
+  box-shadow: none;
+}
+.mxcb-badge.mxcb-badge--wide {
+  min-width: 26px;
+  padding: 0 5px;
+}
+.mxcb-badge[data-empty="1"],
+.mxcb-badge.hidden {
+  display: none !important;
+}
+
+/* ───────────────────────────── 하단 커뮤니티 탭 합계 배지 */
+.mxcb-tab-badge {
+  position: absolute !important;
+  top: 3px !important;
+  left: calc(50% + 8px) !important;
+  display: inline-grid !important;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 18px !important;
+  height: 18px !important;
+  padding: 0 5px !important;
+  border-radius: 999px !important;
+  background: var(--mxcb-red) !important;
+  color: var(--mxcb-red-ink) !important;
+  font-family: inherit;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  font-style: normal;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  z-index: 2;
+  white-space: nowrap;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .10);
+}
+.mxcb-tab-badge.mxcb-tab-badge--wide {
+  min-width: 24px !important;
+  padding: 0 5px !important;
+}
+.mxcb-tab-badge.hidden,
+.mxcb-tab-badge[hidden] {
+  display: none !important;
+}
+
+/* ───────────────────────────── 목록 무음 아이콘 */
+.mxcb-mute-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  margin-left: 4px;
+  color: var(--mxcb-icon-muted);
+  line-height: 0;
+  vertical-align: middle;
+}
+.mxcb-mute-ico .mxcb-bell-off {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+}
+
+/* ───────────────────────────── 방 안 우상단 🔔 / 🔕 1탭 토글 */
+.mxcb-mute-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.mxcb-mute-wrap[hidden] {
+  display: none !important;
+}
+.mxcb-mute-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--mxcb-line);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--mxcb-icon);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.mxcb-mute-btn svg {
+  width: 22px;
+  height: 22px;
+}
+.mxcb-mute-btn > .mxcb-bell-off { display: none; }
+.mxcb-mute-btn > .mxcb-bell-on { display: block; }
+.mxcb-mute-btn[aria-pressed="true"] {
+  color: var(--mxcb-icon-muted);
+  border-color: transparent;
+  background: rgba(142, 149, 158, .16);
+  background: color-mix(in srgb, var(--mxcb-grey) 18%, transparent);
+}
+.mxcb-mute-btn[aria-pressed="true"] > .mxcb-bell-on { display: none; }
+.mxcb-mute-btn[aria-pressed="true"] > .mxcb-bell-off { display: block; }
+.mxcb-mute-btn:focus-visible {
+  outline: 2px solid var(--mxcb-red);
+  outline-offset: 2px;
+}
+.mxcb-mute-btn.is-pop {
+  border-color: var(--mxcb-icon-muted);
+}
+
+/* 길게 누르면 열리는 @멘션 옵션 */
+.mxcb-mute-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 120;
+  width: 232px;
+  padding: 12px 12px 10px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  border: 1px solid var(--mxcb-pop-line);
+  background: var(--mxcb-pop-bg);
+  color: var(--mxcb-pop-ink);
+  box-shadow: var(--mxcb-shadow);
+  text-align: left;
+}
+.mxcb-mute-pop[hidden] { display: none !important; }
+.mxcb-pop-title {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+.mxcb-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mxcb-opt input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--mxcb-red);
+}
+.mxcb-pop-sub {
+  font-size: 11.5px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--mxcb-pop-sub);
+}
+
+/* ───────────────────────────── 상단 1줄 미니 배너 (운행 중) · 일반 배너 */
+.mxcb-banner {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: 8px;
+  right: 8px;
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  box-sizing: border-box;
+  width: auto;
+  max-width: 504px;
+  margin: 0 auto;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, .10);
+  border-radius: 16px;
+  background: var(--mxcb-banner-bg);
+  color: var(--mxcb-banner-ink);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .38);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-14px) scale(.98);
+  transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+  -webkit-tap-highlight-color: transparent;
+}
+.mxcb-banner.is-show {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity .18s ease, transform .18s ease, visibility 0s linear 0s;
+}
+.mxcb-banner:focus-visible {
+  outline: 2px solid #FFB4AE;
+  outline-offset: 2px;
+}
+.mxcb-bn-ico {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--mxcb-bn-ico-bg);
+  color: var(--mxcb-bn-ico-ink);
+}
+.mxcb-bn-ico svg { width: 17px; height: 17px; }
+.mxcb-bn-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.mxcb-bn-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.mxcb-bn-room {
+  flex: 0 1 auto;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--mxcb-banner-ink);
+}
+.mxcb-bn-msg {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mxcb-banner-ink);
+}
+.mxcb-bn-at,
+.mxcb-bn-extra {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+.mxcb-bn-at { background: var(--mxcb-at-bg); color: var(--mxcb-at-ink); }
+.mxcb-bn-extra { background: var(--mxcb-chip-bg); color: #FFFFFF; }
+.mxcb-bn-at[hidden],
+.mxcb-bn-extra[hidden] { display: none !important; }
+.mxcb-bn-go {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--mxcb-banner-sub);
+  white-space: nowrap;
+}
+
+/* 운행 중: 큰 팝업 ❌ → 정확히 1줄(44px) 미니 배너 */
+.mxcb-banner.mxcb-banner--drive {
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  padding: 0 10px;
+  gap: 8px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-wrap: nowrap;
+}
+.mxcb-banner--drive .mxcb-bn-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+}
+.mxcb-banner--drive .mxcb-bn-ico svg { width: 15px; height: 15px; }
+.mxcb-banner--drive .mxcb-bn-main {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.mxcb-banner--drive .mxcb-bn-top {
+  flex: 0 0 auto;
+  max-width: 60%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.mxcb-banner--drive .mxcb-bn-room {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+}
+.mxcb-banner--drive .mxcb-bn-msg {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mxcb-banner--drive .mxcb-bn-go { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mxcb-banner,
+  .mxcb-banner.is-show { transition: none !important; }
+}

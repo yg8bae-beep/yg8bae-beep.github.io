@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko" data-theme="dark">
 <head>
-  <meta charset="utf-8">
+  <script>/* v4.3.124 배터리/메모리: 숨김(hidden) 중 초고빈도 setInterval·CSS 애니메이션 일시정지 */
+  (function(){try{var _si=window.setInterval.bind(window);window.setInterval=function(fn,ms){var a=Array.prototype.slice.call(arguments,2);var d=Number(ms)||0;if(typeof fn!=="function"||d>=5000)return _si.apply(null,[fn,ms].concat(a));return _si(function(){if(document.hidden)return;try{fn.apply(null,a);}catch(e){setTimeout(function(){throw e;},0);}},ms);};var sync=function(){try{document.documentElement.classList.toggle("app-hidden",!!document.hidden);}catch(e){}};document.addEventListener("visibilitychange",sync,{passive:true});sync();}catch(e){}})();
+  </script>  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>맥시멈 라이더 — 라이더 슈퍼앱</title>
   <meta name="description" content="실시간 주유소·배터리 스테이션·단속카메라·개방화장실·지역 오픈채팅 — 전국 라이더를 위한 하나의 앱, 맥시멈 라이더.">
@@ -118,6 +120,11 @@
       <span class="sr-only" id="badge-score">100</span>
     </header>
 
+    <div id="auth-relogin-banner" role="region" aria-label="Google 다시 로그인 안내">
+      <span class="arb-tx" id="auth-relogin-tx">Google 로그인 전 — 기록이 이 기기에만 저장돼요</span>
+      <button class="arb-btn" id="auth-relogin-btn" type="button">Google로 다시 로그인</button>
+    </div>
+
     
     <div id="music-mini" class="music-mini hidden" aria-label="라이더 뮤직 스테이션 — 유튜브 같이 듣기"></div>
 
@@ -153,7 +160,7 @@
             <button class="map-track-chip hidden" id="map-track-chip" type="button" data-action="track-release" aria-label="추적 해제 — 전체 보기로 복귀"></button>
             <button class="center-rec hidden" id="center-rec" type="button" aria-label="가장 가까운 정비센터"></button>
             
-            <div id="map-cam-sign" class="map-cam-sign hidden" role="status" aria-label="제한속도 표지판"><span class="mcs-sign"><b id="map-cam-sign-num">50</b></span><span class="mcs-m"><b id="map-cam-sign-m">0</b>m</span></div>
+            <div id="map-cam-sign" class="map-cam-sign hidden" role="status" aria-label="제한속도 표지판"><span class="mcs-near" id="map-cam-near-txt" hidden></span><span class="mcs-sign"><b id="map-cam-sign-num">50</b></span><span class="mcs-m"><b id="map-cam-sign-m">0</b>m</span></div>
             <div id="cam-big-alert" class="cam-big hidden" role="alert" aria-live="assertive" data-over="0">
               <span class="cba-sign" id="cba-sign" aria-label="제한속도 표지판"><b class="cba-sign-num" id="cba-limit">50</b></span>
               <span class="cba-face" id="cba-face">전방</span>
@@ -225,6 +232,14 @@
                   <span class="mc-sub" id="fab-heat-sub">주문량</span>
                 </button>
                 <div class="map-subpop hidden" id="map-subpop" role="dialog" aria-label="세부 옵션"></div>
+                <button class="map-ctl fab map-toggle mch-menu-row" id="mch-menu-log" type="button" aria-label="로그 분석기 — 진단 로그 1탭 전송">
+                  <span class="mch-mr-top"><span class="mch-mr-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H4z"/><path d="M7 9h6M7 12h9"/><path d="M8 19h8"/><path d="M12 15v4"/></svg></span><span class="mch-mr-t">로그 분석기</span></span>
+                  <span class="mch-mr-sub">진단 로그 · 1탭 전송</span>
+                </button>
+                <button class="map-ctl fab map-toggle mch-menu-row menu-admin-only hidden" id="mch-menu-admin" type="button" aria-label="관리자 도구 — RPM 지급 · 받은 제보" hidden aria-hidden="true">
+                  <span class="mch-mr-top"><span class="mch-mr-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 19.5 6v5.6c0 4.4-3.1 8-7.5 9.2-4.4-1.2-7.5-4.8-7.5-9.2V6z"/><path d="M9 12l2.2 2.2L15 10.5"/></svg></span><span class="mch-mr-t">관리자 도구</span></span>
+                  <span class="mch-mr-sub">RPM 지급 · 받은 제보</span>
+                </button>
                 
                 <button class="map-ctl fab map-toggle" id="fab-music" type="button" data-action="open-radio" aria-label="음악듣기 — 라디오 · 유튜브 열기">
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8l9-4.5"/><circle cx="8" cy="14" r="1.2" fill="currentColor" stroke="none"/><path d="M12.5 12.5h5M12.5 15.5h3.5"/></svg>
@@ -240,10 +255,7 @@
                   <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v11h-8l-5 4v-4H4z"/><path d="M12 8.4v4.2"/><circle cx="12" cy="14.6" r=".9" fill="currentColor" stroke="none"/></svg>
                   <span class="mc-lbl fab-lbl">오류</span>
                 </button>
-                <button class="map-ctl fab map-toggle menu-admin-only hidden" id="map-admin-btn" type="button" aria-label="관리자 도구 — 지급·진단 로그·최근 제보" hidden aria-hidden="true">
-                  <svg class="mc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 6v5.6c0 4.4-3.1 8-7.5 9.2-4.4-1.2-7.5-4.8-7.5-9.2V6z"/><path d="M9 12l2.2 2.2L15 10.5"/></svg>
-                  <span class="mc-lbl fab-lbl">관리</span>
-                </button>
+                <!-- v4.3.124: 옛 중복 '관리' 버튼(#map-admin-btn) 제거 → 서랍 맨 위 '관리자 도구'(#mch-menu-admin) 1곳으로 단일화 -->
                 <button class="map-ctl fab fab-map-btn fab-menu-toggle" id="fab-menu-toggle" type="button" aria-label="지도 메뉴 펼치기" aria-expanded="false" aria-controls="map-fabs">
                   <svg class="mc-svg fmi-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
                   <svg class="mc-svg fmi-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14.5 12 8.5l6 6"/></svg>
@@ -883,7 +895,15 @@
   <script src="js/toggle_ux_v43122.js"></script>
   <script src="js/kb_inset_v43122.js"></script>
   <script src="js/maint_alert_v43123.js"></script>
-  <link rel="stylesheet" href="css/garage_v3.css">
-  <script type="module" src="js/garage_v3.js"></script>
+  <link rel="stylesheet" href="css/garage_v41.css">
+  <script type="module" src="js/garage_v41.js"></script>
+  <link rel="stylesheet" href="css/chat_badge_v43124.css">
+  <link rel="stylesheet" href="css/chat_badge_bridge_v43124.css">
+  <script src="js/chat_badge_v43124.js"></script>
+  <script src="js/chat_badge_bridge_v43124.js"></script>
+  <link rel="stylesheet" href="css/bigfont_hud_v43124.css">
+  <link rel="stylesheet" href="css/hud_tight_v43124.css">
+  <link rel="stylesheet" href="css/cam_near_v43124.css">
+  <script src="js/hud_menu_admin_v43124.js"></script>
 </body>
 </html>

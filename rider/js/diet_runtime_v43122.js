@@ -13,17 +13,43 @@
   var rawSet = window.setInterval, rawClear = window.clearInterval;
   var timers = {};
   var nextId = 900000001;
-  var stats = window.__dietRuntime = { version: "43122", intervals: 0, paused: 0, resumed: 0, hiddenEvents: 0, imgs: 0 };
+  /* v4.3.124 — 고빈도 타이머 대청소:
+     · 일반 폴링 setInterval 은 하한 500ms (90~450ms 잔여 타이머는 자동으로 500ms 로 승격)
+     · 통화/음성 실시간 루프만 window.__hotSetInterval(cb, ms) 로 원래 주기 유지
+     · stats.byMs / stats.clamped / window.__dietStats() 로 전후 비교표 계측 */
+  var MIN_POLL_MS = 500;
+  var stats = window.__dietRuntime = { version: "43124", minPollMs: MIN_POLL_MS, intervals: 0, paused: 0, resumed: 0, hiddenEvents: 0, imgs: 0, clamped: 0, hot: 0, byMs: {}, rawByMs: {} };
 
-  window.setInterval = function (cb, ms) {
+  function register(cb, ms, hot) {
     var id = nextId++;
-    var entry = { cb: cb, ms: Math.max(16, Number(ms) || 0), nativeId: 0, active: false };
+    var raw = Math.max(16, Number(ms) || 0);
+    var eff = raw;
+    if (!hot && raw < MIN_POLL_MS) { eff = MIN_POLL_MS; stats.clamped++; }
+    if (hot) stats.hot++;
+    stats.rawByMs[String(raw)] = (stats.rawByMs[String(raw)] || 0) + 1;
+    stats.byMs[String(eff)] = (stats.byMs[String(eff)] || 0) + 1;
+    var entry = { cb: cb, ms: eff, rawMs: raw, hot: !!hot, nativeId: 0, active: false };
     timers[id] = entry;
     stats.intervals++;
-    if (!doc.hidden) {
-      try { entry.nativeId = rawSet.call(window, cb, entry.ms); entry.active = true; } catch (e) {}
+    if (!doc.hidden || hot) {
+      try { entry.nativeId = rawSet.call(window, cb, eff); entry.active = true; } catch (e) {}
     } else { stats.paused++; }
     return id;
+  }
+  window.setInterval = function (cb, ms) { return register(cb, ms, false); };
+  window.__hotSetInterval = function (cb, ms) { return register(cb, ms, true); };
+  window.__dietStats = function () {
+    var act = {}, total = 0, hot = 0, lt500 = 0;
+    for (var k in timers) {
+      var t = timers[k];
+      if (t.active && t.nativeId) {
+        total++; act[t.ms] = (act[t.ms] || 0) + 1;
+        if (t.hot) hot++;
+        if (t.ms < MIN_POLL_MS) lt500++;
+      }
+    }
+    return { version: stats.version, minPollMs: MIN_POLL_MS, intervalsTotal: stats.intervals, active: total, activeByMs: act,
+      hotActive: hot, activeLt500: lt500, clamped: stats.clamped, hotRegistrations: stats.hot, requestedByMs: stats.rawByMs };
   };
   window.clearInterval = function (id) {
     if (typeof id === "number" && timers[id]) {

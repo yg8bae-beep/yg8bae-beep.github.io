@@ -303,7 +303,7 @@
       new MutationObserver(function () { schedule(); }).observe(smEl, { attributes: true, attributeFilter: ["class"] });
     }
   } catch (e) {}
-  setInterval(schedule, 180);
+  setInterval(schedule, 1000);   /* v4.3.124: 180ms → 1000ms (화면 전환·토스트·리사이즈 이벤트가 schedule() 를 즉시 호출) */
   setTimeout(schedule, 60);
   setTimeout(schedule, 600);
 
