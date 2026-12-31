@@ -1,0 +1,155 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.126 — 정산 건수 병합 후속 픽셀 수리 (AUDIT_05 E-01 · E-02 · E-03)
+   · E-01  [P1] 360×640 정산 달력 셀: 날짜 숫자 ↔ 금액 ↔ 건수 겹침 → 3줄 고정 그리드
+   · E-02  [P2] 추가 수입 시트: 스크롤 시 제목이 sticky [닫기] 바 밑에 반만 잘림
+                 → 닫기 바·제목은 고정하고 .sheet-body 만 스크롤
+   · E-03  [P2] 360×640 상단바 브랜드명 칼잘림 → text-overflow: ellipsis
+   마지막 로드(index.html 맨 끝, rc_hudfix 뒤) · 모든 규칙 !important (이전 !important 덮음)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ───────────────────────────────────────────────────────────────────────────
+   E-01 · 정산 달력 셀 3줄 고정 그리드
+   [날짜 12px · 왼쪽 위] / [금액 13px · 가운데 · 한 줄] / [건수 11.5px · 아래]
+   셀 높이 48px(360×640) · 52px(393) 그대로 — 셀 안 세로 합 ≈ 36px (여유 8px+)
+   · font_ins_info_v43112.js 의 '최소 11px' 인라인 바닥(computed < 10.99px 이면 !important 덮어씀)을
+     건드리지 않도록 셀 글자는 모두 11px 이상으로 두고, font_ins CSS !important 보다
+     우선하도록 id 3개 + !important 로 명시
+   ─────────────────────────────────────────────────────────────────────────── */
+html[data-theme] #app #screen-drive #ledger-calendar .cal-card-v106 .cal-grid {
+  gap: 1px !important;
+}
+html[data-theme] #app #screen-drive #ledger-calendar .cal-card-v106 .cal-cell {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: 13px minmax(0, 1fr) 12px !important;
+  align-items: center !important;
+  justify-items: center !important;
+  align-content: center !important;
+  row-gap: 0 !important;
+  column-gap: 0 !important;
+  padding: 0 2px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+html[data-theme] #app #screen-drive #ledger-calendar .cal-card-v106 .cal-cell .cal-d {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  grid-row: 1 !important;
+  grid-column: 1 !important;
+  justify-self: start !important;
+  align-self: center !important;
+  max-width: 100% !important;
+  padding-left: 2px !important;
+  margin: 0 !important;
+  font-size: clamp(11px, calc(11px * var(--font-scale, 1)), 12px) !important;
+  line-height: 1 !important;
+}
+html[data-theme] #app #screen-drive #ledger-calendar .cal-card-v106 .cal-cell .cal-net {
+  display: block !important;
+  grid-row: 2 !important;
+  grid-column: 1 !important;
+  align-self: center !important;
+  justify-self: center !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  font-size: clamp(11px, calc(11px * var(--font-scale, 1)), 13px) !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.04em !important;
+}
+html[data-theme] #app #screen-drive #ledger-calendar .cal-card-v106 .cal-cell .cal-net[data-len="5"] {
+  font-size: clamp(11px, calc(11px * var(--font-scale, 1)), 12px) !important;
+  letter-spacing: -0.05em !important;
+}
+html[data-theme] #app #screen-drive #ledger-calendar .cal-card-v106 .cal-cell .cal-net[data-len="6"],
+html[data-theme] #app #screen-drive #ledger-calendar .cal-card-v106 .cal-cell .cal-net[data-len="7"] {
+  font-size: 11px !important;
+  letter-spacing: -0.055em !important;
+}
+html[data-theme] #app #screen-drive #ledger-calendar .cal-card-v106 .cal-cell .cal-net[data-len="8"],
+html[data-theme] #app #screen-drive #ledger-calendar .cal-card-v106 .cal-cell .cal-net[data-len="9"] {
+  font-size: 11px !important;
+  letter-spacing: -0.06em !important;
+}
+html[data-theme] #app #screen-drive #ledger-calendar .cal-card-v106 .cal-cell .cal-cnt {
+  display: block !important;
+  grid-row: 3 !important;
+  grid-column: 1 !important;
+  align-self: center !important;
+  justify-self: center !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  font-size: clamp(11px, calc(11px * var(--font-scale, 1)), 11.5px) !important;
+  line-height: 1.05 !important;
+}
+/* 검토(review) 셀 — 금액/건수가 없을 때 '검토' 글자만 가운데 줄에 */
+html[data-theme] #app #screen-drive #ledger-calendar .cal-card-v106 .cal-cell .cal-rev {
+  grid-row: 2 !important;
+  grid-column: 1 !important;
+  align-self: center !important;
+  justify-self: center !important;
+  margin: 0 !important;
+  font-size: 11px !important;
+  line-height: 1.05 !important;
+}
+/* 오늘 표시 점(::after, bottom 4px)은 기록 있는 셀에서 건수 글자와 부딪힘 → 기록 셀에서는 숨김(테두리·배경으로 오늘 표시 유지) */
+html[data-theme] #app #screen-drive #ledger-calendar .cal-card-v106 .cal-cell.has.today::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* 큰글씨 외(보통 1.0 · 작은 0.9)에서도 동일 그리드 유지 — clamp 하한이 모두 11px 이라 별도 규칙 불필요 */
+
+/* ───────────────────────────────────────────────────────────────────────────
+   E-02 · 추가 수입 시트 (.sheet-partner-mission)
+   닫기 바·제목·설명은 제자리에 두고, 스크롤은 .sheet-body 안에서만 일어나게 한다
+   → 제목이 [닫기] 바 밑으로 반쯤 들어가 잘리는 상태 자체가 사라짐
+   ─────────────────────────────────────────────────────────────────────────── */
+html #modal-root .sheet.sheet-partner-mission {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+html #modal-root .sheet.sheet-partner-mission > .sheet-top-close {
+  position: static !important;
+  flex: 0 0 auto !important;
+}
+html #modal-root .sheet.sheet-partner-mission > .sheet-head {
+  flex: 0 0 auto !important;
+}
+html #modal-root .sheet.sheet-partner-mission > .sheet-desc {
+  flex: 0 0 auto !important;
+}
+html #modal-root .sheet.sheet-partner-mission > .sheet-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: 16px !important;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   E-03 · 상단바 브랜드명 칼잘림 → 말줄임(…)
+   hud_tight_v43124.css 가 text-overflow: clip 으로 덮어 놓아 '맥시멈 배부장 라이'에서
+   '더'가 칼같이 잘리던 것 — 같은 글자 크기(최대 13.5px) 그대로 두고 말줄임만 켠다
+   ─────────────────────────────────────────────────────────────────────────── */
+html[data-theme] body #app #topbar .brand.brand-logo-name #hdr-brand-name.brand-name,
+html[data-theme] body #app #topbar #hdr-brand-name {
+  display: block !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}

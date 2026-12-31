@@ -191,7 +191,7 @@
       if (im && im.getAttribute("src")) asset = im.getAttribute("src");
     } catch (e) {}
     if (!asset && img) {
-      try { asset = "assets/garage_v41/" + img; } catch (e) {}
+      try { asset = "assets/garage_v4/" + img; } catch (e) {}
     }
     var api = window.__rider || {};
     var openSheet = api.openSheet;

@@ -28,9 +28,21 @@ export function cameraLeadDistM(speedKmh, cfg = CAM_ENGINE) {
   return Math.max(10, Math.min(500, trig > 0 ? trig : 100));
 }
 
+/* v4.3.126 TW-01: 단속 방위 판독 — bearing(선택 필드, 단속 대상 차량의 진행 방위 도) 우선, 없으면 종전 dir.
+   데이터에 방향이 없으면(현 45,961대 전부 null) null → 종전처럼 cone/corridor 판정만. */
+export function camEnforceBearingOf(cam) {
+  if (!cam) return null;
+  const raw = (cam.bearing != null && cam.bearing !== "") ? cam.bearing : cam.dir;
+  if (raw == null || raw === "" || !isFinite(+raw)) return null;
+  return (((+raw) % 360) + 360) % 360;
+}
+
 export function cameraVectorCheck(lat, lng, headingDeg, cam, cfg = CAM_ENGINE) {
   if (!cam || cam.lat == null || cam.lng == null) return { ok: false, reason: "no_coord" };
-  const isRear = !!cam && (cam.type === "rear" || cam.twoWay === true);
+  /* v4.3.126 TW-01: twoWay = 진짜 양방향 단속(이름 양방향/전후방)만 true.
+     isRear(cone ±90°) 는 후방(type rear) 또는 twoWay 만. */
+  const twoWay = cam.twoWay === true;
+  const isRear = !!cam && (cam.type === "rear" || twoWay);
   const coneDeg = isRear ? Math.max(cfg.CONE_DEG, cfg.REAR_CONE_DEG || 90) : cfg.CONE_DEG;
   const dM = haversineKm(lat, lng, cam.lat, cam.lng) * 1000;
   const brg = bearingDeg(lat, lng, cam.lat, cam.lng);
@@ -42,18 +54,20 @@ export function cameraVectorCheck(lat, lng, headingDeg, cam, cfg = CAM_ENGINE) {
   if (along <= 0) return { ok: false, reason: "behind", dM, along, lateral, ang, latLimit };
   if (lateral > latLimit) return { ok: false, reason: "lateral", dM, along, lateral, ang, latLimit };
   if (ang > coneDeg) return { ok: false, reason: "cone", dM, along, lateral, ang, latLimit };
-  if (cam.dir != null && isFinite(+cam.dir)) {
-    const dirDiff = angDiff(cam.dir, headingDeg);
-    if (isRear) {
-      /* v4.3.124: 후방 카메라는 찍히는 방향이 정방향(내 뒤) 또는 역방향(맞은편) 어느 표기든 ±90° 허용 */
-      const eff = Math.min(dirDiff, 180 - dirDiff);
-      if (eff > (cfg.REAR_CONE_DEG || 90)) return { ok: false, reason: "dir_mismatch", dM, along, lateral, ang, dirDiff };
-    } else {
-      if (dirDiff >= cfg.OPPOSITE_DEG) return { ok: false, reason: "opposite", dM, along, lateral, ang, dirDiff };
-      if (dirDiff > cfg.DIR_TOL_DEG) return { ok: false, reason: "dir_mismatch", dM, along, lateral, ang, dirDiff };
+  /* v4.3.126 TW-01 방향 필터:
+     · twoWay === true (진짜 양방향 단속) → 방향 제한 없음 (양쪽 진행 방향 모두 경보)
+     · 단방향 카메라(twoWay !== true) 에 bearing/dir 이 있으면 정방향(±DIR_TOL_DEG)만 경보.
+       종전 후방 분기(eff = min(dirDiff, 180-dirDiff) > REAR_CONE_DEG)는 eff 가 항상 0~90 이라 절대 거절할 수 없는
+       무력 코드였음 → 단방향은 정방향만으로 교정.
+     · bearing/dir 없음(현 데이터 전부) → 종전처럼 cone/corridor 판정만 (방향 미상은 양쪽 경보 유지, 안전 우선). */
+  const enforceBearing = camEnforceBearingOf(cam);
+  if (!twoWay && enforceBearing != null) {
+    const dirDiff = angDiff(enforceBearing, headingDeg);
+    if (dirDiff > cfg.DIR_TOL_DEG) {
+      return { ok: false, reason: dirDiff >= cfg.OPPOSITE_DEG ? "opposite" : "dir_mismatch", dM, along, lateral, ang, dirDiff, enforceBearing, latLimit, coneDeg };
     }
   }
-  return { ok: true, dM, along, lateral, ang, latLimit, coneDeg };
+  return { ok: true, dM, along, lateral, ang, latLimit, coneDeg, enforceBearing, twoWay };
 }
 
 /* v4.3.125 C-03: GPS 속도 스파이크(예: 129km/h) 클램프.

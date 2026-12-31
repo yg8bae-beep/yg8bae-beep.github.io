@@ -191,3 +191,420 @@ html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard
     flex: 0 0 auto !important;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.126 (#93000 · #93003 · #93014 · #93017) — 하단 미니 채팅바
+   「대기업 프리미엄 바이브」 초슬림 1줄 카드 리디자인 (접힘 = 기본)
+     · 접힘: [● 온라인 닷] [방 이름 600] [인원 숫자] │ [최신 1줄 미리보기 400 …] [빨간 안읽음 배지] [∧ 셰브론]
+       — 알약 3개([방 칩] [···] [∧ 펼치기]) 전면 제거 · 높이 48px · radius 16px · 좌우 12px
+     · 펼침: 기존 방 전환(전국 · 내 지역 · 맥시멈) · 메시지 목록 · 입력창 · [···] 옵션 · [∨ 접기] 100% 유지
+     · 마감: 유리 질감(blur 16px) + 상단 1px 헤어라인 광택 + 깊은 그림자 · 과한 네온/금색 테두리 0
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) 카드 공통(접힘·펼침) — 유리 질감 · 헤어라인 광택 · 깊은 그림자 ── */
+html[data-theme] #screen-map #map-chat-hud .mch-card,
+html[data-theme] #screen-map #map-chat-hud[data-mch-alpha] .mch-card {
+  border-radius: 16px !important;
+  background: rgba(17, 20, 27, 0.88) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  backdrop-filter: blur(16px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  color: #F3F4F6 !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud .mch-card,
+html[data-theme="light"] #screen-map #map-chat-hud[data-mch-alpha] .mch-card {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  color: #0F172A !important;
+}
+/* 새 글이 있어도 카드 테두리는 헤어라인 유지(과한 금색 테두리 금지) */
+html[data-theme] #screen-map #map-chat-hud.has-new.collapsed .mch-card {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud.has-new.collapsed .mch-card {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* ── 2) 접힘(기본) 상태 — 초슬림 1줄 카드 (h 48 · radius 16 · 좌우 12px) ── */
+html[data-theme] #screen-map #map-chat-hud.collapsed {
+  right: var(--mch-right) !important;
+  max-width: none !important;
+}
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-card {
+  display: block !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  padding: 0 !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  animation: mchCardIn .18s cubic-bezier(.2, .8, .2, 1);
+}
+/* 접힘에서는 머리줄(칩·····접기)·본문·입력창·옵션 팝오버 숨김 — 틱커(1줄 카드)만 */
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-head,
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-body,
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-compose,
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-pop { display: none !important; }
+
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-ticker {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 5px 0 15px !important;
+  box-sizing: border-box !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-ticker:active { background: rgba(255, 255, 255, 0.045) !important; }
+html[data-theme="light"] #screen-map #map-chat-hud.collapsed .mch-ticker:active { background: rgba(15, 23, 42, 0.035) !important; }
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-pill,
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-tk-go { display: none !important; }
+
+/* 차분하고 영롱한 6px 온라인 닷 + 얇은 1px 링 (과한 네온·펄스 금지) */
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-tk-dot {
+  display: inline-block !important;
+  flex: 0 0 6px !important;
+  width: 6px !important;
+  height: 6px !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 35% 30%, #86EFC0 0%, #34D399 55%, #1EA877 100%) !important;
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.42), 0 0 7px rgba(52, 211, 153, 0.30) !important;
+  animation: none !important;
+  opacity: 1 !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud.collapsed .mch-tk-dot {
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.32), 0 0 5px rgba(16, 185, 129, 0.20) !important;
+}
+
+/* 방 이름 — 13px · 600 · -0.2px */
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-tk-tag {
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+  max-width: 44% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  color: #F5F6F8 !important;
+  font-size: min(calc(13px * var(--font-scale, 1)), 17px) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.2px !important;
+  line-height: 1.2 !important;
+  opacity: 1 !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud.collapsed .mch-tk-tag { color: #0F172A !important; }
+
+/* 인원 숫자 — 얇게 회색/포인트 */
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-tk-ct {
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.44) !important;
+  font-size: min(calc(12px * var(--font-scale, 1)), 15px) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.1px !important;
+  line-height: 1.2 !important;
+  font-variant-numeric: tabular-nums !important;
+  opacity: 1 !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud.collapsed .mch-tk-ct { color: rgba(15, 23, 42, 0.45) !important; }
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-tk-ct.hidden { display: none !important; }
+
+/* 1px × 14px 초미세 세로 구분선 */
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-tk-div {
+  display: inline-block !important;
+  flex: 0 0 1px !important;
+  width: 1px !important;
+  height: 14px !important;
+  margin: 0 !important;
+  border-radius: 1px !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud.collapsed .mch-tk-div { background: rgba(15, 23, 42, 0.12) !important; }
+
+/* 최신 1줄 미리보기 — 12.5px · 400 · -0.2px · 말줄임 */
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-tk-text {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  color: rgba(255, 255, 255, 0.66) !important;
+  font-size: min(calc(12.5px * var(--font-scale, 1)), 16px) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.2px !important;
+  line-height: 1.25 !important;
+  opacity: 1 !important;
+}
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-tk-text.empty {
+  color: rgba(255, 255, 255, 0.36) !important;
+  font-weight: 400 !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud.collapsed .mch-tk-text { color: rgba(15, 23, 42, 0.62) !important; }
+html[data-theme="light"] #screen-map #map-chat-hud.collapsed .mch-tk-text.empty { color: rgba(15, 23, 42, 0.36) !important; }
+
+/* 안 읽은 숫자 배지 — 빨간 원 (겹침 0px: flex 아이템 · 여백 8px) */
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-tk-new {
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: 0 0 auto !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  padding: 0 5px !important;
+  box-sizing: border-box !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #FF5E54 0%, #E8332A 100%) !important;
+  color: #FFFFFF !important;
+  font-size: min(calc(11px * var(--font-scale, 1)), 12px) !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  font-variant-numeric: tabular-nums !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 6px rgba(232, 51, 42, 0.32) !important;
+  animation: none !important;
+  opacity: 1 !important;
+}
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-tk-new.hidden { display: none !important; }
+
+/* 오른쪽 ∧ 셰브론 버튼 — 박스 없이 stroke 1.8px SVG 하나만 · 터치 폭 38px */
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-tk-chev {
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  color: rgba(255, 255, 255, 0.56) !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+html[data-theme] #screen-map #map-chat-hud.collapsed .mch-tk-chev:active { color: rgba(255, 255, 255, 0.85) !important; }
+html[data-theme="light"] #screen-map #map-chat-hud.collapsed .mch-tk-chev { color: rgba(15, 23, 42, 0.45) !important; }
+html[data-theme="light"] #screen-map #map-chat-hud.collapsed .mch-tk-chev:active { color: rgba(15, 23, 42, 0.8) !important; }
+html[data-theme] #screen-map #map-chat-hud .mch-tk-chev svg {
+  display: block !important;
+  width: 18px !important;
+  height: 18px !important;
+  stroke-width: 1.8 !important;
+}
+
+/* ── 3) 펼침 상태 — 같은 유리 톤 · 라운드 · 여백으로 통일 ── */
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-card {
+  overflow: visible !important;
+  animation: mchCardInExp .18s cubic-bezier(.2, .8, .2, 1);
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-head {
+  gap: 6px !important;
+  padding: 6px 6px 3px 8px !important;
+  min-height: 34px !important;
+  box-sizing: border-box !important;
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-chips {
+  gap: 4px !important;
+  padding: 0 !important;
+}
+/* ··· 옵션 · ∨ 접기 = 박스 없는 고스트 버튼 (헤어라인 1px) */
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-more {
+  flex: 0 0 auto !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  color: rgba(255, 255, 255, 0.66) !important;
+  box-shadow: none !important;
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-more[aria-expanded="true"] {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #F5F6F8 !important;
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-fold {
+  flex: 0 0 auto !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  padding: 0 9px 0 7px !important;
+  gap: 3px !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+  box-shadow: none !important;
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-fold .mch-fold-tx {
+  font-size: min(calc(12px * var(--font-scale, 1)), 13px) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.2px !important;
+  color: inherit !important;
+}
+html[data-theme] #screen-map #map-chat-hud .mch-fold svg {
+  width: 14px !important;
+  height: 14px !important;
+  stroke-width: 1.8 !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud:not(.collapsed) .mch-more,
+html[data-theme="light"] #screen-map #map-chat-hud:not(.collapsed) .mch-fold {
+  background: rgba(15, 23, 42, 0.04) !important;
+  border-color: rgba(15, 23, 42, 0.10) !important;
+  color: rgba(15, 23, 42, 0.62) !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud:not(.collapsed) .mch-fold[aria-expanded="true"] {
+  color: #0F172A !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-body { padding: 0 6px !important; }
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-log { padding: 2px 2px 2px !important; }
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-compose {
+  gap: 4px !important;
+  padding: 3px 6px 6px !important;
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-input {
+  height: 32px !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  color: #F3F4F6 !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.1px !important;
+  box-sizing: border-box !important;
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-input::placeholder { color: rgba(255, 255, 255, 0.38) !important; }
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-input:focus {
+  border-color: rgba(255, 255, 255, 0.26) !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud:not(.collapsed) .mch-input {
+  background: rgba(15, 23, 42, 0.045) !important;
+  border-color: rgba(15, 23, 42, 0.10) !important;
+  color: #0F172A !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud:not(.collapsed) .mch-input::placeholder { color: rgba(15, 23, 42, 0.40) !important; }
+html[data-theme="light"] #screen-map #map-chat-hud:not(.collapsed) .mch-input:focus {
+  border-color: rgba(15, 23, 42, 0.26) !important;
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.07) !important;
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-send {
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  height: 32px !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px rgba(229, 185, 53, 0.22) !important;
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-att {
+  height: 32px !important;
+  min-height: 32px !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-pop {
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  background: rgba(17, 20, 27, 0.97) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud:not(.collapsed) .mch-pop {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  background: rgba(255, 255, 255, 0.98) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+@keyframes mchCardIn {
+  from { opacity: .55; transform: translateY(6px) scale(.992); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes mchCardInExp {
+  from { opacity: .7; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] #screen-map #map-chat-hud .mch-card { animation: none !important; }
+}
+
+/* ── 4) 펼침 방 전환 칩 — 금/초록 '덩어리' 대신 유리 톤 틴트 + 1px 헤어라인 (선택 = 은은한 컬러 틴트) ── */
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-chip {
+  padding: 0 6px !important;
+  gap: 2px !important;
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  color: rgba(255, 255, 255, 0.62) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.2px !important;
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-chips { gap: 3px !important; }
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-chip .mch-ct {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.74) !important;
+  font-weight: 600 !important;
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-chip.on {
+  color: #A7F3D0 !important;
+  background: rgba(52, 211, 153, 0.15) !important;
+  border-color: rgba(52, 211, 153, 0.42) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-chip.on[data-kind="national"] {
+  color: #F5DFA0 !important;
+  background: rgba(229, 185, 53, 0.15) !important;
+  border-color: rgba(229, 185, 53, 0.42) !important;
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-chip.on[data-kind="district"] {
+  color: #9BDCFB !important;
+  background: rgba(56, 189, 248, 0.14) !important;
+  border-color: rgba(56, 189, 248, 0.40) !important;
+}
+html[data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-chip.on .mch-ct {
+  background: rgba(0, 0, 0, 0.22) !important;
+  color: inherit !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud:not(.collapsed) .mch-chip {
+  background: rgba(15, 23, 42, 0.035) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  color: rgba(15, 23, 42, 0.62) !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud:not(.collapsed) .mch-chip .mch-ct {
+  background: rgba(15, 23, 42, 0.07) !important;
+  color: rgba(15, 23, 42, 0.68) !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud:not(.collapsed) .mch-chip.on[data-kind="crew"] {
+  color: #047857 !important;
+  background: rgba(5, 150, 105, 0.12) !important;
+  border-color: rgba(5, 150, 105, 0.38) !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud:not(.collapsed) .mch-chip.on[data-kind="national"] {
+  color: #7A5B00 !important;
+  background: rgba(184, 135, 12, 0.12) !important;
+  border-color: rgba(184, 135, 12, 0.40) !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud:not(.collapsed) .mch-chip.on[data-kind="district"] {
+  color: #0369A1 !important;
+  background: rgba(2, 132, 199, 0.10) !important;
+  border-color: rgba(2, 132, 199, 0.36) !important;
+}
+html[data-theme="light"] #screen-map #map-chat-hud:not(.collapsed) .mch-chip.on .mch-ct {
+  background: rgba(15, 23, 42, 0.08) !important;
+  color: inherit !important;
+}

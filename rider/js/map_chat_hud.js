@@ -54,14 +54,13 @@ const MCH_TEMPLATE = `
       <button type="button" class="mch-send" id="mch-send" aria-label="채팅 보내기" disabled>${MCH_ICON.send}</button>
     </div>
     <div class="mch-ticker" id="mch-ticker">
-      <button type="button" class="mch-pill" id="mch-quick-write" aria-label="채팅 펼치기 — 최근 글 보기">
-        ${MCH_ICON.chat}<span class="mch-pill-tx">채팅</span><span class="mch-pill-badge hidden" id="mch-new-pill">0</span>
-      </button>
       <span class="mch-tk-dot" aria-hidden="true"></span>
       <span class="mch-tk-tag" id="mch-tk-tag">전국</span>
-      <span class="mch-tk-text empty" id="mch-tk-text">아직 글이 없어요 — 첫 글을 써 보세요</span>
-      <span class="mch-tk-new hidden" id="mch-tk-new">새 글</span>
-      <span class="mch-tk-go" id="mch-tk-go" aria-hidden="true">›</span>
+      <span class="mch-tk-ct hidden" id="mch-tk-ct"></span>
+      <span class="mch-tk-div" aria-hidden="true"></span>
+      <span class="mch-tk-text empty" id="mch-tk-text">메시지 보내기...</span>
+      <span class="mch-tk-new hidden" id="mch-tk-new">0</span>
+      <button type="button" class="mch-tk-chev" id="mch-tk-chev" aria-label="채팅 펼치기 — 최근 글 보기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
     </div>
   </div>`;
 
@@ -319,7 +318,8 @@ function mchUpdateBadges() {
   }
   if (mchEls.tkNew) {
     mchEls.tkNew.classList.toggle('hidden', !on);
-    mchEls.tkNew.textContent = `+${mchNewCount}`;
+    mchEls.tkNew.textContent = String(mchNewCount);
+    mchEls.tkNew.setAttribute('aria-label', `새 글 ${mchNewCount}건`);
   }
    
   if (mchEls.newPill) {
@@ -437,7 +437,8 @@ function mchPlaceStack(topLimit) {
     if (els.indexOf(el) < 0) mchSetStackShift(el, 0, 0);
   }
   if (!els.length) return;
-  const hudOpen = !!(mchHud && !mchHud.classList.contains('hidden') && !mchHud.classList.contains('collapsed') && !mchHud.classList.contains('mch-squeezed'));
+  /* v4.3.126 — 접힘 초슬림 카드도 가로 전체 폭(좌 12 · 우 12)이라, 우측 내비·맞춤 버튼을 카드 위로 올려 겹침 0px 유지 */
+  const hudOpen = !!(mchHud && !mchHud.classList.contains('hidden') && !mchHud.classList.contains('mch-squeezed'));
   if (!hudOpen) { for (const el of els) mchSetStackShift(el, 0, 0); return; }
   const hr = mchHud.getBoundingClientRect();
   if (hr.width < 10 || hr.height < 10 || hr.top <= 0) return;
@@ -524,10 +525,11 @@ function mchPosition() {
     if (r.bottom <= sr.top || r.top >= sr.bottom) return;
     ctrls.push({ id: el.id || '', l: r.left - sr.left, t: r.top - sr.top, r: r.right - sr.left, b: r.bottom - sr.top });
   });
-  let left = 8;
+  /* v4.3.126 — 좌우 12px 여백(접힘·펼침 동일) */
+  let left = 12;
   
 
-  const rightCss = 8;
+  const rightCss = 12;
    
   let bottomEdge = sr.height - TAB_GAP;
   let topLimit = 4;
@@ -756,20 +758,25 @@ function mchRender(reason) {
 
    
   const last = msgs[msgs.length - 1];
+  const tkRoom = sel ? (rooms.find((r) => r && r.key === sel.key) || sel) : null;
+  const tkOnline = Math.max(0, Math.min(99, Number(tkRoom && tkRoom.online) || 0));
   const tkTag = sel ? (sel.kind === 'crew' ? mchShortName(sel.name || sel.short || '크루', 6) : (sel.short || sel.label || '')) : '전국';
-  const tkText = last
-    ? `[${last.titleName}] Lv.${MCH_LV_PAD(last.level)} ${last.name}: ${last.text}`
-    : activeMatch
-      ? '아직 글이 없어요 — 첫 글을 써 보세요'
-      : `${(sel && (sel.label || sel.short)) || '채팅방'} — 눌러서 대화 열기`;
-  const tickerSig = tkTag + '|' + tkText + '|' + (last ? 'm' : 'e');
+  const tkLastTxt = last ? String(last.text || '').replace(/\s+/g, ' ').trim() : '';
+  const tkText = last ? `${last.name}: ${tkLastTxt}` : '메시지 보내기...';
+  const tickerSig = tkTag + '|' + tkText + '|' + (last ? 'm' : 'e') + '|' + tkOnline;
   if (tickerSig !== mchTickerSig) {
     mchTickerSig = tickerSig;
     if (mchEls.tkTag) mchEls.tkTag.textContent = tkTag;
+    if (mchEls.tkCt) {
+      mchEls.tkCt.textContent = tkOnline > 0 ? String(tkOnline) : '';
+      mchEls.tkCt.classList.toggle('hidden', tkOnline <= 0);
+      mchEls.tkCt.setAttribute('aria-label', tkOnline > 0 ? `접속 ${tkOnline}명` : '접속 없음');
+    }
     if (mchEls.tkText) {
       mchEls.tkText.textContent = tkText;
       mchEls.tkText.classList.toggle('empty', !last);
     }
+    if (mchEls.ticker) mchEls.ticker.setAttribute('aria-label', folded ? `채팅 펼치기 — ${tkTag} 최신 글 보기` : '채팅 접기 — 지도만 보기');
   }
 
    
@@ -945,8 +952,11 @@ function mchBind() {
       return;
     }
     if (t.closest('#mch-fold')) { e.preventDefault(); mchSetFolded(true); return; }
+    /* v4.3.126 — 접힘 초슬림 1줄 카드: 카드(틱커) 아무 곳이나 탭 → 부드럽게 펼침 */
+    if (t.closest('#mch-ticker')) { e.preventDefault(); e.stopPropagation(); mchSetFolded(false); return; }
     if (t.closest('#mch-quick-write')) { e.preventDefault(); e.stopPropagation(); mchSetFolded(false); return; }
-    if (t.closest('#mch-ticker') && !t.closest('button')) { e.preventDefault(); const _rs = mchResolveRooms(); const _sel = _rs && _rs.sel; if (_sel) { mchOpenRoomChat(_sel.kind, _sel.code || ''); return; } mchSetFolded(false); return; }
+    /* 펼침 상태: 상단(머리줄) 빈 곳 탭 → 접기 ([∨] 버튼과 같은 동작) */
+    if (!mchHud.classList.contains('collapsed') && t.closest('.mch-head')) { e.preventDefault(); mchSetFolded(true); return; }
      
     const who = t.closest('.mch-who[data-mch-uid]');
     if (who) {
@@ -1247,9 +1257,12 @@ function mchBoot() {
     cam: mchHud.querySelector('#mch-cam-btn'),
     range: mchHud.querySelector('#mch-op-range'),
     opVal: mchHud.querySelector('#mch-op-val'),
+    ticker: mchHud.querySelector('#mch-ticker'),
     tkTag: mchHud.querySelector('#mch-tk-tag'),
+    tkCt: mchHud.querySelector('#mch-tk-ct'),
     tkText: mchHud.querySelector('#mch-tk-text'),
     tkNew: mchHud.querySelector('#mch-tk-new'),
+    tkChev: mchHud.querySelector('#mch-tk-chev'),
     newPill: mchHud.querySelector('#mch-new-pill'),
     pill: mchHud.querySelector('#mch-quick-write'),
   };

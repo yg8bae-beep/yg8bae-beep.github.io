@@ -1,0 +1,43 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.127 (v43127) · 통합 머지 현장 보정 — 4팀 독립 교차검수(cross_audit_v43127.py) 잔여 FAIL 중
+   "안전 결함(P1)"만 최소 규칙으로 보정한다. (로드 순서: 최후미)
+   · 폰트 하한 12px : #relay-text · .cal-cnt · .cc-time · .tc-txt(≤374px) · 개러지 .gv4-badge/.gv4-buy-t/.gv4-chip2-tx small
+   · 터치 44px      : .err-tag · #modal-root .btn(시트 버튼) · #fab-cam-pop .fcp-btn · #spp-shop .spp-cat
+   ※ 현황판(#map-top/#map-iocard)·채팅바·토스트·카메라팝 위치는 1·2팀 결과 그대로 (건드리지 않음).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) 폰트 ≥12px ─────────────────────────────────────────────────────────── */
+/* 상단 릴레이 칩 "대기" (11.5px → 12px) */
+html[data-theme] #app #topbar .brand.brand-logo-name .relay-chip #relay-text { font-size: 12px !important; }
+
+/* 장부 달력 건수 .cal-cnt (11.5px → 12px, polish_v43100 의 (1,4,1)!important 를 이기도록 ID 보강) */
+html[data-theme] #app .cal-card-v106 .cal-cell .cal-cnt,
+html[data-theme] #app #screen-drive #ledger-calendar .cal-card-v106 .cal-cell .cal-cnt { font-size: 12px !important; }
+
+/* 커뮤니티 글 목록 시각 .cc-time (11.5px → 12px) */
+html[data-theme] #app #screen-chat .cc-row .cc-time,
+html[data-theme] #app #screen-chat .cc-row .cc-top .cc-right .cc-time { font-size: 12px !important; }
+
+/* 개러지 v4.1 — 배지·구매가·칩 부제 (11.25 / 11.88px → 12px) */
+html[data-theme] #modal-root #p115 .gv4-badge { font-size: 12px !important; }
+html[data-theme] #modal-root #p115 .gv4-buy-t { font-size: 12px !important; }
+html[data-theme] #modal-root #p115 .gv4-chip2-tx small { font-size: 12px !important; }
+html[data-theme] #modal-root #p115 .gv4-card-kind { font-size: 12px !important; }
+
+/* 상단 테마 캡슐 .tc-txt — 374px 이하 미디어에서 11.5px 로 내려가던 값 12px 하한 */
+@media (max-width: 374px) {
+  html[data-theme] #app #topbar #btn-theme .tc-txt { font-size: 12px !important; }
+}
+
+/* ── 2) 터치 44px ───────────────────────────────────────────────────────────── */
+/* 오류 신고 시트 태그 칩 (38px → 44px) */
+html[data-theme] #modal-root .err-tag { height: 44px !important; min-height: 44px !important; }
+
+/* 시트 공통 버튼 — 오류 신고 "내용 복사" · 하루 시트 추가수입/경비 · 추가수입 삭제 (39/41px → 44px) */
+html[data-theme] #modal-root .btn { min-height: 44px !important; }
+
+/* 카메라 팝오버 액션 버튼 (42px → 44px) */
+html[data-theme] body #app #screen-map #fab-cam-pop .fcp-btn { min-height: 44px !important; }
+
+/* 맥시미 샵 카테고리 칩 — 폭 35.6px → 최소 44px */
+html[data-theme] #spp-shop .spp-catwrap .spp-cat { min-width: 44px !important; justify-content: center !important; }

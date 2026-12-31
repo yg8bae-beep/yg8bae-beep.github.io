@@ -1,0 +1,195 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.127 (v43127) · 2팀 — 전 화면 UI/UX P0·P1 디버깅 패치 (단일 추가 파일)
+   · 터치 타깃 44×44 (채팅바 · 서랍 · 퀘스트 칩 · 검색칸)
+   · 360×640 큰글씨 140% 글씨 하한 12px (잘림·숨김 0)
+   · 토스트: 지도에서 내비/맞춤·채팅바·서랍과 겹침 0 (위치는 js/v43127_ui_fixes.js 가 계산)
+   · 커뮤니티 일반 모드 헤더 3단 초슬림 압축(배달 모드 유지) + 검색 토글
+   · 동네 카테고리 칩 잘림 페이드 + 스크롤 힌트 버튼
+   · 설정 과속카메라 진입 카드(#st-cam-card)
+   ※ 현황판(#map-top/#map-iocard)과 #fab-cam-pop 은 1팀 담당 — 이 파일에서 건드리지 않음.
+   ※ 로드 순서: 1팀 v43127_unified_hud.css 뒤(맨 끝)에 둔다.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ───────────────────────────── 1) 터치 타깃 44×44 ───────────────────────────── */
+
+/* 1-a. 상단 헤더 (이미 44px — 최소치 고정) */
+html[data-theme][data-theme] #topbar #hdr-me-btn,
+html[data-theme][data-theme] #topbar #btn-theme,
+html[data-theme][data-theme] #topbar #btn-settings { min-width: 44px !important; min-height: 44px !important; }
+
+/* 1-b. 지도 메뉴 서랍 — 40px → 44px (로그 분석기·관리자 도구 행 제외) */
+html[data-theme][data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open#map-fabs > .map-ctl.map-ctl:not(.mch-menu-row),
+html[data-theme][data-theme] body #app #screen-map.menu-open .map-ui .map-mid > #map-fabs.open#map-fabs > .map-ctl.map-ctl:not(.mch-menu-row),
+html[data-theme][data-theme] body #app #screen-map #v43125-drawer-foot > #fab-menu-toggle,
+html[data-theme][data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open#map-fabs > #fab-menu-toggle.map-ctl.fab-map-btn {
+  height: 44px !important; min-height: 44px !important; max-height: 44px !important; flex: 0 0 44px !important;
+}
+
+/* 1-c. 미니 채팅바 — [···] 30 · [접기] 30 · 방 칩 · 입력/전송/첨부 32 · 펼침 셰브론 38폭 → 44 */
+html[data-theme][data-theme] #screen-map #map-chat-hud.collapsed .mch-tk-chev {
+  flex: 0 0 44px !important; width: 44px !important; min-width: 44px !important;
+}
+html[data-theme][data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-more {
+  flex: 0 0 44px !important; width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important;
+}
+html[data-theme][data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-fold {
+  height: 44px !important; min-height: 44px !important; min-width: 44px !important;
+}
+html[data-theme][data-theme] #screen-map #map-chat-hud .mch-chips .mch-chip {
+  height: 44px !important; min-height: 44px !important;
+}
+html[data-theme][data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-input {
+  height: 44px !important; min-height: 44px !important;
+}
+html[data-theme][data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-send {
+  flex: 0 0 44px !important; width: 44px !important; height: 44px !important; min-height: 44px !important;
+}
+html[data-theme][data-theme] #screen-map #map-chat-hud:not(.collapsed) .mch-att {
+  width: 44px !important; height: 44px !important; min-height: 44px !important; min-width: 44px !important;
+}
+/* 보낸 사람 이름(인라인 텍스트 링크) — 레이아웃 변화 없이 탭 영역만 44px 로 */
+html[data-theme][data-theme] #screen-map #map-chat-hud .mch-who { position: relative; }
+html[data-theme][data-theme] #screen-map #map-chat-hud .mch-who::after {
+  content: ""; position: absolute; left: -4px; right: -4px; top: -13px; bottom: -13px;
+}
+
+/* 1-d. 지도 퀘스트 칩 (32px) */
+html[data-theme][data-theme] #screen-map .qr-chip {
+  height: 44px !important; min-height: 44px !important;
+}
+
+/* 1-e. 커뮤니티 검색칸 (36px) */
+html[data-theme][data-theme] #screen-chat .cc-search-row { height: 44px !important; min-height: 44px !important; }
+html[data-theme][data-theme] #screen-chat .cc-search-row input#cc-search { height: 42px !important; min-height: 42px !important; }
+
+/* 1-f. 설정 — 스위치 행·불투명도 슬라이더 터치 높이 44px */
+html[data-theme][data-theme] #screen-settings .stf-sw { min-height: 44px !important; }
+html[data-theme][data-theme] #screen-settings #st-hud-alpha { height: 44px !important; min-height: 44px !important; }
+
+/* ───────────────────── 2) 360×640 큰글씨 140% 글씨 하한 12px ───────────────────── */
+
+html[data-theme][data-theme] #screen-chat .cc-row .cc-online {
+  font-size: max(12px, calc(10.5px * var(--font-scale, 1))) !important;
+}
+html[data-theme][data-theme] .cal-cell .cal-cnt,
+html[data-theme][data-theme] .cal-card-v106 .cal-cell .cal-cnt {
+  font-size: max(12px, calc(11px * var(--font-scale, 1))) !important;
+}
+html[data-theme][data-theme] .insv-toggle-ic { font-size: 12px !important; }
+
+/* 서랍: 로그 분석기 · 관리자 도구 (10.5 / 8.5px → 12px 하한, 행 높이는 내용에 맞춰 자동) */
+html[data-theme][data-theme] body #app #screen-map #map-ui #map-fabs#map-fabs.open > .mch-menu-row {
+  height: auto !important; min-height: 44px !important; max-height: none !important; padding: 6px 8px !important;
+}
+html[data-theme][data-theme] body #app #screen-map #map-ui #map-fabs#map-fabs > .mch-menu-row .mch-mr-t {
+  font-size: max(12px, calc(10px * var(--font-scale, 1))) !important;
+}
+html[data-theme][data-theme] body #app #screen-map #map-ui #map-fabs#map-fabs > .mch-menu-row .mch-mr-sub {
+  font-size: max(12px, calc(9px * var(--font-scale, 1))) !important; line-height: 1.25 !important;
+}
+
+/* 개러지 · 프로필 카드 (11 / 11.5px → 12px 하한) */
+html[data-theme][data-theme] #modal-root #p115.p118 .p118-tx small,
+html[data-theme][data-theme] #modal-root #p115.p118 .p118-tx b,
+html[data-theme][data-theme] #modal-root #p115.p118 .p118-dex {
+  font-size: 12px !important;
+}
+
+/* ───────────────── 3) 토스트 — 지도에서 내비/맞춤·채팅바와 겹침 0 ───────────────── */
+/* 일반 화면: 기존처럼 하단 중앙(탭바 위) — JS 는 지도 화면에서만 좌표를 계산해 인라인으로 덮는다. */
+html #toast-root { max-width: calc(100vw - 20px) !important; }
+html #toast-root .toast { text-align: center !important; }
+html #toast-root[data-t2pos] { transition: none !important; }
+
+/* ───────────────── 4) 커뮤니티 일반 모드 — 헤더 3단 초슬림 압축 ───────────────── */
+/* (배달 모드 data-rider-mode="delivery" 는 손대지 않음 — 지인 크루방 전용 그대로) */
+
+/* 4-a. 랭킹 배너는 지역방/랭킹 탭(4탭)과 중복 → 일반 모드에서 접는다 */
+html[data-rider-mode="general"] #screen-chat #chat-community > #drc-rank-entry { display: none !important; }
+
+/* 4-b. 뉴스 스트립 여백만 슬림 */
+html[data-rider-mode="general"] #screen-chat .chat-news-wrap { padding: 2px 8px 1px !important; }
+
+/* 4-c. 1단: 친구 · 채팅 · 게시판 + 도구 */
+html[data-rider-mode="general"] #screen-chat #chat-community > .cc-head.cc-head-tabs {
+  padding: 2px 12px 2px !important; min-height: 0 !important; gap: 6px !important;
+}
+
+/* 4-d. 2단: 피드 · 크루·동호회 · 지역방 · 랭킹 (버튼 44px 유지, 바깥 여백만 슬림) */
+html[data-rider-mode="general"] #screen-chat #chat-community > #mxcs-gtabs.mxcs-gtabs {
+  margin: 0 12px 4px !important; padding: 1px !important;
+}
+
+/* 4-e. 3단: 최근 대화 · 크루방 · 지역 채팅 + [검색] 토글 한 줄 */
+html[data-rider-mode="general"] #screen-chat #chat-community .cc-sort-row.cc-tab-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.12fr) 44px !important;
+  gap: 0 !important; padding: 0 8px 0 6px !important; margin: 0 !important;
+}
+html[data-rider-mode="general"] #screen-chat .cc-tab-row .cc-tab-chips .cc-sort {
+  font-size: min(calc(12.5px * var(--font-scale, 1)), 14px) !important; padding: 0 2px !important;
+}
+html[data-rider-mode="general"] #screen-chat .cc-tab-row .cc-tab-chips .cc-sort.on::after { left: 6px !important; right: 6px !important; }
+html[data-rider-mode="general"] #screen-chat #chat-community .cc-sec-head { margin: 4px 14px 4px !important; }
+
+/* 검색칸은 기본 접힘 — 3단 오른쪽 [검색] 버튼으로 펼친다 */
+html[data-rider-mode="general"] #screen-chat #chat-community:not(.t2-search-open) .cc-search-row { display: none !important; }
+html[data-rider-mode="general"] #screen-chat #chat-community.t2-search-open .cc-search-row {
+  height: 44px !important; min-height: 44px !important; margin: 0 12px 4px !important;
+}
+html .t2-cc-search-btn {
+  width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  border: 1px solid var(--line, rgba(255,255,255,.14)) !important; border-radius: 12px !important;
+  background: var(--surface-2, rgba(255,255,255,.05)) !important; color: var(--muted, #A8ABB2) !important;
+  padding: 0 !important;
+}
+html .t2-cc-search-btn svg { width: 19px !important; height: 19px !important; }
+html .t2-cc-search-btn[aria-expanded="true"] {
+  color: var(--gold, #E5B935) !important; border-color: rgba(229,185,53,.55) !important; background: rgba(229,185,53,.12) !important;
+}
+html:not([data-rider-mode="general"]) .t2-cc-search-btn { display: none !important; }
+
+/* ───────────────── 5) 동네 카테고리 칩 — 잘림 페이드 + 스크롤 힌트 ───────────────── */
+#screen-neighborhood .t2-sc-host { position: relative !important; }
+#screen-neighborhood .t2-sc-host.t2-sc-host-on { padding-right: 48px !important; }
+#screen-neighborhood [data-t2-scroll="1"] {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 34px), rgba(0,0,0,.05) 100%);
+          mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 34px), rgba(0,0,0,.05) 100%);
+}
+#screen-neighborhood [data-t2-scroll="1"].t2-sc-mid {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 34px), rgba(0,0,0,.05) 100%);
+          mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 34px), rgba(0,0,0,.05) 100%);
+}
+#screen-neighborhood [data-t2-scroll="1"].t2-sc-end {
+  -webkit-mask-image: none !important; mask-image: none !important;
+}
+html .t2-chip-scroll {
+  position: absolute; right: 0; top: calc(50% - 4px); transform: translateY(-50%);
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface, #15181D); color: var(--gold, #E5B935);
+  border: 1px solid var(--line-2, #3A404A); box-shadow: 0 4px 14px rgba(0,0,0,.35);
+  z-index: 4; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: opacity .16s ease, transform .12s ease;
+}
+html .t2-chip-scroll:active { transform: translateY(-50%) scale(.94); }
+html .t2-chip-scroll.is-end { opacity: 0; visibility: hidden; pointer-events: none; }
+html[data-theme="light"] .t2-chip-scroll { box-shadow: 0 4px 12px rgba(15,17,20,.16); }
+
+/* ───────────────────── 6) 설정 — 과속카메라 진입 카드 ───────────────────── */
+html #st-cam-card .seg { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 4px !important; }
+html #st-cam-card .seg button {
+  min-width: 0 !important; height: 44px !important; min-height: 44px !important; padding: 0 2px !important;
+  font-size: max(12px, calc(12.5px * var(--font-scale, 1))) !important; font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+/* 과속카메라 설정 시트(안전운행·과속 알림 설정) — 140%에서 긴 칩 글자 잘림 0 · 터치 44px */
+html #modal-root #safety-alert-sheet .sa-chip {
+  white-space: normal !important; height: auto !important; min-height: 44px !important;
+  line-height: 1.2 !important; padding: 4px 8px !important; word-break: keep-all; overflow-wrap: anywhere;
+}
+html #modal-root #safety-alert-sheet .sa-sw { min-height: 44px !important; }
+html #modal-root #safety-alert-sheet .sa-lbl { line-height: 1.3; }
+
+html #st-cam-card .st-cam-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+html #st-cam-card .btn { min-height: 44px !important; }
