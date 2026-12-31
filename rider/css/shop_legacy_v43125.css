@@ -1,0 +1,33 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ * v4.3.125 — 옛 맥시미샵(간편 상점) 짧은 화면 수리
+ *  · 증상: 360×640 에서 '맥시미 조합' 펼친 무대(.fs-stage 352px)가 목록(#fs-grid)을
+ *          화면 밖(y 674~686)으로 밀어내, 스크롤/스크롤IntoView 시 상단 지갑바
+ *          (#fs-wallet-max)가 '내 맥시미·부위별 장착' 카드 위를 덮음 (겹침·무반응).
+ *  · 수리: 높이 700px 이하 화면에서는 '맥시미 조합'·'완성 세트' 무대를 컴팩트(158px,
+ *          스크롤 접힘과 동일한 배치)로 고정 → 목록(#fs-grid)이 항상 화면 안(y 470~640)에 들어온다.
+ *          (넓게 보기 data-fs-xl="1" · 스크롤 접힘 data-fs-sc="1" 은 원래 컴팩트라 그대로)
+ * ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-height: 700px) {
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-stage{height:158px !important;transition:none !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-topbar{height:36px !important;min-height:36px !important;padding:2px 14px 0 !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-brand h1.fs-title{font-size:18px !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-eyebrow{display:none !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-dots{opacity:.55 !important;transform:none !important;pointer-events:none !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-hero{left:8px !important;right:auto !important;top:36px !important;width:122px !important;height:116px !important;justify-content:center !important;opacity:1 !important;transform:none !important;pointer-events:none !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-mod-hero{width:116px !important;height:116px !important;transform:scale(.505) !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-floor{left:50% !important;top:92px !important;width:100px !important;height:20px !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-floor-ring{left:50% !important;top:90px !important;width:110px !important;height:24px !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-hero-name{left:136px !important;right:12px !important;top:46px !important;height:24px !important;line-height:24px !important;font-size:16px !important;text-align:left !important;opacity:1 !important;transform:none !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-hero-sub{left:136px !important;right:12px !important;top:72px !important;height:18px !important;justify-content:flex-start !important;font-size:11.5px !important;opacity:1 !important;transform:none !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-actionbar{left:132px !important;right:12px !important;top:94px !important;height:44px !important;opacity:1 !important;transform:none !important;pointer-events:auto !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-cta{height:44px !important;font-size:14px !important;border-radius:14px !important;gap:5px !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-undo{height:44px !important;font-size:12px !important;padding:0 9px !important;border-radius:14px !important;gap:4px !important;}
+}
+
+@media (max-height: 700px) and (max-width: 360px) {
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-actionbar{left:128px !important;right:10px !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-undo{font-size:11px !important;padding:0 7px !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-cta{font-size:13px !important;}
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-hero-name,
+  html body .fs-root:not([data-fs-cur-main="deco"]):not([data-fs-xl="1"]):not([data-fs-sc="1"]) .fs-hero-sub{left:130px !important;right:10px !important;}
+}

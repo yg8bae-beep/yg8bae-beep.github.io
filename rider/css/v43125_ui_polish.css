@@ -1,0 +1,280 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.125 UI 폴리시 오버레이 (로컬 전용 패치 · 마지막 스타일시트로 로드)
+   근거: scratch/cross_audit_20261231/AUDIT_03_UI_BUTTONS_EYEBALL.md (F-01~F-04)
+         scratch/cross_audit_20261231/AUDIT_01_CLIENT_WORKER.md (P1-01)
+   원칙: 기존 파일 수정 0 (오버레이 1장) · nav_hud_v43116.js / checkCameraAlert 무관
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ───────────────────────────────────────────────────────────────────────────
+   1) F-01 [P1] 메뉴 서랍 — [닫기]를 목록 밖 '하단 푸터'로 분리 + 얇은 스크롤 힌트
+   · JS(v43125_ui_polish.js)가 서랍이 열릴 때 #fab-menu-toggle 을 #v43125-drawer-foot 로 옮기고
+     #screen-map 에 .v43125-footer-on / --v43125-drawer-max / .v43125-has-more 를 관리한다.
+   · 스크롤 영역(#map-fabs.open)은 푸터 높이만큼 줄어들어 행이 [닫기]·탭바 뒤에 겹치지 않는다.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* 1-a. 서랍 패널(스크롤 영역) — 푸터와 맞닿도록 아래 모서리 펴고 최대 높이를 JS 값으로 */
+html[data-theme] body #app #screen-map.menu-open.v43125-footer-on #map-ui .map-mid > #map-fabs.open,
+html[data-theme] body #app #screen-map.v43125-footer-on #map-ui .map-mid > #map-fabs.open.open {
+  max-height: var(--v43125-drawer-max, 300px) !important;
+  padding-bottom: 6px !important;
+  border-bottom: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  /* 얇은 스크롤바(스크롤 가능하다는 힌트) */
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(232, 189, 75, .55) transparent !important;
+}
+html[data-theme="light"] body #app #screen-map.menu-open.v43125-footer-on #map-ui .map-mid > #map-fabs.open,
+html[data-theme="light"] body #app #screen-map.v43125-footer-on #map-ui .map-mid > #map-fabs.open.open {
+  scrollbar-color: rgba(180, 134, 36, .55) transparent !important;
+}
+/* 구형 WebView(scrollbar-width 미지원)용 웹킷 스크롤바 — 기존 display:none 을 덮는다 */
+html[data-theme] body #app #screen-map.v43125-footer-on #map-ui .map-mid > #map-fabs.open::-webkit-scrollbar {
+  display: block !important;
+  width: 3px !important;
+  height: 0 !important;
+}
+html[data-theme] body #app #screen-map.v43125-footer-on #map-ui .map-mid > #map-fabs.open::-webkit-scrollbar-thumb {
+  background: rgba(232, 189, 75, .55) !important;
+  border-radius: 2px !important;
+}
+html[data-theme] body #app #screen-map.v43125-footer-on #map-ui .map-mid > #map-fabs.open::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+/* 1-b. 하단 푸터 껍데기 — 서랍 패널과 같은 폭·배경·테두리, 아래 모서리만 둥글게 */
+#v43125-drawer-foot { display: none; }
+html[data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #v43125-drawer-foot {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  flex: 0 0 auto !important;
+  align-self: flex-start !important;
+  width: 106px !important;
+  min-width: 106px !important;
+  max-width: 106px !important;
+  margin: -6px 0 0 0 !important;   /* .map-mid gap 6px 상쇄 → 서랍과 맞닿음 */
+  padding: 0 !important;
+  position: relative !important;
+  z-index: 1210 !important;
+  pointer-events: auto !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+  border-radius: 0 0 13px 13px !important;
+  background: rgba(14, 17, 22, .95) !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  border-top: 1px solid rgba(232, 189, 75, .34) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .46), inset 0 1px 0 rgba(255, 255, 255, .06) !important;
+}
+html[data-theme="light"] body #app #screen-map.menu-open #map-ui .map-mid > #v43125-drawer-foot {
+  background: rgba(255, 255, 255, .97) !important;
+  border-color: rgba(15, 23, 42, .08) !important;
+  border-top-color: rgba(180, 134, 36, .32) !important;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, .16), inset 0 1px 0 rgba(255, 255, 255, .8) !important;
+}
+html[data-hand-side="right"] #app #screen-map.menu-open #map-ui .map-mid > #v43125-drawer-foot {
+  align-self: flex-end !important;
+}
+
+/* 1-c. 푸터 안의 [닫기] 버튼 — 기존 sticky 토글과 같은 모양(닫기 아이콘 + 라벨) */
+html[data-theme] body #app #screen-map #v43125-drawer-foot > #fab-menu-toggle {
+  position: relative !important;
+  inset: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  flex: 0 0 40px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 0 12px 12px !important;
+  background: linear-gradient(0deg, rgba(229, 185, 53, .10), rgba(229, 185, 53, .10)), #0B0D12 !important;
+  color: #FFD166 !important;
+  box-shadow: none !important;
+  z-index: auto !important;
+  overflow: visible !important;
+}
+html[data-theme="light"] body #app #screen-map #v43125-drawer-foot > #fab-menu-toggle {
+  background: linear-gradient(0deg, rgba(180, 134, 36, .10), rgba(180, 134, 36, .10)), rgba(255, 255, 255, .97) !important;
+  color: #5A3E00 !important;
+}
+html[data-theme] body #app #screen-map #v43125-drawer-foot > #fab-menu-toggle .mc-svg {
+  width: 17px !important;
+  height: 17px !important;
+  min-width: 17px !important;
+  flex: 0 0 17px !important;
+  color: inherit !important;
+}
+html[data-theme] body #app #screen-map #v43125-drawer-foot > #fab-menu-toggle .mc-lbl,
+html[data-theme] body #app #screen-map #v43125-drawer-foot > #fab-menu-toggle .fab-lbl {
+  font-size: calc(12.5px * var(--font-scale, 1)) !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: -.02em !important;
+  color: inherit !important;
+  opacity: 1 !important;
+  white-space: nowrap !important;
+}
+html[data-theme] body #app #screen-map #v43125-drawer-foot > #fab-menu-toggle .fmi-menu { display: none !important; }
+html[data-theme] body #app #screen-map #v43125-drawer-foot > #fab-menu-toggle .fmi-close { display: block !important; }
+html[data-theme] body #app #screen-map #v43125-drawer-foot > #fab-menu-toggle .fab-menu-badge { display: none !important; }
+
+/* 1-d. 스크롤 힌트 — 아래에 더 남았을 때(.v43125-has-more)만 목록 하단에 페이드 */
+html[data-theme] body #app #screen-map #v43125-drawer-foot > #fab-menu-toggle::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: -16px !important;
+  height: 16px !important;
+  pointer-events: none !important;
+  opacity: 0;
+  transition: opacity .15s ease;
+  background: linear-gradient(180deg, rgba(14, 17, 22, 0), rgba(14, 17, 22, .95)) !important;
+}
+html[data-theme="light"] body #app #screen-map #v43125-drawer-foot > #fab-menu-toggle::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .97)) !important;
+}
+html[data-theme] body #app #screen-map.v43125-has-more #v43125-drawer-foot > #fab-menu-toggle::before {
+  opacity: 1;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   2) F-02 [P2] 44px 미만 주요 터치 타깃 — 재로그인 배너 버튼 · 상단바 4버튼
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* 2-a. 게스트 재로그인 배너: 버튼 26px → 40px, 배너 높이도 따라 확보(겹침 0) */
+html[data-theme] body #auth-relogin-banner {
+  min-height: 48px !important;
+  padding: 4px 8px 4px 10px !important;
+  box-sizing: border-box !important;
+}
+html[data-theme] body #auth-relogin-banner .arb-btn,
+html[data-theme] body #auth-relogin-banner #auth-relogin-btn {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 12px !important;
+  border-radius: 11px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  touch-action: manipulation !important;
+}
+
+/* 2-b. 상단바 4버튼(프로필 · 음악 · 야간 · 설정) 36~38px → 44px */
+html[data-theme] body #app #topbar#topbar #hdr-me-btn {
+  min-height: 44px !important;
+  height: 44px !important;
+}
+html[data-theme] body #app #topbar#topbar .tb-row > #rqu-eq-btn,
+html[data-theme] body #app #topbar#topbar .tb-actions > #rqu-eq-btn,
+html[data-theme] body #app #topbar#topbar .tb-actions > #btn-theme.theme-capsule,
+html[data-theme] body #app #topbar#topbar .tb-actions > #btn-settings.icon-btn {
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+}
+html[data-theme] body #app #topbar#topbar .tb-row > #rqu-eq-btn,
+html[data-theme] body #app #topbar#topbar .tb-actions > #rqu-eq-btn {
+  width: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html[data-theme] body #app #topbar#topbar .tb-actions > #btn-settings.icon-btn {
+  width: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+}
+html[data-theme] body #app #topbar#topbar .tb-actions > #btn-settings.icon-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   3) F-03 [P2 · 360×640] 정산 달력 — 첫 화면에 오늘 행(27~31일)이 탭바 위에 들어오게
+      짧은 화면(max-height:700px)에서만: 요약·헤더·셀 간격을 압축 (393×790 무변경)
+   ─────────────────────────────────────────────────────────────────────────── */
+@media (max-height: 700px) {
+  html[data-theme] body #app #screen-drive #drive-seg {
+    margin-bottom: 6px !important;
+  }
+  html[data-theme] body #app #screen-drive #lg-top-summary {
+    margin: 0 0 6px !important;
+  }
+  html[data-theme] body #app #screen-drive #lg-top-summary .lg-ts-half {
+    min-height: 0 !important;
+    padding: 8px 12px !important;
+    gap: 0 !important;
+  }
+  html[data-theme] body #app #screen-drive #lg-top-summary .lg-ts-half b {
+    margin: 1px 0 1px !important;
+  }
+  html[data-theme] body #app #screen-drive #ledger-calendar .cal-card-v106 {
+    padding: 8px 7px 8px !important;
+  }
+  html[data-theme] body #app #screen-drive #ledger-calendar .cal-card-v106 .cal-sub {
+    margin: 0 0 2px !important;
+    line-height: 1.25 !important;
+  }
+  html[data-theme] body #app #screen-drive #ledger-calendar .cal-card-v106 .cal-dows {
+    margin: 0 0 2px !important;
+  }
+  html[data-theme] body #app #screen-drive #ledger-calendar .cal-card-v106 .cal-grid {
+    grid-auto-rows: 48px !important;
+    gap: 1px !important;
+  }
+  html[data-theme] body #app #screen-drive #ledger-calendar .cal-card-v106 .cal-cell {
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   4) F-04 [P2 · 개러지] 바이크가 슬롯에 가려 탭이 슬롯으로 넘어가는 결함
+   · 원인: 아이템 하나를 고른 순간(.is-selecting) .gv4-slots z-index 13 > .gv4-items 12
+     → 아이템 버튼이 전부 슬롯에 가림. 선택 중에는 아이템 레이어를 슬롯 위로 올린다.
+   · 일반 모드(비편집)의 바이크는 탭 가능하게(상세 시트는 v43125_ui_polish.js)
+   ─────────────────────────────────────────────────────────────────────────── */
+html #modal-root #p115 .gv4-room[data-gv4-editmode="1"].is-selecting .gv4-items,
+html #modal-root .gv4-room[data-gv4-editmode="1"].is-selecting .gv4-items {
+  z-index: 14 !important;
+}
+html #modal-root #p115 .gv4-room[data-gv4-editmode="0"] .gv4-it-bike,
+html #modal-root .gv4-room[data-gv4-editmode="0"] .gv4-it-bike {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+html #modal-root .gv4-room[data-gv4-editmode="0"] .gv4-it-bike:active .gv4-it-img {
+  transform: scale(.97);
+}
+
+/* 4-b. 바이크 상세 시트(오버레이 JS가 openSheet 로 띄움) */
+.vi25-bike-detail { display: flex; flex-direction: column; gap: 10px; }
+.vi25-bike-hero {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-2, #1E2228); border-radius: 16px; padding: 14px;
+}
+.vi25-bike-hero img { width: 72%; max-width: 240px; height: auto; object-fit: contain; }
+.vi25-bike-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: calc(13px * var(--font-scale, 1)); font-weight: 800; color: var(--muted, #A8ABB2);
+}
+.vi25-bike-meta b { color: var(--text, #F5F3EC); }
+.vi25-bike-note {
+  font-size: calc(12px * var(--font-scale, 1)); font-weight: 700; color: var(--dim, #8E95A2); line-height: 1.45;
+}

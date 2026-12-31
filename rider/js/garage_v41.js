@@ -15,6 +15,7 @@
  *       → 사진첩 공유 = 무대 스냅샷 → 내 사진첩(rider_120_album_v1)에 추가 + __MXM120__.render()
  *   · 맥시미 = 앱의 실제 장착 맥시미 그대로 (ModularAvatar.composePNG · figurine 모드 별칭 유지)
  *   로컬 전용 — D1/서버 경제 테이블 무수정.
+ *   v4.3.125 (garage_v41_sync.patch.js): 로그인 시 서버 동기화 — GET/PUT /api/garage/state · POST /api/garage/buy · POST /api/garage/like (Worker v1.0.37). 게스트·오프라인은 기존 로컬 그대로.
  * ═══════════════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -445,6 +446,292 @@
   }
   function writeState(key, st) { var all = loadAll(); all[key] = st; saveAll(); }
 
+  /* ═══ v4.3.125 — 개러지 v4.1 서버 동기화 (Worker v1.0.37 · CLIENT_INTEGRATION_SPEC §2) ═══════════
+   *   · 로그인(authApi 존재)일 때만 서버 경유: GET/PUT /api/garage/state · POST /api/garage/buy · POST /api/garage/like
+   *   · 비로그인(게스트)·오프라인은 이 함수들이 아무것도 하지 않는다 → 지금의 로컬 동작 그대로
+   *   · 서버 상태가 권위(theme·owned·placed·rev·charm). 로컬 owned 를 서버로 올리지 않는다(무한 지급 0)
+   *   · 구매는 서버 가격표로만 차감 → 로그인 구매에서 로컬 spendRpm() 호출 금지(이중 차감 방지)
+   *   · 배치 저장은 300ms 디바운스 PUT + rev 낙관적 잠금(409 → 최신 state 로 덮고 안내)
+   * ══════════════════════════════════════════════════════════════════════════════════════════════ */
+  var SYNC = {
+    v: "garage-v4.1-sync/1.0.37", hooked: false,
+    lastLoadAt: 0, loadedFor: "", loadingMy: false, failedAt: 0,
+    mateUid: "", mateName: "", mateAt: 0, mateLoadedFor: "", mateLoading: false, mateFailedAt: 0,
+    buying: "", pushing: "", pushTimer: 0, pushPayload: null, pushAgain: false,
+    errors: 0, lastError: "", lastOkAt: 0, priceTable: null
+  };
+
+  /* 로그인 세션 — riderAuth.api(path, {method, body}) 그대로 사용(Authorization·X-Session-Id 기존 그대로) */
+  function authApi() {
+    try {
+      var S = window.__rider && window.__rider.state;
+      var ra = S && S.riderAuth;
+      if (!ra || typeof ra.api !== "function") return null;
+      if (typeof ra.isSignedIn === "function" && !ra.isSignedIn()) return null;
+      var uid = String(ra.uid || "");
+      if (!uid) return null;
+      return { api: function (path, opts) { return ra.api(path, opts || {}); }, uid: uid };
+    } catch (e) { return null; }
+  }
+  function signedIn() { return !!authApi(); }
+  function errCode(e) { try { return String((e && (e.code || (e.data && e.data.error))) || ""); } catch (x) { return ""; } }
+  function errData(e, k) { try { var d = e && e.data; return d && d[k] !== undefined ? d[k] : undefined; } catch (x) { return undefined; } }
+
+  function revOf(uid) { var all = loadAll(); var v = all["__rev:u:" + uid]; return (v === undefined || v === null || isNaN(Number(v))) ? null : Number(v); }
+  function setRev(uid, rev) { var all = loadAll(); all["__rev:u:" + uid] = Number(rev || 0); saveAll(); }
+
+  /* 서버 state({theme, owned[], placed{}, rev}) → 클라 상태(key) 로 반영. uidForRev 가 있으면 rev 도 저장 */
+  function applyServerGarage(key, sv, uidForRev) {
+    if (!sv || typeof sv !== "object") return null;
+    var owned = {};
+    var arr = sv.owned || [];
+    for (var i = 0; i < arr.length; i++) owned[arr[i]] = true;
+    var st = normState({ theme: sv.theme || "us_dream", owned: owned, placed: sv.placed || {} });
+    var all = loadAll();
+    all[key] = st;
+    if (uidForRev) all["__rev:u:" + uidForRev] = Number(sv.rev || 0);
+    saveAll();
+    return st;
+  }
+  function setCharm(key, liked, count) {
+    var all = loadAll();
+    all["charm:" + key] = { n: Math.max(0, parseInt(count, 10) || 0), liked: !!liked };
+    saveAll();
+  }
+  function refreshEconFromServer() {
+    try {
+      var E = window.ECON;
+      if (E && E.actions && typeof E.actions.econRefreshFromServer === "function") {
+        var p = E.actions.econRefreshFromServer();
+        if (p && typeof p.then === "function") {
+          /* 잔액이 서버 값으로 덮인 뒤 무대의 🪙 표시를 다시 맞춘다 */
+          return p.then(function (x) { try { var r0 = getRoom(); if (r0) syncRpm(r0); } catch (e2) { } return x; }, function () { });
+        }
+      }
+    } catch (e) { }
+    return null;
+  }
+  function rebuildSoon() { try { var room = getRoom(); if (room) ensureMounted(true); } catch (e) { } }
+
+  /* ② 진입 시 내 상태 로드 — GET /api/garage/state */
+  function requestMyState(prof) {
+    var a = authApi(); if (!a) return;
+    if (SYNC.loadingMy) return;
+    var now = Date.now();
+    if (SYNC.loadedFor === a.uid && (now - SYNC.lastLoadAt) < 12000) return;
+    if (SYNC.failedAt && (now - SYNC.failedAt) < 5000) return;
+    SYNC.loadingMy = true;
+    a.api("/garage/state", { method: "GET" }).then(function (r) {
+      SYNC.loadingMy = false; SYNC.loadedFor = a.uid; SYNC.lastLoadAt = Date.now(); SYNC.failedAt = 0; SYNC.lastOkAt = Date.now();
+      if (!r || !r.state) return;
+      if (Array.isArray(r.priceTable) && r.priceTable.length) SYNC.priceTable = r.priceTable;   /* 서버 가격표가 권위 */
+      applyServerGarage("u:" + a.uid, r.state, a.uid);
+      refreshEconFromServer();
+      rebuildSoon();
+    }).catch(function (e) {
+      SYNC.loadingMy = false; SYNC.failedAt = Date.now(); SYNC.errors += 1; SYNC.lastError = errCode(e) || "load_failed";
+      /* 실패(오프라인·401·404) → 지금처럼 로컬 상태 유지(5초 뒤 재시도) */
+    });
+  }
+
+  /* ③ 메이트 개러지 구경 — GET /api/garage/state?uid=<상대 uid> · 403 mate_only → 데모(로컬) 폴백 */
+  function requestMateState(prof) {
+    var a = authApi(); if (!a) return;
+    var muid = prof.mateUid || mateUidForName(prof.name);
+    if (!muid) return;
+    if (SYNC.mateLoading) return;
+    var now = Date.now();
+    if (SYNC.mateLoadedFor === prof.key + "|" + muid && (now - SYNC.mateAt) < 12000) return;
+    if (SYNC.mateFailedAt && (now - SYNC.mateFailedAt) < 5000) return;
+    SYNC.mateLoading = true;
+    a.api("/garage/state?uid=" + encodeURIComponent(muid), { method: "GET" }).then(function (r) {
+      SYNC.mateLoading = false;
+      if (!r || !r.state) return;
+      SYNC.mateLoadedFor = prof.key + "|" + muid; SYNC.mateAt = Date.now(); SYNC.mateFailedAt = 0;
+      applyServerGarage(prof.key, r.state, "");
+      if (r.charm) setCharm(prof.key, !!r.charm.liked, r.charm.count);
+      rebuildSoon();
+    }).catch(function (e) {
+      SYNC.mateLoading = false; SYNC.mateFailedAt = Date.now(); SYNC.errors += 1; SYNC.lastError = errCode(e) || "mate_load_failed";
+      /* mate_only(403)·user_not_found(404)·오프라인 → 지금의 이름 해시 데모 배치 그대로 */
+    });
+  }
+
+  /* ⑤ 배치·테마 저장 — 300ms 디바운스 PUT /api/garage/state { theme, placed, rev } */
+  function queuePush(key, st) {
+    var a = authApi(); if (!a) return false;
+    if (key !== "u:" + a.uid) return false;
+    SYNC.pushPayload = { theme: st.theme, placed: JSON.parse(JSON.stringify(st.placed || {})) };
+    if (SYNC.pushTimer) clearTimeout(SYNC.pushTimer);
+    SYNC.pushTimer = setTimeout(function () { SYNC.pushTimer = 0; flushPush(); }, 300);
+    return true;
+  }
+  function flushPush() {
+    var a = authApi(); if (!a) return;
+    var payload = SYNC.pushPayload; if (!payload) return;
+    if (SYNC.pushing) { SYNC.pushAgain = true; return; }
+    SYNC.pushing = "1"; SYNC.pushAgain = false; SYNC.pushPayload = null;
+    var body = { theme: payload.theme, placed: payload.placed };
+    var rv = revOf(a.uid);
+    if (rv !== null) body.rev = rv;
+    a.api("/garage/state", { method: "PUT", body: body }).then(function (r) {
+      SYNC.pushing = ""; SYNC.lastOkAt = Date.now();
+      if (r && r.state && r.state.rev !== undefined && r.state.rev !== null) setRev(a.uid, r.state.rev);
+      if (SYNC.pushAgain) { SYNC.pushAgain = false; var st = stateFor("u:" + a.uid, true); queuePush("u:" + a.uid, st); }
+    }).catch(function (e) {
+      SYNC.pushing = ""; SYNC.errors += 1; SYNC.lastError = errCode(e) || "push_failed";
+      var c = errCode(e);
+      if (c === "garage_conflict") {
+        var sv = errData(e, "state");
+        if (sv) applyServerGarage("u:" + a.uid, sv, a.uid);
+        say("다른 기기에서 먼저 바뀌었어요 — 최신 배치를 불러왔어요", "err");
+        toast("다른 기기에서 먼저 바뀌었어요", "err");
+        rebuild();
+      } else if (c === "invalid_placement" || c === "theme_not_owned" || c === "invalid_theme" || c === "invalid_rev") {
+        SYNC.loadedFor = ""; SYNC.lastLoadAt = 0;   /* 로컬이 서버 기준과 어긋남 → 다음 주기에 서버 상태로 다시 맞춘다 */
+      }
+    });
+  }
+
+  /* ④ 서버 구매 — POST /api/garage/buy { itemId } 만 보낸다(가격·금액 미전송 · 서버 가격표 권위) */
+  function buyViaServer(a, c, price, name, kind) {
+    if (SYNC.buying) return false;
+    var itemId = c.type === "theme" ? ("th_" + c.id) : c.id;
+    SYNC.buying = itemId;
+    say(name + " 구매 중…", "ok"); rebuild();
+    a.api("/garage/buy", { method: "POST", body: { itemId: itemId } }).then(function (r) {
+      SYNC.buying = ""; SYNC.lastOkAt = Date.now();
+      if (!r || r.ok !== true) throw Object.assign(new Error("구매 응답을 받지 못했어요"), { code: "bad_response" });
+      if (r.state) applyServerGarage("u:" + a.uid, r.state, a.uid);
+      UI.confirm = null; UI.shop = false;
+      if (r.purchased !== true && r.alreadyOwned) {
+        say(name + " — 이미 보유한 아이템이에요 (RPM 차감 0)", "ok");
+        refreshEconFromServer(); rebuild();
+        return;
+      }
+      if (c.type === "theme") {
+        var all = loadAll(); var cur = all["u:" + a.uid];
+        if (cur) { cur.theme = c.id; all["u:" + a.uid] = cur; saveAll(); }
+        UI.sel = null;
+        say(name + " 구매 완료! (-" + fmt(price) + " RPM · 남은 " + fmt(r.rpm !== undefined && r.rpm !== null ? r.rpm : rpmNow()) + " RPM)", "ok");
+        toast(name + " 구매 완료!", "ok");
+        queuePush("u:" + a.uid, cur || stateFor("u:" + a.uid, true));
+      } else {
+        UI.edit = true; UI.sel = c.id;
+        say(name + " 구매 완료! (-" + fmt(price) + " RPM) 이제 빈 " + (kind === "wall" ? "벽(W)" : "바닥(F)") + " 칸을 누르면 배치돼요", "ok");
+        toast(name + " 구매 완료 — 빈 칸에 바로 배치하세요!", "ok");
+      }
+      refreshEconFromServer();
+      rebuild();
+    }).catch(function (e) {
+      SYNC.buying = ""; SYNC.errors += 1; SYNC.lastError = errCode(e) || "buy_failed";
+      var code = errCode(e);
+      var msg;
+      if (code === "insufficient_rpm") {
+        var have = errData(e, "rpm"), need = errData(e, "price");
+        msg = "RPM이 부족해요 — 보유 " + fmt(have !== undefined && have !== null ? have : rpmNow()) + " RPM · 필요 " + fmt(need !== undefined && need !== null ? need : price) + " RPM";
+      } else if (code === "not_purchasable" || code === "item_not_found") {
+        msg = "구매할 수 있는 아이템이 아니에요";
+      } else {
+        msg = (e && e.message) || "구매하지 못했어요";
+      }
+      say(msg, "err");
+      rebuild();
+    });
+    return true;
+  }
+
+  /* ⑥ 좋아요 — 서버(1인 1표) · 게스트는 기존 로컬 */
+  function likeViaServer(a, prof, key, want, fromApi) {
+    var muid = prof.mateUid || mateUidForName(prof.name) || ownerUidOfKey(key);
+    if (!muid) return null;
+    return a.api("/garage/like", { method: "POST", body: { ownerUid: muid, liked: want } }).then(function (r) {
+      if (!r || r.ok !== true) throw new Error("like_failed");
+      setCharm(key, r.liked, r.count); SYNC.lastOkAt = Date.now();
+      if (!fromApi) {
+        say(r.liked ? ("👍 감각 칭찬! " + prof.name + "님 개러지에 한 표 보냈어요 (총 " + r.count + ")") : "감각 칭찬을 취소했어요 (총 " + r.count + ")", "ok");
+        rebuild();
+      }
+      return r;
+    }).catch(function (e) {
+      var code = errCode(e);
+      SYNC.errors += 1; SYNC.lastError = code || "like_failed";
+      if (!fromApi) {
+        var m = code === "self_like_forbidden" ? "내 개러지에는 감각 칭찬을 보낼 수 없어요"
+          : code === "mate_only" ? "맥시메이트 개러지에만 감각 칭찬을 보낼 수 있어요"
+            : code === "like_daily_cap" ? "오늘 보낼 수 있는 감각 칭찬을 다 보냈어요"
+              : (e && e.message) || "감각 칭찬을 보내지 못했어요";
+        toast(m, "err"); say(m, "err"); rebuild();
+      }
+      throw e;
+    });
+  }
+
+  /* ⑦ window.__GV41_CHARM_API__ — 목 훅 폴백을 서버 구현으로 교체: like({ ownerUid|key, liked }) => Promise */
+  function installCharmApi() {
+    try {
+      var api = (window.__GV41_CHARM_API__ && typeof window.__GV41_CHARM_API__ === "object") ? window.__GV41_CHARM_API__ : {};
+      api.like = function (o) {
+        o = o || {};
+        var a = authApi();
+        var key = String(o.key || "");
+        var ownerUid = String(o.ownerUid || ownerUidOfKey(key) || "");
+        if (!a || !ownerUid) return Promise.reject(Object.assign(new Error("not_signed_in_or_no_owner"), { code: "local_only" }));
+        var body = { ownerUid: ownerUid };
+        if (typeof o.liked === "boolean") body.liked = o.liked;
+        return a.api("/garage/like", { method: "POST", body: body }).then(function (r) {
+          if (!r || r.ok !== true) throw new Error("like_failed");
+          if (key) setCharm(key, r.liked, r.count);
+          return r;
+        });
+      };
+      window.__GV41_CHARM_API__ = api;
+    } catch (e) { }
+  }
+
+  /* ③ 상대 uid 확보 — ECON.openMiniProfile 이 돌려주는 프로필 p.uid 를 기억(profile_1chon 의 래퍼와 공존) */
+  function rememberMateProfile(p) {
+    try {
+      if (!p || typeof p !== "object") return;
+      if (p.isMe) { SYNC.mateUid = ""; SYNC.mateName = String(p.name || ""); SYNC.mateAt = Date.now(); return; }
+      var uid = String(p.uid || p.id || "");
+      if (!uid || uid === myUid()) return;
+      SYNC.mateUid = uid; SYNC.mateName = String(p.name || ""); SYNC.mateAt = Date.now();
+    } catch (e) { }
+  }
+  function hookMiniProfileUid() {
+    try {
+      var E = window.ECON;
+      if (!E || typeof E.openMiniProfile !== "function" || E.openMiniProfile.__gv41Sync) return false;
+      var orig = E.openMiniProfile;
+      var wrapped = function () {
+        var r = orig.apply(this, arguments);
+        try { Promise.resolve(r).then(function (p) { rememberMateProfile(p); }).catch(function () { }); } catch (e) { }
+        return r;
+      };
+      wrapped.__gv41Sync = true;
+      E.openMiniProfile = wrapped;
+      return true;
+    } catch (e) { return false; }
+  }
+  function hookSyncHooks() { installCharmApi(); hookMiniProfileUid(); if (!SYNC.hooked) SYNC.hooked = true; }
+  function mateUidForName(name) {
+    try {
+      var host = document.getElementById("econ-profile-host");
+      var p115 = host ? host.querySelector("#p115") : null;
+      var du = p115 && (p115.getAttribute("data-p115-uid") || p115.getAttribute("data-uid"));
+      if (du) return String(du);
+      if (SYNC.mateUid && (!SYNC.mateName || !name || SYNC.mateName === name)) return SYNC.mateUid;
+    } catch (e) { }
+    return "";
+  }
+  function ownerUidOfKey(key) {
+    var k = String(key || "");
+    if (k.indexOf("u:") === 0) return k.slice(2);
+    if (SYNC.mateUid && k === "n:" + SYNC.mateName) return SYNC.mateUid;
+    return "";
+  }
+
   /* ── 감각 칭찬(좋아요) — 로컬 상태 + 목 API 훅 폴백 ─────────────────────── */
   function charmOf(key) {
     var all = loadAll(); var c = all["charm:" + key];
@@ -455,7 +742,7 @@
   function pushCharm(key, liked, n) {
     try {
       var api = window.__GV41_CHARM_API__;
-      if (api && typeof api.like === "function") { Promise.resolve(api.like({ key: key, liked: liked, count: n })).catch(function () { }); return "api"; }
+      if (api && typeof api.like === "function") { Promise.resolve(api.like({ key: key, ownerUid: ownerUidOfKey(key), liked: liked, count: n })).catch(function () { }); return "api"; }
     } catch (e) { }
     return "local";
   }
@@ -474,7 +761,9 @@
     var key;
     if (isMe) { var u = myUid(); key = u ? ("u:" + u) : "me"; }
     else key = "n:" + name;
-    return { key: key, isMe: isMe, name: name };
+    /* v4.3.125: 남의 개러지는 ECON.openMiniProfile 이 알려준 uid 로 GET /api/garage/state?uid= (없으면 데모) */
+    var mateUid = isMe ? "" : mateUidForName(name);
+    return { key: key, isMe: isMe, name: name, mateUid: mateUid };
   }
 
   function isDelivery() {
@@ -770,6 +1059,8 @@
     var room = p115.querySelector("#p120-room");
     if (!room) return false;
     var prof = currentProfile();
+    try { hookSyncHooks(); } catch (e0) { }
+    try { if (prof.isMe) requestMyState(prof); else requestMateState(prof); } catch (e1) { }
     if (UI_KEY !== prof.key) { UI_KEY = prof.key; resetUI(); force = true; }
     if (!force && room.querySelector(".gv4-stage") && room.getAttribute("data-gv4-ver") === VERSION) {
       try { syncMaxime(room, room.__gv4Meta || null); } catch (e) { }
@@ -800,6 +1091,7 @@
     var st = stateFor(prof.key, true);
     var r = fn(st);
     writeState(prof.key, st);
+    try { queuePush(prof.key, st); } catch (e0) { }
     rebuild();
     return r === undefined ? true : r;
   }
@@ -911,6 +1203,10 @@
     else { var it = itemById(c.id); if (!it) return false; price = it.price; name = it.name; kind = it.kind; }
     var rpm = rpmNow();
     if (rpm < price) { say("RPM이 부족해요 — 보유 " + fmt(rpm) + " RPM · 필요 " + fmt(price) + " RPM", "err"); rebuild(); return false; }
+    var a = authApi();
+    /* v4.3.125: 로그인 — 서버 원장(POST /api/garage/buy)으로만 결제. 로컬 spendRpm() 호출 금지(이중 차감 방지) */
+    if (a) return buyViaServer(a, c, price, name, kind);
+    /* 비로그인(게스트) — 기존 로컬 구매 그대로 */
     var r = spendRpm(price, name + " 구매");
     if (!r || !r.ok) { say((r && r.msg) || "구매하지 못했어요", "err"); rebuild(); return false; }
     var st = stateFor(prof.key, true);
@@ -933,9 +1229,17 @@
 
   function toggleCharm() {
     var prof = currentProfile(); if (prof.isMe) return false;
-    var all = loadAll();
     var c = charmOf(prof.key);
-    c.liked = !c.liked;
+    var want = !c.liked;
+    var a = authApi();
+    /* v4.3.125: 로그인 + 상대 uid — 서버 1인 1표가 권위. 응답 liked/count 로 확정(낙관적 로컬 증감 없음) */
+    if (a && (prof.mateUid || mateUidForName(prof.name))) {
+      likeViaServer(a, prof, prof.key, want, false).catch(function () { });
+      return { liked: want, n: c.n, pending: true };
+    }
+    /* 비로그인(게스트) 또는 상대 uid 미확인 — 기존 로컬 동작 그대로 */
+    var all = loadAll();
+    c.liked = want;
     c.n = Math.max(0, c.n + (c.liked ? 1 : -1));
     all["charm:" + prof.key] = { n: c.n, liked: c.liked };
     saveAll();
@@ -1065,7 +1369,9 @@
     maxime: function () { var r = document.querySelector("#p120-room .gv4-maxime"); var im = r ? r.querySelector(".gv4-max-img") : null;
       return r ? { mode: r.getAttribute("data-gv4-max-mode"), sig: r.getAttribute("data-gv4-max-sig"), state: r.getAttribute("data-gv4-max-state"), label: r.getAttribute("aria-label"),
         src: im ? im.getAttribute("src") : "", nw: im ? im.naturalWidth : 0, nh: im ? im.naturalHeight : 0 } : null; },
-    avatar: function () { return avatarNow(); }
+    avatar: function () { return avatarNow(); },
+    syncState: function () { return { v: SYNC.v, hooked: SYNC.hooked, signedIn: signedIn(), loadedFor: SYNC.loadedFor, lastLoadAt: SYNC.lastLoadAt, buying: SYNC.buying, pushing: SYNC.pushing, mateUid: SYNC.mateUid, mateLinked: SYNC.mateLoadedFor, errors: SYNC.errors, lastError: SYNC.lastError, lastOkAt: SYNC.lastOkAt, rev: (function () { var a = authApi(); return a ? revOf(a.uid) : null; })(), serverPriceTable: SYNC.priceTable }; },
+    syncPull: function () { SYNC.loadedFor = ""; SYNC.lastLoadAt = 0; SYNC.failedAt = 0; SYNC.mateLoadedFor = ""; SYNC.mateAt = 0; SYNC.mateFailedAt = 0; return true; }
   };
   window.__GARAGE_V4__ = window.__GARAGE_V41__;
 })();

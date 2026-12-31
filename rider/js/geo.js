@@ -14,6 +14,8 @@ export const CAM_ENGINE = {
   WARN_MIN_KMH: 20, WARN_MIN_RATIO: 0.6,     /* v4.3.124: warn(비과속) 최소 속도 = max(20, 제한×0.6) — 저속 warn 도배 차단 */
   MUTE_KMH: 8, REARM_M: 150, REARM_MS: 25000, STALE_MS: 20000,
   OVER_HOLD_MS: 2000, APPROACH_SLACK_M: 8, COOLDOWN_MS: 30000, RELEASE_M: 90,
+  /* v4.3.125 C-07: 과속(over) 판정은 제한속도 + offset(경고 기준)으로 통일 — 빅알림/dataset.over 와 같은 식 */
+  OVER_OFFSET: 0,
 };
 
 function angDiff(a, b) {
@@ -35,9 +37,8 @@ export function cameraVectorCheck(lat, lng, headingDeg, cam, cfg = CAM_ENGINE) {
   const ang = angDiff(brg, headingDeg);
   const along = dM * Math.cos((ang * Math.PI) / 180);
   const lateral = Math.abs(dM * Math.sin((ang * Math.PI) / 180));
+  /* v4.3.125 C-05: 후방(±90°) 도 측방 한계는 도로 corridor(35~75m) 그대로 — 측방 250m 평행도로·옆 골목 오탐 차단 */
   let latLimit = Math.min(cfg.CORRIDOR_MAX, cfg.CORRIDOR_M + cfg.CORRIDOR_GROW * Math.min(dM, 600));
-  /* v4.3.124: 후방(±90° 허용)은 측방 한계도 같은 각도 창에 맞춰 연다 (예: 75° 대각 접근 허용) */
-  if (isRear) latLimit = Math.max(latLimit, dM * Math.sin((coneDeg * Math.PI) / 180));
   if (along <= 0) return { ok: false, reason: "behind", dM, along, lateral, ang, latLimit };
   if (lateral > latLimit) return { ok: false, reason: "lateral", dM, along, lateral, ang, latLimit };
   if (ang > coneDeg) return { ok: false, reason: "cone", dM, along, lateral, ang, latLimit };
@@ -55,6 +56,30 @@ export function cameraVectorCheck(lat, lng, headingDeg, cam, cfg = CAM_ENGINE) {
   return { ok: true, dM, along, lateral, ang, latLimit, coneDeg };
 }
 
+/* v4.3.125 C-03: GPS 속도 스파이크(예: 129km/h) 클램프.
+   - 직전 속도 대비 maxAcc*dt+5 km/h 이상 급증하면 스파이크로 의심
+   - 상한 = min(직전속도 + maxAcc*dt, max(이동거리 기반 속도, 직전속도 - maxAcc*dt))
+   - 정상 주행(이동거리 기반 = 직전속도 부근)은 그대로 통과, 스파이크만 실제 이동속도로 되돌린다. */
+export function clampSpeedSpike(rawKmh, prevKmh, dtSec, dM, opts = {}) {
+  const raw = Math.max(0, +rawKmh || 0);
+  const prev = Math.max(0, +prevKmh || 0);
+  const dt = Math.max(0.5, +dtSec || 0.5);
+  const maxAcc = opts.maxAcc == null ? 10 : +opts.maxAcc;
+  const spikeMin = opts.spikeMinKmh == null ? 60 : +opts.spikeMinKmh;
+  const out = { v: raw, clamped: false, implied: null, cap: null };
+  /* 60km/h 미만 또는 완만한 가속(초당 15km/h + 10 여유 이내)은 스파이크가 아니다 — 정상 가속/저속 출발 보존 */
+  if (raw < spikeMin || !(raw - prev > 15 * dt + 10)) return out;
+  let implied = null;
+  if (dM != null && isFinite(+dM) && +dM >= 0) implied = (+dM / dt) * 3.6;
+  out.implied = implied == null ? null : Math.round(implied * 10) / 10;
+  let cap = prev + maxAcc * dt;
+  if (implied != null) cap = Math.min(cap, Math.max(implied, prev - maxAcc * dt));
+  cap = Math.max(0, cap);
+  out.cap = Math.round(cap * 10) / 10;
+  if (raw > cap) { out.v = out.cap; out.clamped = true; }
+  return out;
+}
+
 export function createCameraAlertEngine(custom = {}) {
   const cfg = { ...CAM_ENGINE, ...(custom || {}) };
   const st = new Map();
@@ -65,7 +90,7 @@ export function createCameraAlertEngine(custom = {}) {
     const id = keyOf(cam);
     let s = st.get(id);
     if (!s) {
-      s = { id, lat: cam.lat, lng: cam.lng, limit: cam.limit || 50, lastD: null, minD: Infinity,
+      s = { id, lat: cam.lat, lng: cam.lng, limit: cam.limit > 0 ? cam.limit : 0, lastD: null, minD: Infinity,
             lastSeen: 0, passed: false, passedAt: 0, over: false, overSince: 0, warned: false, rearmedAt: 0 };
       st.set(id, s);
     }
@@ -134,18 +159,21 @@ export function createCameraAlertEngine(custom = {}) {
         }
       }
       if (!s.passed) {
-        if (s.lastD != null && t.dM > s.lastD + 0.5) {
-          if (s.recedeFrom == null) s.recedeFrom = s.lastD;
-          s.recedeCount = (s.recedeCount || 0) + 1;
+        /* v4.3.125 C-06: 정지·저속(MUTE_KMH 이하) 중 GPS 드리프트는 "통과"로 세지 않는다 (통과 차임 + 30초 무음 오판정 차단) */
+        if (speed > cfg.MUTE_KMH) {
+          if (s.lastD != null && t.dM > s.lastD + 0.5) {
+            if (s.recedeFrom == null) s.recedeFrom = s.lastD;
+            s.recedeCount = (s.recedeCount || 0) + 1;
+          } else { s.recedeCount = 0; s.recedeFrom = null; }
+          const vecFresh = s.hadVectorOk && now - s.hadVectorOk <= cfg.STALE_MS;
+          if (vecFresh && (s.recedeCount || 0) >= cfg.PASS_RECEDE_STEPS && s.recedeFrom != null && s.recedeFrom <= cfg.PASS_MAX_M
+              && s.minD <= cfg.PASS_MAX_M && t.dM - s.recedeFrom >= cfg.PASS_RECEDE_M) {
+            s.passed = true; s.passedAt = now; passChime = true; passIds.push(s.id);
+          }
         } else { s.recedeCount = 0; s.recedeFrom = null; }
-        const vecFresh = s.hadVectorOk && now - s.hadVectorOk <= cfg.STALE_MS;
-        if (vecFresh && (s.recedeCount || 0) >= cfg.PASS_RECEDE_STEPS && s.recedeFrom != null && s.recedeFrom <= cfg.PASS_MAX_M
-            && s.minD <= cfg.PASS_MAX_M && t.dM - s.recedeFrom >= cfg.PASS_RECEDE_M) {
-          s.passed = true; s.passedAt = now; passChime = true; passIds.push(s.id);
-        }
       }
       s.minD = Math.min(s.minD, t.dM);
-      s.lastD = t.dM; s.lastSeen = now; s.limit = t.cam.limit || s.limit;
+      s.lastD = t.dM; s.lastSeen = now; if (t.cam.limit > 0) s.limit = t.cam.limit;
     }
 
     for (const t of track) {
@@ -165,8 +193,11 @@ export function createCameraAlertEngine(custom = {}) {
     if (!hit) { res.session = st.size > 0; return res; }
 
     const s = stateOf(hit.cam);
-    const lim = hit.cam.limit || s.limit || 50;
-    const over = speed > lim;
+    /* v4.3.125 C-11: 제한속도 미상(limit 0)은 50으로 지어내지 않는다 — over 판정 없이 warn 만.
+       v4.3.125 C-07: over 기준은 제한속도 + offset(기본 3) — 빅알림·dataset.over 와 같은 식. */
+    const lim = hit.cam.limit > 0 ? hit.cam.limit : 0;
+    const limKnown = lim > 0;
+    const over = limKnown && speed > lim + (+cfg.OVER_OFFSET || 0);
     if (over && !s.over) { s.over = true; s.overSince = now; }
     if (!over) { s.over = false; s.overSince = 0; }
 
@@ -184,7 +215,7 @@ export function createCameraAlertEngine(custom = {}) {
       res.level = "over";
     } else {
       /* v4.3.124 — 저속 warn 도배 차단: 비과속 안내는 제한속도의 60%(최소 20km/h) 이상 접근할 때만 */
-      const warnMin = Math.min(lim, Math.max(+cfg.WARN_MIN_KMH || 20, Math.round(lim * (+cfg.WARN_MIN_RATIO || 0.6))));
+      const warnMin = limKnown ? Math.min(lim, Math.max(+cfg.WARN_MIN_KMH || 20, Math.round(lim * (+cfg.WARN_MIN_RATIO || 0.6)))) : 20;
       if (speed < warnMin) { res.level = null; res.warnSkipped = "slow"; return res; }
       res.level = "warn";
     }

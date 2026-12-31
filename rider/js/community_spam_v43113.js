@@ -828,6 +828,40 @@ function scheduleCommunityDom() {
   }, 30);
 }
 
+/* v4.3.125: 배달 라이더 모드 — '최근 대화'·'지역 채팅' 탭은 공개 커뮤니티라 숨기고 '크루방'만 남긴다.
+ * (예전에는 탭이 보이는데 눌러도 crew 로 강제 고정돼 무반응처럼 보였음 — 크루방 전용 안내로 정리) */
+function hideDeliveryTabChips(on) {
+  try {
+    const chips = document.getElementById("cc-tab-chips");
+    if (!chips) return;
+    const row = chips.closest(".cc-tab-row") || chips.parentElement;
+    let note = document.getElementById("mxcs-del-tab-note");
+    chips.querySelectorAll("[data-cc-tab]").forEach((b) => {
+      const k = b.getAttribute("data-cc-tab");
+      const crew = k === "crew";
+      if (on && !crew) {
+        b.hidden = true; b.style.display = "none"; b.classList.remove("on"); b.setAttribute("aria-selected", "false");
+      } else {
+        if (b.hidden) b.hidden = false;
+        if (b.style.display === "none") b.style.display = "";
+      }
+      if (crew) {
+        if (on) { b.classList.add("on"); b.setAttribute("aria-selected", "true"); }
+        if (b.textContent !== (on ? "크루방 · 지인 비공개" : "크루방")) b.textContent = on ? "크루방 · 지인 비공개" : "크루방";
+        b.setAttribute("aria-label", on ? "크루방 — 배달 라이더 모드에서는 지인 비공개 크루방만 이용할 수 있어요" : "크루방");
+      }
+    });
+    if (on) {
+      if (!note && row && row.parentNode) {
+        note = document.createElement("div");
+        note.id = "mxcs-del-tab-note"; note.className = "mxcs-del-tab-note"; note.setAttribute("role", "status");
+        note.innerHTML = "배달 라이더 모드 · <b>지인 비공개 크루방</b>만 이용할 수 있어요";
+        row.insertAdjacentElement("afterend", note);
+      }
+    } else if (note) { note.remove(); }
+  } catch (e) {}
+}
+
 function afterCommunityDom() {
   const S = appState(); if (!S) return;
   _applyingDom = true;
@@ -836,6 +870,8 @@ function afterCommunityDom() {
     if (del) {
       const g = document.getElementById("mxcs-gtabs"); if (g) g.remove();
       const c = document.getElementById("mxcs-club-entry"); if (c) c.remove();
+      try { document.documentElement.dataset.mxcsDel = "1"; } catch (e) {}
+      hideDeliveryTabChips(true);
       const sec = document.getElementById("cc-sec-crew");
       const host = document.getElementById("cc-list");
       if (sec && host && !host.classList.contains("hidden")) {
@@ -855,6 +891,8 @@ function afterCommunityDom() {
         }
       }
     } else {
+      try { document.documentElement.dataset.mxcsDel = "0"; } catch (e) {}
+      hideDeliveryTabChips(false);
       ensureGeneralTabs(); syncGeneralTabs(); ensureClubEntry(); hideCommunityHomeIfNotBoard();
     }
   } finally {
@@ -1034,7 +1072,11 @@ function deliveryBlockClick(t, e) {
     return true;
   }
   if (t.closest("#cc-tab-chips [data-cc-tab]")) {
+    const _tb = t.closest("[data-cc-tab]");
+    const _tk = _tb ? _tb.getAttribute("data-cc-tab") : "";
+    if (_tk === "crew") return false;   /* v4.3.125: 크루방 탭은 정상 전환 */
     e.preventDefault(); e.stopImmediatePropagation();
+    toastUi("배달 라이더 모드에서는 지인 비공개 크루방만 이용할 수 있어요", "err");
     try { const S = appState(); if (S && S.community) S.community.tab = "crew"; const A = appActions(); if (A && A.renderChatCommunityList) A.renderChatCommunityList(); } catch (err) {}
     return true;
   }

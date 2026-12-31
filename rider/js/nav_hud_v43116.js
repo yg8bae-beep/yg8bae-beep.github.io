@@ -97,7 +97,9 @@
     var S = getS(); if (!S) return { on: false };
     var a = S.camAlert;
     if (!a || !a.cam) return { on: false };
-    var limit = Math.round(+a.cam.limit || 50);
+    /* v4.3.125 C-11: 제한속도 미상(limit 0)이면 과속 게이지·비프 없음 — 50으로 지어내지 않는다 */
+    var limit = (+a.cam.limit > 0) ? Math.round(+a.cam.limit) : 0;
+    if (!limit) return { on: false, tier: "", speed: Math.round(Number(a.speed) || 0), limit: 0, over: 0 };
     var speed = Number(a.speed);
     if (!isFinite(speed) || speed <= 0) { try { speed = Number(S.myPos && S.myPos.speed) || 0; } catch (e) { speed = 0; } }
     speed = Math.round(speed);
@@ -189,7 +191,9 @@
   }
 
   function processCamVoice(a) {
-    var S = getS(); if (!S) return;
+    /* v4.3.125 C-02: 카메라 음성 소유권을 app.js 한 곳으로 단일화.
+       nav_hud 는 카메라 TTS 를 하지 않는다 (중복 발화 0 · "방향 미상" 멘트 제거). 화면 표지판/비프만 담당. */
+    return;
      
     if (!a || !a.cam) {
       if (H.voiceCam) {
@@ -233,8 +237,8 @@
 
   var FACE_SHORT = { rear: "후방", front: "전방", section: "구간" };
   function camDirPhrase(cam) {
-    if (cam && (cam.type === "rear" || cam.twoWay === true)) return "후방 단속 구간";
-    if (cam && cam.dirUnknown === true) return "단속 구간(방향 미상)";
+    /* v4.3.125 C-02/C-08: "방향 미상" 문구 완전 제거 · 오버레이(app.js cameraFacingWord)와 같은 단어(유형 기준) */
+    if (cam && cam.type === "rear") return "후방 단속 구간";
     if (cam && cam.type === "section") return "구간 단속 구간";
     return "전방 단속 구간";
   }
@@ -250,7 +254,7 @@
       return;
     }
     var dist = Math.max(0, Math.round((a.distKm || 0) * 1000));
-    var limit = Math.round(+a.cam.limit || 50);
+    var limit = (+a.cam.limit > 0) ? Math.round(+a.cam.limit) : 0;   /* v4.3.125 C-11: 미상=0 ("?") */
     var stage = camStageOf(dist);
     H.stage = stage; H.dist = dist; H.limit = limit; H.speed = info.speed || 0;
     if (sign.hidden) sign.hidden = false;
@@ -260,7 +264,7 @@
     var overAttr = over ? "1" : "0";
     if (sign.getAttribute("data-over") !== overAttr) sign.setAttribute("data-over", overAttr);
     var set = function (id, txt) { var n = document.getElementById(id); if (n && n.textContent !== String(txt)) n.textContent = String(txt); };
-    set("navhud-sign-num", limit);
+    set("navhud-sign-num", limit > 0 ? limit : "?");
     set("navhud-sign-dist", dist + "m");
     set("navhud-sign-tag", stage === "near" ? "근접" : "예고");
     set("navhud-sign-cur", (FACE_SHORT[a.cam.type] || "단속") + " · " + (info.speed || 0) + "km/h");
@@ -604,10 +608,11 @@
 
    
   function syncVoiceOwnership() {
+    /* v4.3.125 C-02: 더 이상 safetyAlert.voice/beep 를 가로채지 않는다.
+       음성·비프는 app.js(safetyAlertCfg) 한 곳이 소유하고, nav_hud 는 상태 표시용으로만 동기화한다. */
     var S = getS(); if (!S || !S.settings || !S.settings.safetyAlert) return;
     var sa = S.settings.safetyAlert;
-    if (sa.voice !== false) { H.userVoicePref = true; sa.voice = false; }
-    if (sa.beep !== false) sa.beep = false;  
+    H.userVoicePref = !(sa.voice === false || (S.settings && S.settings.cameraSound === false));
   }
   function wrapActions() {
     try {
@@ -618,7 +623,6 @@
         A.setSafetyAlertCfg = function (patch) {
           try {
             if (patch && Object.prototype.hasOwnProperty.call(patch, "voice")) H.userVoicePref = !!patch.voice;
-            if (patch && typeof patch === "object") { patch = Object.assign({}, patch, { voice: false, beep: false }); }
           } catch (e) {}
           var r = orig(patch);
           try { syncVoiceOwnership(); } catch (e) {}

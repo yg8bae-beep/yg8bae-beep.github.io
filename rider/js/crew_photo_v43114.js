@@ -873,6 +873,16 @@ function exposeDebug() {
         return true;
       },
     };
+    /* v4.3.125 C-13: trim_memory level 15 훅 — 크루방 사진 blob URL 해제 + 캐시 비우기 (app.js __riderTrimMemory 가 호출) */
+    window.__riderCrewPhotoTrim = function () {
+      var n = 0;
+      try {
+        _blobs.forEach(function (v) { try { if (v && v.url) URL.revokeObjectURL(v.url); } catch (e1) {} n += 1; });
+        _blobs.clear();
+      } catch (e2) {}
+      try { if (_peerNameCache && typeof _peerNameCache.clear === "function") _peerNameCache.clear(); } catch (e3) {}
+      return n;
+    };
   } catch (e) {}
 }
 

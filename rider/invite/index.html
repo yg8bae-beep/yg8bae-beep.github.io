@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>맥시멈 라이더 초대 — 크루방 참여</title>
+<meta name="description" content="맥시멈 라이더 초대 링크 — 앱이 설치돼 있으면 바로 크루방으로, 없으면 Google Play에서 받아서 자동으로 참여해요.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F1114">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png">
+<style>
+  /* v4.3.125 — 구글 플레이 초대 브리지 (pages.dev/rider/invite/)
+     · 설치된 폰: mxmrider://join?join=CODE&pin=PIN&ref=REF 즉시 실행
+     · 미설치 폰: 깔끔한 초대 카드 + [Google Play에서 받기] + 코드/PIN 복사 폴백
+     · 외부 리소스 0 (인라인 CSS·JS) — CSP 'self' 'unsafe-inline' 통과 */
+  :root{
+    --bg:#0B0D12; --surface:#141821; --surface2:#1A1F2B; --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.18);
+    --text:#F7F5EF; --muted:#A5ACB8; --dim:#7E8694; --gold:#FFC53D; --gold2:#FFE08A; --on-gold:#1B1300;
+    --green:#34C77B; --red:#FF6B6B;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);}
+  body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(24px + env(safe-area-inset-bottom,0px));
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+    font-size:18px;line-height:1.45;word-break:keep-all;-webkit-text-size-adjust:100%;
+    background:radial-gradient(90% 42% at 50% 0%, rgba(255,197,61,.16) 0%, rgba(255,197,61,0) 70%), var(--bg);}
+  .wrap{width:100%;max-width:420px;margin:0 auto;}
+  .brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 14px;}
+  .brand img{width:40px;height:40px;border-radius:11px;background:#0F1114;padding:3px;box-shadow:0 0 0 1px rgba(255,197,61,.42);}
+  .brand b{display:block;font-size:16px;font-weight:900;letter-spacing:-.01em;line-height:1.1;}
+  .brand span{display:block;font-size:10.5px;font-weight:900;letter-spacing:.14em;color:var(--gold);}
+  .card{background:linear-gradient(180deg,var(--surface2) 0%,var(--surface) 100%);border:1px solid var(--line);
+    border-radius:24px;padding:22px 18px 18px;box-shadow:0 18px 44px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);}
+  .eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--gold);margin:0 auto 6px;}
+  .eyebrow i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px rgba(255,197,61,.8);}
+  h1{margin:0;text-align:center;font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1.2;}
+  .lead{margin:8px 0 0;text-align:center;color:var(--muted);font-size:15px;font-weight:600;}
+  .rows{margin:16px 0 6px;display:flex;flex-direction:column;gap:8px;}
+  .row{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:16px;padding:10px 10px 10px 14px;}
+  .row .k{flex:0 0 auto;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.01em;min-width:54px;}
+  .row .v{flex:1 1 auto;min-width:0;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.12em;
+    font-size:26px;line-height:1.15;color:#fff;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .row .v.pin{letter-spacing:.3em;color:var(--gold2);}
+  .copy{flex:0 0 auto;min-width:64px;height:46px;padding:0 12px;border-radius:13px;border:1px solid var(--line2);
+    background:rgba(255,255,255,.07);color:var(--text);font:inherit;font-size:14px;font-weight:900;cursor:pointer;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+  .copy:active{transform:scale(.97);}
+  .copy.done{border-color:rgba(52,199,123,.7);color:var(--green);}
+  .cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;margin-top:12px;
+    border:0;border-radius:16px;background:linear-gradient(180deg,var(--gold2) 0%,var(--gold) 100%);color:var(--on-gold);
+    font:inherit;font-size:18px;font-weight:900;letter-spacing:-.01em;text-decoration:none;cursor:pointer;
+    box-shadow:0 10px 24px rgba(255,197,61,.28), inset 0 1px 0 rgba(255,255,255,.4);touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+  .cta:active{transform:scale(.985);}
+  .cta svg{width:22px;height:22px;flex:0 0 auto;}
+  .ghost{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:8px;border-radius:14px;
+    border:1px solid var(--line2);background:transparent;color:var(--text);font:inherit;font-size:15px;font-weight:800;cursor:pointer;touch-action:manipulation;}
+  .ghost:active{background:rgba(255,255,255,.06);}
+  .status{margin:12px 0 0;padding:10px 12px;border-radius:13px;font-size:13.5px;font-weight:800;line-height:1.45;text-align:center;
+    background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line);}
+  .status.go{color:#FFE9B0;border-color:rgba(255,197,61,.4);background:rgba(255,197,61,.10);}
+  .status.warn{color:#FFD9D9;border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.10);}
+  .fine{margin:14px 2px 0;color:var(--dim);font-size:12px;line-height:1.55;text-align:center;}
+  .fine a{color:var(--muted);text-decoration:underline;}
+  .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);
+    background:#1E2430;border:1px solid var(--line2);color:var(--text);padding:11px 18px;border-radius:999px;
+    font-size:14px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .18s ease, transform .18s ease;z-index:9;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .hidden{display:none !important;}
+  @media (prefers-reduced-motion: reduce){*{transition:none !important;}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand">
+    <img src="../icons/logo-mark-crop-b.png" alt="맥시멈 라이더" onerror="this.style.display='none'">
+    <div><b>맥시멈 라이더</b><span>MAXIMUM RIDER</span></div>
+  </div>
+
+  <section class="card" id="invite-card" aria-live="polite">
+    <div style="text-align:center">
+      <span class="eyebrow"><i aria-hidden="true"></i>크루방 초대</span>
+      <h1 id="inv-title">초대받았어요</h1>
+      <p class="lead" id="inv-lead">아래 초대 코드로 같은 크루방에 바로 들어가요.</p>
+    </div>
+
+    <div class="rows" id="inv-rows">
+      <div class="row">
+        <span class="k">초대 코드</span>
+        <b class="v" id="v-code">----</b>
+        <button class="copy" type="button" id="btn-copy-code" aria-label="초대 코드 복사">복사</button>
+      </div>
+      <div class="row hidden" id="row-pin">
+        <span class="k">인증번호</span>
+        <b class="v pin" id="v-pin">----</b>
+        <button class="copy" type="button" id="btn-copy-pin" aria-label="인증번호 복사">복사</button>
+      </div>
+    </div>
+
+    <a class="cta" id="btn-play" href="#" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.3c-.4.2-.6.6-.6 1.1v17.2c0 .5.2.9.6 1.1l9.1-9.7-9.1-9.7Zm10.3 8.5 2.7-2.9-11.2-6.4 8.5 9.3Zm0 2.4-8.5 9.3 11.2-6.4-2.7-2.9Zm4.2-1.2-2.2 2.4 2.2 2.4 3.3-1.9c.8-.4.8-1.6 0-2l-3.3-1.9Z"/></svg>
+      <span>Google Play에서 받기</span>
+    </a>
+    <button class="ghost" type="button" id="btn-open-app">앱에서 바로 열기</button>
+
+    <p class="status" id="inv-status" role="status">앱이 설치돼 있으면 잠시 후 자동으로 앱이 열려요…</p>
+  </section>
+
+  <p class="fine">앱이 이미 설치돼 있으면 이 화면에서 <b>앱으로 자동 이동</b>해요.<br>
+    설치돼 있지 않으면 Google Play에서 받은 뒤, 위 초대 코드·인증번호가 자동으로 채워져요.<br>
+    <a href="https://mxm-systems.pages.dev/rider/privacy" target="_blank" rel="noopener">개인정보처리방침</a> · © 2026 MAXIMUM SYSTEMS.</p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  var PLAY_PKG = "com.maximummobility.rider";
+  var PLAY_APP_URL = "https://play.google.com/store/apps/details?id=" + PLAY_PKG;
+  var PLAY_TESTING_URL = "https://play.google.com/apps/testing/" + PLAY_PKG;
+
+  var $ = function (id) { return document.getElementById(id); };
+  function qs(name) { try { return new URLSearchParams(location.search).get(name) || ""; } catch (e) { return ""; } }
+  function normCode(v) { return String(v == null ? "" : v).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); }
+  function normPin(v) { return String(v == null ? "" : v).replace(/[^0-9]/g, "").slice(0, 4); }
+  function normRef(v) { return String(v == null ? "" : v).replace(/[^A-Za-z0-9_\-@.]/g, "").slice(0, 40); }
+
+  var code = normCode(qs("join") || qs("room"));
+  var pin = normPin(qs("pin"));
+  var ref = normRef(qs("ref"));
+
+  var toastTimer = 0;
+  function toast(msg) {
+    var t = $("toast"); if (!t) return;
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1800);
+  }
+  function setStatus(msg, kind) {
+    var s = $("inv-status"); if (!s) return;
+    s.textContent = msg; s.className = "status" + (kind ? " " + kind : "");
+  }
+  function copyText(text, label) {
+    var done = function (ok) { toast(ok ? (label + " 복사했어요") : "복사하지 못했어요 — 길게 눌러 선택해 주세요"); return ok; };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(String(text)).then(function () { done(true); }, function () { fallback(); });
+        return;
+      }
+    } catch (e) {}
+    fallback();
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = String(text); ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.left = "-9999px"; ta.style.top = "0";
+        document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+        var ok = false; try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+        document.body.removeChild(ta); done(ok);
+      } catch (e3) { done(false); }
+    }
+  }
+  function markCopied(btn) {
+    if (!btn || btn.classList.contains("done")) return;
+    var t = btn.textContent; btn.classList.add("done"); btn.textContent = "복사됨";
+    setTimeout(function () { btn.classList.remove("done"); btn.textContent = t; }, 1400);
+  }
+
+  var isJoin = code.length >= 4;               /* 초대 코드 최소 4자 */
+  var pinOk = isJoin && pin.length === 4;      /* 인증번호는 4자리만 */
+  var isRefOnly = !isJoin && !!ref;            /* 추천인 전용 링크 (초대 코드 없음) */
+
+  /* ── referrer: Play 설치 시 앱(InstallReferrer)으로 join·pin·ref 전달 ───────────── */
+  var refParts = [];
+  if (isJoin) refParts.push("join=" + code);
+  if (pinOk) refParts.push("pin=" + pin);
+  if (ref) refParts.push("ref=" + ref);
+  var referrer = refParts.join("&");
+  var playHref = PLAY_APP_URL + (referrer ? ("&referrer=" + encodeURIComponent(referrer)) : "");
+
+  /* ── mxmrider://join?join=CODE&pin=PIN&ref=REF 스킴 URL ───────────────────────── */
+  var schemeParts = [];
+  if (isJoin) schemeParts.push("join=" + encodeURIComponent(code));
+  if (pinOk) schemeParts.push("pin=" + encodeURIComponent(pin));
+  if (ref) schemeParts.push("ref=" + encodeURIComponent(ref));
+  var schemeUrl = "mxmrider://join" + (schemeParts.length ? ("?" + schemeParts.join("&")) : "");
+
+  if (isJoin) {
+    $("v-code").textContent = code;
+    $("btn-copy-code").addEventListener("click", function () { copyText(code, "초대 코드"); markCopied(this); });
+    if (pinOk) {
+      $("row-pin").classList.remove("hidden");
+      $("v-pin").textContent = pin;
+      $("btn-copy-pin").addEventListener("click", function () { copyText(pin, "인증번호"); markCopied(this); });
+    } else {
+      $("btn-copy-code").setAttribute("aria-label", "초대 코드 복사");
+    }
+    $("inv-title").textContent = "크루방에 초대받았어요";
+    $("inv-lead").textContent = pinOk
+      ? "초대 코드와 인증번호가 앱에서 자동으로 채워져요."
+      : "초대 코드를 복사해 앱에서 붙여넣어도 바로 들어갈 수 있어요.";
+  } else if (isRefOnly) {
+    $("inv-title").textContent = "초대받았어요";
+    $("inv-lead").textContent = "추천 코드를 넣고 시작하면 서로 +RPM 보상을 받아요.";
+    $("v-code").textContent = ref;
+    $("v-code").style.letterSpacing = ".02em";
+    $("v-code").style.fontSize = "22px";
+    $("btn-copy-code").setAttribute("aria-label", "추천 코드 복사");
+    $("btn-copy-code").addEventListener("click", function () { copyText(ref, "추천 코드"); markCopied(this); });
+  } else {
+    $("inv-title").textContent = "초대 정보가 없어요";
+    $("inv-lead").textContent = "받은 초대 링크를 다시 눌러 주세요. 앱을 받아 두면 초대가 자동으로 연결돼요.";
+    $("inv-rows").classList.add("hidden");
+    $("inv-status").classList.add("hidden");
+  }
+
+  var playBtn = $("btn-play");
+  if (playBtn) playBtn.setAttribute("href", playHref);
+
+  /* ── 설치된 폰: 즉시 mxmrider://join 실행 / 미설치 폰: 안내 후 Play 버튼 강조 ─────── */
+  var leftPage = false;
+  var autoTried = false;
+  function lookAway() {
+    if (document.visibilityState === "hidden") { leftPage = true; setStatus("앱으로 이동했어요 — 앱 창을 확인해 주세요.", "go"); }
+  }
+  document.addEventListener("visibilitychange", lookAway);
+  window.addEventListener("pagehide", function () { leftPage = true; });
+  window.addEventListener("blur", function () { setTimeout(function () { if (document.visibilityState === "hidden") leftPage = true; }, 0); });
+
+  function openInApp(manual) {
+    if (!isJoin && !isRefOnly) return;
+    if (autoTried && !manual) return;
+    autoTried = true;
+    setStatus(manual ? "앱을 여는 중…" : "앱으로 여는 중… 잠시만 기다려 주세요.", "go");
+    setTimeout(function () {
+      if (leftPage || document.visibilityState === "hidden") return;
+      /* 앱이 안 열렸으면 → 미설치(또는 스킴 차단) → Play 버튼 안내 */
+      var msg = isJoin
+        ? "앱이 아직 설치돼 있지 않아요. Google Play에서 받은 뒤 이 초대가 자동으로 연결돼요."
+        : "앱이 아직 설치돼 있지 않아요. Google Play에서 받고 추천 코드를 넣어 보세요.";
+      setStatus(msg, "warn");
+    }, 1500);
+    try { window.location.href = schemeUrl; } catch (e) {}
+  }
+
+  if (isJoin || isRefOnly) {
+    var openBtn = $("btn-open-app");
+    if (openBtn) openBtn.addEventListener("click", function () { openInApp(true); });
+    /* 자동: 설치된 폰이면 즉시 앱 실행 */
+    setTimeout(function () { openInApp(false); }, 60);
+  } else {
+    $("btn-open-app").addEventListener("click", function () {
+      setStatus("앱을 여는 중…", "go");
+      try { window.location.href = "mxmrider://"; } catch (e) {}
+    });
+  }
+
+  /* 테스터(비공개 테스트) 안내 — 현재 Play 비공개 테스트 중인 분은 참여 링크로 받아요 */
+  try {
+    if (isJoin || isRefOnly) {
+      var fine = document.querySelector(".fine");
+      if (fine && PLAY_TESTING_URL) {
+        var a = document.createElement("a");
+        a.href = PLAY_TESTING_URL; a.target = "_blank"; a.rel = "noopener";
+        a.textContent = "비공개 테스트 참여 링크 열기";
+        fine.appendChild(document.createElement("br"));
+        fine.appendChild(a);
+      }
+    }
+  } catch (e) {}
+
+  /* 안드로이드 WebView(앱 안)에서 열린 경우: 앱 안이면 스킴으로 바로 열림 */
+})();
+</script>
+</body>
+</html>
