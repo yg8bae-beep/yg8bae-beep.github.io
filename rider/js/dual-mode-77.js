@@ -50,7 +50,7 @@
 
   function lsGetRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSetRaw(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
-  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  
   function jparse(v, d) { try { var o = JSON.parse(v); return o == null ? d : o; } catch (e) { return d; } }
   function clone(o) { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return {}; } }
   function nowMs() { return Date.now(); }

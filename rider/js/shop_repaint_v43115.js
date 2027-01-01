@@ -97,10 +97,7 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
     try { var fp = CAT.bikes[id].rack.rack_footprint_bbox; if (fp && fp.length === 4) return fp; } catch (e) {}
     return IDX[id].footprint;
   }
-  function rackTopOf(id) {
-    try { var y = CAT.bikes[id].rack.rack_top_y; if (typeof y === "number") return y; } catch (e) {}
-    return IDX[id].rack_top_y;
-  }
+  
 
    
   function staticUrlFor(id, ch) {

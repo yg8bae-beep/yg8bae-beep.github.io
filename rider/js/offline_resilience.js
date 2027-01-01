@@ -114,6 +114,9 @@
     emit("mxmnet:state", { prev: prev, next: next, why: why || "" });
     try { if (W.__mrDiag) W.__mrDiag("net.state", { p: prev, n: next, w: why || "" }); } catch (e) { }
     applyBanner(prev, next);
+    /* v4.3.132: 터널 복구(offline → online/slow) — 복구 시점에 끊겨 있던 flush 예약을 다시 세운다.
+       (예전에는 프로브 성공으로 online 이 돼도 outbox 가 "전송 대기 중" 그대로 남았다) */
+    if (prev === "offline" && next !== "offline") { try { if (outboxCount() > 0) scheduleFlush(400); } catch (e) { } }
     return state;
   }
 
@@ -235,7 +238,8 @@
       try { if (D.visibilityState === "hidden") { scheduleProbe(8000); return; } } catch (e) { }
       probeNow().then(function (ok) {
         if (!navOnline) return;
-        var next = (state === "online" && ok) ? PROBE_INTERVAL : (state === "offline" ? 4000 : 8000);
+        /* v4.3.132: 실패 직후 다음 프로브 간격만 단축(8s→3s) — 1회 실패 무시·연속 2회 오프라인 히스테리시스는 유지 */
+        var next = (state === "online" && ok) ? PROBE_INTERVAL : (state === "offline" ? 4000 : (ok ? 8000 : 3000));
         scheduleProbe(next);
       });
     }, Math.max(200, delay || 0));

@@ -55,6 +55,22 @@
     "#fab-menu-toggle", "#fab-safety", "#map-shop-hub", "#map-media-fab", "#map-iocard", "#map-top", "#map-quick-left",
     "#qr-chip-btn", "#map-cam-sign", "#call-verdict", "#map-log-btn"];
 
+  function avatarAvoidBox() {
+    var me = $("#screen-map .leaflet-marker-icon.mk-rider-me");
+    if (!me) return null;
+    /* v4.3.132: .mk-rider-me 는 0×0 divIcon 앵커라 rect(me) 가 늘 null → 아바타 회피가 빠져 토스트가 아바타 위에 겹쳤다.
+       camera_alert_map 의 avatarRect(실제 아바타 레이어 합)를 우선 사용하고, 없으면 자식 합집합으로 잰다. */
+    var mr = null;
+    try { var ar = (window.__CAMMAP115 && typeof window.__CAMMAP115.avatarRect === "function") ? window.__CAMMAP115.avatarRect() : null;
+          if (ar && ar.right > ar.left && ar.bottom > ar.top) mr = { x: ar.left, y: ar.top, r: ar.right, b: ar.bottom, w: ar.right - ar.left, h: ar.bottom - ar.top }; } catch (e0) {}
+    if (!mr) { try { var kids = me.querySelectorAll(".mk-ava, .mk.mk-me, .mk-me-pulse, .avatar-nameplate-layer, .mk-talk, .mk-me-help");
+        var ux1 = 1e9, uy1 = 1e9, ux2 = -1e9, uy2 = -1e9;
+        for (var ki = 0; ki < kids.length; ki++) { var kr = kids[ki].getBoundingClientRect(); if (kr.width >= 4 && kr.height >= 4) { ux1 = Math.min(ux1, kr.left); uy1 = Math.min(uy1, kr.top); ux2 = Math.max(ux2, kr.right); uy2 = Math.max(uy2, kr.bottom); } }
+        if (ux2 > ux1 && uy2 > uy1) mr = { x: ux1, y: uy1, r: ux2, b: uy2, w: ux2 - ux1, h: uy2 - uy1 };
+      } catch (e1) {} }
+    if (!mr) mr = rect(me);
+    return mr ? inflate(mr, 8) : null;
+  }
   function collectAvoid(drawer) {
     var out = [];
     for (var i = 0; i < TOAST_AVOID_IDS.length; i++) {
@@ -66,8 +82,8 @@
       var dr = rect(drawer);
       if (dr) out.push({ sel: "#map-fabs.open", x: dr.x, y: dr.y, r: dr.r, b: dr.b });
     }
-    var me = $("#screen-map .leaflet-marker-icon.mk-rider-me");
-    if (me) { var mr = rect(me); if (mr) { mr = inflate(mr, 8); out.push({ sel: "mk-rider-me", x: mr.x, y: mr.y, r: mr.r, b: mr.b }); } }
+    var avb = avatarAvoidBox();
+    if (avb) out.push({ sel: "mk-rider-me", x: avb.x, y: avb.y, r: avb.r, b: avb.b });
     return out;
   }
   function setImp(el, prop, val) { try { el.style.setProperty(prop, val, "important"); } catch (e) {} }
@@ -142,6 +158,8 @@
     if (stackTop < vh) cands.push({ mode: "above-stack", top: stackTop - 10 - h });
     if (stackTop < vh && dashBottom > 0) cands.push({ mode: "mid-free", top: (dashBottom + stackTop) / 2 - h / 2 });
     cands.push({ mode: "under-dash", top: dashBottom + 10 });
+    var avb2 = avatarAvoidBox();
+    if (avb2) { cands.push({ mode: "above-avatar", top: avb2.y - 10 - h }); cands.push({ mode: "below-avatar", top: avb2.b + 10 }); }
     cands.push({ mode: "center", top: (vh - h) / 2 });
     cands.push({ mode: "bottom", top: vh - h - 12 });
 

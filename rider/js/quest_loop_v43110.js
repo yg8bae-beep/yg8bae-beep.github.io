@@ -256,7 +256,7 @@
       return "";
     } catch (e) { return ""; }
   }
-  function wxActiveNow() { return st.today.wxBuffed ? (st.today.wxKind || weatherKind()) : ""; }
+  
   function xpWeatherMult() { return st.today.wxBuffed ? 2 : 1; }
 
   function registerWeatherDay(kind) {

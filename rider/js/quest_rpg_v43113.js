@@ -50,7 +50,8 @@
     store = o;
     return store;
   }
-  function saveStore() { try { lsSet(store); } catch (e) {} }
+  var _lastSavedJson = "";
+  function saveStore() { try { var t = JSON.stringify(store); if (t === _lastSavedJson) return; _lastSavedJson = t; lsSet(store); } catch (e) {} }
 
    
   function weekKeyOf(dayStr) {
@@ -141,8 +142,8 @@
   function weekStats(sm) {
     sm = sm || summary();
     var st = loadStore();
-    var gs = getState();
     var S = appState();
+    var gs = S;
     var wk = weekKeyOf(sm ? sm.day : "");
     var archKm = 0, archDays = 0;
     try {

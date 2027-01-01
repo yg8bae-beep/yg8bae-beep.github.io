@@ -203,7 +203,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === id) return arr[i];
     return null;
   }
-  function itemDef(id) { return ECON_ITEM_MAP[id] || null; }
+  
   function rarLabelOf(r) { var k = tierKeyOf(r); return (ECON_RARITY[k] && ECON_RARITY[k].label) || (ECON_TIER_THEME[k] && ECON_TIER_THEME[k].label) || "일반"; }
   function rarRank(r) { var i = RAR_ORDER.indexOf(tierKeyOf(r)); return i < 0 ? 0 : i; }
   function modThumb(id) {
@@ -1074,7 +1074,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     return root;
   }
 
-  function closeShopDetailIfAny() {   }
+  
 
    
   var DETAIL = { id: "", confirm: "" };

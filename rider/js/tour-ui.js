@@ -540,52 +540,7 @@
     });
   }
   function garageSheet() { return openEquipLobby(); }
-  function garageSheetLegacy() {
-    var mode = currentMode();
-    var items = (touring() && touring().items) || [];
-    var dItems = (touring() && touring().delivery) || [];
-    var cur = garageEquippedFor(mode);
-    var list = mode === "delivery"
-      ? dItems.filter(function (it) { return /^(scooter_|kit_)/.test(it.id); })
-      : items.filter(function (it) { return it.slot === "bike" || /^kit_/.test(it.id); });
-    var cards = list.map(function (it) {
-      var on = it.id === cur.id;
-      var img = mode === "delivery" ? ("assets/map_avatars/" + avatarSetOf(it.id) + "_side.webp") : (it.lobby || ("assets/map_avatars/" + avatarSetOf(it.id) + "_side.webp"));
-      var meta = it.rpm ? (fmtInt(it.rpm) + " RPM · " + (it.gradeLabel || "")) : (it.subtitle || "");
-      return '<button class="tour-garage-card' + (on ? " on" : "") + '" type="button" data-tour-equip="' + esc(it.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
-        '<span class="tgc-img"><img src="' + esc(img) + '" alt="" loading="lazy" decoding="async"></span>' +
-        '<span class="tgc-main"><b>' + esc(it.label) + '</b><small>' + esc(meta) + '</small></span>' +
-        '<span class="tgc-go">' + (on ? "장착됨" : "장착") + '</span></button>';
-    }).join("");
-    var body = '<div class="tour-garage">' +
-      '<div class="tour-garage-head"><span class="tour-pill">' + esc(modeLabel(mode)) + '</span><span class="tour-garage-sub">모드를 바꾸면 내 차고가 자동으로 바뀌어요</span></div>' +
-      '<div class="tour-garage-grid" id="tour-garage-grid">' + (cards || '<div class="tour-empty">차고 아이템이 없어요</div>') + '</div>' +
-      '<div class="tour-shortcuts">' +
-      '<button class="tour-btn tour-btn-ghost" type="button" id="tour-go-stamp">74곳 스탬프</button>' +
-      '<button class="tour-btn tour-btn-ghost" type="button" id="tour-go-pins">개인 핀</button>' +
-      '<button class="tour-btn tour-btn-ghost" type="button" id="tour-go-capsule">캡슐 미리보기</button>' +
-      '<button class="tour-btn tour-btn-ghost" type="button" id="tour-go-settings">모드 설정</button>' +
-      '</div>' +
-      '<p class="tour-note">지도에는 장착한 바이크가 8방향으로 달려요 · 장착은 기기에만 저장돼요</p></div>';
-    openSheetSafe({
-      title: "내 차고", desc: "", sheetClass: "sheet-tour-garage",
-      body: body,
-      onMount: function (el, close) {
-        el.querySelectorAll("[data-tour-equip]").forEach(function (b) {
-          b.addEventListener("click", function () {
-            equipGarageItem(mode, b.dataset.tourEquip);
-            sfx("toggle");
-            close();
-            setTimeout(garageSheet, 40);
-          });
-        });
-        var _gs = el.querySelector("#tour-go-stamp"); if (_gs) _gs.addEventListener("click", function () { close(); setTimeout(stampSheet, 40); });
-        var _gp = el.querySelector("#tour-go-pins"); if (_gp) _gp.addEventListener("click", function () { close(); setTimeout(pinSheet, 40); });
-        var _gc = el.querySelector("#tour-go-capsule"); if (_gc) _gc.addEventListener("click", function () { close(); setTimeout(capsulePreviewSheet, 40); });
-        var _gt = el.querySelector("#tour-go-settings"); if (_gt) _gt.addEventListener("click", function () { close(); setTimeout(settingsSheet, 40); });
-      },
-    });
-  }
+  
 
    
    
@@ -911,10 +866,7 @@
     var arr2 = listPins(); arr2.unshift(p2); savePins(arr2);
     return { ok: true, pin: p2 };
   }
-  function sharePins() {
-    var tg = TG();
-    try { var out = tg && tg.sharePersonalPin ? tg.sharePersonalPin(listPins()[0] || {}) : null; return out; } catch (e) { return null; }
-  }
+  
   var PIN_CATS = [
     { key: "toilet", label: "화장실" }, { key: "parking", label: "주차" }, { key: "entrance", label: "출입구" }, { key: "caution", label: "주의" }, { key: "other", label: "기타" },
   ];

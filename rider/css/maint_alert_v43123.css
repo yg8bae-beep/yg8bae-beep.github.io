@@ -124,9 +124,7 @@ html[data-theme="light"] .ma-screen{background:rgba(11,13,16,.46);}
 .ma-km-save,.ma-hist-save{flex:0 0 auto;min-width:72px;padding:0 14px;}
 .ma-auto-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:8px;font-size:calc(12.5px * var(--font-scale,1));font-weight:700;color:var(--ma-mut,#A9AEB6);line-height:1.4;}
 .ma-auto-line b{color:var(--ma-ink,#F5F3EC);font-weight:900;font-variant-numeric:tabular-nums;}
-.ma-auto-empty{color:var(--ma-dim,#8A919B);}
-.ma-auto-sep{color:var(--ma-dim,#8A919B);}
-.ma-hint{margin-top:8px;font-size:calc(12px * var(--font-scale,1));font-weight:600;color:var(--ma-dim,#8A919B);line-height:1.5;}
+.ma-auto-empty{color:var(--ma-dim,#8A919B);}.ma-hint{margin-top:8px;font-size:calc(12px * var(--font-scale,1));font-weight:600;color:var(--ma-dim,#8A919B);line-height:1.5;}
 
 /* ── 상태 요약 스트립 ────────────────────────────────────────── */
 .ma-status{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:2px 0 4px;padding:0 2px;}
@@ -157,13 +155,7 @@ html[data-theme="light"] .ma-screen{background:rgba(11,13,16,.46);}
   flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
   min-height:30px;padding:3px 10px;border-radius:10px;
   font-size:calc(12.5px * var(--font-scale,1));font-weight:900;white-space:nowrap;line-height:1.15;text-align:center;
-}
-.ma-chip-soon{background:var(--ma-yellow-soft);color:#F5C451;}
-.ma-chip-due{background:var(--ma-orange-soft);color:#FF9A62;}
-.ma-chip-over{background:var(--ma-red-soft);color:#FF8589;}
-.ma-chip-ok{background:var(--ma-green-soft);color:#5FD08A;}
-.ma-chip-time,.ma-chip-na{background:rgba(168,171,178,.14);color:#C3C7CE;}
-.ma-it-meta{margin-top:5px;font-size:calc(13px * var(--font-scale,1));font-weight:600;color:var(--ma-mut,#A9AEB6);line-height:1.45;overflow-wrap:anywhere;}
+}.ma-it-meta{margin-top:5px;font-size:calc(13px * var(--font-scale,1));font-weight:600;color:var(--ma-mut,#A9AEB6);line-height:1.45;overflow-wrap:anywhere;}
 .ma-it-meta b{color:var(--ma-ink,#F5F3EC);font-weight:900;font-variant-numeric:tabular-nums;}
 .ma-it-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0 10px;}
 .ma-it-fill{display:block;height:100%;border-radius:4px;background:var(--ma-orange,#FF6B1A);}

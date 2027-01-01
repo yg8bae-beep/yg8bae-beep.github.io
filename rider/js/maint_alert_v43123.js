@@ -559,11 +559,7 @@
     openHist = {};
     refreshUI();
   }
-  function setFlash(msg) {
-    st.flash = msg || "";
-    try { clearTimeout(flashTimer); } catch (e) {}
-    if (msg) flashTimer = setTimeout(function () { st.flash = ""; var f = byId("ma-flash"); if (f) f.textContent = ""; }, 4000);
-  }
+  
 
   function itemMetaHTML(it) {
     if (it.needsSetup) {

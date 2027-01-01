@@ -3,9 +3,7 @@
 .mch-chip{min-height:44px !important;padding:0 8px !important;gap:4px !important;font-size:calc(12px * var(--font-scale,1)) !important;border-radius:12px !important;}
 .mch-chip .mch-chip-go{flex:0 0 auto;font-size:calc(15px * var(--font-scale,1));font-weight:900;line-height:1;color:inherit;opacity:.7;margin-left:1px;}
 .mch-chip.on .mch-chip-go{opacity:1;}
-.mch-ticker{min-height:44px;cursor:pointer;}
-.mch-tk-go{flex:0 0 auto;font-size:calc(17px * var(--font-scale,1));font-weight:900;line-height:1;color:var(--mch-gold-hi,#E5B935);opacity:.9;}
-.mch-txt{cursor:pointer;}
+.mch-ticker{min-height:44px;cursor:pointer;}.mch-txt{cursor:pointer;}
 .mch-head{min-height:44px !important;}
 
 /* #85761 안전제보 시트 단순화 */

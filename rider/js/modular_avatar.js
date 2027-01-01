@@ -243,13 +243,7 @@
       })(need[k]);
     }
   }
-  function needAllLoaded(need) {
-    for (var i = 0; i < need.length; i += 1) {
-      var r = layerRecs[need[i]];
-      if (!r || !r.ok || !r.img) return false;
-    }
-    return true;
-  }
+  
   function drawMap(ctx, loadout) {
     loadout = effLoadout(loadout);
     var c = C();

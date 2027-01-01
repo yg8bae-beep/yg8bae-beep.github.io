@@ -194,7 +194,7 @@
       '<div class="tk-actions">' + (received ? '<button class="tk-btn tk-btn-primary" type="button" data-tk-act="openlist">받은 복권 열기</button>' : '') + sendBtn + '</div>' +
       (next ? '<div class="tk-next">' + esc(next.copy) + '</div>' : '') + '</div>';
   }
-  function cardHTMLNoXp() { return cardHTML(); }
+  
   function ticketListSheet() {
     var st = state || localState(); var list = st.received || [];
     var rows = list.length ? list.map(function (k) {

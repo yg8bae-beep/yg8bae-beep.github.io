@@ -414,16 +414,7 @@ function mchStackShown(el) {
     return r.width > 1 && r.height > 1;
   } catch (e) { return false; }
 }
-function mchBoxShown(el) {
-  if (!el || !el.isConnected) return false;
-  try {
-    const cs = getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
-    if (el.getClientRects().length < 1) return false;
-    const r = el.getBoundingClientRect();
-    return r.width > 1 && r.height > 1;
-  } catch (e) { return false; }
-}
+
 function mchSetStackShift(el, dx, dy) {
   const cur = mchStackShift.get(el) || { dx: 0, dy: 0 };
   const nx = Math.round(dx * 10) / 10;
@@ -843,21 +834,7 @@ function mchClosePop() {
   if (mchEls.more) mchEls.more.setAttribute('aria-expanded', 'false');
 }
 
-async function mchSelectChip(el) {
-  if (!el || mchSending) return;
-  const kind = el.dataset.mchKind || 'national';
-  const code = el.dataset.mchCode || '';
-  try {
-    const res = await mchBr().select(kind, code);
-    if (res && res.ok) {
-      mchNewCount = 0;
-      mchRoomSig = '';
-      mchLogSig = '';
-      mchTickerSig = '';
-      mchRender('select');
-    }
-  } catch (e) {}
-}
+
 
 
 

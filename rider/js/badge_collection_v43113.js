@@ -582,10 +582,7 @@
     try { var d = document.createElement("div"); d.innerHTML = defs; document.body.appendChild(d.firstChild); } catch (e) { }
   }
 
-  function iconSVG(name, attrs) {
-    var ic = ICONS[name] || ICONS.star;
-    return '<g ' + (attrs || "") + '>' + ic + "</g>";
-  }
+  
 
   function emblemSVG(b, unlocked, opts) {
     opts = opts || {};

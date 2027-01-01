@@ -482,7 +482,7 @@ export function uiGate(text, source) {
 }
 
  
-function reportsBlindState() { return loadReports(); }
+
 export function isMessageBlinded(msgId) {
   const st = loadReports();
   return !!(st.messages[String(msgId)] && st.messages[String(msgId)].blinded);
@@ -720,7 +720,7 @@ const GENERAL_TABS = [
 ];
 function stateTabOf(S) { return (S && S.community && S.community.tab) || "recent"; }
 function stateViewOf(S) { return (S && S.ccView) || "friends"; }
-function ccTabActive() { try { return (appState() && appState().community && appState().community.tab) || "recent"; } catch (e) { return "recent"; } }
+
 
 function hideCommunityHomeIfNotBoard() {
   try {

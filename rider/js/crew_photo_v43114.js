@@ -254,7 +254,7 @@ function toastUi(msg, kind) {
 }
 function sfxUi(kind) { try { const A = appActions(); if (A && typeof A.sfx === "function") A.sfx(kind || "tick"); } catch (e) {} }
 function renderChatSafe() { try { const A = appActions(); if (A && typeof A.renderChat === "function") { A.renderChat(); return true; } } catch (e) {} try { if (window.renderChat) { window.renderChat(); return true; } } catch (e) {} return false; }
-function refreshPointsSafe() { try { if (window.__rider && typeof window.__rider.refreshPointsUi === "function") window.__rider.refreshPointsUi(); } catch (e) {} }
+
 function escName(s) { return String(s == null ? "" : s).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 20) || "라이더"; }
 
  

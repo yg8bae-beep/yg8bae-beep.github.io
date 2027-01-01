@@ -554,7 +554,7 @@ async function hvBuildCard() {
   return { canvas, meta: metaOut };
 }
 
-function hvMetaString(m) { return JSON.stringify(m || {}); }
+
 
 function hvOpenShare() {
   if (hvShareOpen) { try { const old = document.getElementById("hv-share-bd"); if (old) old.remove(); } catch (e) {} hvShareOpen = false; }
