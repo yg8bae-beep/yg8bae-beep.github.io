@@ -15,7 +15,7 @@
   var W = window, D = document;
   if (W.MXMNet && W.MXMNet.version) return;
 
-  var VERSION = "4.3.129";
+  var VERSION = "4.3.130";
   var DEFAULT_API_BASE = "https://mxm-rider-api.mxm-rider.workers.dev";
   var LS_OUTBOX = "mxm_net_outbox_v1";
   var LS_LEGACY_DIAG = "rider_diag_queue_v1";
@@ -26,6 +26,8 @@
   var FLASH_MS = 2500;           /* "다시 연결됐어요" 자동 숨김 */
   var OUTBOX_MAX = 30;
   var MAX_TRIES = 5;
+  var RETRY_WINDOW_MS = 10 * 60 * 1000;   /* v4.3.130 TB-304: MAX_TRIES 초과 후에도 이 창 안이면 폐기하지 않는다 */
+  var BACKOFF_MAX_MS = 5 * 60 * 1000;     /* v4.3.130 TB-304: 429/5xx 폭풍에서 30초 고정 재시도 대신 최대 5분 지수 백오프 */
   var TTL = { chat: 24 * 3600 * 1000, diag: 72 * 3600 * 1000, garage: 24 * 3600 * 1000, profile: 72 * 3600 * 1000, settlement: 48 * 3600 * 1000 };
   var TXT_OFF = "오프라인 · 저장된 데이터로 표시 중";
   var TXT_OK = "다시 연결됐어요";
@@ -37,6 +39,8 @@
   var reach = null;          /* null=미확인 · true · false */
   var probeLatency = 0;
   var failStreak = 0;
+  var probeFailStreak = 0;   /* v4.3.130 P1: 연속 프로브 실패(2회 이상에서만 slow/offline — 단일 타임아웃 깜빡임 0) */
+  var slowStreak = 0;        /* v4.3.130 P1: 연속 느린 프로브(2회 이상에서만 slow) */
   var lastProbeAt = 0;
   var probeTimer = 0;
   var flashTimer = 0;
@@ -92,10 +96,14 @@
 
   /* ── 네트워크 상태 ────────────────────────────────────────────────── */
   function computeState() {
+    /* v4.3.130 P1 (#mxm-net-pill 깜빡임): 단일 비핵심 GET 타임아웃 1회로 상태를 바꾸지 않는다.
+       · navigator.onLine === false → 즉시 offline
+       · 연속 2회 이상 실패(failStreak/probeFailStreak >= 2) → offline(알약)
+       · 연속 2회 이상 느린 프로브(slowStreak >= 2) → slow(알약 없음, 상태만) */
     if (!navOnline) return "offline";
     if (failStreak >= 2) return "offline";
-    if (reach === false) return "slow";
-    if (probeLatency > SLOW_MS) return "slow";
+    if (probeFailStreak >= 2) return "offline";
+    if (probeLatency > SLOW_MS && slowStreak >= 2) return "slow";
     return "online";
   }
   function updateState(why) {
@@ -154,6 +162,9 @@
               if (below > top) top = below;
             }
           }
+          /* v4.3.130: 기능 팁 첫 칩(#map-feature-tips)이 보이면 그 아래로 내려 칩을 가리지 않는다 */
+          var tip = D.getElementById("map-feature-tips");
+          if (tip && tip.offsetParent !== null && !tip.classList.contains("mft-off")) { var tr = tip.getBoundingClientRect(); if (tr && tr.height > 0 && tr.bottom > 0 && Math.round(tr.bottom) + 6 > top) top = Math.round(tr.bottom) + 6; }
         }
       } catch (e2) { }
       if (top > 0) D.documentElement.style.setProperty("--mxm-net-pill-top", top + "px");
@@ -210,11 +221,11 @@
       };
       try {
         fetch(base + "/api/notice", { method: "GET", cache: "no-store", signal: ctrl ? ctrl.signal : undefined }).then(function () {
-          probeLatency = now() - t0; reach = true; failStreak = 0; updateState("probe_ok"); done(true);
+          probeLatency = now() - t0; reach = true; failStreak = 0; probeFailStreak = 0; slowStreak = probeLatency > SLOW_MS ? slowStreak + 1 : 0; updateState("probe_ok"); done(true);
         }, function () {
-          probeLatency = 0; reach = false; failStreak = Math.min(5, failStreak + 1); updateState("probe_fail"); done(false);
+          probeLatency = 0; reach = false; probeFailStreak = Math.min(5, probeFailStreak + 1); slowStreak = 0; updateState("probe_fail"); done(false);
         });
-      } catch (e) { probeLatency = 0; reach = false; failStreak = Math.min(5, failStreak + 1); updateState("probe_err"); done(false); }
+      } catch (e) { probeLatency = 0; reach = false; probeFailStreak = Math.min(5, probeFailStreak + 1); slowStreak = 0; updateState("probe_err"); done(false); }
     });
   }
   function scheduleProbe(delay) {
@@ -239,7 +250,7 @@
   function noteNetworkSuccess() {
     if (!navOnline) return;
     if (failStreak === 0 && reach === true && state === "online") return;
-    failStreak = 0; reach = true; probeLatency = 0; updateState("fetch_ok");
+    failStreak = 0; probeFailStreak = 0; slowStreak = 0; reach = true; probeLatency = 0; updateState("fetch_ok");
   }
 
   /* ── fetch 래퍼(opt-in · 전역 fetch 교체 안 함) ────────────────────── */
@@ -322,7 +333,12 @@
       var e = arr[i]; if (!e || !e.type || !e.id) continue;
       var ttl = e.ttlMs != null ? e.ttlMs : (TTL[e.type] || 86400000);
       if (t && t - (e.at || 0) > ttl) { stats.dropped += 1; continue; }
-      if ((e.tries || 0) > MAX_TRIES) { stats.dropped += 1; continue; }
+      /* v4.3.130 TB-304: 5회 초과해도 마지막 시도 후 RETRY_WINDOW_MS(10분) 안이면 보존 — 76초 만에 삭제되던 문제 방지 */
+      if ((e.tries || 0) > MAX_TRIES && t - (e.lastTryAt || e.at || 0) > RETRY_WINDOW_MS) {
+        stats.dropped += 1;
+        emit("mxmnet:drop", { id: e.id, type: e.type, code: "max_tries" });
+        continue;
+      }
       out.push(e);
     }
     if (out.length > OUTBOX_MAX) out = out.slice(out.length - OUTBOX_MAX);
@@ -337,7 +353,7 @@
       if (idx >= 0) {
         if (entry.type === "garage" || entry.type === "profile" || entry.type === "settlement") {
           var prev = list[idx];
-          list[idx] = { id: entry.id, type: entry.type, at: prev.at || now(), tries: prev.tries || 0, nextAt: 0, payload: entry.payload, ttlMs: entry.ttlMs != null ? entry.ttlMs : (TTL[entry.type] || 86400000) };
+          list[idx] = { id: entry.id, type: entry.type, at: prev.at || now(), tries: 0, lastTryAt: 0, nextAt: 0, payload: entry.payload, ttlMs: entry.ttlMs != null ? entry.ttlMs : (TTL[entry.type] || 86400000) };   /* v4.3.130 TB-304: 새 payload 로 갱신하면 재시도 횟수 초기화 */
         } else { return list[idx]; } /* 채팅·진단은 같은 id = 같은 사건 → 중복 저장 안 함 */
       } else {
         list.push({ id: entry.id, type: entry.type, at: entry.at || now(), tries: 0, nextAt: 0, payload: entry.payload, ttlMs: entry.ttlMs != null ? entry.ttlMs : (TTL[entry.type] || 86400000) });
@@ -520,7 +536,7 @@
                   if (cur[j].id === e.id) {
                     cur[j].tries = (cur[j].tries || 0) + 1;
                     cur[j].lastTryAt = now();
-                    cur[j].nextAt = now() + Math.min(30000, 1500 * Math.pow(2, Math.min(4, cur[j].tries - 1))) + Math.floor(Math.random() * 150);
+                    cur[j].nextAt = now() + Math.min(BACKOFF_MAX_MS, 1500 * Math.pow(2, Math.min(8, cur[j].tries - 1))) + Math.floor(Math.random() * 250);   /* v4.3.130 TB-304: 지수 백오프 1.5s→3→6→12→24→48→96→192→300s 상한 */
                     break;
                   }
                 }
@@ -638,7 +654,7 @@
 
   /* ── 이벤트 연결 ──────────────────────────────────────────────────── */
   function onOnline() {
-    navOnline = true; failStreak = 0; reach = null; probeLatency = 0;
+    navOnline = true; failStreak = 0; probeFailStreak = 0; slowStreak = 0; reach = null; probeLatency = 0;
     updateState("online_event");
     scheduleProbe(300);
     scheduleFlush(400);
@@ -740,7 +756,7 @@
     stats: function () {
       return {
         state: state, navOnline: navOnline, reach: reach, probeLatency: probeLatency, failStreak: failStreak,
-        lastProbeAt: lastProbeAt, outbox: outboxCount(), probes: stats.probes, probeOk: stats.probeOk, probeFail: stats.probeFail,
+        lastProbeAt: lastProbeAt, outbox: outboxCount(), probes: stats.probes, probeOk: stats.probeOk, probeFail: stats.probeFail, failStreak: failStreak, probeFailStreak: probeFailStreak, slowStreak: slowStreak,
         fetchFail: stats.fetchFail, sent: stats.sent, flushFailed: stats.flushFailed, dropped: stats.dropped,
         lastFlushAt: stats.lastFlushAt, lastSentAt: stats.lastSentAt, flushing: !!flushing
       };

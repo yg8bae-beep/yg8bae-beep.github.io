@@ -14,3 +14,12 @@ html[data-theme="light"] #app #screen-map .map-ui #map-cam-sign.map-cam-sign.nea
   box-shadow: 0 6px 18px rgba(15, 17, 20, 0.16) !important;
 }
 html[data-theme="light"] #app #screen-map .map-ui #map-cam-sign.map-cam-sign.near .mcs-near { color: #5A3D00 !important; }
+
+/* v4.3.130: 근처 단속 카메라 알약은 단일 고정 슬롯(우측·퀘스트 칩 아래) — 퀘스트 칩/롤링팁/카메라팝 토글에 따라 위치가 춤추지 않는다 */
+html #app #screen-map .map-ui #map-cam-sign.map-cam-sign.near {
+  left: auto !important; right: 12px !important; top: 197px !important; bottom: auto !important;
+  transform: none !important; z-index: 1200 !important;
+}
+
+/* v4.3.130: 카메라 빠른설정 팝(#fab-cam-pop)이 열려 있는 동안에는 근처 카메라 알약을 숨긴다 — 팝과 겹침 0px (닫으면 같은 고정 슬롯에 그대로 복귀) */
+html #app #screen-map:has(#fab-cam-pop:not(.hidden)) #map-cam-sign.map-cam-sign.near { display: none !important; }

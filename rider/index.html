@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
   <script>/* v4.3.124 배터리/메모리: 숨김(hidden) 중 초고빈도 setInterval·CSS 애니메이션 일시정지 */
-  (function(){try{var _si=window.setInterval.bind(window);window.setInterval=function(fn,ms){var a=Array.prototype.slice.call(arguments,2);var d=Number(ms)||0;if(typeof fn!=="function"||d>=5000)return _si.apply(null,[fn,ms].concat(a));return _si(function(){if(document.hidden)return;try{fn.apply(null,a);}catch(e){setTimeout(function(){throw e;},0);}},ms);};var sync=function(){try{document.documentElement.classList.toggle("app-hidden",!!document.hidden);}catch(e){}};document.addEventListener("visibilitychange",sync,{passive:true});sync();}catch(e){}})();
+  (function(){try{var _si=window.setInterval.bind(window);window.__riderRawSetInterval=_si;/* v4.3.130 TB-201: 운행 중 1초 tick·presence 가 우회 호출 */window.setInterval=function(fn,ms){var a=Array.prototype.slice.call(arguments,2);var d=Number(ms)||0;if(typeof fn!=="function"||d>=5000)return _si.apply(null,[fn,ms].concat(a));return _si(function(){if(document.hidden)return;try{fn.apply(null,a);}catch(e){setTimeout(function(){throw e;},0);}},ms);};var sync=function(){try{document.documentElement.classList.toggle("app-hidden",!!document.hidden);}catch(e){}};document.addEventListener("visibilitychange",sync,{passive:true});sync();}catch(e){}})();
   </script>  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>맥시멈 라이더 — 라이더 슈퍼앱</title>
