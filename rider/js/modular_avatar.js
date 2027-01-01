@@ -15,18 +15,17 @@
   var MK_BIKE_FALLBACK = "mk_bike_pulse_white";
   var MK_DEF_HELMET = "mk_helmet_black_openface";
   var MK_HEAD_REF = { cx: 484.5, bottom: 432 };
-   
-   
+  /* v4.3.131 P0-3: 차량(자동차) 모드 — 헬멧 bbox bottom 이 아니라 차량별 고정 창문/좌석 앵커 + 기본 헤드(MK_HEAD_REF) 기준.
+     · win    = 차 아트(side 1024)에서 실측한 앞좌석 창문 사각형(이 안으로만 머리를 그린다)
+     · anchor = 기본 헤드 기준점(MK_HEAD_REF)이 놓이는 자리 — 헬멧과 무관하게 고정 → 헬멧 교체 시 높이 점프 0px
+     · scale  = 0.84 (기존 1.25 → 지붕 위로 뜨지 않고 창문 안에 앉는 크기) */
   var MK_CAR_HEAD = {
-    mk_bike_car_kei_mint: { cx: 470, baseY: 478, scale: 1.25 },
-    mk_bike_car_sedan_pearl: { cx: 540, baseY: 536, scale: 1.25 },
-    mk_bike_car_suv_charcoal: { cx: 500, baseY: 447, scale: 1.25 }
+    mk_bike_car_kei_mint: { win: { x: 451, y: 530, w: 138, h: 112 }, anchor: { x: 506, y: 614 }, scale: 0.84 },
+    mk_bike_car_sedan_pearl: { win: { x: 495, y: 565, w: 83, h: 107 }, anchor: { x: 522, y: 646 }, scale: 0.84 },
+    mk_bike_car_suv_charcoal: { win: { x: 437, y: 523, w: 114, h: 115 }, anchor: { x: 480, y: 608 }, scale: 0.84 }
   };
-  
 
   var MK_CAR_BASE = "mk_base_m01";
-  var MK_CAR_HEAD_CLIP = { cx: 490, cy: 300, rx: 150, ry: 118 };
-  var MK_CAR_HEAD_CLIP_CSS = "ellipse(14.648% 11.523% at 47.852% 29.297%)";
   function isCarBike(id) { return !!(id && MK_CAR_IDS[id]); }
   function vehicleTypeNow() {
     try {
@@ -40,27 +39,47 @@
     } catch (e) {}
     return "ice";
   }
-   
   function carHeadGeom(bikeId, helmetId) {
     var a = MK_CAR_HEAD[bikeId];
     if (!a) return null;
-    var o = itemOf(helmetId || MK_DEF_HELMET);
-    var bottom = (o && o.bbox && o.bbox.length === 4) ? Number(o.bbox[3]) : MK_HEAD_REF.bottom;
-    if (!isFinite(bottom)) bottom = MK_HEAD_REF.bottom;
-    var topBbox = (o && o.bbox && o.bbox.length === 4) ? Number(o.bbox[1]) : 198;
-    var s = Number(a.scale) || 1;
-    return { cx: a.cx, baseY: a.baseY, scale: s, bottom: bottom,
-      x: a.cx - MK_HEAD_REF.cx * s, y: a.baseY - bottom * s, size: 1024 * s,
-      top: a.baseY + s * (topBbox - bottom) };
+    var s = Number(a.scale) || 0.84;
+    var bo = itemOf(bikeId);
+    var bikeTop = (bo && bo.bbox && bo.bbox.length === 4) ? Number(bo.bbox[1]) : a.win.y;
+    if (!isFinite(bikeTop)) bikeTop = a.win.y;
+    /* helmetId 는 시그니처 호환용 — 위치는 헬멧과 무관하게 고정(점프 0) */
+    return { cx: a.anchor.x, cy: a.anchor.y, scale: s,
+      x: a.anchor.x - MK_HEAD_REF.cx * s, y: a.anchor.y - MK_HEAD_REF.bottom * s, size: 1024 * s,
+      win: a.win, top: Math.min(bikeTop, a.win.y) };
   }
-  var layerRecs = {};  
+  function carClipRect(ctx, cg, k, ox, oy) {
+    var w = cg.win;
+    ctx.beginPath();
+    ctx.rect(ox + w.x * k, oy + w.y * k, w.w * k, w.h * k);
+    ctx.clip();
+  }
+  function carClipCss(cg) {
+    var s = cg.scale, w = cg.win;
+    function pct(v) { return Math.round(Math.max(0, Math.min(100, v / 1024 * 100)) * 1000) / 1000; }
+    var lx0 = MK_HEAD_REF.cx + (w.x - cg.cx) / s;
+    var ly0 = MK_HEAD_REF.bottom + (w.y - cg.cy) / s;
+    var lx1 = MK_HEAD_REF.cx + (w.x + w.w - cg.cx) / s;
+    var ly1 = MK_HEAD_REF.bottom + (w.y + w.h - cg.cy) / s;
+    return "inset(" + pct(ly0) + "% " + pct(1024 - lx1) + "% " + pct(1024 - ly1) + "% " + pct(lx0) + "%)";
+  }
+  var layerRecs = {};
   var layerSeq = [];          /* v4.3.130 Patch A: 삽입 순서(오래된 것 → 새 것) — layerRecs 상한(LAYER_MAX)용 */
+  var pinCount = {};          /* v4.3.131 P0-2: 합성 중 필요한 레이어(need[])는 evict 금지 */
   var LAYER_MAX = 40;         /* 256px 1장 ≈ 0.25MiB → 40장 ≈ 10MiB 상한 */
   function _evictOneLayer() {
-    while (layerSeq.length > LAYER_MAX) {
+    /* v4.3.131 P0-2: 조기 return 제거 — pinned/로딩 중 항목은 맨 뒤로 순환시키고 다음 항목을 evict.
+       전부 pinned/로딩 중이면 아무것도 지우지 않고 빠져나온다(상한 초과 고착 후 대량 evict 방지). */
+    var guard = layerSeq.length + 2;
+    while (layerSeq.length > LAYER_MAX && guard > 0) {
+      guard -= 1;
       var k = layerSeq[0], e = layerRecs[k];
       if (!e) { layerSeq.shift(); continue; }
-      if (!e.ok && !e.err) return;   /* 아직 로딩 중(웨이터 있음)이면 보류 */
+      if (pinCount[k] > 0) { layerSeq.push(layerSeq.shift()); continue; }
+      if (!e.ok && !e.err) { layerSeq.push(layerSeq.shift()); continue; }
       layerSeq.shift();
       try { if (e.img) e.img.src = ""; } catch (x) {}
       delete layerRecs[k];
@@ -69,7 +88,7 @@
   }
   var urlLRU = new Map();  
   var pending = {};  
-  var onReadyFn = null;
+  var onReadyFns = [];
   var st = { compose: 0, hit: 0, miss: 0, evict: 0, revoke: 0, fallback: 0, lastMs: 0, png: 0 };
 
   function C() {
@@ -172,11 +191,13 @@
         r.img = im; r.ok = true;
         var w = r.waiters; r.waiters = [];
         for (var i = 0; i < w.length; i += 1) { try { w[i](true); } catch (e) {} }
+        _evictOneLayer();   /* v4.3.131: 로딩 완료 → 보류했던 evict 재시도 */
       };
       im.onerror = function () {
         r.err = true;
         var w = r.waiters; r.waiters = [];
         for (var i = 0; i < w.length; i += 1) { try { w[i](false); } catch (e) {} }
+        _evictOneLayer();
       };
       im.src = src;
     } catch (e) { r.err = true; }
@@ -194,10 +215,23 @@
     for (var j = 0; j < srcs.length; j += 1) { if (srcs[j] && need.indexOf(srcs[j]) < 0) need.push(srcs[j]); }
     if (!need.length) { cb(false); return; }
     var left = need.length, bad = 0, fired = false;
+    /* v4.3.131 P0-2: 이 합성에 필요한 레이어 전부 pinned — 확보·합성 중 evict 금지 */
+    for (var p = 0; p < need.length; p += 1) pinCount[need[p]] = (pinCount[need[p]] || 0) + 1;
+    var released = false;
+    function releasePins() {
+      if (released) return; released = true;
+      for (var q = 0; q < need.length; q += 1) {
+        var v = (pinCount[need[q]] || 0) - 1;
+        if (v > 0) pinCount[need[q]] = v; else { delete pinCount[need[q]]; }
+      }
+    }
     function finish(ok) {
       if (!ok) bad += 1;
       left -= 1;
-      if (left <= 0 && !fired) { fired = true; cb(bad === 0); }
+      if (left <= 0 && !fired) {
+        fired = true;
+        try { cb(bad === 0); } finally { releasePins(); }
+      }
     }
     for (var k = 0; k < need.length; k += 1) {
       (function (src) {
@@ -208,6 +242,13 @@
         r.waiters.push(finish);
       })(need[k]);
     }
+  }
+  function needAllLoaded(need) {
+    for (var i = 0; i < need.length; i += 1) {
+      var r = layerRecs[need[i]];
+      if (!r || !r.ok || !r.img) return false;
+    }
+    return true;
   }
   function drawMap(ctx, loadout) {
     loadout = effLoadout(loadout);
@@ -220,6 +261,7 @@
     var oy = (MAP_ANCHOR.y * 2) - g.y * k;
     ctx.imageSmoothingEnabled = true;
     if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
+    var miss = 0;   /* v4.3.131 P0-2: 하나라도 못 그리면 합성 폐기(부분 합성 캐시 금지) */
     function put(id, dx, dy, paintId) {
       var src = layerOf(id, true);
       var r = src ? layerRecs[src] : null;
@@ -228,41 +270,37 @@
          
         if (paintId) { var pv = paintCanvasFor(im, MAP_SIZE, paintId); if (pv) im = pv; }
         ctx.drawImage(im, ox + (Number(dx) || 0) * k, oy + (Number(dy) || 0) * k, full, full);
-      }
+      } else miss += 1;
     }
-    var sr = rec(shadowOf(true));
-    if (sr && sr.ok && sr.img) ctx.drawImage(sr.img, ox, oy, full, full);
+    var ssrc = shadowOf(true);
+    var sr = ssrc ? layerRecs[ssrc] : null;
+    if (sr && sr.ok && sr.img) ctx.drawImage(sr.img, ox, oy, full, full); else miss += 1;
     if (loadout.carHead) {
-       
+      /* v4.3.131 P0-3: 차 + 고정 창문 앵커(헬멧 무관) + 창문 사각형 클립 — 목 조각 0, 부유 0 */
       var cg = carHeadGeom(loadout.bike, loadout.helmet);
       if (loadout.bike) put(loadout.bike, 0, 0, "");
       if (cg) {
-        var putHead = function (id, clipHead) {
+        var putHead = function (id) {
           var hsrc = layerOf(id, true);
           var hr = hsrc ? layerRecs[hsrc] : null;
-          if (hr && hr.ok && hr.img) {
-            if (clipHead) {
-              ctx.save();
-              ctx.beginPath();
-              ctx.ellipse(ox + (cg.x + MK_CAR_HEAD_CLIP.cx * cg.scale) * k, oy + (cg.y + MK_CAR_HEAD_CLIP.cy * cg.scale) * k, MK_CAR_HEAD_CLIP.rx * cg.scale * k, MK_CAR_HEAD_CLIP.ry * cg.scale * k, 0, 0, Math.PI * 2);
-              ctx.clip();
-              ctx.drawImage(hr.img, ox + cg.x * k, oy + cg.y * k, cg.size * k, cg.size * k);
-              ctx.restore();
-            } else ctx.drawImage(hr.img, ox + cg.x * k, oy + cg.y * k, cg.size * k, cg.size * k);
-          }
+          if (hr && hr.ok && hr.img) ctx.drawImage(hr.img, ox + cg.x * k, oy + cg.y * k, cg.size * k, cg.size * k);
+          else miss += 1;
         };
-        putHead(MK_CAR_BASE, true);
+        ctx.save();
+        carClipRect(ctx, cg, k, ox, oy);
+        putHead(MK_CAR_BASE);
         if (loadout.helmet) putHead(loadout.helmet);
         if (loadout.bluetooth) putHead(loadout.bluetooth);
+        ctx.restore();
       }
-      return;
+      return miss === 0;
     }
-    var g = gripOff(loadout && loadout.bike);
+    var g2 = gripOff(loadout && loadout.bike);
     var mo = mountOff(loadout && loadout.bike);
     if (loadout.box) put(loadout.box, 0, boxDy(loadout.bike));
     if (loadout.bike) put(loadout.bike, 0, 0, loadout.paint);
     if (loadout.mount) put(loadout.mount, mo[0], mo[1]);
-    if (loadout.cupholder) put(loadout.cupholder, g[0], g[1]);
+    if (loadout.cupholder) put(loadout.cupholder, g2[0], g2[1]);
     if (loadout.base) put(loadout.base, 0, 0);
     if (loadout.pants) put(loadout.pants, 0, 0);
     if (loadout.shoes) put(loadout.shoes, 0, 0);
@@ -270,8 +308,8 @@
     if (loadout.gloves) put(loadout.gloves, 0, 0);
     if (loadout.helmet) put(loadout.helmet, 0, 0);
     if (loadout.bluetooth) put(loadout.bluetooth, 0, 0);
+    return miss === 0;
   }
-   
   function paintCanvasFor(img, size, paintId) {
     try {
       var BP = window.__BIKE_PAINT__;
@@ -329,46 +367,55 @@
     st.miss += 1;
     return new Promise(function (resolve) {
       pending[key].push(resolve);
-      whenLayers(loadout, true, function (ok) {
-        if (!ok || typeof document === "undefined") {
-          st.fallback += 1;
-          var ws0 = pending[key] || []; delete pending[key];
-          for (var q = 0; q < ws0.length; q += 1) { try { ws0[q](""); } catch (e) {} }
-          return;
-        }
-        try {
-          var t0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
-          var cv = document.createElement("canvas");
-          cv.width = MAP_SIZE; cv.height = MAP_SIZE;
-          var ctx = cv.getContext("2d");
-          ctx.clearRect(0, 0, MAP_SIZE, MAP_SIZE);
-          drawMap(ctx, loadout);
-          function done(url) {
-            st.compose += 1;
-            var t1 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
-            st.lastMs = Math.round((t1 - t0) * 100) / 100;
-            put(key, url);
-            var ws = pending[key] || []; delete pending[key];
-            for (var i = 0; i < ws.length; i += 1) { try { ws[i](url); } catch (e) {} }
-            if (url && typeof onReadyFn === "function") { try { onReadyFn(loadout, url); } catch (e) {} }
+      function failAll() {
+        st.fallback += 1;
+        var ws0 = pending[key] || []; delete pending[key];
+        for (var q = 0; q < ws0.length; q += 1) { try { ws0[q](""); } catch (e) {} }
+      }
+      function attempt(n) {
+        whenLayers(loadout, true, function (ok) {
+          if (!ok || typeof document === "undefined") { failAll(); return; }
+          try {
+            var t0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+            var cv = document.createElement("canvas");
+            cv.width = MAP_SIZE; cv.height = MAP_SIZE;
+            var ctx = cv.getContext("2d");
+            ctx.clearRect(0, 0, MAP_SIZE, MAP_SIZE);
+            var complete = drawMap(ctx, loadout);
+            if (!complete) {
+              /* v4.3.131 P0-2: 레이어가 빠진 깨진 합성은 절대 캐시하지 않는다 — 1회 재시도 후 폐기 */
+              if (n < 1) { attempt(n + 1); return; }
+              failAll(); return;
+            }
+            function done(url) {
+              st.compose += 1;
+              var t1 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+              st.lastMs = Math.round((t1 - t0) * 100) / 100;
+              put(key, url);
+              var ws = pending[key] || []; delete pending[key];
+              for (var i = 0; i < ws.length; i += 1) { try { ws[i](url); } catch (e) {} }
+              if (url && onReadyFns.length) {
+                for (var r = 0; r < onReadyFns.length; r += 1) { try { onReadyFns[r](loadout, url); } catch (e2) {} }
+              }
+            }
+            if (cv.toBlob) {
+              cv.toBlob(function (blob) {
+                if (blob) {
+                  try { done(URL.createObjectURL(blob)); } catch (e) { try { done(cv.toDataURL("image/png")); } catch (e2) { done(""); } }
+                } else { try { done(cv.toDataURL("image/png")); } catch (e3) { done(""); } }
+              }, "image/png");
+            } else {
+              done(cv.toDataURL("image/png"));
+            }
+          } catch (e) {
+            if (n < 1) { attempt(n + 1); return; }
+            failAll();
           }
-          if (cv.toBlob) {
-            cv.toBlob(function (blob) {
-              if (blob) {
-                try { done(URL.createObjectURL(blob)); } catch (e) { try { done(cv.toDataURL("image/png")); } catch (e2) { done(""); } }
-              } else { try { done(cv.toDataURL("image/png")); } catch (e3) { done(""); } }
-            }, "image/png");
-          } else {
-            done(cv.toDataURL("image/png"));
-          }
-        } catch (e) {
-          var ws1 = pending[key] || []; delete pending[key];
-          for (var z = 0; z < ws1.length; z += 1) { try { ws1[z](""); } catch (e4) {} }
-        }
-      });
+        });
+      }
+      attempt(0);
     });
   }
-   
   function mapUrlFor(loadout) {
     if (!loadout) return "";
     var key = keyOf(loadout, MAP_SIZE);
@@ -400,20 +447,17 @@
     }
     var out = img("shadow", "ground_shadow");
     if (l.carHead) {
-       
+      /* v4.3.131 P0-3: DOM 무대도 같은 고정 앵커 + 창문 사각형 클립 (clip-path 는 레이어 좌표로 환산한 inset) */
       var cgh = carHeadGeom(l.bike, l.helmet);
       var headStyle = "";
       if (cgh) {
-        var htx = (cgh.cx - MK_HEAD_REF.cx) * k;
-        var hty = (cgh.baseY - cgh.bottom) * k;
-        var hox = MK_HEAD_REF.cx * k, hoy = cgh.bottom * k;
-        headStyle = ' style="transform-origin:' + (Math.round(hox * 100) / 100) + 'px ' + (Math.round(hoy * 100) / 100) + 'px;transform:translate(' + (Math.round(htx * 100) / 100) + 'px,' + (Math.round(hty * 100) / 100) + 'px) scale(' + cgh.scale + ')" data-car-head="1"'
+        var clipCss = carClipCss(cgh);
+        headStyle = ' style="transform-origin:0 0;transform:translate(' + (Math.round(cgh.x * k * 100) / 100) + 'px,' + (Math.round(cgh.y * k * 100) / 100) + 'px) scale(' + cgh.scale + ');clip-path:' + clipCss + ';-webkit-clip-path:' + clipCss + '" data-car-head="1"'
           + ' data-head-bottom="' + cgh.y + '" data-head-x="' + cgh.x + '" data-head-size="' + cgh.size + '"';
       }
       if (l.bike) out += img("bike", l.bike);
       if (cgh) {
-        var baseHeadStyle = headStyle.replace(" data-car-head=", " data-car-head-base=").replace(/^ style="/, ' style="clip-path:' + MK_CAR_HEAD_CLIP_CSS + ';-webkit-clip-path:' + MK_CAR_HEAD_CLIP_CSS + ';');
-        out += img("base", MK_CAR_BASE, baseHeadStyle);
+        out += img("base", MK_CAR_BASE, headStyle.replace(" data-car-head=", " data-car-head-base="));
       }
       if (l.helmet) out += img("helmet", l.helmet, headStyle);
       if (l.bluetooth) out += img("bluetooth", l.bluetooth, headStyle);
@@ -441,64 +485,69 @@
   function composePNG(loadout) {
     loadout = effLoadout(loadout);
     return new Promise(function (resolve) {
-      whenLayers(loadout, false, function (ok) {
-        if (!ok || typeof document === "undefined") { resolve(""); return; }
-        try {
-          var cv = document.createElement("canvas");
-          cv.width = 1024; cv.height = 1024;
-          var ctx = cv.getContext("2d");
-          function put(id, dx, dy, paintId) {
-            var r = rec(layerOf(id, false));
-            if (r && r.ok && r.img) {
-              var im = r.img;
-              if (paintId) { var pv = paintCanvasFor(im, 1024, paintId); if (pv) im = pv; }
-              ctx.drawImage(im, Number(dx) || 0, Number(dy) || 0, 1024, 1024);
+      var settled = false;
+      function finishUrl(u) { if (settled) return; settled = true; resolve(u); }
+      function attempt(n) {
+        whenLayers(loadout, false, function (ok) {
+          if (!ok || typeof document === "undefined") { finishUrl(""); return; }
+          try {
+            var cv = document.createElement("canvas");
+            cv.width = 1024; cv.height = 1024;
+            var ctx = cv.getContext("2d");
+            var miss = 0;   /* v4.3.131 P0-2: 레이어 누락 시 부분 합성을 성공으로 내보내지 않는다 */
+            function put(id, dx, dy, paintId) {
+              var src = layerOf(id, false);
+              var r = src ? layerRecs[src] : null;
+              if (r && r.ok && r.img) {
+                var im = r.img;
+                if (paintId) { var pv = paintCanvasFor(im, 1024, paintId); if (pv) im = pv; }
+                ctx.drawImage(im, Number(dx) || 0, Number(dy) || 0, 1024, 1024);
+              } else miss += 1;
             }
-          }
-          var sr = rec(shadowOf(false));
-          if (sr && sr.ok && sr.img) ctx.drawImage(sr.img, 0, 0, 1024, 1024);
-          if (loadout.carHead) {
-            var cgp = carHeadGeom(loadout.bike, loadout.helmet);
-            if (loadout.bike) put(loadout.bike, 0, 0, "");
-            if (cgp) {
-              var putHeadP = function (id, clipHead) {
-                var hrp = rec(layerOf(id, false));
-                if (hrp && hrp.ok && hrp.img) {
-                  if (clipHead) {
-                    ctx.save();
-                    ctx.beginPath();
-                    ctx.ellipse(cgp.x + MK_CAR_HEAD_CLIP.cx * cgp.scale, cgp.y + MK_CAR_HEAD_CLIP.cy * cgp.scale, MK_CAR_HEAD_CLIP.rx * cgp.scale, MK_CAR_HEAD_CLIP.ry * cgp.scale, 0, 0, Math.PI * 2);
-                    ctx.clip();
-                    ctx.drawImage(hrp.img, cgp.x, cgp.y, cgp.size, cgp.size);
-                    ctx.restore();
-                  } else ctx.drawImage(hrp.img, cgp.x, cgp.y, cgp.size, cgp.size);
-                }
-              };
-              putHeadP(MK_CAR_BASE, true);
-              if (loadout.helmet) putHeadP(loadout.helmet);
-              if (loadout.bluetooth) putHeadP(loadout.bluetooth);
+            var ssrc = shadowOf(false);
+            var sr = ssrc ? layerRecs[ssrc] : null;
+            if (sr && sr.ok && sr.img) ctx.drawImage(sr.img, 0, 0, 1024, 1024); else miss += 1;
+            if (loadout.carHead) {
+              var cgp = carHeadGeom(loadout.bike, loadout.helmet);
+              if (loadout.bike) put(loadout.bike, 0, 0, "");
+              if (cgp) {
+                var putHeadP = function (id) {
+                  var hrp = layerRecs[layerOf(id, false)];
+                  if (hrp && hrp.ok && hrp.img) ctx.drawImage(hrp.img, cgp.x, cgp.y, cgp.size, cgp.size);
+                  else miss += 1;
+                };
+                ctx.save();
+                carClipRect(ctx, cgp, 1, 0, 0);
+                putHeadP(MK_CAR_BASE);
+                if (loadout.helmet) putHeadP(loadout.helmet);
+                if (loadout.bluetooth) putHeadP(loadout.bluetooth);
+                ctx.restore();
+              }
+              if (miss) { if (n < 1) { attempt(n + 1); return; } finishUrl(""); return; }
+              st.png += 1;
+              finishUrl(cv.toDataURL("image/png"));
+              return;
             }
+            var g = gripOff(loadout.bike);
+            var mo = mountOff(loadout.bike);
+            if (loadout.box) put(loadout.box, 0, boxDy(loadout.bike));
+            if (loadout.bike) put(loadout.bike, 0, 0, loadout.paint);
+            if (loadout.mount) put(loadout.mount, mo[0], mo[1]);
+            if (loadout.cupholder) put(loadout.cupholder, g[0], g[1]);
+            if (loadout.base) put(loadout.base, 0, 0);
+            if (loadout.pants) put(loadout.pants, 0, 0);
+            if (loadout.shoes) put(loadout.shoes, 0, 0);
+            if (loadout.jacket) put(loadout.jacket, 0, 0);
+            if (loadout.gloves) put(loadout.gloves, 0, 0);
+            if (loadout.helmet) put(loadout.helmet, 0, 0);
+            if (loadout.bluetooth) put(loadout.bluetooth, 0, 0);
+            if (miss) { if (n < 1) { attempt(n + 1); return; } finishUrl(""); return; }
             st.png += 1;
-            resolve(cv.toDataURL("image/png"));
-            return;
-          }
-          var g = gripOff(loadout.bike);
-          var mo = mountOff(loadout.bike);
-          if (loadout.box) put(loadout.box, 0, boxDy(loadout.bike));
-          if (loadout.bike) put(loadout.bike, 0, 0, loadout.paint);
-          if (loadout.mount) put(loadout.mount, mo[0], mo[1]);
-          if (loadout.cupholder) put(loadout.cupholder, g[0], g[1]);
-          if (loadout.base) put(loadout.base, 0, 0);
-          if (loadout.pants) put(loadout.pants, 0, 0);
-          if (loadout.shoes) put(loadout.shoes, 0, 0);
-          if (loadout.jacket) put(loadout.jacket, 0, 0);
-          if (loadout.gloves) put(loadout.gloves, 0, 0);
-          if (loadout.helmet) put(loadout.helmet, 0, 0);
-          if (loadout.bluetooth) put(loadout.bluetooth, 0, 0);
-          st.png += 1;
-          resolve(cv.toDataURL("image/png"));
-        } catch (e) { resolve(""); }
-      });
+            finishUrl(cv.toDataURL("image/png"));
+          } catch (e) { if (n < 1) { attempt(n + 1); return; } finishUrl(""); }
+        });
+      }
+      attempt(0);
     });
   }
   function stats() {
@@ -507,7 +556,7 @@
     return {
       compose: st.compose, hit: st.hit, miss: st.miss, evict: st.evict, revoke: st.revoke, fallback: st.fallback,
       lastMs: st.lastMs, png: st.png, cacheSize: urlLRU.size, lruMax: LRU_MAX, mapSize: MAP_SIZE,
-      layersLoaded: readyCount, pending: Object.keys(pending).length
+      layersLoaded: readyCount, pending: Object.keys(pending).length, pinned: Object.keys(pinCount).length
     };
   }
   function clear() {
@@ -519,13 +568,14 @@
     for (var i = 0; i < layerSeq.length; i += 1) {
       var k = layerSeq[i], e = layerRecs[k];
       if (!e) continue;
+      if (pinCount[k] > 0) { keep.push(k); continue; }   /* v4.3.131: 합성 중(pinned) 레이어는 유지 */
       if (e.ok || e.err) { try { if (e.img) e.img.src = ""; } catch (x) {} delete layerRecs[k]; }
       else keep.push(k);
     }
     layerSeq = keep;
   }
   window.ModularAvatar = {
-    version: "1.3.0",
+    version: "1.3.1",
     vehicleType: vehicleTypeNow,
     isCarBike: isCarBike,
     carHead: carHeadGeom,
@@ -549,7 +599,7 @@
     composePNG: composePNG,
     stats: stats,
     clear: clear,
-    setOnReady: function (fn) { onReadyFn = fn; },
+    setOnReady: function (fn) { if (typeof fn === "function" && onReadyFns.indexOf(fn) < 0) onReadyFns.push(fn); },
     _urlCache: urlLRU
   };
 })();

@@ -400,6 +400,15 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     composeLookMap(eff);
     return "";
   }
+  /* v4.3.131 P1-2: 모듈러 모드 프로필 헤더·아바타 서피스용 — 실제 장착 조합 합성 URL(준비 전 "") */
+  function modularLookUrl() {
+    try {
+      if (!window.ModularAvatar || typeof window.ModularAvatar.mapUrlFor !== "function") return "";
+      if (!window.ModularAvatar.ready || !window.ModularAvatar.ready()) return "";
+      var ld = lookLoadout(); if (!ld) return "";
+      return window.ModularAvatar.mapUrlFor(ld) || "";
+    } catch (e) { return ""; }
+  }
 
    
   function hookMapAvatar() {
@@ -1448,16 +1457,22 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   function updateProfileDynamic(p115, host, isMe) {
     if (!isMe || !LOOK.look) return;
     var l = LOOK.look;
-    var sig = [l.mode, l.bikeId, l.colorKey, l.rack ? 1 : 0, l.titleName, l.badgeName, l.modular ? (ensureLookMap(lookLoadout()) || "") : "", l.bikeName].join("|");
+    /* v4.3.131 P1-2: 모듈러 모드 프로필 헤더 아바타 = 실제 장착 중인 모듈러 합성(mapUrlFor). 옛 피규어(fig_01) 폴백 금지 */
+    var modUrl = l.modular ? modularLookUrl() : "";
+    var sig = [l.mode, l.bikeId, l.colorKey, l.rack ? 1 : 0, l.titleName, l.badgeName, l.modular ? modUrl : "", l.bikeName].join("|");
     if (p115.getAttribute("data-p118-sig") === sig) return;
-    p115.setAttribute("data-p118-sig", sig);
+    if (l.modular && !modUrl) {
+      /* 합성 완료 전 — sig 를 비워 두고 대기(완료 시 ModularAvatar onReady → onLookArtReady → 여기 재진입) */
+      p115.setAttribute("data-p118-sig", "");
+      try { if (window.ModularAvatar && window.ModularAvatar.ensureMap) window.ModularAvatar.ensureMap(lookLoadout()); } catch (eP) { }
+    } else p115.setAttribute("data-p118-sig", sig);
 
      
     var thumb = p115.querySelector(".p115-thumb");
     if (thumb) {
       var avUrl = "";
-      if (l.modular) avUrl = ensureLookMap(lookLoadout());
-      if (!avUrl) avUrl = figThumb(l.figId);
+      if (l.modular) avUrl = modUrl;
+      else avUrl = figThumb(l.figId);
       var img = thumb.querySelector("img");
       if (avUrl) {
         if (!img) { thumb.innerHTML = ""; img = document.createElement("img"); img.alt = ""; img.setAttribute("decoding", "async"); thumb.appendChild(img); }
@@ -1490,7 +1505,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   function syncMyAvatarSurfaces() {
     var l = LOOK.look; if (!l) return;
     var url = "";
-    if (l.modular) url = ensureLookMap(lookLoadout());
+    if (l.modular) url = modularLookUrl();
     var figUrl = figThumb(l.figId);
     var target = url || figUrl;
     if (!target) return;
@@ -1614,6 +1629,8 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   function boot() {
     hookMapAvatar();
     hookSyncSurfaces();
+    /* v4.3.131 P1-2: 모듈러 합성 완료(onReady) → 프로필 헤더·아바타 서피스 재도색 */
+    try { if (window.ModularAvatar && window.ModularAvatar.setOnReady) window.ModularAvatar.setOnReady(function () { try { onLookArtReady(); } catch (e0) { } }); } catch (e1) { }
     document.addEventListener("keydown", onKeydown, true);
     try {
       var mo = new MutationObserver(scheduleTick);

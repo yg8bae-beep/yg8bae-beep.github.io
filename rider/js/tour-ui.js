@@ -330,6 +330,70 @@
       }
     });
   }
+  /* v4.3.131 P1-3: 장착창 히어로 — 모듈러 모드면 옛 피규어 대신 실제 장착 조합 합성 아바타 */
+  function mkEconFullName(id) {
+    if (!id) return "";
+    var its = econItems();
+    for (var i = 0; i < its.length; i += 1) { if (its[i].id === id) return String(its[i].name || "").trim(); }
+    return itemNameOf(id);
+  }
+  function mkLobbyOn() {
+    var st = econState(); var eq = (st && st.equipped) || {};
+    return String(eq.avatarMode || "") === "modular" && !!(window.ModularAvatar && window.ModularAvatar.ready && window.ModularAvatar.ready());
+  }
+  function mkLobbyEquipped() {
+    var st = econState(); var eq = (st && st.equipped) || {};
+    return { bike: eq.bike || "mk_bike_pulse_white", helmet: eq.helmet || "mk_helmet_black_openface", box: eq.box || "mk_box_black_hard", jacket: eq.jacket || "mk_jacket_black_leather" };
+  }
+  /* v4.3.131 P1-3: 장착창 히어로용 — composePNG(1024) → 내용 bbox 크롭(높이 360) 초상 */
+  function mkCropPortrait(pngUrl, cb) {
+    try {
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var W = im.naturalWidth || 1024, H = im.naturalHeight || 1024;
+          var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+          var cx = cv.getContext("2d", { willReadFrequently: true });
+          cx.drawImage(im, 0, 0, W, H);
+          var d = cx.getImageData(0, 0, W, H).data;
+          var x0 = W, y0 = H, x1 = -1, y1 = -1;
+          for (var y = 0; y < H; y += 2) { var row = y * W * 4; for (var x = 0; x < W; x += 2) { if (d[row + x * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } } }
+          if (x1 < x0 || y1 < y0) { cb(pngUrl); return; }
+          x0 = Math.max(0, x0 - 4); y0 = Math.max(0, y0 - 4); x1 = Math.min(W - 1, x1 + 4); y1 = Math.min(H - 1, y1 + 4);
+          var bw = x1 - x0 + 1, bh = y1 - y0 + 1, oh = 360, ow = Math.max(1, Math.round(bw * oh / bh));
+          var oc = document.createElement("canvas"); oc.width = ow; oc.height = oh;
+          var ox = oc.getContext("2d"); ox.imageSmoothingEnabled = true; if ("imageSmoothingQuality" in ox) ox.imageSmoothingQuality = "high";
+          ox.drawImage(cv, x0, y0, bw, bh, 0, 0, ow, oh);
+          var out = "";
+          try { out = oc.toDataURL("image/webp", 0.92); } catch (e1) { out = ""; }
+          if (!out || out.indexOf("data:image") !== 0) out = "";
+          if (!out) { try { out = oc.toDataURL("image/png"); } catch (e2) { out = ""; } }
+          cb(out || pngUrl);
+        } catch (e3) { cb(pngUrl); }
+      };
+      im.onerror = function () { cb(""); };
+      im.src = pngUrl;
+    } catch (e) { cb(""); }
+  }
+  var _mkHeroSeq = 0;
+  function fillModularHero(el) {
+    try {
+      var ld = modularLoadout(); if (!ld) return;
+      var MA = window.ModularAvatar;
+      if (!MA || typeof MA.composePNG !== "function") return;
+      _mkHeroSeq += 1;
+      Promise.resolve(MA.composePNG(ld)).then(function (png) {
+        if (!png) return;
+        mkCropPortrait(png, function (url) {
+          if (!url) return;
+          var h = el.querySelector("#v77-eq-hero");
+          if (!h || !el.isConnected) return;
+          h.src = url;
+        });
+      }).catch(function () { });
+      try { if (MA.ensureMap) MA.ensureMap(ld); } catch (e1) { }
+    } catch (e) { }
+  }
   function lobbyHTML() {
     var mode = currentMode();
     var D = dmDoc();
@@ -344,6 +408,14 @@
     if (wantSet) { try { setBase = spriteSetForPreset(mode, items); } catch (eS) { setBase = ""; } }
     var hero = (wantSet && setBase) ? ("assets/map_avatars/" + setBase + "_side.webp") : ("assets/figurines/thumbs/" + fig + ".webp");
     var figName = (wantSet && setBase) ? ((itemNameOf(items.bike) || "2.5D 세트") + " 세트") : (itemNameOf(fig) || "맥시미");
+    var _mkOn = mkLobbyOn();
+    var _mkEq = _mkOn ? mkLobbyEquipped() : null;
+    if (_mkOn) {
+      figName = mkEconFullName(_mkEq.bike) || "맥시미";
+      hero = "";
+      try { var _m1 = window.MODULAR_V1 && window.MODULAR_V1.items && window.MODULAR_V1.items[_mkEq.bike]; if (_m1) hero = _m1.thumbItem || _m1.thumb || ""; } catch (eH0) { }
+      if (!hero) hero = "assets/modular/v1/thumbs_item/" + _mkEq.bike + ".webp";
+    }
      
     var _bpId = "bp_stock", _bpShort = "순정", _bpF = "", _bpHex = "";
     try { if (window.ECON && window.ECON.bikePaint) { _bpId = window.ECON.bikePaint.current(); _bpShort = window.ECON.bikePaint.shortOf(_bpId); _bpF = window.ECON.bikePaint.figFilter(_bpId); _bpHex = window.ECON.bikePaint.hexOf(_bpId); } } catch (eBP) {}
@@ -371,10 +443,10 @@
       '<div class="v77-beam"></div>' +
       '<div class="v77-slotcol left">' + left + '</div><div class="v77-slotcol right">' + right + '</div>' +
       '<div class="v77-pedestal"></div>' +
-      '<button class="v77-hero-btn" type="button" id="v77-eq-hero-btn" data-hero-kind="' + ((wantSet && setBase) ? "set" : "fig") + '" aria-label="내 맥시미 교체"><img class="v77-hero" id="v77-eq-hero" src="' + esc(hero) + '" alt="' + esc(figName) + '"' + (_bpF ? ' data-bike-paint="' + esc(_bpId) + '" style="filter:' + esc(_bpF) + '"' : '') + '></button>' +
+      '<button class="v77-hero-btn" type="button" id="v77-eq-hero-btn" data-hero-kind="' + (_mkOn ? "mod" : ((wantSet && setBase) ? "set" : "fig")) + '" aria-label="내 맥시미 교체"><img class="v77-hero" id="v77-eq-hero" src="' + esc(hero) + '" alt="' + esc(figName) + '"' + ((!_mkOn && _bpF) ? ' data-bike-paint="' + esc(_bpId) + '" style="filter:' + esc(_bpF) + '"' : '') + '></button>' +
       '<div class="v77-plate"><div class="row"><span class="v77-rar ' + rar + '">2.5D</span><b id="v77-eq-figname">' + esc(figName) + '</b><button class="v77-bpchip' + (_bpId !== "bp_stock" ? " on" : "") + '" type="button" id="v77-eq-paint" data-bike-paint="' + esc(_bpId) + '" aria-label="도색 컬러 바꾸기 — ' + esc(_bpShort) + '"><i aria-hidden="true"' + (_bpId !== "bp_stock" && _bpHex ? ' style="--bp-sw:' + esc(_bpHex) + '"' : '') + '></i>' + esc(_bpShort) + '</button></div>' +
-      '<small>대표 2.5D · ' + esc(itemNameOf(items.box)) + ' · ' + esc(itemNameOf(items.helmet)) + '</small></div>' +
-      '<div class="v77-lobby-note">지도 맥시미는 대표 2.5D 세트로 반영 · 부위별 조합은 맥시미샵 [맥시미 조합]에서</div>' +
+      '<small>' + (_mkOn ? ('모듈러 2.5D · ' + esc(mkEconFullName(_mkEq.box)) + ' · ' + esc(mkEconFullName(_mkEq.helmet))) : ('대표 2.5D · ' + esc(itemNameOf(items.box)) + ' · ' + esc(itemNameOf(items.helmet)))) + '</small></div>' +
+      '<div class="v77-lobby-note">' + (_mkOn ? '지도·프로필은 지금 장착한 맥시미 그대로 반영 · 조합 변경은 맥시미샵 → [간편 상점(기존 화면) 열기] → [맥시미 조합]' : '지도 맥시미는 대표 2.5D 세트로 반영 · 조합 변경은 맥시미샵 → [간편 상점(기존 화면) 열기] → [맥시미 조합]') + '</div>' +
       '</section>' +
       '<div class="v77-presets" role="tablist" aria-label="모드별 프리셋">' +
       '<button class="v77-ptab' + (mode === "casual" ? " on" : "") + '" type="button" role="tab" aria-selected="' + (mode === "casual") + '" data-v77-mode-tab="casual"><i class="role-dot role-dot--casual"></i>라이더 프리셋</button>' +
@@ -402,7 +474,7 @@
         if (sd) equipPickerSheet(sd);
       });
     });
-    var hb = el.querySelector("#v77-eq-hero-btn"); if (hb) hb.addEventListener("click", function () { figPickerSheet(); });
+    var hb = el.querySelector("#v77-eq-hero-btn"); if (hb) { hb.addEventListener("click", function () { figPickerSheet(); }); if (hb.getAttribute("data-hero-kind") === "mod") fillModularHero(el); }
     var pb2 = el.querySelector("#v77-eq-paint"); if (pb2) pb2.addEventListener("click", function () { paintPickerSheet(); });
     var sh = el.querySelector("#v77-eq-shop"); if (sh) sh.addEventListener("click", function () { close(); setTimeout(function () { try { window.ECON && window.ECON.openShop && window.ECON.openShop(); } catch (e) {} }, 60); });
     var dn = el.querySelector("#v77-eq-done"); if (dn) dn.addEventListener("click", function () {
@@ -437,7 +509,12 @@
         var refreshHero = function () {
           try {
             var id = window.ECON.bikePaint.current(); var f = window.ECON.bikePaint.figFilter(id);
-            var h = document.getElementById("v77-eq-hero"); if (h) { if (f) { h.style.filter = f; h.setAttribute("data-bike-paint", id); } else { h.style.removeProperty("filter"); h.removeAttribute("data-bike-paint"); } }
+            var h = document.getElementById("v77-eq-hero");
+            var hb = document.getElementById("v77-eq-hero-btn");
+            if (hb && hb.getAttribute("data-hero-kind") === "mod") {
+              /* v4.3.131 P1-3: 모듈러 합성 히어로는 CSS filter 대신 재합성으로 도색 반영 */
+              try { var sh = h ? h.closest(".sheet") : null; if (sh && sh.parentNode) fillModularHero(sh.parentNode); } catch (eM0) { }
+            } else if (h) { if (f) { h.style.filter = f; h.setAttribute("data-bike-paint", id); } else { h.style.removeProperty("filter"); h.removeAttribute("data-bike-paint"); } }
             var cp = document.getElementById("v77-eq-paint"); if (cp) { cp.setAttribute("data-bike-paint", id); cp.classList.toggle("on", id !== "bp_stock"); cp.innerHTML = '<i aria-hidden="true"' + (id !== "bp_stock" ? ' style="--bp-sw:' + window.ECON.bikePaint.hexOf(id) + '"' : '') + '></i>' + window.ECON.bikePaint.shortOf(id); }
           } catch (eR) {}
         };

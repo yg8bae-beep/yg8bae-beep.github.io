@@ -488,3 +488,7 @@ html #spp-shop .spp-card.is-focus { border-color: var(--spp-gold); box-shadow: 0
 
 
 
+
+/* v4.3.131 P1-3: 장착창 히어로 — 모듈러 합성 아바타(실제 장착 조합, 투명 PNG 크롭) */
+html .sheet.sheet-v77-equip .v77-equip .v77-hero-btn[data-hero-kind="mod"] .v77-hero { margin: 24px auto 0; object-fit: contain; object-position: 50% 50%; border-radius: 0; -webkit-mask-image: none; mask-image: none; }
+html[data-theme="light"] .sheet.sheet-v77-equip .v77-equip .v77-hero-btn[data-hero-kind="mod"] .v77-hero { filter: drop-shadow(0 10px 8px rgba(0,0,0,.30)) !important; }
