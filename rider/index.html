@@ -161,12 +161,11 @@
             <button class="center-rec hidden" id="center-rec" type="button" aria-label="가장 가까운 정비센터"></button>
             
             <div id="map-cam-sign" class="map-cam-sign hidden" role="status" aria-label="제한속도 표지판"><span class="mcs-near" id="map-cam-near-txt" hidden></span><span class="mcs-sign"><b id="map-cam-sign-num">50</b></span><span class="mcs-m"><b id="map-cam-sign-m">0</b>m</span></div>
-            <div id="cam-big-alert" class="cam-big hidden" role="alert" aria-live="assertive" data-over="0">
-              <span class="cba-sign" id="cba-sign" aria-label="제한속도 표지판"><b class="cba-sign-num" id="cba-limit">50</b></span>
-              <span class="cba-face" id="cba-face">전방</span>
-              <span class="cba-name" id="cba-name"></span>
-              <span class="cba-dist"><b id="cba-dist">0</b><small>m</small></span>
-              <span class="cba-speed"><b id="cba-speed">0</b><small>km/h</small></span>
+            <div id="cam-big-alert" class="cam-big hidden" role="alert" aria-live="polite" aria-atomic="true" data-over="0">
+              <span class="cba-sign" id="cba-sign" aria-label="제한속도 표지판"><b class="cba-sign-num" id="cba-limit">50</b><svg class="cba-sign-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h3l1.4-2h7.2l1.4 2H20v9H4z"/><circle cx="12" cy="13" r="3.2"/></svg></span>
+              <span class="cba-main"><b class="cba-line" id="cba-line">300m 앞 후면 단속 · 50</b></span>
+              <span class="cba-speed"><em class="cba-over" id="cba-over" hidden>과속</em><b id="cba-speed">0</b><small>km/h</small></span>
+              <i class="cba-bar" aria-hidden="true"><i class="cba-bar-fill" id="cba-bar-fill"></i></i>
             </div>
             <div id="call-verdict" class="call-verdict hidden" role="status" aria-live="polite"></div>
             <div id="mw-pop" class="mw-pop hidden" role="dialog" aria-label="시간대별 날씨·강수 예보">
@@ -265,9 +264,9 @@
               </div>
               
             </div>
-            <div class="fab-cam-pop hidden" id="fab-cam-pop" role="dialog" aria-label="카메라 빠른 설정 — 지도 핀(전방·후방)과 단속 알림음 ON/OFF">
+            <div class="fab-cam-pop hidden" id="fab-cam-pop" role="dialog" aria-label="카메라 빠른 설정 — 지도 핀(전면·후면)과 단속 알림음 ON/OFF">
               <button type="button" class="fcp-btn" id="fcp-front" data-cam-map="front" aria-pressed="false" aria-label="전방 카메라 지도 핀 ON/OFF — 지도에만 표시"><b>전방 핀</b><small>OFF</small></button>
-              <button type="button" class="fcp-btn" id="fcp-rear" data-cam-map="rear" aria-pressed="false" aria-label="후방 카메라 지도 핀 ON/OFF — 지도에만 표시"><b>후방 핀</b><small>OFF</small></button>
+              <button type="button" class="fcp-btn" id="fcp-rear" data-cam-map="rear" aria-pressed="false" aria-label="후면 카메라 지도 핀 ON/OFF — 지도에만 표시"><b>후면 핀</b><small>OFF</small></button>
               <button type="button" class="fcp-btn fcp-alert" id="fcp-alert" data-cam-alert-cycle="1" aria-pressed="true" aria-label="단속 카메라 알림음 ON/OFF"><b>단속 알림음</b><small>ON</small></button>
             </div>
             <div class="map-bottom" id="map-bottom">
@@ -438,7 +437,7 @@
           <div class="cam-alert hidden" id="cam-alert">
             <div class="ca-ico" id="cam-alert-ico">단속</div>
             <div>
-              <div class="ca-title" id="cam-alert-title">후방 단속 280m · 단속 카메라</div>
+              <div class="ca-title" id="cam-alert-title">후면 단속 · 단속 카메라</div>
               <div class="ca-sub" id="cam-alert-sub">제한속도 50km/h · 속도를 줄이세요</div>
             </div>
           </div>
@@ -842,6 +841,9 @@
   <script src="js/quest_loop_v43110.js"></script>
   <script src="js/aura_geom_map.js"></script>
   <script src="js/aura_blend_v43111.js"></script>
+  <!-- v4.3.129 (v43129) · 오프라인·네트워크 끊김 전면 방어 (MXMNet + Offline Outbox) -->
+  <link rel="stylesheet" href="css/offline_resilience.css">
+  <script src="js/offline_resilience.js"></script>
   <script type="module" src="js/app.js"></script>
   <script type="module" src="js/map_chat_hud.js"></script>
   <script type="module" src="js/radio_ux_v43110.js"></script> 
@@ -906,6 +908,7 @@
   <link rel="stylesheet" href="css/hud_tight_v43124.css">
   <link rel="stylesheet" href="css/cam_near_v43124.css">
   <link rel="stylesheet" href="css/shop_legacy_v43125.css">
+  <link rel="stylesheet" href="css/shop_overhaul_v43129.css">
   <link rel="stylesheet" href="css/v43125_ui_polish.css">
   <link rel="stylesheet" href="css/v43125_rc_hudfix.css">
   <link rel="stylesheet" href="css/v43126_cal_settle.css">
@@ -916,7 +919,13 @@
   <!-- v4.3.127 (v43127) · 2팀 전 화면 UI/UX 패치 — 1팀 v43127_unified_hud 뒤에 로드 -->
   <link rel="stylesheet" href="css/v43127_ui_fixes.css">
   <script src="js/v43127_ui_fixes.js"></script>
+  <script src="js/v43128_prewarm.js"></script>
   <!-- v4.3.127 (v43127) · 통합 머지 현장 보정 — 4팀 교차검수 잔여 P1(폰트 12px 하한·터치 44px) -->
   <link rel="stylesheet" href="css/v43127_merge_fix.css">
+  <!-- v4.3.129 (v43129) · 커뮤니티 > 친구 카카오톡식 초슬림 1줄 리디자인 (로컬 프로토타입) -->
+  <link rel="stylesheet" href="css/v43129_community_kakao.css">
+  <script type="module" src="js/v43129_community_kakao.js"></script>
+  <!-- v4.3.129 P0 · 빅테크 한 줄 단속 배너 + 1화면 설정 -->
+  <link rel="stylesheet" href="css/camera_v2_v43129.css">
 </body>
 </html>

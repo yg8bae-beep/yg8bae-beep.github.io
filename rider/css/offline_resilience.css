@@ -1,0 +1,146 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.129 (v43129) — 오프라인·네트워크 끊김 방어 UI
+     · #mxm-net-pill : 비차단 알약(pointer-events:none) — 오프라인일 때만 표시
+       "오프라인 · 저장된 데이터로 표시 중" / 재연결 순간 "다시 연결됐어요" 2.5초
+     · .mnet-pending-tag : 채팅 말풍선 옆 "전송 대기 중" 태그
+     · .mch-pending : 지도 채팅 HUD "전송 대기 중" 태그
+     · 다크/라이트 글래스 톤 · 360×640 140% 큰 글씨 대응
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+#mxm-net-pill.mxm-net-pill{
+  position:fixed;
+  left:50%;
+  /* v4.3.129 P0: 상단 헤더바 '아래' — 제목(맥시멈 라이더) 가림 0. JS(placePillBelowHeader)가 --mxm-net-pill-top 을 실측값으로 채운다 */
+  top:var(--mxm-net-pill-top, calc(env(safe-area-inset-top, 0px) + 62px));
+  transform:translate3d(-50%,-10px,0) scale(.97);
+  z-index:4600;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  max-width:calc(100vw - 16px);
+  padding:7px 14px;
+  border-radius:999px;
+  box-sizing:border-box;
+  font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  font-size:max(12.5px, calc(12.5px * var(--font-scale, 1)));
+  font-weight:800;
+  letter-spacing:-.01em;
+  line-height:1.2;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-select:none;
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .22s ease, transform .22s ease, visibility 0s linear .22s;
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);
+  backdrop-filter:blur(14px) saturate(1.3);
+  background:rgba(255,255,255,.88);
+  color:#0F1114;
+  border:1px solid rgba(15,17,20,.12);
+  box-shadow:0 8px 24px rgba(15,17,20,.18);
+}
+#mxm-net-pill.mxm-net-pill.is-show{
+  opacity:1;
+  visibility:visible;
+  transform:translate3d(-50%,0,0) scale(1);
+  transition:opacity .22s ease, transform .22s ease, visibility 0s linear 0s;
+}
+html[data-theme="dark"] #mxm-net-pill.mxm-net-pill{
+  background:rgba(18,21,26,.86);
+  color:#F5F3EC;
+  border:1px solid rgba(245,184,46,.42);
+  box-shadow:0 10px 26px rgba(0,0,0,.5);
+}
+#mxm-net-pill.mxm-net-pill.is-ok{
+  border-color:rgba(30,158,90,.42);
+}
+html[data-theme="dark"] #mxm-net-pill.mxm-net-pill.is-ok{
+  border-color:rgba(63,191,110,.52);
+}
+#mxm-net-pill .mxm-net-dot{
+  flex:0 0 auto;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#E0A21A;
+  box-shadow:0 0 0 3px rgba(224,162,26,.18);
+  animation:mxmNetPulse 1.6s ease-in-out infinite;
+}
+html[data-theme="dark"] #mxm-net-pill .mxm-net-dot{
+  background:#FFC53D;
+  box-shadow:0 0 0 3px rgba(255,197,61,.2);
+}
+#mxm-net-pill.is-ok .mxm-net-dot{
+  background:#1E9E5A;
+  box-shadow:0 0 0 3px rgba(30,158,90,.2);
+  animation:none;
+}
+html[data-theme="dark"] #mxm-net-pill.is-ok .mxm-net-dot{
+  background:#3FBF6E;
+  box-shadow:0 0 0 3px rgba(63,191,110,.24);
+}
+#mxm-net-pill .mxm-net-tx{
+  display:inline-block;
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+@keyframes mxmNetPulse{
+  0%,100%{opacity:1;transform:scale(1);}
+  50%{opacity:.45;transform:scale(.82);}
+}
+
+/* ── 채팅 말풍선 "전송 대기 중" ─────────────────────────────────────── */
+.mnet-pending-tag{
+  display:inline-block;
+  margin-left:5px;
+  padding:1px 7px;
+  border-radius:999px;
+  font-size:max(12px, calc(11px * var(--font-scale, 1)));
+  font-weight:800;
+  line-height:1.35;
+  letter-spacing:-.01em;
+  vertical-align:middle;
+  white-space:nowrap;
+  background:rgba(224,162,26,.14);
+  color:#7A5B00;
+  border:1px solid rgba(224,162,26,.42);
+}
+html[data-theme="dark"] .mnet-pending-tag{
+  background:rgba(245,184,46,.16);
+  color:#FFD166;
+  border-color:rgba(245,184,46,.44);
+}
+
+/* ── 지도 채팅 HUD "전송 대기 중" ───────────────────────────────────── */
+.mch-pending{
+  display:inline-block;
+  margin-left:4px;
+  padding:0 5px;
+  border-radius:999px;
+  font-size:max(12px, calc(10.5px * var(--font-scale, 1)));
+  font-weight:800;
+  line-height:1.3;
+  letter-spacing:-.01em;
+  vertical-align:middle;
+  white-space:nowrap;
+  background:rgba(224,162,26,.14);
+  color:#7A5B00;
+  border:1px solid rgba(224,162,26,.42);
+}
+html[data-theme="dark"] .mch-pending{
+  background:rgba(245,184,46,.16);
+  color:#FFD166;
+  border-color:rgba(245,184,46,.44);
+}
+
+@media (prefers-reduced-motion: reduce){
+  #mxm-net-pill.mxm-net-pill{transition:none;}
+  #mxm-net-pill .mxm-net-dot{animation:none;}
+}

@@ -4,32 +4,92 @@ import{haversineKm,bearingDeg,clamp}from"./util.js";export const RULES={HARSH_DV
 
 export const CAM_ENGINE_V120_ORIGIN = "v4.3.119 geo.js sha256 11e58d5c1f7c87684e879921ccd13ab6f40ad4b44682d9dde317c3f69d45e94a";
 
+export const CAM_ROAD = {
+  /* v4.3.129 P0 — Geo Rule V2 (빅테크 벤치마킹: 진행 방향·도로 프레임·횡거리·2틱 확인) */
+  DIR_TOL_DEG: 35, DIR_TOL_ACC_BONUS_DEG: 5, LATERAL_MAX_M: 18,
+  GPS_LAT_K: 0.5, GPS_LAT_MIN_M: 3, GPS_LAT_MAX_M: 6,
+  DEFAULT_HALF_WIDTH_M: 9, AHEAD_SLACK_M: 2,
+  NULL_CONE_DEG: 40, NULL_LATERAL_M: 18,
+  CONFIRM_TICKS: 2, EXIT_HEADING_DEG: 55, MISS_EXIT_TICKS: 2,
+  PASS_DWELL_MS: 1500, PASS_AHEAD_M: -5, PASS_DROP_M: 12, PASS_MAX_AHEAD_M: 60,
+  OVER_RELEASE_HOLD_MS: 1500, OVER_RELEASE_MARGIN_KMH: 2,
+  VOICE_MIN_KMH: 15,
+};
+
 export const CAM_ENGINE = {
   TRIGGER_M: 300, MIN_M: 80, MAX_M: 500, LEAD_PER_SEC: 13.5, LEAD_SEC_MIN: 12, LEAD_SEC_MAX: 15,
   CORRIDOR_M: 35, CORRIDOR_GROW: 0.12, CORRIDOR_MAX: 75, CONE_DEG: 60,
-  REAR_CONE_DEG: 90,   /* v4.3.124: 후방 카메라 허용각 ±90° (기존 ±60°) */
-  DIR_TOL_DEG: 45, OPPOSITE_DEG: 120, DEDUPE_M: 50,
+  REAR_CONE_DEG: 90,   /* v4.3.124: 후방 카메라 허용각 ±90° (V2 에서는 NULL_CONE_DEG 로 대체) */
+  OPPOSITE_DEG: 120, DEDUPE_M: 50,
   PASS_MIN_M: 12, PASS_MAX_M: 60, PASS_ANGLE_DEG: 100,
-  PASS_RECEDE_STEPS: 2, PASS_RECEDE_M: 15,   /* v4.3.124: 접근 후 2회 연속 + 15m 이상 멀어져야 통과(진동 오판 0) */
-  WARN_MIN_KMH: 20, WARN_MIN_RATIO: 0.6,     /* v4.3.124: warn(비과속) 최소 속도 = max(20, 제한×0.6) — 저속 warn 도배 차단 */
+  PASS_RECEDE_STEPS: 2, PASS_RECEDE_M: 15,   /* v4.3.124: 접근 후 2회 연속 + 15m 이상 멀어져야 통과 */
+  WARN_MIN_KMH: 20, WARN_MIN_RATIO: 0.6,     /* v4.3.124: warn(비과속) 최소 속도 = max(20, 제한×0.6) */
   MUTE_KMH: 8, REARM_M: 150, REARM_MS: 25000, STALE_MS: 20000,
   OVER_HOLD_MS: 2000, APPROACH_SLACK_M: 8, COOLDOWN_MS: 30000, RELEASE_M: 90,
-  /* v4.3.125 C-07: 과속(over) 판정은 제한속도 + offset(경고 기준)으로 통일 — 빅알림/dataset.over 와 같은 식 */
   OVER_OFFSET: 0,
+  /* v4.3.129 P0 — Geo Rule V2 상수 (CAM_ROAD) + 엔진 히스테리시스 */
+  ...CAM_ROAD,
+  STAGE_PRESET: "normal",     /* short | normal | long | off — app.js 가 camAlertPreset() 로 동기화 */
+  STAGE_PRESET_TABLE: true,
 };
+
+/* ─────────────────────────────────────────────────────────────
+   v4.3.129 — 제한속도별 안내 거리 단계표 (§2-2, 빅테크 3사 공통 방향)
+   짧게 / 보통(추천) / 길게 · 제한속도 미상(0)은 50으로 지어내지 않는다
+   ───────────────────────────────────────────────────────────── */
+export const CAM_STAGE_TABLE = {
+  30:  { short: [100], normal: [200, 80],        long: [300, 150, 60] },
+  50:  { short: [150], normal: [300, 100],       long: [500, 250, 100] },       /* 40~50 시내 */
+  60:  { short: [150], normal: [300, 100],       long: [500, 300, 100] },
+  80:  { short: [250], normal: [500, 200, 80],   long: [800, 500, 200, 100] },  /* 70~80 간선 */
+  100: { short: [500], normal: [1000, 500, 200], long: [1500, 1000, 500, 200] },/* 90~100 고속 */
+  110: { short: [500], normal: [1000, 500, 200], long: [1500, 1000, 500, 200] },/* 110+ */
+  0:   { short: [100], normal: [300, 100],       long: [500, 300, 100] },        /* 제한속도 미상 */
+};
+export function camStageRowForLimit(limit) {
+  const L = +limit || 0;
+  if (L <= 0) return CAM_STAGE_TABLE[0];
+  if (L <= 30) return CAM_STAGE_TABLE[30];
+  if (L <= 50) return CAM_STAGE_TABLE[50];
+  if (L <= 60) return CAM_STAGE_TABLE[60];
+  if (L <= 80) return CAM_STAGE_TABLE[80];
+  if (L <= 100) return CAM_STAGE_TABLE[100];
+  return CAM_STAGE_TABLE[110];
+}
+export function camStagesForLimit(limit, preset = "normal", speedKmh = 0) {
+  const p = (preset === "off") ? "off" : (preset === "short" ? "short" : (preset === "long" ? "long" : "normal"));
+  if (p === "off") return [];
+  const row = camStageRowForLimit(limit) || CAM_STAGE_TABLE[0];
+  const arr = (row[p] || row.normal).slice();
+  /* 시간 상한: 1단계가 너무 멀지 않게 lead1 ≤ max(200, v_kmh×25m/s) */
+  if (arr.length && +speedKmh > 0) {
+    const cap = Math.max(200, (+speedKmh) * 25);
+    if (arr[0] > cap) arr[0] = Math.max(100, Math.round(cap / 10) * 10);
+  }
+  return arr;
+}
 
 function angDiff(a, b) {
   const d = Math.abs((((+a || 0) - (+b || 0)) % 360) + 360) % 360;
   return d > 180 ? 360 - d : d;
 }
+const _CAM_RAD = Math.PI / 180;
+const _wrap180 = (d) => { d = ((d + 180) % 360 + 360) % 360 - 180; return d; };
+const _angDiff180 = (a, b) => Math.abs(_wrap180((+a || 0) - (+b || 0)));
+const _M_LAT = 110540;
+const _M_LNG = (lat) => 111320 * Math.cos(lat * _CAM_RAD);
 
-export function cameraLeadDistM(speedKmh, cfg = CAM_ENGINE) {
+export function cameraLeadDistM(speedKmh, cfg = CAM_ENGINE, cam = null) {
+  if (cam && cfg && cfg.STAGE_PRESET_TABLE !== false) {
+    const stg = camStagesForLimit(cam.limit, cfg.STAGE_PRESET || "normal", speedKmh);
+    if (stg.length) return stg[0];
+    if ((cfg.STAGE_PRESET || "normal") === "off") return 10;
+  }
   const trig = +cfg.TRIGGER_M;
-  return Math.max(10, Math.min(500, trig > 0 ? trig : 100));
+  return Math.max(10, Math.min(1500, trig > 0 ? trig : 100));
 }
 
-/* v4.3.126 TW-01: 단속 방위 판독 — bearing(선택 필드, 단속 대상 차량의 진행 방위 도) 우선, 없으면 종전 dir.
-   데이터에 방향이 없으면(현 45,961대 전부 null) null → 종전처럼 cone/corridor 판정만. */
+/* v4.3.126 TW-01: 단속 방위 판독 — bearing(선택 필드, 단속 대상 차량의 진행 방위 도) 우선, 없으면 종전 dir. */
 export function camEnforceBearingOf(cam) {
   if (!cam) return null;
   const raw = (cam.bearing != null && cam.bearing !== "") ? cam.bearing : cam.dir;
@@ -37,43 +97,73 @@ export function camEnforceBearingOf(cam) {
   return (((+raw) % 360) + 360) % 360;
 }
 
-export function cameraVectorCheck(lat, lng, headingDeg, cam, cfg = CAM_ENGINE) {
+/* ─────────────────────────────────────────────────────────────
+   Geo Rule V2 — 방향·차로 판정 (v4.3.129 P0)
+   cam: { lat, lng, type, limit, bearing, axis, anchorLat, anchorLng, halfWidthM, twoWay }
+   반환: { ok, reason, dM, aheadM, lateral, W, dir, dirDiff, dirMode }
+   ───────────────────────────────────────────────────────────── */
+export function cameraVectorCheckV2(lat, lng, headingDeg, cam, accuracyM = 15, cfg = CAM_ROAD) {
   if (!cam || cam.lat == null || cam.lng == null) return { ok: false, reason: "no_coord" };
-  /* v4.3.126 TW-01: twoWay = 진짜 양방향 단속(이름 양방향/전후방)만 true.
-     isRear(cone ±90°) 는 후방(type rear) 또는 twoWay 만. */
-  const twoWay = cam.twoWay === true;
-  const isRear = !!cam && (cam.type === "rear" || twoWay);
-  const coneDeg = isRear ? Math.max(cfg.CONE_DEG, cfg.REAR_CONE_DEG || 90) : cfg.CONE_DEG;
+  if (headingDeg == null || !isFinite(+headingDeg)) return { ok: false, reason: "no_heading" };
+  const C = cfg || CAM_ROAD;
   const dM = haversineKm(lat, lng, cam.lat, cam.lng) * 1000;
+
+  const b = camEnforceBearingOf(cam);  /* 단속 대상 차량 진행 방위 | null */
+  const axis = (cam.axis != null && isFinite(+cam.axis))
+    ? ((((+cam.axis % 180) + 180) % 180)) : null;   /* 도로 축 0~179 | null */
+  const twoWay = cam.twoWay === true;
+  const accBonus = (+accuracyM >= 30) ? C.DIR_TOL_ACC_BONUS_DEG : 0;
+  const gpsPad = Math.max(C.GPS_LAT_MIN_M, Math.min(C.GPS_LAT_MAX_M, C.GPS_LAT_K * (+accuracyM || 15)));
+
+  /* ① 도로 프레임 (R1·R2·R4): bearing 또는 axis 가 있을 때 */
+  if (b != null || axis != null) {
+    const base = (b != null) ? b : axis;
+    const dirs = (b != null && !twoWay) ? [base] : [base, (base + 180) % 360];
+    let dir = dirs[0], bestDiff = 999;
+    for (const c of dirs) { const dd = _angDiff180(headingDeg, c); if (dd < bestDiff) { bestDiff = dd; dir = c; } }
+    if (bestDiff > C.DIR_TOL_DEG + accBonus) {
+      return { ok: false, reason: bestDiff >= 120 ? "opposite" : "dir_mismatch",
+               dM, dirDiff: bestDiff, dir, dirMode: b != null ? "bearing" : "axis" };
+    }
+    const hasAnchor = cam.anchorLat != null && isFinite(+cam.anchorLat)
+                   && cam.anchorLng != null && isFinite(+cam.anchorLng);
+    const sLat = hasAnchor ? +cam.anchorLat : cam.lat;
+    const sLng = hasAnchor ? +cam.anchorLng : cam.lng;
+    const ux = Math.sin(dir * _CAM_RAD), uy = Math.cos(dir * _CAM_RAD);  /* east, north */
+    const nx = uy, ny = -ux;                                              /* right normal */
+    const pE = (lng - sLng) * _M_LNG(sLat);                               /* S → P (m) */
+    const pN = (lat - sLat) * _M_LAT;
+    const aheadM = -(pE * ux + pN * uy);                                  /* + = 카메라가 앞 */
+    const lateral = Math.abs(pE * nx + pN * ny);                          /* 중심선 기준 횡거리 */
+    const hw = (cam.halfWidthM > 0 && isFinite(+cam.halfWidthM)) ? +cam.halfWidthM : C.DEFAULT_HALF_WIDTH_M;
+    const W = Math.min(C.LATERAL_MAX_M, hw + gpsPad);
+    const baseRes = { dM, aheadM, lateral, W, latLimit: W, dir, dirDiff: bestDiff,
+                      dirMode: b != null ? "bearing" : "axis", twoWay, coneDeg: C.DIR_TOL_DEG + accBonus };
+    if (aheadM < -C.AHEAD_SLACK_M) return { ok: false, reason: "behind", ...baseRes };
+    if (lateral > W) return { ok: false, reason: "lateral", ...baseRes };
+    return { ok: true, ...baseRes };
+  }
+
+  /* ② R3 fallback: bearing·axis 모두 null (현행 데이터 대다수) — 좁힌 안전 fallback */
   const brg = bearingDeg(lat, lng, cam.lat, cam.lng);
   const ang = angDiff(brg, headingDeg);
-  const along = dM * Math.cos((ang * Math.PI) / 180);
-  const lateral = Math.abs(dM * Math.sin((ang * Math.PI) / 180));
-  /* v4.3.125 C-05: 후방(±90°) 도 측방 한계는 도로 corridor(35~75m) 그대로 — 측방 250m 평행도로·옆 골목 오탐 차단 */
-  let latLimit = Math.min(cfg.CORRIDOR_MAX, cfg.CORRIDOR_M + cfg.CORRIDOR_GROW * Math.min(dM, 600));
-  if (along <= 0) return { ok: false, reason: "behind", dM, along, lateral, ang, latLimit };
-  if (lateral > latLimit) return { ok: false, reason: "lateral", dM, along, lateral, ang, latLimit };
-  if (ang > coneDeg) return { ok: false, reason: "cone", dM, along, lateral, ang, latLimit };
-  /* v4.3.126 TW-01 방향 필터:
-     · twoWay === true (진짜 양방향 단속) → 방향 제한 없음 (양쪽 진행 방향 모두 경보)
-     · 단방향 카메라(twoWay !== true) 에 bearing/dir 이 있으면 정방향(±DIR_TOL_DEG)만 경보.
-       종전 후방 분기(eff = min(dirDiff, 180-dirDiff) > REAR_CONE_DEG)는 eff 가 항상 0~90 이라 절대 거절할 수 없는
-       무력 코드였음 → 단방향은 정방향만으로 교정.
-     · bearing/dir 없음(현 데이터 전부) → 종전처럼 cone/corridor 판정만 (방향 미상은 양쪽 경보 유지, 안전 우선). */
-  const enforceBearing = camEnforceBearingOf(cam);
-  if (!twoWay && enforceBearing != null) {
-    const dirDiff = angDiff(enforceBearing, headingDeg);
-    if (dirDiff > cfg.DIR_TOL_DEG) {
-      return { ok: false, reason: dirDiff >= cfg.OPPOSITE_DEG ? "opposite" : "dir_mismatch", dM, along, lateral, ang, dirDiff, enforceBearing, latLimit, coneDeg };
-    }
-  }
-  return { ok: true, dM, along, lateral, ang, latLimit, coneDeg, enforceBearing, twoWay };
+  const aheadM = dM * Math.cos(ang * _CAM_RAD);
+  const lateral = Math.abs(dM * Math.sin(ang * _CAM_RAD));
+  const W = C.NULL_LATERAL_M;
+  const baseRes = { dM, aheadM, lateral, W, latLimit: W, ang, coneDeg: C.NULL_CONE_DEG, dir: null, dirMode: "none" };
+  if (aheadM <= 0) return { ok: false, reason: "behind", ...baseRes };
+  if (lateral > W) return { ok: false, reason: "lateral", ...baseRes };
+  if (ang > C.NULL_CONE_DEG) return { ok: false, reason: "cone", ...baseRes };
+  return { ok: true, ...baseRes };
 }
 
-/* v4.3.125 C-03: GPS 속도 스파이크(예: 129km/h) 클램프.
-   - 직전 속도 대비 maxAcc*dt+5 km/h 이상 급증하면 스파이크로 의심
-   - 상한 = min(직전속도 + maxAcc*dt, max(이동거리 기반 속도, 직전속도 - maxAcc*dt))
-   - 정상 주행(이동거리 기반 = 직전속도 부근)은 그대로 통과, 스파이크만 실제 이동속도로 되돌린다. */
+/* 기존 이름 호환 — 이제 V2 로직 그대로 (구 corridor 35~75m · cone 60/90° 폐기) */
+export function cameraVectorCheck(lat, lng, headingDeg, cam, accuracyM = 15, cfg = CAM_ENGINE) {
+  const C = { ...CAM_ROAD, ...(cfg || {}) };
+  return cameraVectorCheckV2(lat, lng, headingDeg, cam, accuracyM, C);
+}
+
+/* v4.3.125 C-03: GPS 속도 스파이크(예: 129km/h) 클램프. (변경 없음) */
 export function clampSpeedSpike(rawKmh, prevKmh, dtSec, dM, opts = {}) {
   const raw = Math.max(0, +rawKmh || 0);
   const prev = Math.max(0, +prevKmh || 0);
@@ -81,7 +171,6 @@ export function clampSpeedSpike(rawKmh, prevKmh, dtSec, dM, opts = {}) {
   const maxAcc = opts.maxAcc == null ? 10 : +opts.maxAcc;
   const spikeMin = opts.spikeMinKmh == null ? 60 : +opts.spikeMinKmh;
   const out = { v: raw, clamped: false, implied: null, cap: null };
-  /* 60km/h 미만 또는 완만한 가속(초당 15km/h + 10 여유 이내)은 스파이크가 아니다 — 정상 가속/저속 출발 보존 */
   if (raw < spikeMin || !(raw - prev > 15 * dt + 10)) return out;
   let implied = null;
   if (dM != null && isFinite(+dM) && +dM >= 0) implied = (+dM / dt) * 3.6;
@@ -94,6 +183,9 @@ export function clampSpeedSpike(rawKmh, prevKmh, dtSec, dM, opts = {}) {
   return out;
 }
 
+/* ─────────────────────────────────────────────────────────────
+   v4.3.129 P0 — 카메라 경보 엔진 (V2 판정 + 2틱 확인 + 통과/해제 히스테리시스 + 과속 히스테리시스)
+   ───────────────────────────────────────────────────────────── */
 export function createCameraAlertEngine(custom = {}) {
   const cfg = { ...CAM_ENGINE, ...(custom || {}) };
   const st = new Map();
@@ -105,7 +197,10 @@ export function createCameraAlertEngine(custom = {}) {
     let s = st.get(id);
     if (!s) {
       s = { id, lat: cam.lat, lng: cam.lng, limit: cam.limit > 0 ? cam.limit : 0, lastD: null, minD: Infinity,
-            lastSeen: 0, passed: false, passedAt: 0, over: false, overSince: 0, warned: false, rearmedAt: 0 };
+            lastSeen: 0, passed: false, passedAt: 0, over: false, overSince: 0, overUnderSince: 0,
+            warned: false, warnedAt: 0, rearmedAt: 0, releaseAt: 0,
+            okStreak: 0, missStreak: 0, turnTicks: 0, minAhead: Infinity, prevAhead: null, recedeCount: 0,
+            warnHeading: null, warnDir: null, startEvent: false, overBeepN: 0 };
       st.set(id, s);
     }
     return s;
@@ -113,8 +208,7 @@ export function createCameraAlertEngine(custom = {}) {
   function prune(now) {
     for (const [id, s] of st) {
       const idle = now - (s.lastSeen || 0);
-      if (idle > cfg.STALE_MS * 4) { st.delete(id); continue; }
-      /* v4.3.124: passed 자동 해제는 제거 — 쿨다운(COOLDOWN_MS) 중 재경보 방지. 재무장은 다시 추적 범위에 들어왔을 때 track 루프가 판단 */
+      if (idle > cfg.STALE_MS * 4) st.delete(id);
     }
   }
   function dedupe(cands) {
@@ -127,119 +221,167 @@ export function createCameraAlertEngine(custom = {}) {
     return out;
   }
   function reset() { st.clear(); warnedAny = 0; }
+  function leadFor(cam, speed) {
+    const l = cameraLeadDistM(speed, cfg, cam);
+    const stg = camStagesForLimit(cam && cam.limit, cfg.STAGE_PRESET || "normal", speed);
+    if (!stg.length && (cfg.STAGE_PRESET || "normal") === "off") return 0;
+    return l;
+  }
 
-  function update({ lat, lng, speedKmh = 0, heading = null, cameras = [], now = Date.now() } = {}) {
+  function update({ lat, lng, speedKmh = 0, heading = null, cameras = [], now = Date.now(), accuracy = 15 } = {}) {
     const speed = Math.max(0, +speedKmh || 0);
     const lead = cameraLeadDistM(speed, cfg);
-    const res = { level: null, cam: null, distM: 0, limit: 0, speed, over: false, leadM: lead, event: null,
+    const res = { level: null, cam: null, distM: 0, aheadM: null, limit: 0, speed, over: false, leadM: lead, event: null,
                   merged: 0, passChime: false, centerExpand: false, overMs: 0, session: st.size > 0,
-                  approach: false, rearmed: false, seen: 0 };
+                  approach: false, rearmed: false, seen: 0, passIds: [], rearmedIds: [], confirmed: false };
     if (lat == null || lng == null || heading == null || !isFinite(+heading)) return res;
     const hd = (((+heading) % 360) + 360) % 360;
+    const accM = (isFinite(+accuracy) && +accuracy > 0) ? +accuracy : 15;
     prune(now);
 
-     
     const track = [];
-    const trackR = Math.max(lead, cfg.REARM_M) + 80;
+    const trackR = 1660;   /* 가장 긴 1단계(1500m) + 여유 */
     for (const cam of cameras || []) {
       if (!cam || cam.lat == null || cam.lng == null) continue;
       const dM = haversineKm(lat, lng, cam.lat, cam.lng) * 1000;
       if (dM > trackR) continue;
       track.push({ cam, dM });
     }
-    /* v4.3.124 — 후보 판정을 먼저 계산: 벡터(방향·차로)를 통과한 카메라만 "진짜 접근"으로 인정 */
-    const cands = [];
-    for (const t of track) {
-      const s = stateOf(t.cam);
-      const v = cameraVectorCheck(lat, lng, hd, t.cam, cfg);
-      if (v.ok) s.hadVectorOk = now;
-      if (t.dM > lead || !v.ok) continue;
-      const prevD = s.prevD != null && now - (s.prevSeen || 0) <= cfg.STALE_MS ? s.prevD : null;
-      const approach = prevD == null ? true : t.dM <= prevD + cfg.APPROACH_SLACK_M;
-      cands.push({ cam: t.cam, dM: t.dM, approach, ang: v.ang, lateral: v.lateral });
-    }
+
     let passChime = false, rearmed = false;
     const passIds = [], rearmedIds = [];
+    const cands = [];
+
     for (const t of track) {
-      const s = stateOf(t.cam);
-      /* v4.3.124 — cam.pass 오판정(218m 경보 직후 같은 초 pass → 2초 뒤 재발화) 차단:
-         · 같은 카메라 쿨다운(COOLDOWN_MS) 중에는 재무장·재경보 금지
-         · 통과는 "최근 벡터 통과(같은 도로)" + PASS_MAX_M 이내 접근 + 2회 연속·15m 이상 멀어짐일 때만 */
+      const cam = t.cam;
+      const s = stateOf(cam);
+      const v = cameraVectorCheckV2(lat, lng, hd, cam, accM, cfg);
+      s.lastV = v;
+      /* 1) 2틱 연속 확인 스트릭 */
+      if (v.ok) { s.okStreak = (s.okStreak || 0) + 1; s.missStreak = 0; s.hadVectorOk = now; }
+      else {
+        s.okStreak = 0;
+        if (s.warned && (v.reason === "dir_mismatch" || v.reason === "opposite" || v.reason === "lateral")) s.missStreak = (s.missStreak || 0) + 1;
+        else s.missStreak = 0;
+      }
+      /* 2) 경보 중 진행 방향이 55° 이상 꺾임 → 2틱 뒤 해제 */
+      if (s.warned && s.warnHeading != null) {
+        const turn = angDiff(hd, s.warnHeading);
+        if (turn >= (+cfg.EXIT_HEADING_DEG || 55)) s.turnTicks = (s.turnTicks || 0) + 1; else s.turnTicks = 0;
+      } else s.turnTicks = 0;
+
+      if (s.warned && ((s.missStreak || 0) >= (+cfg.MISS_EXIT_TICKS || 2) || (s.turnTicks || 0) >= (+cfg.MISS_EXIT_TICKS || 2))) {
+        /* 꺾음·이탈 해제 — 통과 아님, 통과음 없음 */
+        s.warned = false; s.warnedAt = 0; s.releaseAt = now; s.startEvent = false;
+        s.missStreak = 0; s.turnTicks = 0; s.recedeCount = 0; s.minAhead = Infinity; s.overBeepN = 0;
+      }
+
+      const aheadM = (v.aheadM != null && isFinite(+v.aheadM)) ? +v.aheadM : t.dM;
+      const camLead = leadFor(cam, speed);
+
+      /* 3) 통과 판정 (실제로 카메라를 지나갔을 때만 · 0초 통과 방지 3중 장치) */
+      if (!s.passed) {
+        if (speed > cfg.MUTE_KMH && s.warned && s.warnedAt) {
+          const dwell = now - s.warnedAt;
+          if (s.prevAhead != null && aheadM < s.prevAhead - 0.3) s.recedeCount = (s.recedeCount || 0) + 1;
+          else s.recedeCount = 0;
+          const badDir = (v.reason === "dir_mismatch" || v.reason === "opposite" || v.reason === "lateral");
+          if (!badDir && dwell >= (+cfg.PASS_DWELL_MS || 1500) && s.minAhead <= (+cfg.PASS_MAX_AHEAD_M || 60)
+              && aheadM <= (+cfg.PASS_AHEAD_M || -5) && (s.minAhead - aheadM) >= (+cfg.PASS_DROP_M || 12)
+              && (s.recedeCount || 0) >= 2) {
+            s.passed = true; s.passedAt = now; s.warned = false; s.warnedAt = 0; s.startEvent = false; s.overBeepN = 0;
+            passChime = true; passIds.push(s.id);
+          }
+        } else if (speed <= cfg.MUTE_KMH) { s.recedeCount = 0; }
+      }
+      /* 4) 재무장: 통과 30초 뒤 + 150m 밖 */
       if (s.passed) {
         const cooled = now - (s.passedAt || 0) >= cfg.COOLDOWN_MS;
         if (cooled && t.dM >= cfg.REARM_M) {
-          s.passed = false; s.minD = Infinity; s.warned = false; s.rearmedAt = now; s.recedeCount = 0; s.recedeFrom = null;
+          s.passed = false; s.minD = Infinity; s.warned = false; s.warnedAt = 0; s.rearmedAt = now;
+          s.recedeCount = 0; s.okStreak = 0; s.missStreak = 0; s.turnTicks = 0;
+          s.over = false; s.overSince = 0; s.overUnderSince = 0; s.minAhead = Infinity; s.overBeepN = 0;
           rearmed = true; rearmedIds.push(s.id);
         }
       }
-      if (!s.passed) {
-        /* v4.3.125 C-06: 정지·저속(MUTE_KMH 이하) 중 GPS 드리프트는 "통과"로 세지 않는다 (통과 차임 + 30초 무음 오판정 차단) */
-        if (speed > cfg.MUTE_KMH) {
-          if (s.lastD != null && t.dM > s.lastD + 0.5) {
-            if (s.recedeFrom == null) s.recedeFrom = s.lastD;
-            s.recedeCount = (s.recedeCount || 0) + 1;
-          } else { s.recedeCount = 0; s.recedeFrom = null; }
-          const vecFresh = s.hadVectorOk && now - s.hadVectorOk <= cfg.STALE_MS;
-          if (vecFresh && (s.recedeCount || 0) >= cfg.PASS_RECEDE_STEPS && s.recedeFrom != null && s.recedeFrom <= cfg.PASS_MAX_M
-              && s.minD <= cfg.PASS_MAX_M && t.dM - s.recedeFrom >= cfg.PASS_RECEDE_M) {
-            s.passed = true; s.passedAt = now; passChime = true; passIds.push(s.id);
-          }
-        } else { s.recedeCount = 0; s.recedeFrom = null; }
+      if (t.dM < s.minD) s.minD = t.dM;
+      if (s.warned) s.minAhead = Math.min(s.minAhead, aheadM);
+
+      /* 5) 경보 시작 / 유지 */
+      const inCooldown = now < (s.releaseAt || 0) + 5000;
+      const canStart = !s.warned && !s.passed && v.ok && !inCooldown && (s.okStreak || 0) >= (+cfg.CONFIRM_TICKS || 2)
+                       && aheadM <= camLead && aheadM >= -(+cfg.AHEAD_SLACK_M || 2);
+      const keep = s.warned && v.ok && !inCooldown && aheadM <= camLead + 50;
+      if (canStart || keep) {
+        const approach = s.prevAhead == null ? true : (aheadM <= s.prevAhead + (+cfg.APPROACH_SLACK_M || 8));
+        if (canStart && approach) {
+          s.warned = true; s.warnedAt = now; s.startEvent = true; s.minAhead = aheadM; s.recedeCount = 0;
+          s.warnHeading = hd; s.warnDir = (v.dir != null) ? v.dir : null; s.overBeepN = 0;
+        }
+        if (s.warned) cands.push({ cam, dM: t.dM, aheadM, approach, lateral: v.lateral, ang: v.ang, s });
       }
-      s.minD = Math.min(s.minD, t.dM);
-      s.lastD = t.dM; s.lastSeen = now; if (t.cam.limit > 0) s.limit = t.cam.limit;
+      s.prevAhead = aheadM;
+      s.prevD = t.dM; s.prevSeen = now; s.lastSeen = now;
+      if (cam.limit > 0) s.limit = cam.limit;
     }
 
-    for (const t of track) {
-      const s = stateOf(t.cam);
-      s.prevD = t.dM; s.prevSeen = now;
-    }
-    /* 쿨다운 중(통과 직후) 카메라는 후보에서 제외 — 같은 카메라 재경보 금지 */
-    const merged = dedupe(cands.filter((c) => c.approach && !(st.get(keyOf(c.cam)) || {}).passed));
-    res.merged = merged.length;
-    res.seen = cands.length;
     res.passChime = passChime;
     res.passIds = passIds;
     res.rearmedIds = rearmedIds;
     res.rearmed = rearmed;
 
+    const merged = dedupe(cands.filter((c) => c.s && c.s.warned && !c.s.passed));
+    res.merged = merged.length;
+    res.seen = cands.length;
+
     const hit = merged[0] || null;
     if (!hit) { res.session = st.size > 0; return res; }
 
-    const s = stateOf(hit.cam);
-    /* v4.3.125 C-11: 제한속도 미상(limit 0)은 50으로 지어내지 않는다 — over 판정 없이 warn 만.
-       v4.3.125 C-07: over 기준은 제한속도 + offset(기본 3) — 빅알림·dataset.over 와 같은 식. */
+    const s = hit.s;
     const lim = hit.cam.limit > 0 ? hit.cam.limit : 0;
     const limKnown = lim > 0;
-    const over = limKnown && speed > lim + (+cfg.OVER_OFFSET || 0);
-    if (over && !s.over) { s.over = true; s.overSince = now; }
-    if (!over) { s.over = false; s.overSince = 0; }
+    const offset = +cfg.OVER_OFFSET || 0;
+    /* 6) 과속 판정 + 해제 히스테리시스: v ≤ L+offset−2 가 1.5초 지속해야 해제 */
+    const overNow = limKnown && speed > lim + offset;
+    if (overNow) {
+      if (!s.over) { s.over = true; s.overSince = now; }
+      s.overUnderSince = 0;
+    } else if (s.over) {
+      const relLimit = lim + offset - (cfg.OVER_RELEASE_MARGIN_KMH == null ? 2 : +cfg.OVER_RELEASE_MARGIN_KMH);
+      if (speed <= relLimit) {
+        if (!s.overUnderSince) s.overUnderSince = now;
+        if (now - s.overUnderSince >= (+cfg.OVER_RELEASE_HOLD_MS || 1500)) { s.over = false; s.overSince = 0; s.overUnderSince = 0; s.overBeepN = 0; }
+      } else s.overUnderSince = 0;
+    } else { s.overSince = 0; s.overUnderSince = 0; }
+    const over = !!s.over;
 
-    res.cam = hit.cam; res.distM = Math.round(hit.dM); res.limit = lim; res.over = over;
-    res.overMs = s.over ? now - (s.overSince || now) : 0;
+    res.cam = hit.cam;
+    res.aheadM = hit.aheadM;
+    res.distM = Math.round(Math.max(0, hit.aheadM));
+    res.limit = lim;
+    res.over = over;
+    res.leadM = leadFor(hit.cam, speed);
+    res.overMs = over ? now - (s.overSince || now) : 0;
     res.centerExpand = over && res.overMs >= cfg.OVER_HOLD_MS;
     res.approach = true;
     res.session = true;
+    res.confirmed = true;
 
-    if (speed <= cfg.MUTE_KMH) {           
-      res.level = null;
-      return res;
-    }
+    if (speed <= cfg.MUTE_KMH) { res.level = null; return res; }
     if (over) {
       res.level = "over";
     } else {
-      /* v4.3.124 — 저속 warn 도배 차단: 비과속 안내는 제한속도의 60%(최소 20km/h) 이상 접근할 때만 */
       const warnMin = limKnown ? Math.min(lim, Math.max(+cfg.WARN_MIN_KMH || 20, Math.round(lim * (+cfg.WARN_MIN_RATIO || 0.6)))) : 20;
       if (speed < warnMin) { res.level = null; res.warnSkipped = "slow"; return res; }
       res.level = "warn";
     }
     if (s.rearmedAt && now - s.rearmedAt <= 1500) res.event = "rearm";
-    if (!s.warned) { s.warned = true; warnedAny += 1; if (!res.event) res.event = "warn"; }
+    if (s.startEvent) { s.startEvent = false; s.warned = true; warnedAny += 1; if (!res.event) res.event = "warn"; }
     return res;
   }
 
   return {
-    cfg, update, reset, leadDistM: (s) => cameraLeadDistM(s, cfg),
+    cfg, update, reset, leadDistM: (s, cam) => cameraLeadDistM(s, cfg, cam),
     state: (id) => (id ? (st.get(id) ? { ...st.get(id) } : null) : [...st.values()].map((s) => ({ ...s }))),
     stats: () => ({ tracked: st.size, warned: warnedAny }),
   };

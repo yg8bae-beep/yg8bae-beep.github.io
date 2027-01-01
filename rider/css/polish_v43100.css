@@ -1974,3 +1974,12 @@ html #ledger-calendar .biz-past-compact .bpc-main small{line-height:1.25 !import
 html #ledger-calendar .biz-past-compact .bpc-btn{display:inline-flex !important;align-items:center !important;justify-content:center !important;
   height:44px !important;min-height:44px !important;padding:0 12px !important;border-radius:13px !important;margin:0 !important;
   font-size:calc(12.5px * var(--font-scale,1)) !important;font-weight:900 !important;line-height:1 !important;white-space:nowrap !important;}
+
+/* v4.3.129 (v43129) — [지난 기록 훑기] 행 겹침 0 ─────────────────────────────────────────────
+   · 버튼 라벨은 '켜기/끄기' 로 짧게, 설명은 왼쪽 라벨(b+small)로
+   · 왼쪽 라벨은 절대 넘침 0 (overflow hidden + ellipsis), 좁으면 버튼이 다음 줄로 내려간다 */
+html #ledger-calendar .biz-past-compact .bpc-row{flex-wrap:wrap !important;row-gap:8px !important;}
+html #ledger-calendar .biz-past-compact .bpc-main{flex:1 1 auto !important;min-width:0 !important;overflow:hidden !important;}
+html #ledger-calendar .biz-past-compact .bpc-main b{display:block !important;max-width:100% !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;}
+html #ledger-calendar .biz-past-compact .bpc-main small{display:block !important;max-width:100% !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;}
+html #ledger-calendar .biz-past-compact .bpc-btn{flex:0 0 auto !important;min-width:72px !important;margin-left:auto !important;}

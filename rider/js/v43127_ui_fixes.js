@@ -272,7 +272,7 @@
   }
   function camEntryHTML() {
     var st = camState();
-    var pins = [["all", "전체"], ["rear", "후방만"], ["front", "전방만"], ["hidden", "숨김"]];
+    var pins = [["all", "전체"], ["rear", "후면만"], ["front", "전방만"], ["hidden", "숨김"]];
     var seg = pins.map(function (p) {
       var on = st.pin === p[0];
       return '<button type="button" data-cam-pin="' + p[0] + '" class="' + (on ? "on" : "") + '" aria-pressed="' + (on ? "true" : "false") + '">' + p[1] + '</button>';
@@ -280,8 +280,8 @@
     return '<div class="card tight flat" id="st-cam-card" data-v43127-cam-entry style="margin-bottom:12px">' +
       '<div class="card-head" style="margin-bottom:6px"><h3>과속카메라 · 단속 알림</h3>' +
       '<span class="badge ' + (st.on ? "green" : "") + '" id="st-cam-badge">' + (st.on ? "알림 ON · " + esc(st.label) : "알림 꺼짐") + '</span></div>' +
-      '<div class="hint">오토바이·전기는 기본이 <b>후방·공통 단속</b>이에요. 알림음·경고 시점·음량은 아래 설정에서 바꿔요.</div>' +
-      '<div class="seg mini-seg" id="st-cam-pin-seg" role="group" aria-label="지도 과속카메라 핀 표시 (전체 · 후방만 · 전방만 · 숨김)" style="margin:8px 0 0">' + seg + '</div>' +
+      '<div class="hint">오토바이·전기는 기본이 <b>후면·공통 단속</b>이에요. 알림음·경고 시점·음량은 아래 설정에서 바꿔요.</div>' +
+      '<div class="seg mini-seg" id="st-cam-pin-seg" role="group" aria-label="지도 과속카메라 핀 표시 (전체 · 후면만 · 전방만 · 숨김)" style="margin:8px 0 0">' + seg + '</div>' +
       '<div class="hint" id="st-cam-pin-hint" style="margin-top:4px">지도 카메라 핀: <b>' + esc(st.pinLabel) + '</b> (소리 알림과 따로)</div>' +
       '<button class="btn btn-primary btn-sm btn-block" type="button" id="st-cam-open" aria-label="과속카메라 · 안전운행 알림 설정 열기" style="margin-top:8px">과속카메라 설정 열기</button>' +
       '</div>';

@@ -32,7 +32,7 @@ html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-io
   min-height: 0 !important;
   max-height: none !important;
   margin: 0 !important;
-  padding: 4px 4px 4px 12px !important;
+  padding: 2px 4px 2px 12px !important;
   border-radius: 16px !important;
   background: rgba(17, 20, 27, 0.88) !important;
   -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
@@ -299,9 +299,9 @@ html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-io
   gap: 4px !important;
   box-sizing: border-box !important;
   width: 100% !important;
-  height: 26px !important;
-  min-height: 26px !important;
-  max-height: 26px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
   margin: 0 !important;
   padding: 0 2px 0 0 !important;
   border: 0 !important;
@@ -317,9 +317,9 @@ html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-io
   flex: 1 1 auto !important;
   min-width: 0 !important;
   width: auto !important;
-  height: 26px !important;
+  height: 24px !important;
   min-height: 0 !important;
-  max-height: 26px !important;
+  max-height: 24px !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
@@ -338,9 +338,9 @@ html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-io
   min-width: 0 !important;
   width: auto !important;
   max-width: none !important;
-  height: 26px !important;
+  height: 24px !important;
   min-height: 0 !important;
-  max-height: 26px !important;
+  max-height: 24px !important;
   margin: 0 !important;
   padding: 0 1px !important;
   box-sizing: border-box !important;
@@ -370,7 +370,8 @@ html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-io
   text-transform: none !important;
   white-space: nowrap !important;
 }
-html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-stats#map-stage-bar .mio-cell small { color: rgba(15, 17, 20, 0.56) !important; }
+/* v4.3.128 — 라이트 대비 보정: 0.56 은 흰 유리 위 4.31:1(AA 미달) → 0.68(약 6.6:1) */
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-stats#map-stage-bar .mio-cell small { color: rgba(15, 17, 20, 0.68) !important; }
 html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-stats#map-stage-bar .mio-cell b {
   display: inline-block !important;
   font-size: max(13px, min(calc(13px * var(--font-scale, 1)), 15px)) !important;
@@ -389,8 +390,11 @@ html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-io
 html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-stats#map-stage-bar .mio-cell.on b,
 html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-stats#map-stage-bar .mio-cell.s-accept b,
 html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-stats#map-stage-bar .mio-cell.s-done b { color: #F5F5F7 !important; animation: none !important; }
+/* v4.3.128 — 라이트 대비 P1 수리: 위 절제 규칙(.s-accept/.s-done b)이 라이트에서도 #F5F5F7(흰색)로 이겨 값이 안 보이던 버그. 라이트는 4지표 모두 #0F141C */
 html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-stats#map-stage-bar .mio-cell.hot b,
-html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-stats#map-stage-bar .mio-cell.on b { color: #0F141C !important; }
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-stats#map-stage-bar .mio-cell.on b,
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-stats#map-stage-bar .mio-cell.s-accept b,
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-stats#map-stage-bar .mio-cell.s-done b { color: #0F141C !important; }
 /* 접힘 4칸 외(진행·취소·거절)는 기본 숨김 — 상세 시트에서 보여줌 */
 html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-stats#map-stage-bar .mio-cell.s-progress,
 html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-stats#map-stage-bar .mio-cell.s-cancel,
@@ -442,6 +446,7 @@ html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-io
   padding-bottom: 1px !important;
 }
 html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard.io-folded .h27-r2 { display: none !important; }
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard.io-folded .h27-r3 { display: none !important; }
 
 /* 좁은 폭(360 큰글씨 140%) — 목표 문구는 숨기고 바(48px)는 유지 */
 @media (max-width: 374px) {
@@ -502,12 +507,13 @@ html[data-theme="light"] .h27s-kv b { color: #0F141C; }
 .h27s-kv i { font-style: normal; color: rgba(245, 243, 236, 0.34); }
 .h27s-note { padding: 8px 12px; border-radius: 12px; background: rgba(246, 195, 68, 0.10); border: 1px solid rgba(246, 195, 68, 0.26); color: #F6C344; font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 13px)); font-weight: 600; }
 .h27s-cap { margin-top: 2px; font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 13px)); font-weight: 600; letter-spacing: 0.1px; color: rgba(245, 243, 236, 0.50); }
-html[data-theme="light"] .h27s-cap { color: rgba(15, 17, 20, 0.50); }
+/* v4.3.128 — 라이트 대비 AA+: 0.50=3.55:1 · 0.54=4.04:1 · 0.56=4.32:1 → 0.68 (약 6.6:1) */
+html[data-theme="light"] .h27s-cap { color: rgba(15, 17, 20, 0.68); }
 .h27s-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .h27s-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; padding: 6px 2px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.07); box-sizing: border-box; }
 html[data-theme="light"] .h27s-cell { background: rgba(15, 23, 42, 0.04); border-color: rgba(15, 23, 42, 0.06); }
 .h27s-cell small { font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 12.5px)); font-weight: 600; color: rgba(245, 243, 236, 0.56); white-space: nowrap; }
-html[data-theme="light"] .h27s-cell small { color: rgba(15, 17, 20, 0.56); }
+html[data-theme="light"] .h27s-cell small { color: rgba(15, 17, 20, 0.68); }
 .h27s-cell b { font-size: max(15px, min(calc(15px * var(--font-scale, 1)), 17px)); font-weight: 700; color: #F5F5F7; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 html[data-theme="light"] .h27s-cell b { color: #0F141C; }
 .h27s-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -516,13 +522,13 @@ html[data-theme="light"] .h27s-tile { background: rgba(15, 23, 42, 0.04); border
 .h27s-tile:active { background: rgba(255, 255, 255, 0.10); }
 .h27s-tile-wide { grid-column: 1 / -1; }
 .h27s-tile-k { font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 12.5px)); font-weight: 600; color: rgba(245, 243, 236, 0.54); white-space: nowrap; }
-html[data-theme="light"] .h27s-tile-k { color: rgba(15, 17, 20, 0.54); }
+html[data-theme="light"] .h27s-tile-k { color: rgba(15, 17, 20, 0.68); }
 .h27s-tile-v { display: inline-flex; align-items: center; gap: 5px; font-size: max(14px, min(calc(14px * var(--font-scale, 1)), 17px)); font-weight: 700; color: #F5F5F7; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
 html[data-theme="light"] .h27s-tile-v { color: #0F141C; }
 .h27s-ico { display: inline-flex; align-items: center; justify-content: center; }
 .h27s-ico svg { width: 18px !important; height: 18px !important; display: block; }
-.h27s-tile-go { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 18px; font-weight: 600; color: rgba(245, 243, 236, 0.40); line-height: 1; }
-html[data-theme="light"] .h27s-tile-go { color: rgba(15, 17, 20, 0.40); }
+.h27s-tile-go { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 18px; font-weight: 600; color: rgba(245, 243, 236, 0.55); line-height: 1; }
+html[data-theme="light"] .h27s-tile-go { color: rgba(15, 17, 20, 0.62); }
 .h27s-dust { font-style: normal; font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 12.5px)); font-weight: 600; padding: 1px 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.10); color: inherit; }
 .h27s-ok { font-style: normal; font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 13px)); font-weight: 700; color: #4ADE9B; }
 html[data-theme="light"] .h27s-ok { color: #047857; }
@@ -604,3 +610,129 @@ html[data-theme] #screen-map #map-chat-hud .mch-chip { font-size: max(12px, calc
 html[data-theme] #screen-map #map-chat-hud .mch-chip .mch-ct { font-size: max(12px, calc(9.5px * var(--font-scale, 1))) !important; }
 html[data-theme] #screen-map #map-chat-hud .mch-pop-lb { font-size: max(12px, calc(9.5px * var(--font-scale, 1))) !important; }
 html[data-theme] #screen-map #map-chat-hud .mch-tk-new { font-size: max(12px, min(calc(11px * var(--font-scale, 1)), 12px)) !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   8) v4.3.128 — 현황판 3줄째: MAX · RPM 상시 노출
+      · 실기기 제보 dg_mybzlbmk_6d 「맥스 알피엠 어디갔어 현황판」
+      · v4.3.127 에서 ∨ 상세 시트 안(.h27-extra 숨김)으로 옮겼던 MAX·RPM 을
+        홈 현황판에 초슬림 칩 2개로 되돌린다. 카드 총높이 96px (구 161px 4줄 박스 아님)
+      · 1줄 44 + 2줄 24 + 3줄 22 + 패딩 2/2 + 보더 2 = 96px · 글자 12px 하한 · 잉크 겹침 0
+   ═══════════════════════════════════════════════════════════════════════════ */
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  max-height: 22px !important;
+  margin: 0 !important;
+  padding: 0 0 0 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-chip {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 5px !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  max-height: 22px !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  box-sizing: border-box !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font: inherit !important;
+  text-shadow: none !important;
+  cursor: default !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-chip {
+  background: rgba(15, 23, 42, 0.045) !important;
+  border-color: rgba(15, 23, 42, 0.09) !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-ck {
+  flex: 0 0 auto !important;
+  font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 12.5px)) !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.02em !important;
+  color: rgba(245, 243, 236, 0.72) !important;
+  white-space: nowrap !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-ck {
+  color: rgba(15, 17, 20, 0.74) !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-chip b {
+  flex: 0 0 auto !important;
+  display: inline-block !important;
+  font-size: max(13px, min(calc(13px * var(--font-scale, 1)), 14px)) !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.1px !important;
+  color: #F5F5F7 !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-chip b {
+  color: #0F141C !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   9) v4.3.128 — 현황판 상세 시트: [닫기] 영구 고정 (본문만 스크롤)
+      · 실기기 제보 dg_mybzm1qr_37 「현황판 내려서 보면 닫기버튼 위로 스크롤 됨」
+      · .sheet 를 flex 컬럼 + overflow:hidden 으로 바꾸고 .sheet-body 만 스크롤 →
+        닫기 버튼(44×44+)은 끝까지 내려도 화면에 그대로 남는다.
+   ═══════════════════════════════════════════════════════════════════════════ */
+html[data-theme] #modal-root .sheet.hud27-sheet {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain !important;
+}
+html[data-theme] #modal-root .sheet.hud27-sheet > .sheet-top-close {
+  position: relative !important;
+  top: auto !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  margin: 0 auto 6px !important;
+  box-sizing: border-box !important;
+  z-index: 6 !important;
+}
+html[data-theme] #modal-root .sheet.hud27-sheet > .sheet-head,
+html[data-theme] #modal-root .sheet.hud27-sheet > .sheet-desc {
+  flex: 0 0 auto !important;
+}
+html[data-theme] #modal-root .sheet.hud27-sheet > .sheet-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  padding-bottom: 4px !important;
+}
+html[data-theme] #modal-root .sheet.hud27-sheet .h27s-actions {
+  padding-bottom: 4px !important;
+}

@@ -166,7 +166,7 @@ html #spp-shop .spp-prevwrap .es-bubble { font-size: 11px; }
 html #spp-shop .spp-prev-skin { width: 100%; height: 100%; }
 html #spp-shop .spp-prev-skin .es-skin { width: 100%; height: 100%; border-radius: 10px; }
 html #spp-shop .spp-prev-gf { position: absolute; inset: 0; }
-html #spp-shop .spp-prev-eff .es-effectprev { font-size: 12.5px; font-weight: 800; line-height: 1.3; color: var(--spp-ink2); text-align: center; padding: 0 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* v4.3.129 — 이펙트 라이브 프리뷰 스타일은 shop_overhaul_v43129.css 로 이동 */
 html #spp-shop .spp-tprev { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
 html #spp-shop .spp-tprev .es-skin { height: 18px; border-radius: 6px; }
 
@@ -487,4 +487,4 @@ html .qrpg-detail .qrpg-d-act .qrpg-season-go:active { transform: scale(.99); }
 html #spp-shop .spp-card.is-focus { border-color: var(--spp-gold); box-shadow: 0 0 0 2px rgba(233, 190, 92, .55), 0 0 22px rgba(233, 190, 92, .30); transition: box-shadow .2s ease; }
 
 
-html[data-theme="light"] #spp-shop .spp-prev-eff .es-effectprev { color: var(--spp-ink2) !important; }
+

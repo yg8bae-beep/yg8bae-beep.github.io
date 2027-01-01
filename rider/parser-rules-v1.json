@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T09:40:00+09:00",
+  "updatedAt": "2027-01-01T10:10:00+09:00",
   "minAppBuild": 73,
   "limits": {
     "maxPatternLength": 120,
@@ -11,7 +11,7 @@
     "regexTimeGuardMs": 50
   },
   "pastScan": {
-    "maxDaysBack": 14,
+    "maxDaysBack": 60,
     "todayOnlyInAuto": true,
     "neverOverwriteFinalized": true,
     "dedupeKeyFields": [
@@ -122,7 +122,10 @@
         "미션 보너스",
         "내수입",
         "내 수입",
-        "친구 초대 시"
+        "친구 초대 시",
+        "일별 배달 수수료",
+        "배달 수수료 수입",
+        "일별 배달 수수료 수입이 없습니다."
       ],
       "labels": {
         "totalIncome": "총 수입",
@@ -130,7 +133,10 @@
         "missionBonus": "미션 보너스",
         "netIncome": "내수입",
         "netIncomeSpaced": "내 수입",
-        "inviteAd": "친구 초대 시"
+        "inviteAd": "친구 초대 시",
+        "dailyFeeTitle": "일별 배달 수수료",
+        "dailyFeeEmpty": "일별 배달 수수료 수입이 없습니다.",
+        "detail": "자세히 보기"
       },
       "adBlockKeywords": [
         "친구 초대 시",
@@ -139,13 +145,17 @@
       ],
       "excludeRowKeywords": [],
       "patterns": {
-        "totalIncome": "총\\s*수입\\s*(\\d{1,3}(?:,\\d{3}){1,4}|\\d{1,7})\\s*원",
+        "totalIncome": "총\\s*수입\\s*[:：]?\\s*(\\d{1,3}(?:,\\d{3})+|\\d{4,7})\\s*원",
         "totalCount": "배달\\s*(\\d{1,4})\\s*건",
-        "deliveryFee": "배달\\s*수수료\\s*(\\d{1,3}(?:,\\d{3}){1,4}|\\d{1,7})\\s*원",
-        "missionBonus": "미션\\s*보너스\\s*\\+?\\s*(\\d{1,3}(?:,\\d{3}){1,4}|\\d{1,7})\\s*원",
+        "deliveryFee": "배달\\s*수수료\\s*[:：]?\\s*(\\d{1,3}(?:,\\d{3})+|\\d{4,7})\\s*원",
+        "missionBonus": "미션\\s*보너스\\s*\\+?\\s*(\\d{1,3}(?:,\\d{3})+|\\d{4,7})\\s*원",
         "netIncome": "내\\s*수입\\s*(\\d{1,3}(?:,\\d{3}){1,4}|\\d{1,7})\\s*[￦₩원]",
         "inviteAd": "친구\\s*초대\\s*시",
-        "inviteAdAmount": "추가\\s*수입\\s*최대\\s*(\\d{1,3}(?:,\\d{3}){0,4}|\\d{1,7})\\s*원"
+        "inviteAdAmount": "추가\\s*수입\\s*최대\\s*(\\d{1,3}(?:,\\d{3}){0,4}|\\d{1,7})\\s*원",
+        "dateHeaderMd": "^(\\d{1,2})\\s*월\\s*(\\d{1,2})\\s*일",
+        "dateHeaderIso": "^(20\\d{2})\\s*[.\\-/]\\s*(\\d{1,2})\\s*[.\\-/]\\s*(\\d{1,2})\\.?",
+        "dateHeaderSlash": "^(\\d{1,2})\\s*[/.]\\s*(\\d{1,2})\\.?(?=$|[\\s(])",
+        "dailyCount": "배달\\s*(\\d{1,3})\\s*건"
       }
     }
   },
@@ -375,6 +385,78 @@
         "autoAccepted": true,
         "dateKey": "2026-12-10",
         "amount": 4000
+      }
+    },
+    {
+      "id": "coupang_daily_list_20261230",
+      "app": "coupangeats",
+      "kind": "historySummary",
+      "source": "v4.3.129 추가 — 일별 배달 수수료 목록(날짜 헤더 + 배달 N건 + 금액), 광고 금액 제외",
+      "now": "2027-01-01T09:40:00+09:00",
+      "pastScanOn": true,
+      "lines": [
+        "내 수입",
+        "일별 배달 수수료",
+        "12월 30일 (수)",
+        "배달 12건",
+        "132,400원",
+        "추가 수입 최대 10,000원 더 받기 친구 초대 시 10,000원"
+      ],
+      "expect": {
+        "days": [
+          {
+            "dateKey": "2026-12-30",
+            "count": 12,
+            "amount": 132400
+          }
+        ]
+      }
+    },
+    {
+      "id": "coupang_day_detail_20261231",
+      "app": "coupangeats",
+      "kind": "historySummary",
+      "source": "v4.3.129 추가 — 하루 상세(총 수입 + 배달 N건 + 배달 수수료/미션 보너스)",
+      "now": "2027-01-01T09:40:00+09:00",
+      "pastScanOn": true,
+      "lines": [
+        "내 수입",
+        "자세히 보기",
+        "12월 31일 (목)",
+        "총 수입 11,984원",
+        "배달 2건",
+        "배달 수수료 11,984원",
+        "미션 보너스 +0원",
+        "내수입 11,609￦"
+      ],
+      "expect": {
+        "days": [
+          {
+            "dateKey": "2026-12-31",
+            "count": 2,
+            "amount": 11984
+          }
+        ]
+      }
+    },
+    {
+      "id": "coupang_zero_and_invite_ad",
+      "app": "coupangeats",
+      "kind": "historySummary",
+      "source": "v4.3.129 추가 — 실측 2026-12-24 20:00:06~09 0원 화면 + 친구 초대 광고 10,000원 → 0건",
+      "now": "2026-12-24T20:00:09+09:00",
+      "pastScanOn": true,
+      "lines": [
+        "내 수입",
+        "총 수입 0원 배달 0건 자세히 보기",
+        "일별 배달 수수료 수입이 없습니다.",
+        "추가 수입 최대 10,000원 더 받기 친구 초대 시 10,000원",
+        "배달 수수료 0원",
+        "미션 보너스 +0원",
+        "내수입 0￦"
+      ],
+      "expect": {
+        "days": []
       }
     }
   ]

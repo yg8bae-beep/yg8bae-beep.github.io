@@ -1,0 +1,155 @@
+/* ═══════════════════════════════════════════════════════════════
+   v4.3.129 P0 — 빅테크 한 줄 단속 배너 + 1화면 설정 (MAXIMUM RIDER)
+   · 배너: (제한 표지) 300m 앞 후면 단속 · 50  [과속] 68 km/h + 4px 남은거리 바
+   · 문구 금지: 방향 미상 / 미상 / ?  (제한속도 미상이면 회색 카메라 실루엣)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 1) 한 줄 배너 ─────────────────────────────────────────── */
+html body #app #screen-map .map-ui #cam-big-alert.cam-big{
+  position:relative;display:flex;align-items:center;gap:9px;flex:0 0 auto;
+  height:auto !important;min-height:56px;max-height:none !important;
+  margin:-2px 0 0;padding:6px 11px 9px 9px !important;box-sizing:border-box;
+  border-radius:16px !important;overflow:hidden;white-space:nowrap;
+  background:linear-gradient(180deg,#1E232D 0%,#0E1116 100%) !important;
+  border:1px solid rgba(255,255,255,.16) !important;
+  color:#FFFFFF;box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06) !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #cam-big-alert.cam-big{
+  background:#FFFFFF !important;border:1px solid rgba(15,17,20,.16) !important;color:#0F1114;
+  box-shadow:0 8px 20px rgba(15,17,20,.16) !important;
+}
+html body #app #screen-map .map-ui #cam-big-alert.cam-big.over{border-color:#FF453A !important;box-shadow:0 10px 24px rgba(0,0,0,.45),0 0 0 2px rgba(255,69,58,.35) !important;}
+html[data-theme="light"] body #app #screen-map .map-ui #cam-big-alert.cam-big.over{border-color:#D70015 !important;box-shadow:0 8px 20px rgba(215,0,21,.20),0 0 0 2px rgba(215,0,21,.18) !important;}
+
+/* 왼쪽 제한속도 표지 (규제 표지: 빨간 링 + 흰 바탕 + 검정 숫자) */
+html body #app #screen-map .map-ui #cam-big-alert .cba-sign{
+  flex:0 0 auto;position:relative;display:inline-flex;align-items:center;justify-content:center;
+  width:42px !important;height:42px !important;border-radius:50% !important;box-sizing:border-box;
+  background:#FFFFFF !important;border:4px solid #E11D2E !important;box-shadow:0 2px 6px rgba(0,0,0,.32) !important;line-height:1;overflow:hidden;
+}
+html body #app #screen-map .map-ui #cam-big-alert .cba-sign-num{
+  font-size:calc(19px * var(--font-scale,1)) !important;font-weight:900 !important;color:#0A0B0F !important;letter-spacing:-.04em;line-height:1;
+}
+html body #app #screen-map .map-ui #cam-big-alert .cba-sign-cam{display:none;width:24px;height:24px;color:#C7CCD6;}
+/* 제한속도 미상(0): '?' 대신 회색 카메라 실루엣 */
+html body #app #screen-map .map-ui #cam-big-alert.unknown-limit .cba-sign{background:#2A2F3A !important;border:2px dashed rgba(255,255,255,.34) !important;}
+html body #app #screen-map .map-ui #cam-big-alert.unknown-limit .cba-sign-num{display:none !important;}
+html body #app #screen-map .map-ui #cam-big-alert.unknown-limit .cba-sign-cam{display:block;}
+html[data-theme="light"] body #app #screen-map .map-ui #cam-big-alert.unknown-limit .cba-sign{background:#EEF0F4 !important;border-color:rgba(15,17,20,.28) !important;}
+html[data-theme="light"] body #app #screen-map .map-ui #cam-big-alert.unknown-limit .cba-sign-cam{color:#4B5563;}
+
+/* 가운데 한 줄: 300m 앞 후면 단속 · 50 (줄바꿈·말줄임 없이 화면폭에 맞춰 자동 축소) */
+html body #app #screen-map .map-ui #cam-big-alert .cba-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;overflow:hidden;}
+html body #app #screen-map .map-ui #cam-big-alert .cba-line{
+  display:block;min-width:0;font-size:calc(clamp(12.5px, 4.2vw, 17px) * var(--font-scale,1)) !important;
+  font-weight:900 !important;letter-spacing:-.02em;line-height:1.12 !important;white-space:nowrap !important;
+  overflow:hidden;text-overflow:clip;font-variant-numeric:tabular-nums;color:#FFFFFF;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #cam-big-alert .cba-line{color:#0F1114;}
+
+/* 오른쪽 현재 속도 (+ 과속 배지: 색만으로 정보 전달하지 않음) */
+html body #app #screen-map .map-ui #cam-big-alert .cba-speed{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:34px;padding:0 9px;border-radius:11px;
+  background:rgba(255,255,255,.08) !important;border:1px solid rgba(255,255,255,.14) !important;
+  font-variant-numeric:tabular-nums;color:#FFFFFF;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #cam-big-alert .cba-speed{background:rgba(15,17,20,.05) !important;border:1px solid rgba(15,17,20,.10) !important;color:#0F1114;}
+html body #app #screen-map .map-ui #cam-big-alert .cba-speed b{font-size:calc(18px * var(--font-scale,1)) !important;font-weight:900 !important;line-height:1 !important;color:inherit;}
+html body #app #screen-map .map-ui #cam-big-alert .cba-speed small{font-size:calc(10px * var(--font-scale,1)) !important;font-weight:800 !important;opacity:.82 !important;line-height:1 !important;margin-top:2px;}
+html body #app #screen-map .map-ui #cam-big-alert .cba-over{
+  font-style:normal;display:inline-flex;align-items:center;height:18px;padding:0 5px;border-radius:6px;
+  background:#E11D2E;color:#FFFFFF;font-size:calc(10.5px * var(--font-scale,1));font-weight:900;letter-spacing:-.01em;line-height:1;
+}
+html body #app #screen-map .map-ui #cam-big-alert .cba-over[hidden]{display:none !important;}
+/* 과속 배지가 속도칸에 붙어도 한 줄 유지: 과속일 때만 글자 크기를 살짝 줄여 말줄임 0 */
+html body #app #screen-map .map-ui #cam-big-alert.cam-big.over .cba-line{font-size:calc(clamp(11px, 3.4vw, 14px) * var(--font-scale,1)) !important;letter-spacing:-.04em;}
+html body #app #screen-map .map-ui #cam-big-alert.over .cba-speed{padding:0 7px !important;gap:2px !important;}
+html body #app #screen-map .map-ui #cam-big-alert.over .cba-speed{background:rgba(255,69,58,.16) !important;border-color:rgba(255,69,58,.55) !important;color:#FF453A !important;}
+html[data-theme="light"] body #app #screen-map .map-ui #cam-big-alert.over .cba-speed{background:#FEECEC !important;border-color:rgba(215,0,21,.40) !important;color:#D70015 !important;}
+
+/* 아래 4px 남은 거리 바 (카메라에 가까워질수록 줄어듦 · scaleX 로 리플로우 0) */
+html body #app #screen-map .map-ui #cam-big-alert .cba-bar{
+  position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.14);pointer-events:none;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #cam-big-alert .cba-bar{background:rgba(15,17,20,.08);}
+html body #app #screen-map .map-ui #cam-big-alert .cba-bar-fill{
+  display:block;height:100%;width:100%;transform-origin:left center;transform:scaleX(1);
+  background:#FFD15C;transition:transform .15s linear;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #cam-big-alert .cba-bar-fill{background:#E5B935;}
+html body #app #screen-map .map-ui #cam-big-alert.over .cba-bar-fill{background:#FF453A;}
+html[data-theme="light"] body #app #screen-map .map-ui #cam-big-alert.over .cba-bar-fill{background:#D70015;}
+
+/* 과속 2초 지속 중앙 확대(center-expand): 기존 규칙 위에서 새 구조 유지 */
+html body #app #screen-map .map-ui #cam-big-alert.center-expand{flex-direction:row !important;text-align:left !important;gap:10px !important;padding:10px 14px 12px 12px !important;border-radius:20px !important;}
+html body #app #screen-map .map-ui #cam-big-alert.center-expand .cba-sign{width:54px !important;height:54px !important;border-width:5px !important;}
+html body #app #screen-map .map-ui #cam-big-alert.center-expand .cba-sign-num{font-size:calc(24px * var(--font-scale,1)) !important;}
+html body #app #screen-map .map-ui #cam-big-alert.center-expand .cba-line{font-size:calc(clamp(15px, 4.6vw, 20px) * var(--font-scale,1)) !important;}
+html body #app #screen-map .map-ui #cam-big-alert.center-expand .cba-speed b{font-size:calc(22px * var(--font-scale,1)) !important;}
+
+/* map-cam-sign(보조 표지): 제한속도 미상이면 숫자 없이 카메라 글리프 */
+html body #app #screen-map .map-ui #map-cam-sign.unknown-limit .mcs-sign b{display:none;}
+html body #app #screen-map .map-ui #map-cam-sign.unknown-limit .mcs-sign::after{content:"📷";font-size:13px;line-height:1;}
+
+/* ── 2) 단속 알림 1화면 설정 시트 ─────────────────────────── */
+html #modal-root #safety-alert-sheet.sa2{gap:8px;}
+html #modal-root #safety-alert-sheet.sa2 .sa2-sec{padding:9px 10px 10px;border-radius:14px;}
+html #modal-root #safety-alert-sheet.sa2 .sa-lbl{margin-bottom:6px;}
+html #modal-root #safety-alert-sheet.sa2 .sa2-styles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+html #modal-root #safety-alert-sheet.sa2 .sa2-styles .sa-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:auto !important;min-height:52px;padding:5px 3px;border-radius:12px;line-height:1.15;white-space:normal;text-align:center;}
+html #modal-root #safety-alert-sheet.sa2 .sa2-styles .sa-chip b{font-size:calc(clamp(10.5px, 3.1vw, 12.5px) * var(--font-scale,1));font-weight:900;line-height:1.15;word-break:keep-all;}
+html #modal-root #safety-alert-sheet.sa2 .sa2-styles .sa-chip small{font-size:calc(clamp(9px, 2.6vw, 10px) * var(--font-scale,1));font-weight:700;opacity:.78;line-height:1.15;word-break:keep-all;}
+html #modal-root #safety-alert-sheet.sa2 .sa2-offsets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+html #modal-root #safety-alert-sheet.sa2 .sa2-offsets .sa-chip{height:44px !important;min-height:44px;border-radius:12px;}
+html #modal-root #safety-alert-sheet.sa2 .sa2-sw4{grid-template-columns:1fr 1fr;gap:6px;}
+html #modal-root #safety-alert-sheet.sa2 .sa2-sw4 .sa-sw{min-height:44px !important;}
+html #modal-root #safety-alert-sheet.sa2 .sa-adv{margin-top:2px;}
+html #modal-root #safety-alert-sheet.sa2 .sa-adv-btn{
+  width:100%;display:flex;align-items:center;justify-content:flex-start;gap:6px;min-height:44px;padding:0 12px;
+  border-radius:12px;border:1px dashed var(--line);background:var(--surface-2);color:var(--muted);
+  font-family:inherit;font-size:calc(12.5px * var(--font-scale,1));font-weight:900;cursor:pointer;text-align:left;
+}
+html #modal-root #safety-alert-sheet.sa2 .sa-adv-btn small{font-weight:700;font-size:calc(10.5px * var(--font-scale,1));opacity:.8;}
+html #modal-root #safety-alert-sheet.sa2 .sa-adv-btn.open{border-style:solid;color:var(--gold);border-color:rgba(229,185,53,.45);}
+html #modal-root #safety-alert-sheet.sa2 .sa-adv-body{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+html #modal-root #safety-alert-sheet.sa2 .sa-adv-body.hidden{display:none !important;}
+html #modal-root #safety-alert-sheet.sa2 .sa-adv-body .sa-sec{padding:8px 9px 9px;}
+html #modal-root #safety-alert-sheet.sa2 .sa-adv-body .sa-chip{height:40px !important;min-height:40px;}
+html #modal-root #safety-alert-sheet.sa2 .sa-adv-body .sa-sw{min-height:44px !important;}
+html #modal-root #safety-alert-sheet.sa2 #sa-done{min-height:48px;height:48px;}
+
+/* 시트 자체 여백 압축 — 360×640(큰 글씨 1.25×)에서도 스크롤 0 */
+/* 라이트 테마 대비 4.5:1 이상: 골드 팁 문구를 짙은 골드로 */
+html[data-theme="light"] #modal-root #safety-alert-sheet.sa2 .sa-tip{color:#7A5D00;}
+html[data-theme="light"] #modal-root #safety-alert-sheet.sa2 .sa-adv-btn.open{color:#7A5D00;border-color:rgba(122,93,0,.45);}
+html #modal-root .sheet.sheet-cam-v2{max-height:calc(100vh - 8px) !important;padding-bottom:8px !important;}
+html #modal-root .sheet.sheet-cam-v2 .sheet-body{padding-bottom:2px !important;}
+html #modal-root .sheet.sheet-cam-v2 .sheet-head{margin-bottom:2px !important;}
+html #modal-root .sheet.sheet-cam-v2 .sheet-head h2{font-size:calc(17px * var(--font-scale,1)) !important;line-height:1.2 !important;}
+@media (max-height:700px){
+  html #modal-root #safety-alert-sheet.sa2{gap:6px;}
+  html #modal-root #safety-alert-sheet.sa2 .sa2-sec{padding:7px 9px 8px;}
+  html #modal-root #safety-alert-sheet.sa2 .sa2-styles .sa-chip{min-height:46px !important;}
+  html #modal-root #safety-alert-sheet.sa2 .sa2-offsets .sa-chip{height:44px !important;min-height:44px;}
+  html #modal-root #safety-alert-sheet.sa2 .sa2-sw4 .sa-sw{min-height:44px !important;}
+  html #modal-root #safety-alert-sheet.sa2 .sa-adv-btn{min-height:44px;}
+  html #modal-root #safety-alert-sheet.sa2 #sa-done{min-height:44px;height:44px;}
+  html #modal-root #safety-alert-sheet.sa2 .sa-tip{font-size:calc(10.5px * var(--font-scale,1)) !important;line-height:1.3;}
+}
+@media (max-width:340px){
+  html body #app #screen-map .map-ui #cam-big-alert.cam-big.over .cba-line{font-size:calc(clamp(9px, 2.85vw, 11px) * var(--font-scale,1)) !important;}
+}
+@media (max-width:380px){
+  html body #app #screen-map .map-ui #cam-big-alert.cam-big{gap:7px;padding:5px 9px 8px 8px !important;min-height:52px;}
+  html body #app #screen-map .map-ui #cam-big-alert .cba-sign{width:38px !important;height:38px !important;border-width:3.5px !important;}
+  html body #app #screen-map .map-ui #cam-big-alert .cba-speed{height:30px;padding:0 7px;}
+}
+
+/* 3) 지도 옵션 시트·설정 허브에서 '방향 미상' 문구가 남지 않게 (구 라벨 호환) */
+
+/* ── 4) 내비 HUD(v4.3.116) 충돌 해소 ──────────────────────────
+   nav_hud_v43116.css 는 카메라 경보 중 #cam-big-alert 를 숨기고 navhud-sign 만 띄웠다.
+   v4.3.129 P0 부터는 경보 중 '한 줄 배너(#cam-big-alert)'가 단일 표시 — navhud 표지판은 잠시 숨긴다.
+   평소(경보 없음) 내비 HUD 동작·버튼·회전은 그대로. */
+html body #screen-map[data-navhud-cam="1"] #cam-big-alert:not(.hidden){display:flex !important;}
+html body #screen-map[data-navhud-cam="1"] #navhud-sign{display:none !important;}

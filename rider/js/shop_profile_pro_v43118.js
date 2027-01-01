@@ -6,14 +6,14 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   "use strict";
   if (window.__MXM118__ && window.__MXM118__.version) return;
 
-  var VERSION = "4.3.118";
+  var VERSION = "4.3.129";
   var TOP5_FALLBACK = ["mk_bike_tk_luxe_commuter_125", "mk_bike_tk_sport_scooter_155", "mk_bike_tp_flat_utility_125", "mk_bike_bv_urban_adv_scooter_400", "mk_bike_ev_swap_scooter_68"];
   var HERO_ITEM = "mk_bike_tk_luxe_commuter_125";
   var PAGE = 24;
   var MAP_SIZE = 184, MAP_ANCHOR = { x: 46, y: 83.375 };
-  var SLOT_LABEL = { bike: "바이크", box: "배달통", jacket: "재킷", helmet: "헬멧", gloves: "장갑", pants: "바지", shoes: "신발", mount: "거치대", cupholder: "물병거치대", bluetooth: "블루투스", base: "캐릭터" };
+  var SLOT_LABEL = { bike: "바이크", box: "배달통", jacket: "재킷", helmet: "헬멧", gloves: "장갑", pants: "팬츠", shoes: "신발", mount: "거치대", cupholder: "물병거치대", bluetooth: "블루투스", base: "캐릭터" };
   var SLOT_ORDER = ["bike", "box", "jacket", "helmet", "gloves", "pants", "shoes", "mount", "cupholder", "bluetooth", "base"];
-  var BIKE_CC_CHIPS = [{ k: "all", l: "전체" }, { k: "ev", l: "전기" }, { k: "le125", l: "125cc 이하" }, { k: "cc126", l: "126~249cc" }, { k: "cc250", l: "250~500cc" }, { k: "cc500", l: "500cc+" }, { k: "other", l: "차량·자전거" }];
+  var BIKE_CC_CHIPS = [{ k: "all", l: "전체" }, { k: "ev", l: "전기" }, { k: "le125", l: "125cc 이하" }, { k: "cc126", l: "126~249cc" }, { k: "cc250", l: "250~500cc" }, { k: "cc500", l: "500cc+" }, { k: "cycle", l: "자전거" }, { k: "car", l: "차량" }];
   var BIKE_GENRE_CHIPS = [{ k: "all", l: "전체" }, { k: "scooter", l: "스쿠터" }, { k: "naked", l: "네이키드" }, { k: "replica", l: "레플리카" }, { k: "cruiser", l: "크루저" }, { k: "adventure", l: "어드벤처" }, { k: "tourer", l: "투어러" }];
   var BIKE_CLASS = {
     mk_bike_pulse_white: ["le125", "scooter"], mk_bike_retro_mint: ["le125", "scooter"], mk_bike_cafe_amber: ["cc250", "naked"],
@@ -22,12 +22,12 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     mk_bike_eco_swap_white: ["ev", "scooter"], mk_bike_step_blue: ["le125", "scooter"], mk_bike_cargo_yellow: ["le125", "scooter"],
     mk_bike_sport_crimson: ["cc250", "replica"], mk_bike_cruiser_matte: ["cc250", "cruiser"], mk_bike_electric_lime: ["ev", "scooter"],
     mk_bike_tourer_cobalt: ["cc250", "tourer"], mk_bike_scrambler_bronze: ["cc250", "naked"], mk_bike_bobber_cream: ["cc250", "cruiser"],
-    mk_bike_trike_silver: ["", "scooter"], mk_bike_underbone_mint: ["le125", "scooter"], mk_bike_supermoto_orange: ["cc250", "naked"],
+    mk_bike_trike_silver: ["le125", "scooter"], mk_bike_underbone_mint: ["le125", "scooter"], mk_bike_supermoto_orange: ["cc250", "naked"],
     mk_bike_longtail_ev_teal: ["ev", ""], mk_bike_plum_classic_scooter: ["le125", "scooter"], mk_bike_wine_cafe_racer: ["cc250", "naked"],
-    mk_bike_pas_fat_ebike: ["ev", ""], mk_bike_throttle_ev_mini: ["ev", ""], mk_bike_city_hybrid_cycle: ["", ""],
-    mk_bike_car_kei_mint: ["", ""], mk_bike_fold_minivelo_ebike: ["ev", ""], mk_bike_stepthru_city_ebike: ["ev", ""],
+    mk_bike_pas_fat_ebike: ["ev", ""], mk_bike_throttle_ev_mini: ["ev", ""], mk_bike_city_hybrid_cycle: ["cycle", ""],
+    mk_bike_car_kei_mint: ["car", ""], mk_bike_fold_minivelo_ebike: ["ev", ""], mk_bike_stepthru_city_ebike: ["ev", ""],
     mk_bike_fullsup_moped_ebike: ["ev", "scooter"], mk_bike_trekking_mtb_ebike: ["ev", ""], mk_bike_cargo_longtail_ebike: ["ev", ""],
-    mk_bike_micro_fold_ebike: ["ev", ""], mk_bike_car_sedan_pearl: ["", ""], mk_bike_car_suv_charcoal: ["", ""],
+    mk_bike_micro_fold_ebike: ["ev", ""], mk_bike_car_sedan_pearl: ["car", ""], mk_bike_car_suv_charcoal: ["car", ""],
     mk_bike_tk_luxe_commuter_125: ["le125", "scooter"], mk_bike_tk_sport_scooter_155: ["cc126", "scooter"], mk_bike_tp_flat_utility_125: ["le125", "scooter"],
     mk_bike_bv_urban_adv_scooter_400: ["cc250", "adventure"], mk_bike_ev_swap_scooter_68: ["ev", "scooter"],
     mk_bike_urban_stream_125_pearl_white: ["le125", "scooter"], mk_bike_urban_stream_125_slate_blue: ["le125", "scooter"],
@@ -39,25 +39,53 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   };
   function bikeClassOf(id) { var c = BIKE_CLASS[id]; return c ? { cc: c[0], genre: c[1] } : { cc: "", genre: "" }; }
   function bikeSlotAll() { try { var st = econState(); var items = (st && st.items) || []; return items.filter(function (it) { return it.type === "bike" && isMk(it.id); }); } catch (e) { return []; } }
-  function bikeFilterCounts() { var all = bikeSlotAll(); var cc = {}, g = {}; all.forEach(function (it) { var c = bikeClassOf(it.id); if (c.cc) cc[c.cc] = (cc[c.cc] || 0) + 1; else cc.other = (cc.other || 0) + 1; if (c.genre) g[c.genre] = (g[c.genre] || 0) + 1; }); return { cc: cc, genre: g, total: all.length }; }
-  function applyBikeFilters(list) { var cc = UI.cc || "all", g = UI.genre || "all"; if (cc === "all" && g === "all") return list; return list.filter(function (it) { var c = bikeClassOf(it.id); if (cc === "other") { if (c.cc) return false; } else if (cc !== "all" && c.cc !== cc) return false; if (g !== "all" && c.genre !== g) return false; return true; }); }
+  function bikeFilterCounts() {
+    var all = bikeSlotAll(); var cc = {}, g = {}, total = 0;
+    all.forEach(function (it) {
+      var c = bikeClassOf(it.id);
+      if (c.cc === "car") { cc.car = (cc.car || 0) + 1; return; }
+      total += 1; cc[c.cc || "other"] = (cc[c.cc || "other"] || 0) + 1;
+      if (c.genre) g[c.genre] = (g[c.genre] || 0) + 1;
+    });
+    return { cc: cc, genre: g, total: total, car: cc.car || 0 };
+  }
+  function applyBikeFilters(list) {
+    var cc = UI.cc || "all", g = UI.genre || "all";
+    return list.filter(function (it) {
+      var c = bikeClassOf(it.id);
+      if (cc === "car") return c.cc === "car";
+      if (c.cc === "car") return false;
+      if (cc !== "all" && c.cc !== cc) return false;
+      if (g !== "all" && c.genre !== g) return false;
+      return true;
+    });
+  }
   function bikeFilterChipsHTML() {
     if ((UI.slot || "bike") !== "bike") return "";
     var cnt = bikeFilterCounts();
-    var h = '<div class="spp-subchips spp-bf-row" id="spp-bf-cc" role="tablist" aria-label="배기량(cc) 필터">';
+    var h = '<div class="spp-filters" id="spp-filters">';
+    h += '<div class="spp-subchips spp-bf-row" id="spp-bf-cc" role="tablist" aria-label="배기량(cc)·차량 필터">';
     BIKE_CC_CHIPS.forEach(function (c) {
       var n = c.k === "all" ? cnt.total : (cnt.cc[c.k] || 0);
       if (c.k !== "all" && n <= 0) return;
       var on = (UI.cc || "all") === c.k;
       h += '<button class="spp-sub spp-bf' + (on ? " on" : "") + '" type="button" role="tab" aria-selected="' + on + '" data-spp-cc="' + esc(c.k) + '">' + esc(c.l) + ' <i class="spp-bf-n">' + n + "</i></button>";
     });
-    h += '</div><div class="spp-subchips spp-bf-row" id="spp-bf-genre" role="tablist" aria-label="장르별 필터">';
-    BIKE_GENRE_CHIPS.forEach(function (c) {
-      var n = c.k === "all" ? cnt.total : (cnt.genre[c.k] || 0);
-      if (c.k !== "all" && n <= 0) return;
-      var on = (UI.genre || "all") === c.k;
-      h += '<button class="spp-sub spp-bf' + (on ? " on" : "") + '" type="button" role="tab" aria-selected="' + on + '" data-spp-genre="' + esc(c.k) + '">' + esc(c.l) + ' <i class="spp-bf-n">' + n + "</i></button>";
-    });
+    var gOn = (UI.genre || "all") !== "all";
+    var gLabel = "장르";
+    if (gOn) { for (var gi = 0; gi < BIKE_GENRE_CHIPS.length; gi++) if (BIKE_GENRE_CHIPS[gi].k === UI.genre) gLabel = BIKE_GENRE_CHIPS[gi].l; }
+    h += '<button class="spp-sub spp-bf spp-bf-toggle' + (gOn || UI.genreOpen ? " on" : "") + '" type="button" id="spp-bf-gtoggle" data-spp-gopen="1" aria-expanded="' + (!!UI.genreOpen) + '">' + esc(gLabel) + ' <i class="spp-bf-caret" aria-hidden="true">' + (UI.genreOpen ? "▴" : "▾") + "</i></button>";
+    h += "</div>";
+    if (UI.genreOpen) {
+      h += '<div class="spp-subchips spp-bf-row spp-bf-genre" id="spp-bf-genre" role="tablist" aria-label="장르별 필터">';
+      BIKE_GENRE_CHIPS.forEach(function (c) {
+        var n = c.k === "all" ? cnt.total : (cnt.genre[c.k] || 0);
+        if (c.k !== "all" && n <= 0) return;
+        var on = (UI.genre || "all") === c.k;
+        h += '<button class="spp-sub spp-bf' + (on ? " on" : "") + '" type="button" role="tab" aria-selected="' + on + '" data-spp-genre="' + esc(c.k) + '">' + esc(c.l) + ' <i class="spp-bf-n">' + n + "</i></button>";
+      });
+      h += "</div>";
+    }
     return h + "</div>";
   }
 
@@ -68,7 +96,9 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     boots_touring_highcut: 1, deco_barend_mirror_chrome: 1, glove_allseason_short: 1, glove_half_finger_tour: 1,
     glove_long_racing: 1, goggles_bubble_shield: 1, helmet_half_matte_black: 1, jacket_black_denim: 1,
     jacket_touring_windbreaker: 1, neck_gaiter_touring: 1, neck_retro_check_muffler: 1, neck_warmer_classic_check: 1,
-    pants_kevlar_denim: 1, shirt_flannel_protector: 1, vest_summer_cool_mesh: 1
+    pants_kevlar_denim: 1, shirt_flannel_protector: 1, vest_summer_cool_mesh: 1,
+    /* v4.3.129 — 라이더 투어링 잔여 15종 리마스터 머지 (shop_touring_rem15_20261231) */
+    bike_classic_cafe: 1, bike_cruiser_matte_black: 1, bike_mid_cruiser: 1, bike_street_naked: 1, box_black_alu_top: 1, box_monoblack_slim: 1, box_silver_alu_top: 1, box_touring_trilogy_set: 1, helmet_aero_fullface: 1, helmet_modular_touring: 1, helmet_retro_openface: 1, jacket_classic_leather: 1, neck_classic_muffler_wrap: 1, suit_onepiece_racing: 1, suit_touring_adventure: 1
   };
   function gearRemasterURL(id) { var k = String(id == null ? "" : id); return GEAR_REMASTER[k] ? ("assets/shop/gear/" + k + ".webp") : ""; }
   try { window.__RIDER_GEAR_ART__ = { ids: Object.keys(GEAR_REMASTER), has: function (id) { return !!GEAR_REMASTER[String(id == null ? "" : id)]; }, url: gearRemasterURL }; } catch (eGA) { }
@@ -95,7 +125,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       var slot = TOUR_SLOT[t.slot] || "";
       var art = gearRemasterURL(t.id);
       var fb = t.lobby || (slot ? ("assets/touring/lobby/" + t.id + ".webp") : "");
-      return { id: t.id, type: "touring", name: t.label || t.id, rarity: t.grade || "common", price: 0, owned: false,
+      return { id: t.id, type: "touring", name: t.label || t.id, rarity: t.grade || "common", price: 0, owned: true,
         equipped: !!(slot && eq[slot] === t.id), slotLabel: t.slotLabel || "", tourSlot: t.slot || "",
         art: art || fb, artFb: art ? fb : "" };
     });
@@ -444,21 +474,40 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   }
 
    
-  var UI = { cat: "all", slot: "bike", titleOwned: false, page: 1, legacy: false, cc: "all", genre: "all" };
+  var UI = { cat: "all", slot: "bike", sub: "all", titleOwned: false, page: 1, legacy: false, cc: "all", genre: "all", genreOpen: false, qOpen: false, q: "", sort: "rec" };
   var shopDirty = true;
 
   var CATS = [
     { k: "all", l: "전체" },
-    { k: "bike", l: "바이크·리페인트" },
+    { k: "bike", l: "맥시미 조합" },
     { k: "tour", l: "라이더 투어링" },
     { k: "theme", l: "올인원 테마" },
     { k: "title", l: "칭호" },
-    { k: "rack", l: "짐대" },
     { k: "fig", l: "피규어" },
-    { k: "fx", l: "이펙트" }
+    { k: "fx", l: "이펙트" },
+    { k: "deco", l: "꾸미기" },
+    { k: "part", l: "파츠" }
   ];
+  var DECO_TYPES = { border: 1, bubble: 1, skin: 1, badge: 1 };
+  var PART_CATS = ["헤어", "얼굴", "상의", "장갑", "신발", "헬멧", "모자", "악세사리", "핸들", "바이크", "배달통", "오라"];
+  var FX_SUBS = [{ k: "all", l: "전체" }, { k: "nick", l: "닉네임" }, { k: "floor", l: "바닥 불꽃" }, { k: "pin", l: "지도 핀" }];
+  var THEME_SUBS = [{ k: "all", l: "전체" }, { k: "theme", l: "올인원 테마" }, { k: "bundle", l: "시즌 세트" }];
+  var DECO_SUBS = [{ k: "all", l: "전체" }, { k: "border", l: "테두리" }, { k: "bubble", l: "말풍선" }, { k: "skin", l: "배경" }, { k: "badge", l: "배지" }];
+  var TITLE_SUBS = [{ k: "all", l: "전체" }, { k: "owned", l: "보유" }, { k: "perf", l: "성과" }, { k: "act", l: "활동" }, { k: "cond", l: "조건 구매" }, { k: "special", l: "한정" }];
+  var SORTS = [{ k: "rec", l: "추천순" }, { k: "price_desc", l: "가격 높은순" }, { k: "price_asc", l: "가격 낮은순" }, { k: "name", l: "이름순" }, { k: "tier", l: "등급순" }];
+  /* v4.3.129 — 다크 카드에서 묻히는 저휘도(휘도<0.28) 모듈러 75종: 다크 모드 한정 스포트라이트·림글로우 */
+  var DARK_IDS = {"mk_bike_adv_sand":1, "mk_bike_apex_luxe_350_deep_navy":1, "mk_bike_bobber_cream":1, "mk_bike_bv_urban_adv_scooter_400":1, "mk_bike_cafe_amber":1, "mk_bike_fullsup_moped_ebike":1, "mk_bike_longtail_ev_teal":1, "mk_bike_maxi_obsidian":1, "mk_bike_micro_fold_ebike":1, "mk_bike_neo_stride_125_matte_obsidian":1, "mk_bike_s1_obsidian_gold":1, "mk_bike_scrambler_bronze":1, "mk_bike_sport_crimson":1, "mk_bike_supermoto_orange":1, "mk_bike_tk_sport_scooter_155":1, "mk_bike_tourer_cobalt":1, "mk_bike_touring_grand_300_bronze_matte":1, "mk_bike_touring_grand_300_gunmetal_dark":1, "mk_bike_trail_scout_160_charcoal_orange":1, "mk_bike_urban_stream_125_slate_blue":1, "mk_bike_wine_cafe_racer":1, "mk_box_black_hard":1, "mk_box_dual_zip_black":1, "mk_box_insulated_red":1, "mk_box_pizza_wide_black":1, "mk_box_s1_lacquer_gold":1, "mk_box_saddlebag_vintage_leather":1, "mk_box_side_pannier_black":1, "mk_box_tactical_bag":1, "mk_box_walk_cooler_backpack":1, "mk_cup_carbon_gold":1, "mk_gloves_black_knit":1, "mk_gloves_carbon_knuckle_pro":1, "mk_gloves_gold_limited":1, "mk_gloves_heated_winter":1, "mk_gloves_leather_rider":1, "mk_gloves_winter_muff":1, "mk_helmet_black_openface":1, "mk_helmet_carbon_neon":1, "mk_helmet_half_mat_navy":1, "mk_helmet_matte_half":1, "mk_helmet_race_carbon":1, "mk_helmet_s1_cloud_tassel":1, "mk_jacket_allweather_tech_teal":1, "mk_jacket_black_leather":1, "mk_jacket_black_shell":1, "mk_jacket_burgundy_quilted_cafe":1, "mk_jacket_denim_rider":1, "mk_jacket_flannel_red_check":1, "mk_jacket_heated_vest_navy":1, "mk_jacket_navy_wind":1, "mk_jacket_puffer_long":1, "mk_jacket_racing_leather":1, "mk_jacket_s1_hanbok_bomber":1, "mk_jacket_tactical_vest_olive":1, "mk_mount_brown_leather_brass":1, "mk_mount_burgundy_cnc_cradle":1, "mk_mount_dual_wireless":1, "mk_mount_matte_vibration":1, "mk_mount_red_4arm_lock":1, "mk_pants_camo_cargo_riding":1, "mk_pants_carbon_protector_touring":1, "mk_pants_forest_waxed_cargo":1, "mk_pants_kevlar_riding_jeans":1, "mk_pants_navy_windproof_work":1, "mk_pants_obsidian_gold_limited":1, "mk_pants_rain_over_navy":1, "mk_pants_slim_black_denim":1, "mk_shoes_brown_work_boots":1, "mk_shoes_carbon_short_racing":1, "mk_shoes_gold_edge_limited":1, "mk_shoes_hightop_riding":1, "mk_shoes_rain_boots":1, "mk_shoes_touring_gore_olive":1, "mk_shoes_touring_hicut_waterproof":1};
 
   function catLabel(k) { for (var i = 0; i < CATS.length; i++) if (CATS[i].k === k) return CATS[i].l; return "전체"; }
+  function isBundleSet(it, def) { return /^bundle_/.test(String((it && it.id) || "")) || !!(def && def.partBundle); }
+  function isPinFx(it) { return /_pin$/.test(String((it && it.id) || "")); }
+  function fxKind(it, def) { if (def && def.part === "fx") return "floor"; if (isPinFx(it)) return "pin"; return "nick"; }
+  var PART_PREFIX_CAT = { bike: "바이크", outfit: "상의", shoes: "신발", hair: "헤어", helm: "헬멧", box: "배달통", face: "얼굴", acc: "악세사리", hat: "모자", glove: "장갑", handle: "핸들", fx: "오라", decal: "바이크" };
+  function partCatOf(it, def) {
+    if (def && def.category) return def.category;
+    var k = String((it && it.id) || "").replace(/^part_/, "").split("_")[0];
+    return PART_PREFIX_CAT[k] || "기타";
+  }
 
   function sortMod(arr) {
     return arr.slice().sort(function (a, b) {
@@ -500,6 +549,18 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   function sortFx(arr) {
     return arr.slice().sort(function (a, b) { return rarRank(b.rarity) - rarRank(a.rarity) || (+b.price || 0) - (+a.price || 0) || String(a.name || "").localeCompare(String(b.name || ""), "ko"); });
   }
+  function sortGeneric(arr) {
+    return arr.slice().sort(function (a, b) {
+      if (!!a.owned !== !!b.owned) return a.owned ? -1 : 1;
+      return rarRank(b.rarity) - rarRank(a.rarity) || (+b.price || 0) - (+a.price || 0) || String(a.name || "").localeCompare(String(b.name || ""), "ko");
+    });
+  }
+  function sortDeco(arr) {
+    var ord = { border: 1, bubble: 2, skin: 3, badge: 4 };
+    return arr.slice().sort(function (a, b) {
+      return (ord[a.type] || 9) - (ord[b.type] || 9) || rarRank(b.rarity) - rarRank(a.rarity) || (+b.price || 0) - (+a.price || 0) || String(a.name || "").localeCompare(String(b.name || ""), "ko");
+    });
+  }
 
   function mapById(st) { var m = {}; (st.items || []).forEach(function (it) { if (it) m[it.id] = it; }); return m; }
 
@@ -512,29 +573,63 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       if (slot === "bike") bl = applyBikeFilters(bl);
       return sortMod(bl);
     }
-    if (cat === "theme") return sortTheme(items.filter(function (it) { return it.type === "set"; }));
+    if (cat === "theme") {
+      var ts = items.filter(function (it) { return it.type === "set"; });
+      if (UI.sub === "theme") ts = ts.filter(function (it) { return !isBundleSet(it, ECON_ITEM_MAP[it.id]); });
+      else if (UI.sub === "bundle") ts = ts.filter(function (it) { return isBundleSet(it, ECON_ITEM_MAP[it.id]); });
+      return sortTheme(ts);
+    }
     if (cat === "title") {
       var tarr = items.filter(function (it) { return it.type === "title"; });
-      if (UI.titleOwned) tarr = tarr.filter(function (it) { return it.owned; });
+      if (UI.sub === "owned") tarr = tarr.filter(function (it) { return !!it.owned; });
+      else if (UI.sub === "perf" || UI.sub === "act" || UI.sub === "cond" || UI.sub === "special") tarr = tarr.filter(function (it) { var ti = titleInfo(it, ECON_ITEM_MAP[it.id] || null, st); return !!(ti && ti.group === UI.sub); });
       return sortTitles(tarr);
     }
-    if (cat === "rack") { return top5().map(function (id) { return byId[id]; }).filter(Boolean); }
     if (cat === "fig") return sortFig(items.filter(function (it) { return it.type === "figurine"; }));
-    if (cat === "fx") return sortFx(items.filter(function (it) { return it.type === "effect" && it.id !== "ef_none"; }));
-     
+    if (cat === "fx") {
+      var farr = items.filter(function (it) { return it.type === "effect" && it.id !== "ef_none"; });
+      if (UI.sub && UI.sub !== "all") farr = farr.filter(function (it) { return fxKind(it, ECON_ITEM_MAP[it.id]) === UI.sub; });
+      return sortFx(farr);
+    }
+    if (cat === "deco") {
+      var darr = items.filter(function (it) { return !!DECO_TYPES[it.type]; });
+      if (UI.sub && UI.sub !== "all") darr = darr.filter(function (it) { return it.type === UI.sub; });
+      return sortDeco(darr);
+    }
+    if (cat === "part") {
+      var parr = items.filter(function (it) { return it.type === "part"; });
+      if (UI.sub && UI.sub !== "all") parr = parr.filter(function (it) { return partCatOf(it, ECON_ITEM_MAP[it.id]) === UI.sub; });
+      return sortGeneric(parr);
+    }
     var out = [];
     top5().forEach(function (id) { if (byId[id]) out.push(byId[id]); });
     out = out.concat(sortTheme(items.filter(function (it) { return it.type === "set"; })));
     out = out.concat(sortMod(items.filter(function (it) { return /^mk_bike_/.test(it.id) && !isTop5(it.id); })));
-    out = out.concat(sortFig(items.filter(function (it) { return it.type === "figurine"; })));
-    out = out.concat(sortTitles(items.filter(function (it) { return it.type === "title"; })));
-    out = out.concat(sortFx(items.filter(function (it) { return it.type === "effect" && it.id !== "ef_none"; })));
     out = out.concat(sortMod(items.filter(function (it) { return isMk(it.id) && it.type !== "bike"; })));
+    out = out.concat(sortFig(items.filter(function (it) { return it.type === "figurine"; })));
+    out = out.concat(sortFx(items.filter(function (it) { return it.type === "effect" && it.id !== "ef_none"; })));
+    out = out.concat(sortDeco(items.filter(function (it) { return !!DECO_TYPES[it.type]; })));
+    out = out.concat(sortGeneric(items.filter(function (it) { return it.type === "part"; })));
+    out = out.concat(sortTitles(items.filter(function (it) { return it.type === "title"; })));
     out = out.concat(items.filter(function (it) { return it.type === "utility"; }));
     return out;
   }
+  function applyQuery(list) {
+    var q = String(UI.q || "").trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(function (it) { return (String(it.name || "") + " " + String(it.id || "")).toLowerCase().indexOf(q) >= 0; });
+  }
+  function applySortUI(list) {
+    var s = UI.sort || "rec"; if (s === "rec") return list;
+    var a = list.slice();
+    if (s === "price_desc") a.sort(function (x, y) { return (+y.price || 0) - (+x.price || 0) || rarRank(y.rarity) - rarRank(x.rarity); });
+    else if (s === "price_asc") a.sort(function (x, y) { return (+x.price || 0) - (+y.price || 0) || rarRank(y.rarity) - rarRank(x.rarity); });
+    else if (s === "name") a.sort(function (x, y) { return String(x.name || "").localeCompare(String(y.name || ""), "ko"); });
+    else if (s === "tier") a.sort(function (x, y) { return rarRank(y.rarity) - rarRank(x.rarity) || (+y.price || 0) - (+x.price || 0); });
+    return a;
+  }
+  function visibleList(cat, st) { return applySortUI(applyQuery(listFor(cat, st))); }
 
-  
 
   var T3_BANDS = [[250, 30], [500, 60], [900, 120], [1700, 250], [2500, 400], [8000, 700], [20000, 1000], [85000, 2000], [1e15, 3000]];
   var PERF_KINDS = { totalKm: 1, totalAllKm: 1, tripTimeHours: 1, maxDayKm: 1, streak: 1, deliveries: 1, attendance: 1, maxSpeed: 1, weekend: 1, time0: 1, time1: 1, time2: 1, time3: 1, time4: 1, time5: 1, time6: 1, rainRides: 1, snowRides: 1, heatRides: 1, coldRides: 1, stampUnique: 1, stampCafe: 1, stampScenic: 1, stampFood: 1, stampRegion: 1, stampHoly: 1, stampDawn: 1, stampYangpyeong: 1 };
@@ -612,18 +707,20 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   function cardSub(it, def, st) {
     if (it.type === "touring") return (it.slotLabel || "라이더 장비") + " · 무료 기본 제공";
     switch (it.type) {
-      case "bike": if (isTop5(it.id)) { var ch = repChoice(it.id); return "바이크 · 리페인트 4색" + (ch.rack ? " · 짐대" : ""); } return "바이크";
+      case "bike": if (isTop5(it.id)) { var ch = repChoice(it.id); return "리페인트 4색" + (ch.rack ? " · 짐대" : ""); } if (bikeClassOf(it.id).cc === "car") return "차량 · 승용"; return "";
       case "set": if (def && def.partBundle) return "세트 번들 · " + ((def.setItems || []).length) + "종"; return "올인원 테마";
       case "title":
         var ti = titleInfo(it, def, st || econState() || {});
         return ti ? ("칭호 · " + ti.tag) : "칭호";
       case "figurine": return "피규어";
-      case "effect": return (def && def.part === "fx") ? "바닥 불꽃" : "닉네임 이펙트";
+      case "effect": if (isPinFx(it)) return "지도 핀 이펙트"; return (def && def.part === "fx") ? "바닥 이펙트" : "닉네임 이펙트";
+      case "part": return "파츠 · " + partCatOf(it, def);
       case "utility": return "실속 기능";
       case "border": return "테두리";
       case "bubble": return "말풍선";
       case "skin": return "배경";
-      default: return SLOT_LABEL[it.type] || "아이템";
+      default: if (isMk(it.id) && SLOT_LABEL[it.type]) return (def && def.starterFree) ? "무료 시작 세트" : "";
+        return SLOT_LABEL[it.type] || "아이템";
     }
   }
 
@@ -631,7 +728,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     var id = it.id, type = it.type;
     if (type === "touring") {
       var _fb = it.artFb ? ' onerror="this.onerror=null;this.src=\'' + esc(it.artFb) + '\'"' : "";
-      return '<img class="spp-art-img" src="' + esc(it.art || "") + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async"' + _fb + '>';
+      return '<img class="spp-art-img" src="' + esc(it.art || "") + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async"' + _fb + ">";
     }
     if (type === "bike" && isMk(id)) {
       var t5 = isTop5(id);
@@ -639,27 +736,37 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       return bikeThumbHTML(id, ch, t5, "spp-art-img", it.name);
     }
     if (isMk(id) && SLOT_LABEL[type]) return '<img class="spp-art-img" src="' + esc(modThumb(id)) + '" alt="" loading="lazy" decoding="async">';
-    if (type === "figurine") return '<img class="spp-art-img" src="' + esc(figThumb(id)) + '" alt="" loading="lazy" decoding="async">';
+    if (type === "figurine") return '<img class="spp-art-img spp-fig-img" src="' + esc(figThumb(id)) + '" alt="" loading="lazy" decoding="async">';
     if (type === "set") {
       if (def && def.sheet) return '<img class="spp-art-img spp-art-sheet" src="' + esc(def.sheet) + '" alt="" loading="lazy" decoding="async">';
       var set = ECON_SET_MAP[id];
       if (set && set.items) {
         return '<span class="spp-tprev" aria-hidden="true"><span class="es-ring bd-' + esc(set.items.border) + '"><i></i></span><span class="es-skin sk-' + esc(set.items.skin) + '"></span></span>';
       }
-       
       var col = bundleCollage(def);
       if (col) return col;
       return '<span class="spp-uic" aria-hidden="true">' + SVG_GEM + "</span>";
     }
-    if (type === "title") return '<span class="spp-prevwrap"><span class="es-titlechip tt-' + esc(id) + '">' + esc(it.name) + "</span></span>";
-    if (type === "border") return '<span class="spp-prevwrap"><span class="es-ring bd-' + esc(id) + '"><i></i></span></span>';
-    if (type === "bubble") return '<span class="spp-prevwrap"><span class="es-bubble bb-' + esc(id) + '">오늘도 안전운전</span></span>';
+    if (type === "part") {
+      var pa = (def && def.asset) || "";
+      if (pa) return '<img class="spp-art-img spp-part-img" src="' + esc(pa) + '" alt="" loading="lazy" decoding="async">';
+      return '<span class="spp-uic" aria-hidden="true">' + SVG_GEM + "</span>";
+    }
+    if (type === "title") return '<span class="spp-prevwrap spp-prev-tt"><span class="es-titlechip spp-ttchip tt-' + esc(id) + '"><svg class="spp-ttcrown" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16l1.5-9-5 3.5L12 6 7.5 12.5l-5-3.5z"/></svg></span></span>';
+    if (type === "border") return '<span class="spp-prevwrap spp-prev-bd"><span class="es-ring bd-' + esc(id) + '"><i></i></span></span>';
+    if (type === "bubble") return '<span class="spp-prevwrap spp-prev-bb"><span class="es-bubble bb-' + esc(id) + '">오늘도 안전운전</span></span>';
     if (type === "skin") return '<span class="spp-prevwrap spp-prev-skin"><span class="es-skin sk-' + esc(id) + '"></span></span>';
+    if (type === "badge") return '<span class="spp-prevwrap spp-prev-badge"><span class="es-badgeprev bdg-' + esc(id) + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.4L17 21l-1.5-7.5"/></svg></span></span>';
     if (type === "effect") {
       if (def && def.part === "fx") {
         return '<span class="spp-prevwrap spp-prev-gf"><span class="es-gfprev" data-gf-prev="' + esc(id) + '"><i class="es-gf-sky"></i><span class="gfx gf-' + esc(def.fxColor || "gold") + ' gf-lv' + esc(String(def.fxLvl || 1)) + '" aria-hidden="true"><i class="gfx-glow"></i><i class="gfx-ring gfx-ring-1"></i><i class="gfx-ring gfx-ring-2"></i><i class="gfx-ring gfx-ring-3"></i><i class="gfx-core"></i><i class="gfx-sparks"></i></span></span></span>';
       }
-      return '<span class="spp-prevwrap spp-prev-eff"><span class="es-effectprev nke-' + esc(id) + '">' + esc(it.name) + "</span></span>";
+      if (isPinFx(it)) {
+        var pth = ECON_TIER_THEME[tierKeyOf(it.rarity)] || {};
+        var pc1 = pth.color || "#9AA3AF", pc2 = pth.color2 || "#C9CDD4";
+        return '<span class="spp-prevwrap spp-prev-pin" style="--pin1:' + esc(pc1) + ";--pin2:" + esc(pc2) + '"><span class="spp-mapdemo" aria-hidden="true"><span class="spp-mapdemo-pin"><svg viewBox="0 0 32 46"><path d="M16 1.8C8.1 1.8 1.8 8.1 1.8 16c0 9.9 11.4 22 14.2 26.4C18.8 38 30.2 25.9 30.2 16 30.2 8.1 23.9 1.8 16 1.8z" fill="var(--pin1)" stroke="var(--pin2)" stroke-width="1.7"/><circle cx="16" cy="16" r="6" fill="#0E1118" opacity=".82"/><circle cx="16" cy="16" r="2.4" fill="var(--pin2)"/></svg></span></span></span>';
+      }
+      return '<span class="spp-prevwrap spp-prev-eff"><span class="spp-effdemo"><span class="spp-effdemo-av" aria-hidden="true">R</span><span class="es-effectprev nke-' + esc(id) + '">안전운전 라이더</span></span></span>';
     }
     if (type === "utility") return '<span class="spp-uic" aria-hidden="true">' + utilIcon(id) + "</span>";
     return '<span class="spp-uic" aria-hidden="true">' + SVG_GEM + "</span>";
@@ -667,7 +774,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
 
   function stateOf(it) {
     if (!it) return { owned: false, equipped: false, locked: false };
-    var owned = !!it.owned || !!it.default;
+    var owned = !!it.owned || !!it.default || it.type === "touring";
     var equipped;
     if (isMk(it.id)) {
       var st = econState(); var eq = (st && st.equipped) || {};
@@ -704,7 +811,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     if (!s.owned && price > 0) footR = '<span class="spp-price' + (locked ? " off" : "") + '">' + fmtInt(price) + "<em>RPM</em></span>";
 
     var aria = nm + " — " + (s.equipped ? "장착 중" : s.owned ? "보유 중" : locked ? ((ti && ti.cond) || "조건") + " 달성 시 해금" : price > 0 ? fmtInt(price) + " RPM" : "무료");
-    return '<button class="spp-card' + (s.equipped ? " is-eq" : "") + (s.owned ? " is-own" : "") + (locked ? " is-lock" : "") + (condMet ? " is-met" : "") + '" type="button" data-spp-item="' + esc(it.id) + '" data-spp-kind="' + esc(it.type) + '" data-tier="' + esc(rk) + '" aria-label="' + esc(aria) + '">' +
+    return '<button class="spp-card' + (s.equipped ? " is-eq" : "") + (s.owned ? " is-own" : "") + (locked ? " is-lock" : "") + (condMet ? " is-met" : "") + (DARK_IDS[it.id] ? " is-dark" : "") + '" type="button" data-spp-item="' + esc(it.id) + '" data-spp-kind="' + esc(it.type) + '" data-tier="' + esc(rk) + '" aria-label="' + esc(aria) + '">' +
       '<span class="spp-stage"><span class="spp-stage-in">' + artInner(it, def) + "</span></span>" +
       '<span class="spp-body">' +
         '<span class="spp-tierlbl">' + esc(rl) + "</span>" +
@@ -717,9 +824,18 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     "</button>";
   }
 
+  function subChipsRow(list, cur, label) {
+    var h = '<div class="spp-subchips" id="spp-subchips" role="tablist" aria-label="' + esc(label) + '">';
+    list.forEach(function (c) {
+      var on = (cur || "all") === c.k;
+      h += '<button class="spp-sub' + (on ? " on" : "") + '" type="button" role="tab" aria-selected="' + on + '" data-spp-sub="' + esc(c.k) + '">' + esc(c.l) + "</button>";
+    });
+    return h + "</div>";
+  }
+
   function subChipsHTML() {
     if (UI.cat === "tour") {
-      return '<div class="spp-subchips" id="spp-subchips"><span class="spp-tournote">라이더(취미) 38종 · 무료 기본 제공 · 카드를 누르면 장착돼요</span></div>';
+      return '<div class="spp-subchips" id="spp-subchips"><span class="spp-tournote">라이더(취미) 38종 · 무료 기본 제공 · 카드를 누르면 상세에서 장착해요</span></div>';
     }
     if (UI.cat === "bike") {
       var h = '<div class="spp-subchips" id="spp-subchips" role="tablist" aria-label="모듈 파츠 슬롯">';
@@ -730,12 +846,11 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       if ((UI.slot || "bike") === "bike") h += bikeFilterChipsHTML();
       return h;
     }
-    if (UI.cat === "title") {
-      return '<div class="spp-subchips" id="spp-subchips" role="tablist" aria-label="칭호 필터">' +
-        '<button class="spp-sub' + (!UI.titleOwned ? " on" : "") + '" type="button" role="tab" aria-selected="' + (!UI.titleOwned) + '" data-spp-titlef="all">전체</button>' +
-        '<button class="spp-sub' + (UI.titleOwned ? " on" : "") + '" type="button" role="tab" aria-selected="' + (UI.titleOwned) + '" data-spp-titlef="owned">보유</button>' +
-        "</div>";
-    }
+    if (UI.cat === "theme") return subChipsRow(THEME_SUBS, UI.sub, "테마 구분");
+    if (UI.cat === "title") return subChipsRow(TITLE_SUBS, UI.sub, "칭호 필터");
+    if (UI.cat === "fx") return subChipsRow(FX_SUBS, UI.sub, "이펙트 종류");
+    if (UI.cat === "deco") return subChipsRow(DECO_SUBS, UI.sub, "꾸미기 종류");
+    if (UI.cat === "part") return subChipsRow([{ k: "all", l: "전체" }].concat(PART_CATS.map(function (c) { return { k: c, l: c }; })), UI.sub, "파츠 카테고리");
     return "";
   }
 
@@ -744,17 +859,33 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       case "all": return "전체 아이템";
       case "bike": return SLOT_LABEL[UI.slot] || "바이크";
       case "tour": return "라이더 투어링";
-      case "theme": return "올인원 테마";
+      case "theme": return UI.sub === "bundle" ? "시즌 세트" : UI.sub === "theme" ? "올인원 테마" : "올인원 테마 · 시즌 세트";
       case "title": return "칭호";
-      case "rack": return "슬라이드 짐대 5대";
       case "fig": return "피규어";
       case "fx": return "이펙트";
+      case "deco": return "꾸미기";
+      case "part": return "파츠";
       default: return "아이템";
     }
   }
 
+  function toolsHTML() {
+    var h = '<div class="spp-bar" id="spp-bar">';
+    h += '<div class="spp-bar-ttl"><b>' + esc(secttlFor(UI.cat)) + '</b><small id="spp-count">' + fmtInt(UI._count || 0) + '종</small></div>';
+    h += '<button class="spp-iconbtn' + ((UI.qOpen || UI.q) ? " on" : "") + '" id="spp-qbtn" type="button" data-spp-qopen="1" aria-label="검색 ' + ((UI.qOpen || UI.q) ? "닫기" : "열기") + '" aria-expanded="' + (!!(UI.qOpen || UI.q)) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 20.5 20.5"/></svg></button>';
+    h += '<select id="spp-sort" class="spp-sort" aria-label="정렬">';
+    SORTS.forEach(function (s) { h += '<option value="' + esc(s.k) + '"' + ((UI.sort || "rec") === s.k ? " selected" : "") + ">" + esc(s.l) + "</option>"; });
+    h += "</select></div>";
+    if (UI.qOpen || UI.q) {
+      h += '<div class="spp-searchrow"><label class="spp-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 20.5 20.5"/></svg><input id="spp-search" type="search" inputmode="search" enterkeyhint="search" placeholder="아이템 이름 검색" autocomplete="off" value="' + esc(UI.q || "") + '" aria-label="아이템 검색"></label></div>';
+    }
+    return h;
+  }
+
   function shopHTML(st, look) {
-    var list = listFor(UI.cat, st);
+    var rawList = listFor(UI.cat, st);
+    var list = applySortUI(applyQuery(rawList));
+    UI._count = list.length;
     var limit = UI.page * PAGE;
     var slice = list.slice(0, limit);
     var hasMore = list.length > slice.length;
@@ -766,10 +897,25 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     cats += '</nav><i class="spp-catfade l" aria-hidden="true"></i><i class="spp-catfade r" aria-hidden="true"></i></div>';
 
     var grid = slice.map(function (it) { return cardHTML(it, st); }).join("");
-    if (!slice.length) grid = '<div class="spp-empty">조건에 맞는 아이템이 없어요.' + (UI.cat === "bike" && UI.slot === "bike" && ((UI.cc || "all") !== "all" || (UI.genre || "all") !== "all") ? '<br><button class="spp-sub" type="button" data-spp-cc="all" data-spp-genre="all" style="margin-top:10px">필터 초기화</button>' : "") + "</div>";
+    if (!slice.length) {
+      grid = '<div class="spp-empty">' + (String(UI.q || "").trim() ? "검색 결과가 없어요." : "조건에 맞는 아이템이 없어요.") +
+        (UI.cat === "bike" && UI.slot === "bike" && ((UI.cc || "all") !== "all" || (UI.genre || "all") !== "all") ? '<br><button class="spp-sub" type="button" data-spp-cc="all" data-spp-genre="all" style="margin-top:10px">필터 초기화</button>' : "") + "</div>";
+    }
 
     var rpm = look ? look.rpm : (+st.rpm || 0), mx = look ? look.max : (+st.max || 0);
     var eqN = look ? look.equippedCount : 0, ownN = look ? look.ownedCount : 0;
+
+    var hero = "";
+    if (UI.cat === "all") {
+      hero = '<section class="spp-hero" id="spp-hero" aria-label="오늘의 추천 — 신상 리페인트 20색">' +
+        '<div class="spp-hero-copy">' +
+          '<h2 class="spp-hero-ttl">신상 리페인트 20색</h2>' +
+          '<p class="spp-hero-sub">실사진 리페인트 · 슬라이드 짐대 5대 · 시그니처 올인원</p>' +
+          '<button class="spp-hero-cta" type="button" data-spp-act="hero">바로 보기<span aria-hidden="true">›</span></button>' +
+        "</div>" +
+        '<div class="spp-hero-art"><img src="assets/modular/v2/repaint/mk_bike_tk_luxe_commuter_125__red.webp" alt="" loading="lazy" decoding="async"></div>' +
+      "</section>";
+    }
 
     return '' +
       '<header class="spp-head">' +
@@ -780,17 +926,10 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
         "</div>" +
       "</header>" +
       '<div class="spp-scroll" id="spp-scroll">' +
-        '<section class="spp-hero" id="spp-hero" aria-label="오늘의 추천 — 신상 리페인트 20색">' +
-          '<div class="spp-hero-copy">' +
-            '<h2 class="spp-hero-ttl">신상 리페인트 20색</h2>' +
-            '<p class="spp-hero-sub">실사진 리페인트 · 슬라이드 짐대 5대 · 시그니처 올인원</p>' +
-            '<button class="spp-hero-cta" type="button" data-spp-act="hero">바로 보기<span aria-hidden="true">›</span></button>' +
-          "</div>" +
-          '<div class="spp-hero-art"><img src="assets/modular/v2/repaint/mk_bike_tk_luxe_commuter_125__red.webp" alt="" loading="lazy" decoding="async"></div>' +
-        "</section>" +
+        hero +
         cats +
         subChipsHTML() +
-        '<div class="spp-secttl" id="spp-secttl"><b>' + esc(secttlFor(UI.cat)) + '</b><small>' + fmtInt(list.length) + "종</small></div>" +
+        toolsHTML() +
         '<div class="spp-grid" id="spp-grid">' + grid + "</div>" +
         (hasMore ? '<button class="spp-more" type="button" id="spp-more" data-spp-more="1">더 보기 · ' + fmtInt(list.length - slice.length) + "개 남음</button>" : "") +
         '<div class="spp-foot"><button class="spp-legacy" type="button" data-spp-act="legacy">' + (UI.legacy ? "쇼케이스로 돌아가기" : "간편 상점(기존 화면) 열기") + "</button></div>" +
@@ -828,27 +967,43 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
 
   function bindShopEvents(root) {
     root.addEventListener("click", function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest("[data-spp-act],[data-spp-cat],[data-spp-slot],[data-spp-cc],[data-spp-genre],[data-spp-titlef],[data-spp-item],[data-spp-more]") : null;
+      var t = ev.target && ev.target.closest ? ev.target.closest("[data-spp-act],[data-spp-cat],[data-spp-slot],[data-spp-cc],[data-spp-genre],[data-spp-gopen],[data-spp-qopen],[data-spp-sub],[data-spp-titlef],[data-spp-item],[data-spp-more]") : null;
       if (!t || !root.contains(t)) return;
       if (t.hasAttribute("data-spp-cat")) {
         ev.preventDefault(); sfx("tick");
-        UI.cat = t.getAttribute("data-spp-cat") || "all"; UI.page = 1;
+        UI.cat = t.getAttribute("data-spp-cat") || "all"; UI.page = 1; UI.sub = "all"; UI.genreOpen = false;
+        if (UI.cat !== "bike") { UI.cc = "all"; UI.genre = "all"; }
         if (UI.cat === "bike" && SLOT_ORDER.indexOf(UI.slot) < 0) UI.slot = "bike";
         renderShopAll(true); return;
       }
+      if (t.hasAttribute("data-spp-qopen")) {
+        ev.preventDefault(); sfx("tick");
+        UI.qOpen = !(UI.qOpen || UI.q); if (!UI.qOpen) UI.q = "";
+        UI.page = 1; renderShopAll(false);
+        var qi = document.getElementById("spp-search"); if (qi) { try { qi.focus(); } catch (e) { } }
+        return;
+      }
+      if (t.hasAttribute("data-spp-gopen")) {
+        ev.preventDefault(); sfx("tick"); UI.genreOpen = !UI.genreOpen; renderShopAll(false); return;
+      }
       if (t.hasAttribute("data-spp-cc")) {
-        ev.preventDefault(); sfx("tick"); UI.cc = t.getAttribute("data-spp-cc") || "all"; if (t.hasAttribute("data-spp-genre")) UI.genre = t.getAttribute("data-spp-genre") || "all"; UI.page = 1; renderShopAll(true); return;
+        ev.preventDefault(); sfx("tick"); UI.cc = t.getAttribute("data-spp-cc") || "all"; UI.genre = "all"; UI.page = 1; renderShopAll(true); return;
       }
       if (t.hasAttribute("data-spp-genre")) {
-        ev.preventDefault(); sfx("tick"); UI.genre = t.getAttribute("data-spp-genre") || "all"; UI.page = 1; renderShopAll(true); return;
+        ev.preventDefault(); sfx("tick"); UI.genre = t.getAttribute("data-spp-genre") || "all"; UI.genreOpen = true; UI.page = 1; renderShopAll(true); return;
       }
       if (t.hasAttribute("data-spp-slot")) {
         ev.preventDefault(); sfx("tick");
-        UI.slot = t.getAttribute("data-spp-slot") || "bike"; UI.page = 1; renderShopAll(true); return;
+        UI.slot = t.getAttribute("data-spp-slot") || "bike"; UI.page = 1; UI.cc = "all"; UI.genre = "all"; UI.genreOpen = false;
+        renderShopAll(true); return;
+      }
+      if (t.hasAttribute("data-spp-sub")) {
+        ev.preventDefault(); sfx("tick");
+        UI.sub = t.getAttribute("data-spp-sub") || "all"; UI.page = 1; renderShopAll(true); return;
       }
       if (t.hasAttribute("data-spp-titlef")) {
         ev.preventDefault(); sfx("tick");
-        UI.titleOwned = t.getAttribute("data-spp-titlef") === "owned"; UI.page = 1; renderShopAll(true); return;
+        UI.sub = t.getAttribute("data-spp-titlef") === "owned" ? "owned" : "all"; UI.page = 1; renderShopAll(true); return;
       }
       if (t.hasAttribute("data-spp-more")) {
         ev.preventDefault(); sfx("tick");
@@ -857,13 +1012,25 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
       if (t.hasAttribute("data-spp-item")) {
         ev.preventDefault();
         var _sid = t.getAttribute("data-spp-item") || "";
-        if (tourItemById(_sid)) { equipTourItem(_sid); return; }
         openDetail(_sid); return;
       }
       var act = t.getAttribute("data-spp-act");
       if (act === "hero") { ev.preventDefault(); openDetail(HERO_ITEM); return; }
       if (act === "max") { ev.preventDefault(); try { window.ECON.openMaxTab(); } catch (e) { } return; }
       if (act === "legacy") { ev.preventDefault(); toggleLegacy(); return; }
+    });
+    root.addEventListener("input", function (ev) {
+      var t = ev.target;
+      if (!t || t.id !== "spp-search") return;
+      UI.q = t.value || ""; UI.page = 1;
+      var pos = 0; try { pos = t.selectionStart || 0; } catch (e) { }
+      renderShopAll(false);
+      var el = document.getElementById("spp-search");
+      if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e2) { } }
+    });
+    root.addEventListener("change", function (ev) {
+      var t = ev.target;
+      if (t && t.id === "spp-sort") { UI.sort = t.value || "rec"; UI.page = 1; renderShopAll(true); }
     });
   }
 
@@ -903,11 +1070,20 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
    
   var DETAIL = { id: "", confirm: "" };
 
+  function detailItemOf(id) {
+    var it = itemState(id);
+    if (it) return it;
+    var a = tourList();
+    for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i];
+    return null;
+  }
+
   function detailName(id) {
     if (isTop5(id)) return repDisplayName(id, repChoice(id).color);
-    var it = itemState(id); return (it && it.name) || "아이템";
+    var it = detailItemOf(id); return (it && it.name) || "아이템";
   }
   function detailDesc(id, it, def) {
+    if (it && it.type === "touring") return "라이더(취미) 프리셋에 장착되는 무료 기본 장비 — 장착하면 지도·프로필에 바로 반영돼요";
     if (it.type === "bike" && isTop5(id)) return "실사진 리페인트 4색 · 슬라이드 짐대 장착 — 지도와 프로필에 바로 반영";
     if (/^mk_bike_/.test(id)) return "모듈형 바이크 · 장착하면 지도 아바타와 프로필에 바로 반영";
     if (it.type === "set") { var s = ECON_SET_MAP[id]; return s ? (s.desc || "테두리·말풍선·스킨·이펙트 4곳에 동시 적용") : "부위별 모듈 파츠 묶음 — 구매하면 한 번에 장착"; }
@@ -956,12 +1132,13 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   }
 
   function detailActState(id) {
-    var it = itemState(id) || {}; var def = ECON_ITEM_MAP[id] || {};
+    var it = detailItemOf(id) || {}; var def = ECON_ITEM_MAP[id] || {};
     var st = econState() || {}; var eq = st.equipped || {};
     var s = stateOf(it);
     var price = +it.price || 0;
     var res = { kind: "locked", label: "장착할 수 없어요", disabled: true, owned: s.owned, equipped: s.equipped, price: price, it: it, def: def };
     if (!it || !it.id) { res.label = "아이템 정보를 불러오지 못했어요"; return res; }
+    if (it.type === "touring") { res.kind = s.equipped ? "equipped" : "equip"; res.label = s.equipped ? "장착 중" : "무료로 장착하기"; res.disabled = !!s.equipped; res.owned = true; return res; }
     if (s.equipped) { res.kind = "equipped"; res.label = "장착 중"; res.disabled = true; return res; }
     var ti = titleInfo(it, def, st);
     if (ti && ti.group === "cond" && !s.owned && !ti.condMet) {
@@ -979,7 +1156,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   }
 
   function detailHTML(id) {
-    var it = itemState(id); if (!it) return "";
+    var it = detailItemOf(id); if (!it) return "";
     var def = ECON_ITEM_MAP[id] || null;
     var st = econState() || {};
     var s = stateOf(it);
@@ -1027,7 +1204,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     "</div>";
   }
 
-  function detailTitle(id) { return isTop5(id) ? "리페인트 · 짐대" : "아이템 상세"; }
+  function detailTitle(id) { if (tourItemById(id)) return "라이더 투어링 상세"; return isTop5(id) ? "리페인트 · 짐대" : "아이템 상세"; }
 
   function fillDetailArt() {
     var img = document.querySelector("#spp-d-art img.spp-d-img"); if (!img) return;
@@ -1057,7 +1234,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   }
 
   function openDetail(id) {
-    if (!id || !itemState(id)) return;
+    if (!id || !detailItemOf(id)) return;
     DETAIL.id = id; DETAIL.confirm = "";
     var R = window.__rider;
     if (!R || typeof R.openSheet !== "function") return;
@@ -1135,6 +1312,7 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     var st = econState(); if (!st) return;
     var A = econActions(); if (!A) return;
     var it = stt.it;
+    if (it && it.type === "touring") { equipTourItem(id); refreshDetail(); return; }
     if (!stt.owned) {
       if ((+st.rpm || 0) < stt.price) {
         showNote("RPM이 부족해요 · 보유 " + fmtInt(st.rpm) + " RPM · 필요 " + fmtInt(stt.price) + " RPM");
@@ -1456,9 +1634,18 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
   }
 
   function focusItem(id) {
-    var def = ECON_ITEM_MAP[id]; var st = econState(); if (!def || !st) return false;
-    UI.cat = (def.type === "title") ? "title" : "all"; UI.page = 1;
-    var list = listFor(UI.cat, st); var idx = -1;
+    var def = ECON_ITEM_MAP[id] || null; var st = econState(); if (!st) return false;
+    UI.sub = "all"; UI.page = 1;
+    if (tourItemById(id)) UI.cat = "tour";
+    else if (def && def.type === "title") UI.cat = "title";
+    else if (def && DECO_TYPES[def.type]) UI.cat = "deco";
+    else if (def && def.type === "part") UI.cat = "part";
+    else if (def && def.type === "set") UI.cat = "theme";
+    else if (def && def.type === "figurine") UI.cat = "fig";
+    else if (def && def.type === "effect") UI.cat = "fx";
+    else if (isMk(id)) { UI.cat = "bike"; UI.slot = def.type; UI.cc = "all"; UI.genre = "all"; UI.genreOpen = false; }
+    else UI.cat = "all";
+    var list = visibleList(UI.cat, st); var idx = -1;
     for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) { idx = i; break; }
     if (idx >= 0) UI.page = Math.ceil((idx + 1) / PAGE);
     renderShopAll(true);
@@ -1479,13 +1666,14 @@ import { ECON_ITEM_MAP, ECON_SET_MAP, ECON_RARITY, ECON_TIER_THEME, tierKeyOf } 
     openDetail: openDetail,
     closeDetail: function () { try { window.__rider.closeSheet(); } catch (e) { } },
     ensureShop: ensureShopMounted,
-    setCat: function (cat, slot) { UI.cat = cat || "all"; if (slot) UI.slot = slot; UI.page = 1; renderShopAll(true); },
+    setCat: function (cat, slot, sub) { UI.cat = cat || "all"; if (slot) UI.slot = slot; UI.sub = sub || "all"; UI.page = 1; renderShopAll(true); },
     focusItem: focusItem,
     ensureLookMap: ensureLookMap,
     composeLookMap: composeLookMap,
     lookLoadout: lookLoadout,
     decorateProfile: decorateProfile,
-    versionOf: function () { return VERSION; }
+    versionOf: function () { return VERSION; },
+    trimCaches: function () { var k, n = 0; try { for (k in imgCache) { if (imgCache[k] && imgCache[k].src && String(imgCache[k].src).indexOf("blob:") === 0) { try { URL.revokeObjectURL(imgCache[k].src); } catch (e0) {} } n += 1; } } catch (e1) {} try { for (k in imgCache) delete imgCache[k]; } catch (e2) {} try { for (k in mapCache) { try { if (mapCache[k] && String(mapCache[k]).indexOf("blob:") === 0) URL.revokeObjectURL(mapCache[k]); } catch (e3) {} n += 1; } } catch (e4) {} try { for (k in mapCache) delete mapCache[k]; } catch (e5) {} try { for (k in mapPending) delete mapPending[k]; } catch (e6) {} return n; }
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { waitReady(0); });

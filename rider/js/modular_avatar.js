@@ -54,6 +54,19 @@
       top: a.baseY + s * (topBbox - bottom) };
   }
   var layerRecs = {};  
+  var layerSeq = [];          /* v4.3.130 Patch A: 삽입 순서(오래된 것 → 새 것) — layerRecs 상한(LAYER_MAX)용 */
+  var LAYER_MAX = 40;         /* 256px 1장 ≈ 0.25MiB → 40장 ≈ 10MiB 상한 */
+  function _evictOneLayer() {
+    while (layerSeq.length > LAYER_MAX) {
+      var k = layerSeq[0], e = layerRecs[k];
+      if (!e) { layerSeq.shift(); continue; }
+      if (!e.ok && !e.err) return;   /* 아직 로딩 중(웨이터 있음)이면 보류 */
+      layerSeq.shift();
+      try { if (e.img) e.img.src = ""; } catch (x) {}
+      delete layerRecs[k];
+      st.evict += 1;
+    }
+  }
   var urlLRU = new Map();  
   var pending = {};  
   var onReadyFn = null;
@@ -150,6 +163,8 @@
     if (layerRecs[src]) return layerRecs[src];
     var r = { img: null, ok: false, err: false, waiters: [] };
     layerRecs[src] = r;
+    layerSeq.push(src);
+    _evictOneLayer();
     try {
       var im = new Image();
       im.decoding = "async";
@@ -418,7 +433,8 @@
     return out;
   }
   function preload(ids, small) {
-    var arr = ids || [];
+    /* v4.3.130 Patch A: 샵 프리로드는 최대 8장만(나머지는 lazy 썸네일) */
+    var arr = (ids || []).slice(0, 8);
     for (var i = 0; i < arr.length; i += 1) { var s = layerOf(arr[i], small); if (s) rec(s); }
   }
    
@@ -498,6 +514,15 @@
     urlLRU.forEach(function (r) { try { if (/^blob:/.test(r.url)) URL.revokeObjectURL(r.url); } catch (e) {} });
     urlLRU.clear();
     pending = {};
+    /* v4.3.130 Patch A: layerRecs(256px 샵 프리로드 비트맵 수십 MB)도 실제로 해제 — 로딩 중 항목만 유지 */
+    var keep = [];
+    for (var i = 0; i < layerSeq.length; i += 1) {
+      var k = layerSeq[i], e = layerRecs[k];
+      if (!e) continue;
+      if (e.ok || e.err) { try { if (e.img) e.img.src = ""; } catch (x) {} delete layerRecs[k]; }
+      else keep.push(k);
+    }
+    layerSeq = keep;
   }
   window.ModularAvatar = {
     version: "1.3.0",

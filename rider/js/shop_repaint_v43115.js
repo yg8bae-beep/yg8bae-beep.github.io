@@ -614,6 +614,16 @@ import { ECON_ITEMS, ECON_ITEM_MAP } from "./economy.js";
   }
   var applyRaf = 0;
 
+  /* v4.3.130 Patch B-2: onTrimMemory 전용 — blob URL·1024² 이미지·1MB maskCache 해제 */
+  window.__riderRepaintTrim = function () {
+    var k, n = 0;
+    for (k in compCache) { try { if (compCache[k] && String(compCache[k]).indexOf("blob:") === 0) URL.revokeObjectURL(compCache[k]); } catch (e) {} n += 1; }
+    for (k in compCache) delete compCache[k];
+    for (k in compPending) delete compPending[k];
+    for (k in maskCache) delete maskCache[k];
+    for (k in imgCache) delete imgCache[k];
+    return n;
+  };
   window.__SHOP_REPAINT115__ = {
     version: VERSION,
     bikes: function () { return BIKES.map(function (b) { return b.id; }); },

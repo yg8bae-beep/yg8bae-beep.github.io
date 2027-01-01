@@ -581,6 +581,7 @@
     }).catch(function (e) {
       SYNC.pushing = ""; SYNC.errors += 1; SYNC.lastError = errCode(e) || "push_failed";
       var c = errCode(e);
+      if ((c === "NETWORK" || c === "TIMEOUT") && window.MXMNet && typeof window.MXMNet.queueGarage === "function") { try { window.MXMNet.queueGarage({ theme: body.theme, placed: body.placed, rev: body.rev }); } catch (e2) { } }
       if (c === "garage_conflict") {
         var sv = errData(e, "state");
         if (sv) applyServerGarage("u:" + a.uid, sv, a.uid);

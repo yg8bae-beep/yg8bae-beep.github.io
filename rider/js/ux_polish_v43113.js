@@ -33,13 +33,16 @@
   
 
   var FRP_READY = "1";
+  /* v4.3.129 fix: '내 초대코드'는 6자리 크루방 초대코드(S.room.code)다.
+     28자 riderAuth.uid 는 추천인(?ref=) id 일 뿐 — 입력칸이 요구하는 6자리 초대코드가 아니다. */
   function myInviteCode() {
     var S = rs();
     try {
-      var ua = (S && S.riderAuth && S.riderAuth.uid) || "";
-      if (ua) return String(ua).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
-      return String((S && S.profile && S.profile.id) || "rider").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
-    } catch (e) { return "rider"; }
+      var room = S && S.room;
+      var code = String((room && room.code) || "").toUpperCase();
+      if (room && !room.regionId && room.type !== "region" && String((S && S.chatMode) || "") === "group" && /^[A-Z0-9]{6}$/.test(code)) return code;
+    } catch (e) {}
+    return "";
   }
    
   var frpMsgState = { text: "", cls: "", until: 0 };
@@ -73,7 +76,7 @@
     div.innerHTML =
       '<div class="frp-row frp-row-mine">' +
         '<span class="frp-k">내 초대코드</span>' +
-        '<b class="frp-code" id="frp-my-code">' + esc(code) + '</b>' +
+        '<b class="frp-code" id="frp-my-code">' + esc(code || "크루방 만들면 생겨요") + '</b>' +
         '<button type="button" class="frp-btn frp-copy" id="frp-copy-code" aria-label="내 초대코드 복사">복사</button>' +
       '</div>' +
       '<div class="frp-row frp-row-add">' +
@@ -113,6 +116,7 @@
       if (t.closest("#frp-copy-code")) {
         e.preventDefault(); e.stopPropagation();
         var code = myInviteCode();
+        if (!code) { frpMsg("크루방을 만들면 6자리 초대코드가 생겨요", "err"); return; }
         copyTextSafe(code).then(function (ok) {
           frpMsg(ok ? "내 초대코드 복사 완료 — 친구에게 보내 주세요" : "복사에 실패했어요 — 코드를 길게 눌러 복사해 주세요", ok ? "ok" : "err");
           toast(ok ? ("내 초대코드(" + code + ")를 복사했어요") : "복사하지 못했어요", ok ? "ok" : "err");

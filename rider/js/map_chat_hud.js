@@ -160,14 +160,25 @@ function mchOpacity() {
 }
 function mchApplyOpacity(v) {
   if (!mchHud) return;
-  const p = Math.max(0, Math.min(100, Math.round(Number(v) || 0))) / 100;
-  mchHud.style.setProperty('--mch-bg-a1', (0.98 * p).toFixed(3));
-  mchHud.style.setProperty('--mch-bg-a2', (0.88 * p).toFixed(3));
-  mchHud.style.setProperty('--mch-lt-a1', (0.96 * p).toFixed(3));
-  mchHud.style.setProperty('--mch-lt-a2', (0.88 * p).toFixed(3));
+  /* v4.3.128 — '채팅창 배경 불투명도 조절 안됨'(dg_mybzko3v_d6) 수리.
+     v4.3.126 유리 카드가 background 를 rgba(...) 고정값 !important 로 덮어써 --mch-bg-a1/2 가 죽어 있었다.
+     이제 카드 배경이 이 변수를 그대로 쓰므로 슬라이더가 실시간으로 반영된다.
+     기본 65% = 기존 유리 톤(다크 .88 · 라이트 .92), 0% = 완전 투명, 100% = 거의 불투명(.985/.99). */
+  const pct = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  const p = pct / 100;
+  const ramp = (base, top) => p <= 0.65 ? base * (p / 0.65) : base + (top - base) * ((p - 0.65) / 0.35);
+  const d1 = Math.max(0, Math.min(0.985, ramp(0.88, 0.985)));
+  const d2 = Math.max(0, Math.min(0.975, ramp(0.865, 0.975)));
+  const l1 = Math.max(0, Math.min(0.99, ramp(0.92, 0.99)));
+  const l2 = Math.max(0, Math.min(0.975, ramp(0.89, 0.975)));
+  mchHud.style.setProperty('--mch-bg-a1', d1.toFixed(3));
+  mchHud.style.setProperty('--mch-bg-a2', d2.toFixed(3));
+  mchHud.style.setProperty('--mch-lt-a1', l1.toFixed(3));
+  mchHud.style.setProperty('--mch-lt-a2', l2.toFixed(3));
   mchHud.style.setProperty('--mch-op-p', p.toFixed(2));
-  mchHud.style.setProperty('--mch-op-pct', Math.round(p * 100) + '%');
+  mchHud.style.setProperty('--mch-op-pct', pct + '%');
   mchHud.dataset.mchAlpha = 'custom';
+  try { mchHud.dataset.mchOp = String(pct); } catch (_e) {}
 }
 function mchSave() {
   try { mchBr() && mchBr().saveSettings && mchBr().saveSettings(); } catch (e) {}
@@ -302,6 +313,7 @@ function mchMessages() {
       themeGlow: card.theme.glow,
       text: txt,
       at: +m.at || 0,
+      pending: !!m.pending,
     });
   }
   return out.slice(-12);
@@ -663,7 +675,7 @@ function mchLineHTML(m) {
       `<span class="mch-lv">Lv.${pad}</span> ` +
       `<b class="mch-nick" data-mch-tkey="${mchEsc(m.themeKey || 'common')}" style="--mch-nc:${nc};--mch-ng:${ng}">${mchEsc(m.name)}</b>` +
     `</button>` +
-    `<span class="mch-colon">:</span> <span class="mch-txt">${mchEsc(m.text)}</span>` +
+    `<span class="mch-colon">:</span> <span class="mch-txt">${mchEsc(m.text)}</span>${m.pending ? ' <span class="mch-pending">전송 대기 중</span>' : ''}` +
   `</div>`;
 }
 

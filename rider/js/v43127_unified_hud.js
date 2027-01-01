@@ -113,11 +113,8 @@
   /* ── 3) 상세 시트 열기 ── */
   function detailOpen() { return !!D.querySelector("#modal-root .sheet.hud27-sheet"); }
 
-  function openDetail() {
-    try {
-      var R = W.__rider;
-      if (!R || typeof R.openSheet !== "function") return false;
-      if (detailOpen()) return true;
+  /* v4.3.128 — 상세 시트 본문 빌더(유휴 프리워밍 warmDetail 에서도 재사용) */
+  function buildDetailBody() {
       var d = readLive();
       var tiles = "";
       tiles += '<button class="h27s-tile" type="button" data-action="open-vehicle-pick" aria-label="운송수단 변경 — ' + esc(d.veh) + '">' +
@@ -152,6 +149,15 @@
           '<button class="h27s-btn h27s-btn-ghost" type="button" id="h27s-fold">한 줄로 접기</button>' +
         '</div>' +
       '</div>';
+    return body;
+  }
+
+  function openDetail() {
+    try {
+      var R = W.__rider;
+      if (!R || typeof R.openSheet !== "function") return false;
+      if (detailOpen()) return true;
+      var body = buildDetailBody();
       R.openSheet({
         title: "현황판 상세", desc: "오늘 운행·배달 요약 — 눌러서 바로 바꿔요",
         sheetClass: "hud27-sheet", body: body,
@@ -194,6 +200,7 @@
     } catch (e) { API.passFold = false; }
   }
   API.openDetail = openDetail;
+  API.warmDetail = function () { try { return buildDetailBody().length > 0; } catch (e) { return false; } };
   API.fold = foldViaApp;
 
   /* ── 4) 클릭 — capture 단계에서 가로챈다 (app.js 핸들러보다 먼저) ── */
@@ -209,7 +216,7 @@
         if (!detailOpen()) openDetail();
         return;
       }
-      var row2 = t.closest("#map-iocard.hud27 .h27-r2");
+      var row2 = t.closest("#map-iocard.hud27 .h27-r2, #map-iocard.hud27 .h27-r3");
       if (row2 && !t.closest("button,a")) {
         ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
         if (!detailOpen()) openDetail();

@@ -1,0 +1,161 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ * v4.3.129 — 🛍️ 아이템샵 P0+P1 전수수리 (MAXIMUM SYSTEMS · 로컬 검수용)
+ *  1) 카테고리 탭 1줄 고정  2) 검색·정렬 툴바  3) 배기량/장르 접힘 필터
+ *  4) 피규어 3:4 프레임(크롭 0)  5) 다크 카드 저휘도 75종 스포트라이트·림글로우
+ *  6) 이펙트 라이브 미리보기(닉네임·지도 핀)  7) 꾸미기·파츠 미리보기 + 누락 클래스 보강
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* 1) 카테고리 탭 — 가로 1줄 스크롤 고정 */
+html #spp-shop .spp-cats { flex-wrap: nowrap !important; overflow-x: auto !important; white-space: nowrap; }
+html #spp-shop .spp-cat { flex: 0 0 auto; white-space: nowrap; }
+
+/* 2) 검색 + 정렬 툴바 */
+html #spp-shop .spp-tools { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+html #spp-shop .spp-search { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border-radius: 13px; border: 1px solid var(--spp-line2); background: var(--spp-card); }
+html #spp-shop .spp-search svg { width: 17px; height: 17px; flex: 0 0 17px; fill: none; stroke: var(--spp-ink3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html #spp-shop .spp-search input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; color: var(--spp-ink); font: inherit; font-size: 13px; font-weight: 700; -webkit-appearance: none; appearance: none; }
+html #spp-shop .spp-search input::placeholder { color: var(--spp-ink3); font-weight: 600; }
+html #spp-shop .spp-sort { flex: 0 0 auto; height: 44px; max-width: 118px; padding: 0 8px; border-radius: 13px; border: 1px solid var(--spp-line2); background: var(--spp-card); color: var(--spp-ink); font: inherit; font-size: 12.5px; font-weight: 800; }
+
+/* 3) 접힘 필터 — 배기량·차량 한 줄 스크롤 + 장르 토글 */
+html #spp-shop .spp-filters { display: flex; flex-direction: column; gap: 0; }
+html #spp-shop .spp-filters .spp-bf-row { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; gap: 6px; padding: 8px 0 2px !important; }
+html #spp-shop .spp-filters .spp-bf { flex: 0 0 auto; white-space: nowrap; }
+html #spp-shop .spp-bf-toggle { border-style: dashed; }
+html #spp-shop .spp-bf-caret { font-style: normal; font-size: 11px; margin-left: 2px; opacity: .8; }
+html #spp-shop .spp-filters .spp-bf-genre { padding-top: 2px !important; }
+
+/* 4) 피규어 — 4:3 크롭(상하 43% 잘림) 제거 → 3:4 포스터 프레임 전체 표시 */
+html #spp-shop .spp-card[data-spp-kind="figurine"] .spp-stage { aspect-ratio: 3 / 4; }
+html #spp-shop .spp-card[data-spp-kind="figurine"] .spp-stage-in { inset: 0; }
+html #spp-shop .spp-card[data-spp-kind="figurine"] .spp-fig-img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; filter: none; }
+html .sheet-sheet-fix-dummy { display: none; }
+html .sheet-spp-detail .spp-detail[data-kind="figurine"] .spp-d-art { height: auto; aspect-ratio: 3 / 4; max-height: 48vh; }
+html .sheet-spp-detail .spp-detail[data-kind="figurine"] .spp-d-art-in { inset: 8px; }
+html .sheet-spp-detail .spp-detail[data-kind="figurine"] .spp-d-art-in img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; filter: none; }
+
+/* 5) 다크 모드 — 저휘도(휘도<0.28) 75종 스포트라이트 + 림 글로우 */
+html[data-theme="dark"] #spp-shop .spp-stage { background: radial-gradient(74% 66% at 50% 32%, #323D4F 0%, #1F2733 54%, #141A23 100%); }
+html[data-theme="dark"] #spp-shop .spp-card.is-dark .spp-stage { background: radial-gradient(60% 56% at 50% 44%, #4B5A72 0%, #2C3646 48%, #181F29 100%); }
+html[data-theme="dark"] #spp-shop .spp-card.is-dark .spp-stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(48% 46% at 50% 46%, rgba(255,255,255,.24), rgba(255,255,255,0) 72%); }
+html[data-theme="dark"] #spp-shop .spp-card.is-dark .spp-stage-in { z-index: 1; }
+html[data-theme="dark"] #spp-shop .spp-card.is-dark .spp-art-img { filter: drop-shadow(0 6px 7px rgba(0,0,0,.42)) drop-shadow(0 0 1.5px rgba(255,255,255,.62)) brightness(1.17) contrast(1.04); }
+
+/* 6-a) 이펙트 — 닉네임 라이브 프리뷰(미니 아바타 + 실제 .nke-* 효과) */
+html #spp-shop .spp-effdemo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; max-width: 100%; min-width: 0; }
+html #spp-shop .spp-effdemo-av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 900; color: #1A1408; background: linear-gradient(160deg, #FFE08A, #DFA93D); box-shadow: 0 0 0 2px rgba(255,255,255,.22), 0 2px 6px rgba(0,0,0,.35); flex: 0 0 34px; }
+html #spp-shop .spp-prev-eff .es-effectprev { display: block !important; -webkit-line-clamp: unset !important; -webkit-box-orient: unset !important; max-width: 138px; font-size: 14px; font-weight: 900; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; text-align: center; }
+html .sheet-spp-detail .spp-d-art .spp-effdemo { gap: 10px; }
+html .sheet-spp-detail .spp-d-art .spp-effdemo-av { width: 48px; height: 48px; font-size: 18px; flex-basis: 48px; }
+html .sheet-spp-detail .spp-d-art .es-effectprev { font-size: 22px !important; font-weight: 900; }
+
+/* 6-b) 지도 핀 — 티어 색 티어드롭 핀 + 지도 스팟 */
+html #spp-shop .spp-mapdemo, html .sheet-spp-detail .spp-mapdemo { position: relative; display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; }
+html #spp-shop .spp-mapdemo::before, html .sheet-spp-detail .spp-mapdemo::before { content: ""; position: absolute; inset: 0; border-radius: 12px; background: radial-gradient(circle at 50% 46%, rgba(120,140,170,.30), rgba(0,0,0,0) 64%); }
+html #spp-shop .spp-mapdemo-pin { position: relative; width: 50px; height: 70px; display: block; filter: drop-shadow(0 4px 6px rgba(0,0,0,.42)); }
+html .sheet-spp-detail .spp-mapdemo-pin { width: 84px; height: 118px; }
+html #spp-shop .spp-mapdemo-pin svg, html .sheet-spp-detail .spp-mapdemo-pin svg { width: 100%; height: 100%; display: block; }
+
+/* 6-c) 꾸미기 — 테두리·말풍선·배경·배지 프리뷰 */
+html #spp-shop .spp-prev-bd .es-ring { width: 96px; height: 96px; border-width: 8px; background: linear-gradient(135deg, #262E3B, #10141B); }
+html #spp-shop .spp-prev-bd .es-ring i { width: 40px; height: 40px; background: rgba(255,255,255,.13); }
+html .sheet-spp-detail .spp-d-art .es-ring { width: 118px; height: 118px; border-width: 10px; }
+html #spp-shop .spp-prev-bb .es-bubble { font-size: 12.5px !important; padding: 8px 12px; max-width: 100%; white-space: nowrap; }
+html .sheet-spp-detail .spp-d-art .es-bubble { font-size: 15px !important; padding: 10px 16px; }
+html #spp-shop .spp-prev-skin .es-skin { width: 100%; height: 100%; border-radius: 12px; }
+html #spp-shop .spp-prev-badge .es-badgeprev { width: 64px; height: 64px; color: var(--tier, var(--spp-gold)); }
+html #spp-shop .spp-prev-badge .es-badgeprev svg { width: 52px; height: 52px; }
+html #spp-shop .spp-prevwrap .es-titlechip.spp-ttchip { padding: 7px 12px; display: inline-flex; align-items: center; }
+html #spp-shop .spp-ttcrown { width: 17px; height: 17px; fill: var(--tier, var(--spp-gold)); }
+html[data-theme="light"] #spp-shop .spp-ttcrown { fill: var(--tier, #8A5A00); }
+
+/* 7) 파츠 — 개별 누끼 이미지 */
+html #spp-shop .spp-part-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.es-ring.bd-bd_thunder_crown{border-color:#FFE08A;box-shadow:0 0 14px #E5B935, 0 0 24px #38BDF8;}
+.es-ring.bd-bd_inferno_blaze{border-color:#FF9A5C;box-shadow:0 0 14px #FF5A1F;}
+.es-ring.bd-bd_aurora_throne{border-color:#C5B3FF;box-shadow:0 0 14px #8B5CF6, 0 0 24px #5EEAD4;}
+.es-ring.bd-bd_neon_samurai{border-color:#FF6B85;box-shadow:0 0 14px #E11D48;}
+.es-ring.bd-bd_gold_rivet{border-color:#D9B24C;box-shadow:0 0 10px #B8860B;}
+.es-ring.bd-set_01_common_matte_border{border-color:#8F98A6;box-shadow:0 0 6px rgba(143,152,166,.5);}
+.es-ring.bd-set_02_rare_cobalt_border{border-color:#3D9BFF;box-shadow:0 0 10px #1D6FE0;}
+.es-ring.bd-set_03_unique_violet_border{border-color:#B07BFF;box-shadow:0 0 12px #7C3AED;}
+.es-ring.bd-set_04_legend_gold_border{border-color:#FFD166;box-shadow:0 0 14px #E5B935;}
+.es-ring.bd-set_05_mythic_obsidian_border{border-color:#FFB36B;box-shadow:0 0 14px #FF8A3D;}
+.es-ring.bd-set_06_master_sapphire_border{border-color:#35C8F0;box-shadow:0 0 14px #0EA5E9;}
+.es-ring.bd-set_07_grand_emerald_border{border-color:#35C26B;box-shadow:0 0 14px #10B981;}
+.es-ring.bd-set_08_imperial_crimson_border{border-color:#EF5D75;box-shadow:0 0 14px #DC2626;}
+.es-ring.bd-set_09_eternal_aurora_border{border-color:#C7E9FF;box-shadow:0 0 16px #A78BFA, 0 0 26px #67E8F9;}
+.es-ring.bd-set_10_maximum_black_border{border-color:#F5E6A8;box-shadow:0 0 0 3px #111318, 0 0 18px #FFD166, 0 0 28px #8B5CF6;}
+.es-bubble.bb-bb_standard{background:#23272E;border:1.5px solid #333A44;color:#E8EAEE;}
+.es-bubble.bb-bb_inferno_flame{background:linear-gradient(135deg,#3A120A,#7C2D12);border:1.5px solid #FF8A4C;color:#FFE4D1;}
+.es-bubble.bb-bb_cosmic_aurora{background:linear-gradient(135deg,#1B1040,#0E2A46 55%,#0F2B22);border:1.5px solid #A78BFA;color:#E9E4FF;}
+.es-bubble.bb-bb_neon_heart{background:#2A0E1E;border:1.5px solid #FF5C7A;color:#FFD1DC;}
+.es-bubble.bb-set_01_common_matte_bubble{background:#1E242D;border:1.5px solid #5C6675;color:#D9DEE6;}
+.es-bubble.bb-set_02_rare_cobalt_bubble{background:#0F2340;border:1.5px solid #3D9BFF;color:#DCEBFF;}
+.es-bubble.bb-set_03_unique_violet_bubble{background:#241540;border:1.5px solid #B07BFF;color:#EFE4FF;}
+.es-bubble.bb-set_04_legend_gold_bubble{background:#33280F;border:1.5px solid #FFD166;color:#FFF3D0;}
+.es-bubble.bb-set_05_mythic_obsidian_bubble{background:#1D1712;border:1.5px solid #FFB36B;color:#FFE9D6;}
+.es-bubble.bb-set_06_master_sapphire_bubble{background:#0D2530;border:1.5px solid #35C8F0;color:#DDF6FF;}
+.es-bubble.bb-set_07_grand_emerald_bubble{background:#0C2A1B;border:1.5px solid #35C26B;color:#DDF7E6;}
+.es-bubble.bb-set_08_imperial_crimson_bubble{background:#300E16;border:1.5px solid #EF5D75;color:#FFE0E5;}
+.es-bubble.bb-set_09_eternal_aurora_bubble{background:linear-gradient(135deg,#1A2238,#232B4A 55%,#123A44);border:1.5px solid #C7E9FF;color:#F2FBFF;}
+.es-bubble.bb-set_10_maximum_black_bubble{background:linear-gradient(135deg,#14161C,#2A2414);border:1.5px solid #F5E6A8;color:#FFF6D6;}
+.es-skin.sk-sk_inferno_night{background:linear-gradient(160deg,#3A120A,#7C2D12 50%,#0F1114);}
+.es-skin.sk-sk_cosmic_throne{background:linear-gradient(135deg,#1B1040,#0E2A46 55%,#3F1D6B);}
+.es-skin.sk-sk_thunder_sky{background:linear-gradient(160deg,#1A2A45,#0F1B2E 55%,#0A0F1E);}
+.es-skin.sk-sk_gold_marble{background:linear-gradient(135deg,#3A2E12,#6B5320 48%,#1A1408);}
+.es-skin.sk-set_01_common_matte_skin{background:linear-gradient(160deg,#2A313C,#141920);}
+.es-skin.sk-set_02_rare_cobalt_skin{background:linear-gradient(160deg,#0F2340,#0A1628);}
+.es-skin.sk-set_03_unique_violet_skin{background:linear-gradient(160deg,#2A1846,#150D28);}
+.es-skin.sk-set_04_legend_gold_skin{background:linear-gradient(160deg,#3A2E12,#1A1408);}
+.es-skin.sk-set_05_mythic_obsidian_skin{background:linear-gradient(160deg,#1D1712,#0E0B09);}
+.es-skin.sk-set_06_master_sapphire_skin{background:linear-gradient(160deg,#0D2530,#081820);}
+.es-skin.sk-set_07_grand_emerald_skin{background:linear-gradient(160deg,#0C2A1B,#081A11);}
+.es-skin.sk-set_08_imperial_crimson_skin{background:linear-gradient(160deg,#300E16,#1A070C);}
+.es-skin.sk-set_09_eternal_aurora_skin{background:linear-gradient(135deg,#1A2238,#232B4A 55%,#123A44);}
+.es-skin.sk-set_10_maximum_black_skin{background:linear-gradient(160deg,#2A2414,#12130F 55%,#0A0B0E);}
+
+/* 8) qa_p0_v43123.css(2줄 래핑 고정) 덮어쓰기 — v4.3.129 카테고리 탭은 가로 1줄 스크롤 */
+html #spp-shop .spp-catwrap .spp-cats { flex-wrap: nowrap !important; overflow-x: auto !important; white-space: nowrap !important; padding: 0 10px; }
+html #spp-shop .spp-catwrap .spp-cat { padding: 0 12px; white-space: nowrap; }
+html #spp-shop .spp-catwrap .spp-cat.on::after { left: 12px; right: 12px; }
+html #spp-shop .spp-catwrap .spp-catfade { display: block !important; }
+html[data-theme="light"] .sheet-spp-detail .spp-d-art .spp-effdemo-av { box-shadow: 0 0 0 2px rgba(20,20,20,.18), 0 2px 6px rgba(0,0,0,.2); }
+
+/* 9) 컴팩트 바(섹션 제목·개수 + 검색 토글 + 정렬 1줄) + 카드 높이 압축 — 첫 화면에 상품 카드가 보이도록 */
+html #spp-shop .spp-bar { display: flex; align-items: center; gap: 8px; margin-top: 2px; min-height: 44px; }
+html #spp-shop .spp-bar-ttl { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+html #spp-shop .spp-bar-ttl b { font-size: 13.5px; font-weight: 900; letter-spacing: -.02em; color: var(--spp-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html #spp-shop .spp-bar-ttl small { font-size: 11px; font-weight: 700; color: var(--spp-ink3); white-space: nowrap; }
+html #spp-shop .spp-iconbtn { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 13px; border: 1px solid var(--spp-line2); background: var(--spp-card); display: grid; place-items: center; color: var(--spp-ink2); padding: 0; }
+html #spp-shop .spp-iconbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+html #spp-shop .spp-iconbtn.on { border-color: var(--spp-gold); color: var(--spp-gold-ink); background: var(--spp-gold-soft); }
+html #spp-shop .spp-searchrow { margin-top: 4px; }
+html #spp-shop .spp-scroll { padding-top: 8px; }
+html #spp-shop .spp-catwrap { margin-top: 6px; }
+html #spp-shop .spp-subchips { padding: 6px 0 2px; }
+html #spp-shop .spp-stage { aspect-ratio: 16 / 9; }
+html #spp-shop .spp-card[data-spp-kind="figurine"] .spp-stage { aspect-ratio: 3 / 4; }
+html #spp-shop .spp-stage-in { inset: 6px 8px 5px; }
+html #spp-shop .spp-body { padding: 8px 10px 8px; gap: 2px; }
+html #spp-shop .spp-nm { height: auto; min-height: 17px; max-height: 35px; }
+html #spp-shop .spp-csub:empty { display: none; }
+html #spp-shop .spp-extra:empty { display: none; height: 0; margin-top: 0; }
+html #spp-shop .spp-extra { height: auto; min-height: 0; margin-top: 3px; }
+html #spp-shop .spp-footline { height: 18px; margin-top: 1px; }
+
+/* 10) qa_p0_v43123.css 의 서브칩 2줄 래핑 강제 해제 — 슬롯 칩 가로 1줄 스크롤 */
+html #spp-shop .spp-subchips { flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important; row-gap: 0; }
+html #spp-shop .spp-subchips#spp-bf-genre { flex-wrap: nowrap !important; }
+
+/* 11) 투어링 안내 문구 (한 줄 유지) */
+html #spp-shop .spp-tournote { font-size: 11.5px; font-weight: 700; line-height: 1.3; color: var(--spp-ink3); white-space: nowrap; padding: 0 2px; }
+
+/* 12) 상세 시트 — 이펙트 라이브 프리뷰(.spp-effdemo)가 #spp-shop 밖(시트)에서도 동일하게 보이도록 */
+html .sheet-spp-detail .spp-d-art .spp-effdemo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; max-width: 100%; min-width: 0; }
+html .sheet-spp-detail .spp-d-art .spp-effdemo-av { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 900; color: #1A1408; background: linear-gradient(160deg, #FFE08A, #DFA93D); box-shadow: 0 0 0 2px rgba(255,255,255,.22), 0 3px 9px rgba(0,0,0,.35); flex: 0 0 48px; }
+html .sheet-spp-detail .spp-d-art .spp-effdemo .es-effectprev { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html .sheet-spp-detail .spp-d-art .spp-ttchip { display: inline-flex; align-items: center; padding: 10px 16px; }
+html .sheet-spp-detail .spp-d-art .spp-ttcrown { width: 30px; height: 30px; fill: var(--tier, var(--dgold)); }
+html .sheet-spp-detail .spp-d-art .spp-prevwrap { display: flex; align-items: center; justify-content: center; max-width: 100%; }
+html .sheet-spp-detail .spp-d-art .spp-bcol { width: 100%; height: 100%; }

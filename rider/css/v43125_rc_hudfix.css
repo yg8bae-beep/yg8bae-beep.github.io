@@ -205,7 +205,9 @@ html[data-theme] body #app #screen-map .map-ui .map-iocard#map-iocard#map-iocard
 html[data-theme] #screen-map #map-chat-hud .mch-card,
 html[data-theme] #screen-map #map-chat-hud[data-mch-alpha] .mch-card {
   border-radius: 16px !important;
-  background: rgba(17, 20, 27, 0.88) !important;
+  /* v4.3.128 — 배경 불투명도 슬라이더(#mch-op-range)가 --mch-bg-a1/2 · --mch-lt-a1/2 로 실시간 반영된다.
+     (기본 65% 일 때 0.88/0.865 = 기존 유리 톤 그대로, 0% 완전 투명 · 100% 거의 불투명) */
+  background: linear-gradient(164deg, rgba(17, 20, 27, var(--mch-bg-a1, 0.88)) 0%, rgba(13, 16, 22, var(--mch-bg-a2, 0.865)) 100%) !important;
   -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
   backdrop-filter: blur(16px) saturate(140%) !important;
   border: 1px solid rgba(255, 255, 255, 0.09) !important;
@@ -214,7 +216,7 @@ html[data-theme] #screen-map #map-chat-hud[data-mch-alpha] .mch-card {
 }
 html[data-theme="light"] #screen-map #map-chat-hud .mch-card,
 html[data-theme="light"] #screen-map #map-chat-hud[data-mch-alpha] .mch-card {
-  background: rgba(255, 255, 255, 0.92) !important;
+  background: linear-gradient(164deg, rgba(255, 255, 255, var(--mch-lt-a1, 0.92)) 0%, rgba(250, 251, 253, var(--mch-lt-a2, 0.89)) 100%) !important;
   border: 1px solid rgba(15, 23, 42, 0.08) !important;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
   color: #0F172A !important;

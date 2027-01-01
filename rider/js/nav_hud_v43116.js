@@ -235,10 +235,10 @@
     }
   }
 
-  var FACE_SHORT = { rear: "후방", front: "전방", section: "구간" };
+  var FACE_SHORT = { rear: "후면", front: "전방", section: "구간" };
   function camDirPhrase(cam) {
     /* v4.3.125 C-02/C-08: "방향 미상" 문구 완전 제거 · 오버레이(app.js cameraFacingWord)와 같은 단어(유형 기준) */
-    if (cam && cam.type === "rear") return "후방 단속 구간";
+    if (cam && cam.type === "rear") return "후면 단속 구간";
     if (cam && cam.type === "section") return "구간 단속 구간";
     return "전방 단속 구간";
   }
@@ -264,7 +264,7 @@
     var overAttr = over ? "1" : "0";
     if (sign.getAttribute("data-over") !== overAttr) sign.setAttribute("data-over", overAttr);
     var set = function (id, txt) { var n = document.getElementById(id); if (n && n.textContent !== String(txt)) n.textContent = String(txt); };
-    set("navhud-sign-num", limit > 0 ? limit : "?");
+    set("navhud-sign-num", limit > 0 ? limit : "");
     set("navhud-sign-dist", dist + "m");
     set("navhud-sign-tag", stage === "near" ? "근접" : "예고");
     set("navhud-sign-cur", (FACE_SHORT[a.cam.type] || "단속") + " · " + (info.speed || 0) + "km/h");
@@ -584,7 +584,7 @@
     sign.innerHTML =
       '<div class="nh-sign-ring"><span class="nh-sign-num" id="navhud-sign-num">50</span></div>' +
       '<div class="nh-sign-meta"><b class="nh-sign-dist" id="navhud-sign-dist">300m</b><span class="nh-sign-tag" id="navhud-sign-tag">예고</span></div>' +
-      '<div class="nh-sign-cur" id="navhud-sign-cur">후방 · 0km/h</div>';
+      '<div class="nh-sign-cur" id="navhud-sign-cur">후면 · 0km/h</div>';
     wrap.appendChild(sign);
 
      

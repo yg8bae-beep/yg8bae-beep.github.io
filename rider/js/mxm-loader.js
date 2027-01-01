@@ -1,8 +1,15 @@
-/* MAXIMUM SYSTEMS. loader — MXMLoader.show(text)|hide()|track(p,text)|run(fn,text) */
+/* MAXIMUM SYSTEMS. loader — MXMLoader.show(text)|hide()|track(p,text)|run(fn,text)
+   v4.3.128 (2027-01-01) — 실기기 '전체 화면 껌덩색 + 모래시계' 깜빡임(dg_myc8p09z / dg_myc8rlcv) P0 수리
+     · 원인: 이 파일이 window.fetch 를 몽키패치해 /api/ · workers.dev · identitytoolkit · securetoken · accounts.google
+       요청이면(유휴 중 백그라운드 폴링까지!) 250ms 뒤 전체 화면 #mxml-root(검은 95% + 회전 스피너)를 띄우고
+       응답이 오면 60ms 뒤 숨겼다 → 느린 통신마다 화면 전체가 검게 깜빡였다.
+     · 수정: 전역 fetch 자동 래핑 제거(백그라운드 통신은 100% 조용히). 로더는 명시적 호출(show/track/run)로만 표시.
+       track() 타이머를 공유 변수 대신 요청별 지역 변수로 분리해 동시 요청 count 경합·잔류 오버레이도 제거.
+     · API 시그니처(show/hide/track/run/isShown/DELAY/TIMEOUT)는 그대로 유지 — 호출부 0 변경. */
 (function () {
   "use strict";
   if (window.MXMLoader) return;
-  var DELAY = 250, TIMEOUT = 15000, root, txEl, count = 0, timer, hideTimer, guardT, lastText = "처리 중…";
+  var DELAY = 250, TIMEOUT = 15000, root, txEl, count = 0, hideTimer, guardT, lastText = "처리 중…", shownAt = 0;
   function ensure() {
     if (root || !document.body) return root;
     root = document.createElement("div");
@@ -12,12 +19,12 @@
     document.body.appendChild(root); txEl = root.querySelector(".mxml-tx");
     return root;
   }
-  function clearTimers() { if (timer) clearTimeout(timer); if (hideTimer) clearTimeout(hideTimer); if (guardT) clearTimeout(guardT); timer = hideTimer = guardT = 0; }
-  function hideNow() { if (!root) return; root.classList.remove("on"); root.setAttribute("aria-hidden", "true"); }
+  function clearTimers() { if (hideTimer) clearTimeout(hideTimer); if (guardT) clearTimeout(guardT); hideTimer = guardT = 0; }
+  function hideNow() { if (!root) return; root.classList.remove("on"); root.setAttribute("aria-hidden", "true"); shownAt = 0; }
   function paint() {
     var r = ensure(); if (!r) return;
     if (txEl) txEl.textContent = lastText;
-    r.classList.add("on"); r.setAttribute("aria-hidden", "false");
+    r.classList.add("on"); r.setAttribute("aria-hidden", "false"); shownAt = Date.now();
   }
   function show(text) {
     if (text) lastText = String(text).slice(0, 40);
@@ -27,25 +34,18 @@
   function hide() { count = Math.max(0, count - 1); if (count > 0) return; clearTimers(); hideTimer = setTimeout(hideNow, 60); }
   function track(p, text) {
     if (!p || typeof p.then !== "function") return p;
-    var done = 0; count += 1;
-    timer = setTimeout(function () { if (!done) { if (text) lastText = String(text).slice(0, 40); paint(); } }, DELAY);
-    var fin = function () { if (done) return; done = 1; if (timer) clearTimeout(timer); timer = 0; hide(); };
+    var done = 0, t = 0;
+    count += 1;
+    t = setTimeout(function () { t = 0; if (!done) { if (text) lastText = String(text).slice(0, 40); paint(); } }, DELAY);
+    var fin = function () { if (done) return; done = 1; if (t) clearTimeout(t); t = 0; hide(); };
     try { p.then(fin, fin); } catch (e) { fin(); }
     return p;
   }
   function run(fn, text) { var p; try { p = Promise.resolve(fn()); } catch (e) { return Promise.reject(e); } return track(p, text); }
-  var API_RE = /\/api\/|workers\.dev|identitytoolkit|securetoken\.googleapis|accounts\.google\.com/;
-  try {
-    var _f = window.fetch;
-    if (typeof _f === "function" && !_f.__mxmlWrapped) {
-      var wf = function (input) {
-        var url = ""; try { url = typeof input === "string" ? input : (input && input.url) || ""; } catch (e) { }
-        var p = _f.apply(this, arguments);
-        if (API_RE.test(url)) track(p, "연결 중…");
-        return p;
-      };
-      wf.__mxmlWrapped = 1; window.fetch = wf;
-    }
-  } catch (e) { }
-  window.MXMLoader = { show: show, hide: hide, track: track, run: run, isShown: function () { return !!(root && root.classList.contains("on")); }, DELAY: DELAY, TIMEOUT: TIMEOUT };
+  /* v4.3.128 — 전역 window.fetch 자동 래핑 삭제(백그라운드 /api/ 폴링이 전체 화면 로더를 띄우지 않는다).
+     로딩 화면이 꼭 필요한 '막는 동작'(로그인·결제·제출)만 MXMLoader.show()/run() 을 직접 호출한다. */
+  /* v4.3.129 P0 (#94836) — 재개 스윕용: 오래 남은 로더 강제 해제 (전역 fetch 래핑은 없음 그대로) */
+  function sweep(maxAgeMs) { try { if (root && root.classList.contains("on") && shownAt && (Date.now() - shownAt) > (+maxAgeMs || 8000)) { count = 0; clearTimers(); hideNow(); return true; } } catch (e) {} return false; }
+  function forceHide() { count = 0; clearTimers(); hideNow(); }
+  window.MXMLoader = { show: show, hide: hide, track: track, run: run, isShown: function () { return !!(root && root.classList.contains("on")); }, sweep: sweep, forceHide: forceHide, DELAY: DELAY, TIMEOUT: TIMEOUT };
 })();
