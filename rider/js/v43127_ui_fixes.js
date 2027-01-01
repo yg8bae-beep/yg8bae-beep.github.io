@@ -117,6 +117,9 @@
     var areaW = Math.max(120, areaRight - areaLeft);
     var maxW = Math.min(340, areaW);
 
+    /* v4.3.133 (교차검수): 부팅 모달(포춘·개발자 공지·공지) 열림 중에는 토스트를 모달 아래 z-index·화면 맨 아래로 —
+     *  #fc-crack-btn 같은 모달 버튼을 토스트가 정면으로 가리던 문제 차단. */
+    var _modalOpen = false; try { _modalOpen = !!document.querySelector("#fortune-modal, #dev-note-modal, #notice-modal"); } catch (e) { }
     /* 기본 골격(스타일시트 !important 를 인라인 !important 로 덮는다) */
     setImp(root, "position", "fixed");
     setImp(root, "display", "flex");
@@ -124,7 +127,7 @@
     setImp(root, "align-items", "center");
     setImp(root, "gap", "4px");
     setImp(root, "pointer-events", "none");
-    setImp(root, "z-index", "7100");
+    setImp(root, "z-index", _modalOpen ? "4400" : "7100");
     setImp(root, "padding", "0");
     setImp(root, "margin", "0");
     setImp(root, "right", "auto");
@@ -155,13 +158,17 @@
     var tb = rect($("#topbar")); if (tb) dashBottom = Math.max(dashBottom, tb.b);
 
     var cands = [];
-    if (stackTop < vh) cands.push({ mode: "above-stack", top: stackTop - 10 - h });
-    if (stackTop < vh && dashBottom > 0) cands.push({ mode: "mid-free", top: (dashBottom + stackTop) / 2 - h / 2 });
-    cands.push({ mode: "under-dash", top: dashBottom + 10 });
-    var avb2 = avatarAvoidBox();
-    if (avb2) { cands.push({ mode: "above-avatar", top: avb2.y - 10 - h }); cands.push({ mode: "below-avatar", top: avb2.b + 10 }); }
-    cands.push({ mode: "center", top: (vh - h) / 2 });
-    cands.push({ mode: "bottom", top: vh - h - 12 });
+    if (_modalOpen) {
+      cands.push({ mode: "modal-bottom", top: vh - h - 26 });
+    } else {
+      if (stackTop < vh) cands.push({ mode: "above-stack", top: stackTop - 10 - h });
+      if (stackTop < vh && dashBottom > 0) cands.push({ mode: "mid-free", top: (dashBottom + stackTop) / 2 - h / 2 });
+      cands.push({ mode: "under-dash", top: dashBottom + 10 });
+      var avb2 = avatarAvoidBox();
+      if (avb2) { cands.push({ mode: "above-avatar", top: avb2.y - 10 - h }); cands.push({ mode: "below-avatar", top: avb2.b + 10 }); }
+      cands.push({ mode: "center", top: (vh - h) / 2 });
+      cands.push({ mode: "bottom", top: vh - h - 12 });
+    }
 
     var avoid = collectAvoid(drawer);
     var best = null, bestScore = Infinity;

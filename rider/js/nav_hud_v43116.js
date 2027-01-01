@@ -155,12 +155,14 @@
   }
 
   function processBeeps(info, now) {
-     
+    /* v4.3.133 최종 마감 (SFX P0) — 사인톤 비프 엔진 제거: 경고음은 app.js camWarnBeep 한 곳만 소유한다.
+     *  여기 있던 tone() 은 safetyAlert.beep=false · 알람 볼륨 0% · preset off · offset(+3) · isSpeaking() 을 모두 무시하고
+     *  카메라 경보가 떠 있는 동안 360~1300ms 간격으로 무한 반복됐다(tier3 는 95ms 더블).
+     *  이제는 과속 단계 통계·이벤트만 남긴다(소리 0). */
     var sndOn = speedAlertOn();
     H.beep = sndOn;
     if (!info.on) { H.nextBeepAt = 0; H.lastTier = ""; return; }
     if (info.tier !== H.lastTier) {
-       
       H.nextBeepAt = now + 40;
       H.lastTier = info.tier;
     }
@@ -168,16 +170,11 @@
     if (now < H.nextBeepAt) return;
     var cfg = BEEP[info.tier] || BEEP["1"];
     H.nextBeepAt = now + cfg.iv;
-    var ok = tone(cfg.f, cfg.dur);
-    if (ok) {
-      H.stats.audioBeeps += 1;
-      if (cfg.double) setTimeout(function () { tone(cfg.f, cfg.dur); }, 95);
-    }
     H.stats.beeps += 1;
     H.stats.tiers[info.tier] = (H.stats.tiers[info.tier] || 0) + 1;
     H.stats.beepTimes.push({ t: now, tier: info.tier, f: cfg.f, iv: cfg.iv });
     if (H.stats.beepTimes.length > 60) H.stats.beepTimes.shift();
-    try { window.dispatchEvent(new CustomEvent("navhud:beep", { detail: { tier: info.tier, freq: cfg.f, interval: cfg.iv, at: now } })); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent("navhud:beep", { detail: { tier: info.tier, freq: cfg.f, interval: cfg.iv, at: now, silent: true } })); } catch (e) {}
   }
 
    

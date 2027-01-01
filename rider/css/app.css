@@ -6602,3 +6602,84 @@ html[data-econ-fx-tier="7"]{--fx-sheet:url("../assets/fxsets/items/set_07_grand_
 html[data-econ-fx-tier="8"]{--fx-sheet:url("../assets/fxsets/items/set_08_imperial_crimson.webp");--fx-c:#EF5D75;--fx-c2:#FFB3BC;--fx-g:rgba(239,93,117,.60);}
 html[data-econ-fx-tier="9"]{--fx-sheet:url("../assets/fxsets/items/set_09_eternal_aurora.webp");--fx-c:#C7E9FF;--fx-c2:#F2FBFF;--fx-g:rgba(199,233,255,.70);}
 html[data-econ-fx-tier="10"]{--fx-sheet:url("../assets/fxsets/items/set_10_maximum_black.webp");--fx-c:#F5E6A8;--fx-c2:#FFF6D6;--fx-g:rgba(245,230,168,.74);}
+
+/* ═══════════ v4.3.133 — "처음 팝업 이쁘게 안뜬다 가운데에" (부팅 팝업 중앙 정렬·여백 정리) ═══════════
+   · 대상: 부팅 시 처음 뜨는 팝업 — 개발자의 한마디(#dev-note-modal) · 공지(#notice-modal) · 포춘쿠키(#fortune-modal)
+   · 큰 글씨(1.25× · 기본)에서도 화면을 꽉 채우지 않고 위·아래 여백을 남긴 '가운데 카드'로 뜬다.
+   · 위치·구조 변경 없이(max-height·padding·정렬만) — 닫기 버튼·내용 스크롤은 그대로. */
+html body .dev-note-modal,
+html body .notice-modal,
+html body .fortune-modal,
+html body .dev-note-modal.first{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:28px 18px;box-sizing:border-box;}
+html body .dev-note-card{width:min(352px,100%);max-height:min(620px,calc(100vh - 96px));max-height:min(620px,calc(100dvh - 96px));margin:0 auto;padding:14px 18px 16px;border-radius:24px;box-shadow:0 22px 60px rgba(0,0,0,.72),0 0 0 1px rgba(229,185,53,.12),inset 0 1px 0 rgba(255,220,130,.18);}
+html body .dev-note-card .dn-top{padding:2px 2px 8px;}
+html body .dev-note-card .dn-letter{padding:12px 4px 10px;overscroll-behavior:contain;}
+html body .dev-note-card .dn-title{margin:0 0 10px;font-size:calc(18px * var(--font-scale,1));line-height:1.25;}
+html body .dev-note-card .dn-p{line-height:1.68;margin:0 0 10px;}
+html body .dev-note-card .dn-foot{padding-top:10px;}
+html body .dev-note-card .dn-foot .btn{min-height:48px;border-radius:14px;}
+html body .notice-modal .notice-card{width:min(340px,100%);max-width:340px;max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;margin:0 auto;border-radius:22px;box-shadow:0 22px 60px rgba(0,0,0,.65),0 0 0 1px rgba(229,185,53,.14);}
+html body .notice-modal .notice-x{flex:0 0 auto;min-width:34px;min-height:34px;}
+html body .fortune-modal .fortune-card{width:min(340px,100%);max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);margin:0 auto;border-radius:24px;overscroll-behavior:contain;}
+@media (max-height:640px){
+  html body .dev-note-modal,html body .notice-modal,html body .fortune-modal{padding:16px 14px;}
+  html body .dev-note-card,html body .notice-modal .notice-card,html body .fortune-modal .fortune-card{max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);}
+}
+
+/* ═══════════ v4.3.133 (교차검수 확정) — 출석 완료 모달(.att-*) CSS 0개 → 화면 밖(y=780)에 떨어지던 것 고정 중앙 모달로 ═══════════ */
+html body .att-modal{position:fixed !important;inset:0 !important;z-index:4800 !important;display:flex !important;align-items:center !important;justify-content:center !important;padding:28px 18px !important;box-sizing:border-box !important;pointer-events:none !important;background:radial-gradient(125% 95% at 50% 44%, rgba(7,9,13,.70) 0%, rgba(3,4,7,.86) 100%) !important;}
+html body .att-modal .att-card{display:flex !important;align-items:center !important;gap:12px !important;width:min(340px,100%) !important;max-width:340px !important;padding:16px 18px !important;border-radius:22px !important;border:1px solid rgba(229,185,53,.85) !important;background:linear-gradient(180deg,#16130b 0%,#090A0D 100%) !important;box-shadow:0 22px 60px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,220,130,.18) !important;color:#F5F3EC !important;box-sizing:border-box !important;animation:attPop .32s cubic-bezier(.2,1.3,.4,1) both !important;}
+html body .att-modal .att-ico{flex:0 0 auto !important;width:46px !important;height:46px !important;min-width:46px !important;border-radius:50% !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;background:rgba(229,185,53,.16) !important;border:1px solid rgba(229,185,53,.5) !important;color:#FFD166 !important;}
+html body .att-modal .att-ico .att-svg,html body .att-modal .att-svg{width:24px !important;height:24px !important;display:block !important;}
+html body .att-modal .att-main{display:flex !important;flex-direction:column !important;gap:4px !important;min-width:0 !important;text-align:left !important;}
+html body .att-modal .att-main b{display:block !important;font-size:calc(15px * var(--font-scale,1)) !important;font-weight:900 !important;line-height:1.3 !important;word-break:keep-all !important;color:#F5F3EC !important;}
+html body .att-modal .att-main b em{font-style:normal !important;color:#FFD166 !important;}
+html body .att-modal .att-main small{display:block !important;font-size:calc(11.5px * var(--font-scale,1)) !important;font-weight:700 !important;line-height:1.35 !important;color:rgba(245,243,236,.74) !important;word-break:keep-all !important;}
+html[data-theme="light"] body .att-modal .att-card{background:linear-gradient(180deg,#FFFFFF 0%,#F7F4EA 100%) !important;border-color:#C89200 !important;box-shadow:0 20px 50px rgba(15,17,20,.22),inset 0 1px 0 rgba(255,255,255,.9) !important;color:#141821 !important;}
+html[data-theme="light"] body .att-modal .att-main b{color:#141821 !important;}
+html[data-theme="light"] body .att-modal .att-main b em{color:#8A5A00 !important;}
+html[data-theme="light"] body .att-modal .att-main small{color:#5B6472 !important;}
+html[data-theme="light"] body .att-modal{background:radial-gradient(125% 95% at 50% 44%, rgba(10,12,16,.50) 0%, rgba(6,8,11,.66) 100%) !important;}
+/* v4.3.133 최종 마감 — 등장 애니메이션에서 opacity 를 뺀다(카드가 첫 프레임부터 100% 불투명 → 뒤 글씨 비침 0) */
+@keyframes attPop{from{transform:translateY(10px) scale(.96);}to{transform:none;}}
+@media (max-height:640px){ html body .att-modal{padding:16px 14px !important;} }
+
+/* ═══════════ v4.3.133 — 모달이 열려 있을 때 토스트가 모달 버튼(#fc-crack-btn 등)을 가리지 않게 아래쪽·낮은 z-index ═══════════ */
+html.modal-open body #toast-root#toast-root,
+html body:has(#fortune-modal) #toast-root#toast-root,
+html body:has(#dev-note-modal) #toast-root#toast-root,
+html body:has(#notice-modal) #toast-root#toast-root,
+html body:has(#attendance-modal) #toast-root#toast-root,
+html body.modal-open #toast-root#toast-root,
+html body #app[data-screen] ~ #toast-root:has(~ #fortune-modal),
+html body #app[data-screen] ~ #toast-root:has(~ #dev-note-modal),
+html body #app[data-screen] ~ #toast-root:has(~ #notice-modal){
+  top:auto !important; bottom:calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+  transform:translateX(-50%) !important; z-index:4400 !important;
+}
+html body:has(#fortune-modal) #toast-root .toast,
+html body:has(#dev-note-modal) #toast-root .toast,
+html body:has(#notice-modal) #toast-root .toast,
+html body.modal-open #toast-root .toast{max-width:min(300px, calc(100vw - 36px)) !important;}
+
+/* ═══════════ v4.3.133 최종 마감 (P0-01) — 커뮤니티 채팅방: 가상 키보드가 올라오면 입력칸(#chat-compose/#chat-input)이 키보드에 통째로 가려지던 것 ═══════════
+   지도 채팅 HUD·오류 제보 시트와 같은 kb-inset 방식(js/kb_inset_v43122.js 가 html.kb-open + --kb-inset=310px 를 켠다).
+   #screen-chat 은 position:absolute;inset:0 이라 WebView 가 visualViewport 만 줄이는 경우 화면 끝(790)까지 그대로 남으므로,
+   flex column 인 화면의 padding-bottom 에 키보드 높이만큼 인셋을 주어 #chat-compose / #chat-input 이 보이는 높이(480) 안으로 완전히 올라오게 한다.
+   · 키보드가 없을 때(kb-open 없음)와 WebView 가 layout viewport 자체를 줄이는 경우(--kb-inset 0)에는 아무 영향 없음. */
+html.kb-open body #app #screens #screen-chat#screen-chat{
+  padding-bottom:calc(var(--kb-inset,0px) + env(safe-area-inset-bottom,0px)) !important;
+}
+/* 키보드가 떠 있는 동안은 입력줄 아래 운영정책 한 줄을 접어 메시지 목록에 높이를 준다 */
+html.kb-open body #app #screens #screen-chat#screen-chat>.chat-policy-line{display:none !important;}
+/* 키보드 뒤로 숭어드는 안내 물음표 버튼(절대위치 bottom:124px)은 키보드 열림 동안 숨김 */
+html.kb-open body #app #screens #screen-chat#screen-chat>.og-qbtn-chat-room{display:none !important;}
+/* 보너스 — 채팅방 헤더 방 이름이 "전…" 처럼 과하게 잘리지 않도록 여백·간격만 슬림하게 (버튼 터치 44px 유지) */
+html body #app #screen-chat .chat-head#chat-head{gap:5px !important;padding:8px 8px !important;}
+html body #app #screen-chat .chat-head .chat-room-info#chat-room-info{gap:3px !important;}
+html body #app #screen-chat .chat-head .ch-kind-chip{padding:0 5px !important;gap:2px !important;}
+html body #app #screen-chat .chat-head .ch-kind-chip svg{width:10px !important;height:10px !important;}
+html body #app #screen-chat .chat-head .ch-dot{display:none !important;}
+html body #app #screen-chat .chat-head .ch-act.ch-leave{padding:0 6px !important;gap:2px !important;}
+/* 출석 모달 딤 위에서도 배지 토스트는 또렷하게 (모달 열림 중 토스트는 아래쪽·4400 → 출석 안내 중에만 4900) */
+html body:has(#attendance-modal) #toast-root#toast-root{z-index:4900 !important;}

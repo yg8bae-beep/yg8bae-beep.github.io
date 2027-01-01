@@ -699,3 +699,61 @@ html[data-theme="light"] #map-chat-hud .mch-msg.mine {
   background: linear-gradient(90deg, rgba(245,184,46,.30), rgba(255,255,255,.94) 70%);
   border-color: rgba(184,136,14,.45);
 }
+
+/* ═══════════ v4.3.133 (#96928 "채팅 개판") — 채팅 HUD 슬림화 + 키보드 열림 UX ═══════════ */
+/* 1) 키보드 열림/입력 중: 하단 탭바(홈·커뮤니티·LIVE·장부·동네)가 키보드 위로 밀려 올라오지 않게 숨김 */
+html.kb-open #app #tabbar,
+html.mch-typing #app #tabbar,
+html.kb-open #app #tabbar#tabbar,
+html.mch-typing #app #tabbar#tabbar { display: none !important; }
+/* 2) 머리줄 1열 초슬림 34px — 맥시멈 1 > ··· · 접기 간격 정리 */
+html[data-theme][data-theme] body #screen-map #map-chat-hud:not(.collapsed) .mch-head {
+  min-height: 34px !important; height: 34px !important; padding: 0 4px 0 2px !important; gap: 4px !important;
+}
+html[data-theme][data-theme] body #screen-map #map-chat-hud:not(.collapsed) .mch-chips { gap: 4px !important; }
+html[data-theme][data-theme] body #screen-map #map-chat-hud:not(.collapsed) .mch-chips .mch-chip {
+  height: 28px !important; min-height: 28px !important; max-height: 28px !important;
+  padding: 0 8px !important; border-radius: 8px !important; font-size: calc(11px * var(--font-scale, 1)) !important;
+}
+html[data-theme][data-theme] body #screen-map #map-chat-hud:not(.collapsed) .mch-more {
+  flex: 0 0 34px !important; width: 34px !important; min-width: 34px !important; height: 34px !important; min-height: 34px !important;
+  margin: 0 2px 0 0 !important; border-radius: 10px !important;
+}
+html[data-theme][data-theme] body #screen-map #map-chat-hud:not(.collapsed) .mch-fold {
+  height: 34px !important; min-height: 34px !important; min-width: 34px !important;
+  padding: 0 8px 0 6px !important; gap: 3px !important; border-radius: 10px !important;
+}
+html[data-theme][data-theme] body #screen-map #map-chat-hud:not(.collapsed) .mch-fold .mch-fold-tx { font-size: calc(11px * var(--font-scale, 1)) !important; }
+html[data-theme][data-theme] body #screen-map #map-chat-hud:not(.collapsed) .mch-fold svg { width: 12px !important; height: 12px !important; }
+html[data-theme][data-theme] body #screen-map #map-chat-hud:not(.collapsed) .mch-fold.has-new-badge,
+html[data-theme][data-theme] body #screen-map #map-chat-hud:not(.collapsed) .mch-fold:has(.mch-new:not(.hidden)) { padding-right: 22px !important; }
+/* 3) 입력줄 — 좌우 정사각 버튼(카메라·갤러리·보내기) 축소, 입력창 가로 폭 확대 */
+html[data-theme][data-theme] body #screen-map #map-chat-hud:not(.collapsed) .mch-compose {
+  padding: 2px 5px 5px !important; gap: 4px !important;
+}
+html[data-theme][data-theme] body #screen-map #map-chat-hud:not(.collapsed) .mch-input {
+  height: 36px !important; min-height: 36px !important; border-radius: 10px !important;
+  font-size: calc(13px * var(--font-scale, 1)) !important; padding: 0 10px !important;
+}
+html[data-theme][data-theme] body #screen-map #map-chat-hud:not(.collapsed) .mch-send {
+  flex: 0 0 40px !important; width: 40px !important; height: 36px !important; min-height: 36px !important; border-radius: 10px !important;
+}
+html[data-theme][data-theme] body #screen-map #map-chat-hud:not(.collapsed) .mch-send svg { width: 15px !important; height: 15px !important; }
+html[data-theme][data-theme] body #screen-map #map-chat-hud:not(.collapsed) .mch-att {
+  flex: 0 0 36px !important; width: 36px !important; min-width: 36px !important; height: 36px !important; min-height: 36px !important; border-radius: 10px !important;
+}
+/* 터치 판정 영역은 ::after 로 44px 유지 (장갑 터치) */
+html[data-theme][data-theme] body #screen-map #map-chat-hud .mch-att::after { inset: -4px -2px !important; }
+html[data-theme][data-theme] body #screen-map #map-chat-hud .mch-send::after { inset: -4px 0 !important; }
+/* 4) 키보드 열림/입력 중: 패널을 키보드 바로 위에 붙이고(하단 여백 6px) 로그를 2줄로 줄여 지도 시야 확보 */
+html.mch-typing #map-chat-hud:not(.collapsed) .mch-card { box-shadow: 0 6px 18px rgba(0,0,0,.42) !important; }
+html.mch-typing #map-chat-hud .mch-log,
+html.kb-open #map-chat-hud .mch-log { max-height: calc(2 * 1.32em + 2px) !important; }
+html.mch-typing #map-chat-hud .mch-body { padding-bottom: 0 !important; }
+/* 5) 빨간 [! 오류] — 입력 중에는 숨기고, 짧은 화면(키보드 열림 포함)에서는 500m kakao 축척선 위로 띄운다 */
+html.mch-typing #app #screen-map #map-ui > #beta-report-btn.brb-fab { display: none !important; }
+@media (max-height: 620px) {
+  html #app #screen-map #map-ui > #beta-report-btn.brb-fab { top: auto !important; bottom: 48px !important; }
+}
+/* kb-inset 방식(WebView 가 안 줄어들고 visualViewport 만 줄어드는 경우)에도 채팅 패널이 키보드 바로 위에 붙도록 */
+html.kb-open #map-chat-hud { bottom: calc(var(--mch-bottom, 8px) + var(--kb-inset, 0px)) !important; }

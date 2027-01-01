@@ -29,6 +29,24 @@ function _reposition() {
   const top = tr.bottom - hr.top + 6;      /* v4.3.124: 10 → 6 (버튼 간격 균일) */
   el.style.setProperty("left", left.toFixed(2) + "px", "important");
   el.style.setProperty("top", top.toFixed(2) + "px", "important");
+  /* v4.3.133 최종 마감 — OSM 저작자 표기(© OpenStreetMap contributors)를 가리지 않게:
+     기본 자리(메뉴 버튼 바로 아래)가 표기 줄과 겹치면(짧은 화면에서 지도 채팅 HUD 가 접혀 표기가 제자리로 내려올 때)
+     [오류] 버튼을 [메뉴] 버튼과 같은 줄 오른쪽으로 비켜 놓는다. 겹치지 않으면 기본 자리 그대로. */
+  try {
+    const wrap = document.querySelector("#screen-map .leaflet-bottom.leaflet-right") || document.querySelector("#screen-map .leaflet-bottom");
+    const ac = wrap ? (wrap.querySelector(".leaflet-control-attribution") || wrap) : null;
+    if (ac) {
+      const ar = ac.getBoundingClientRect();
+      const bw = el.offsetWidth || 56, bh = el.offsetHeight || 46;
+      const bx = hr.left + left, by = hr.top + top;
+      const ox = Math.min(bx + bw, ar.right) - Math.max(bx, ar.left);
+      const oy = Math.min(by + bh, ar.bottom) - Math.max(by, ar.top);
+      if (ar.width > 2 && ar.height > 2 && ox > 2 && oy > 2) {
+        el.style.setProperty("left", (tr.right - hr.left + 6).toFixed(2) + "px", "important");
+        el.style.setProperty("top", (tr.top - hr.top).toFixed(2) + "px", "important");
+      }
+    }
+  } catch (e) {   }
 }
 
 function _schedule() {

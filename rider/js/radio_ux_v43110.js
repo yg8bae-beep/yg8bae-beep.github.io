@@ -11,7 +11,7 @@ const DUCK_FACTOR = 0.27;
 const DUCK_HOLD_PAD_MS = 180;       
 const DUCK_RETURN_MS = 650;         
 const DUCK_KINDS = {
-  camera: 680, camWarn: 900, rear_cam: 680, alert: 680, safety: 680, sos: 680,
+  camera: 680, camWarn: 900, camPass: 820, rear_cam: 680, alert: 680, safety: 680, sos: 680,
   ring: 840, chime2: 420, delivery_call: 1200,
 };
 

@@ -15,7 +15,7 @@
   var W = window, D = document;
   if (W.MXMNet && W.MXMNet.version) return;
 
-  var VERSION = "4.3.131";
+  var VERSION = "4.3.133";
   var DEFAULT_API_BASE = "https://mxm-rider-api.mxm-rider.workers.dev";
   var LS_OUTBOX = "mxm_net_outbox_v1";
   var LS_LEGACY_DIAG = "rider_diag_queue_v1";
@@ -40,6 +40,9 @@
   var probeLatency = 0;
   var failStreak = 0;
   var probeFailStreak = 0;   /* v4.3.130 P1: 연속 프로브 실패(2회 이상에서만 slow/offline — 단일 타임아웃 깜빡임 0) */
+  var PROBE_OFFLINE_STREAK = 3;   /* v4.3.133 (#96809 "계속 알림 뜸"): 실기기 net.state online↔offline 30초 왕복 실측 → 프로브 실패 3회 연속에서만 offline */
+  var BANNER_QUIET_MS = 180000;   /* v4.3.133: 회복 배너 직후 3분 안의 같은 왕복은 상태만 바꾸고 알약을 다시 띄우지 않는다 */
+  var lastRecoverShownAt = 0;
   var slowStreak = 0;        /* v4.3.130 P1: 연속 느린 프로브(2회 이상에서만 slow) */
   var lastProbeAt = 0;
   var probeTimer = 0;
@@ -102,7 +105,7 @@
        · 연속 2회 이상 느린 프로브(slowStreak >= 2) → slow(알약 없음, 상태만) */
     if (!navOnline) return "offline";
     if (failStreak >= 2) return "offline";
-    if (probeFailStreak >= 2) return "offline";
+    if (probeFailStreak >= PROBE_OFFLINE_STREAK) return "offline";
     if (probeLatency > SLOW_MS && slowStreak >= 2) return "slow";
     return "online";
   }
@@ -192,8 +195,16 @@
   }
   function applyBanner(prev, next) {
     try {
-      if (next === "offline") { showPill("offline", TXT_OFF); return; }
+      var tNow = now();
+      if (next === "offline") {
+        /* v4.3.133: 방금(3분 안) 회복 배너를 띄운 불안정 회선이면 같은 알약을 반복 표시하지 않는다(상태·아웃박스는 그대로 동작) */
+        if (lastRecoverShownAt && tNow - lastRecoverShownAt < BANNER_QUIET_MS) { hidePill(); return; }
+        showPill("offline", TXT_OFF); return;
+      }
       if (prev === "offline" && (next === "online" || next === "slow")) {
+        /* v4.3.133: 3분 안의 연속 회복은 "다시 연결됐어요" 플래시를 반복하지 않는다 */
+        if (lastRecoverShownAt && tNow - lastRecoverShownAt < BANNER_QUIET_MS) { hidePill(); return; }
+        lastRecoverShownAt = tNow;
         showPill("reconnected", TXT_OK);
         flashTimer = setTimeout(function () {
           try { if (state !== "offline") hidePill(); } catch (e) { }

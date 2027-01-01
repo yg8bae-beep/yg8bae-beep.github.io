@@ -82,7 +82,7 @@ let mchBlurT = 0;
 let mchCompactOn = false;
 let mchCompactHidden = [];
 let mchCompactMO = null;
-const MCH_COMPACT_HIDE = ['#map-top', '#map-feature-tips', '#map-quick-left', '#map-fabs', '#map-bottom', '#map-fit-chip', '#map-media-fab', '#map-track-chip', '#center-rec', '#ql-hud'];
+const MCH_COMPACT_HIDE = ['#map-top', '#map-feature-tips', '#map-quick-left', '#map-fabs', '#map-bottom', '#map-fit-chip', '#map-media-fab', '#map-track-chip', '#center-rec', '#ql-hud', '#beta-report-btn'];
 
 
 
@@ -512,7 +512,8 @@ function mchPosition() {
   
 
   const typing = mchTyping || !!(mchEls.input && document.activeElement === mchEls.input);
-  const compact = typing && ((window.innerHeight || 0) < 480 || sr.height < 400);
+  /* v4.3.133 (#96928 "채팅 개판"): 입력 중(키보드 열림)이면 화면 높이와 무관하게 지도 군더더기를 접어 채팅 패널이 키보드 위에 붙게 한다 */
+  const compact = typing;
   try {
     document.documentElement.classList.toggle('mch-typing', typing);
     document.documentElement.classList.toggle('mch-typing-compact', compact);
