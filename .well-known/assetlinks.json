@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.maximummobility.rider",
+      "sha256_cert_fingerprints": [
+        "2A:B2:2E:C8:C5:1B:D8:4B:D6:19:72:D3:F6:83:41:D7:21:EC:8A:48:EE:71:16:C7:45:A1:83:7D:5A:88:24:3A",
+        "75:D6:E7:5D:5B:CC:EA:8E:D6:54:24:69:CF:3F:B9:47:3A:6D:9B:F5:5A:EF:1F:32:3C:C6:85:95:E6:87:0F:D8"
+      ]
+    }
+  }
+]

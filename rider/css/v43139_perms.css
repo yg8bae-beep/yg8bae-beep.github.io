@@ -1,0 +1,58 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.139 ① 설정 → 3 필수 권한 점검 — 단일 카드 '필수 권한·자동기록 점검'
+   · 대기업 바이브: 플랫 카드 1장 · 헤어라인 보더 · 과장 없는 상태 칩
+   ═══════════════════════════════════════════════════════════════════════════ */
+html body #app #screen-settings #st-perm-card{
+  padding:14px 12px 12px !important;
+  border-radius:18px !important;
+  background:var(--surface) !important;
+  border:1px solid var(--line) !important;
+  box-shadow:none !important;
+}
+html body #app #screen-settings #st-perm-card .st-pc-head{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;}
+html body #app #screen-settings #st-perm-card .st-pc-title{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;}
+html body #app #screen-settings #st-perm-card .st-pc-title h3{margin:0;font-size:calc(16px * var(--font-scale,1));font-weight:900;letter-spacing:-.02em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html body #app #screen-settings #st-perm-card .st-pc-sum{flex:0 0 auto;font-size:calc(11.5px * var(--font-scale,1));font-weight:800;line-height:1.2;padding:4px 8px;border-radius:999px;white-space:nowrap;border:1px solid transparent;}
+html body #app #screen-settings #st-perm-card .st-pc-sum.ok{background:var(--green-soft);color:var(--green);border-color:rgba(63,191,110,.28);}
+html body #app #screen-settings #st-perm-card .st-pc-sum.off{background:var(--red-soft);color:var(--red);border-color:rgba(242,85,85,.28);}
+html body #app #screen-settings #st-perm-card .st-pc-sum.na{background:var(--surface-2);color:var(--muted);border-color:var(--line);}
+html body #app #screen-settings #st-perm-card .st-pc-note{margin:0;font-size:calc(12px * var(--font-scale,1));line-height:1.45;color:var(--muted);font-weight:600;word-break:keep-all;}
+html body #app #screen-settings #st-perm-card .st-perm-list{display:flex;flex-direction:column;gap:6px;}
+html body #app #screen-settings #st-perm-card .stp-row{
+  display:grid !important;grid-template-columns:30px minmax(0,1fr) auto;align-items:center !important;gap:8px;
+  padding:8px 10px !important;border-radius:13px !important;background:var(--surface-2) !important;border:1px solid var(--line) !important;min-height:52px;
+}
+html body #app #screen-settings #st-perm-card .stp-row.ok{border-color:rgba(63,191,110,.24) !important;}
+html body #app #screen-settings #st-perm-card .stp-row.off{border-color:rgba(242,85,85,.24) !important;}
+html body #app #screen-settings #st-perm-card .stp-ico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--muted);}
+html body #app #screen-settings #st-perm-card .stp-ico svg{width:17px;height:17px;}
+html body #app #screen-settings #st-perm-card .stp-row.ok .stp-ico{color:var(--green);border-color:rgba(63,191,110,.30);background:var(--green-soft);}
+html body #app #screen-settings #st-perm-card .stp-row.off .stp-ico{color:var(--red);border-color:rgba(242,85,85,.30);background:var(--red-soft);}
+html body #app #screen-settings #st-perm-card .stp-main{display:flex;flex-direction:column;gap:1px;min-width:0;}
+html body #app #screen-settings #st-perm-card .stp-titrow{display:flex;align-items:center;gap:6px;min-width:0;}
+html body #app #screen-settings #st-perm-card .stp-titrow b{font-size:calc(14px * var(--font-scale,1));font-weight:800;letter-spacing:-.015em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;}
+html body #app #screen-settings #st-perm-card .stp-main small{font-size:calc(11.5px * var(--font-scale,1));font-weight:600;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html body #app #screen-settings #st-perm-card .stp-state{flex:0 0 auto;font-size:calc(11px * var(--font-scale,1));font-weight:800;line-height:1.1;white-space:nowrap;letter-spacing:-.01em;}
+html body #app #screen-settings #st-perm-card .stp-state.on{color:var(--green);}
+html body #app #screen-settings #st-perm-card .stp-state.off{color:var(--red);}
+html body #app #screen-settings #st-perm-card .stp-state.na{color:var(--dim);}
+html body #app #screen-settings #st-perm-card .stp-go{flex:0 0 auto;min-height:44px !important;height:44px !important;min-width:48px !important;padding:0 12px !important;border-radius:11px !important;font-size:calc(12.5px * var(--font-scale,1)) !important;font-weight:800 !important;white-space:nowrap;}
+html body #app #screen-settings #st-perm-card .st-pc-foot{margin-top:8px;font-size:calc(11.5px * var(--font-scale,1));line-height:1.45;color:var(--dim);font-weight:600;word-break:keep-all;}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.139 ② 업데이트/부팅 직후 꺼진 권한 안내 시트 (1회 · 꺼진 항목만)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.sheet-perm-guide .sheet-head h2{font-size:calc(18px * var(--font-scale,1));font-weight:900;letter-spacing:-.02em;}
+.pu-wrap{display:flex;flex-direction:column;gap:10px;}
+.pu-list{display:flex;flex-direction:column;gap:6px;}
+.pu-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:9px;padding:11px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.pu-row:active{transform:scale(.995);}
+.pu-row:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.pu-ico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--red-soft);border:1px solid rgba(242,85,85,.28);font-size:15px;line-height:1;}
+.pu-main{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.pu-main b{font-size:calc(15px * var(--font-scale,1));font-weight:900;color:var(--text);letter-spacing:-.015em;line-height:1.25;}
+.pu-main small{font-size:calc(12px * var(--font-scale,1));font-weight:600;color:var(--muted);line-height:1.35;}
+.pu-chip{flex:0 0 auto;font-size:calc(11.5px * var(--font-scale,1));font-weight:800;color:var(--red);background:var(--red-soft);border:1px solid rgba(242,85,85,.28);border-radius:999px;padding:3px 8px;line-height:1.1;white-space:nowrap;}
+.pu-actions{display:flex;gap:8px;margin-top:2px;}
+.pu-actions .btn{flex:1 1 0;min-height:48px !important;height:48px !important;border-radius:13px !important;font-size:calc(14px * var(--font-scale,1)) !important;font-weight:800 !important;}
+.pu-foot{font-size:calc(12px * var(--font-scale,1));line-height:1.45;color:var(--dim);text-align:center;font-weight:600;word-break:keep-all;}

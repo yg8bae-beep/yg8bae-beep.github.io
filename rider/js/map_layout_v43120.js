@@ -8,7 +8,7 @@
   var SNAP_GAP = 6;  /* v4.3.124: 10 → 6 (롤링팁을 현황판에 밀착) */
   var TOP_IDS = ["map-top", "map-feature-tips", "cam-big-alert", "map-cam-sign", "map-track-chip", "center-rec", "call-verdict"];
   var PIN_LAST_ID = "fab-mapopts";  
-  var PIN_FIRST_IDS = ["mch-menu-admin", "mch-menu-log"];  // v4.3.124: 로그 분석기·관리자 도구는 서랍 맨 위 고정
+  var PIN_FIRST_IDS = ["mch-menu-admin"];  /* v4.3.124: 관리자 도구는 서랍 맨 위 고정 · v4.3.139: 로그 분석기 행 제거(! 오류 단일화) */
 
   function $(id) { return document.getElementById(id); }
 

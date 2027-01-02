@@ -1,4 +1,5 @@
-/* v4.3.124 — 지도 메뉴 서랍: 로그 분석기(항상) · 관리자 도구(관리자 계정) 1탭 진입 + 로그아웃 재로그인 배너 연결 */
+/* v4.3.124 — 지도 메뉴 서랍: 관리자 도구(관리자 계정) 1탭 진입 + 로그아웃 재로그인 배너 연결
+   v4.3.139 (2027-01-02 사용자 확정) — 「로그 분석기」 행 제거: 진단·오류 제보는 지도 [! 오류](#beta-report-btn) 단일 창으로 통일 */
 (function () {
   'use strict';
   var bound = false;
@@ -34,24 +35,11 @@
   }
   function bind() {
     if (bound) return;
-    var logBtn = document.getElementById('mch-menu-log');
+    var logBtn = document.getElementById('mch-menu-log');  /* v4.3.139: 제거됨(항상 null) — 과거 캐시 HTML 호환용으로 참조만 남김 */
     var admBtn = document.getElementById('mch-menu-admin');
     var reBtn = document.getElementById('auth-relogin-btn');
-    if (!logBtn || !admBtn) return;
+    if (!admBtn) return;   /* v4.3.139: 로그 분석기 행 제거 → 관리자 도구 행만 바인딩 */
     bound = true;
-
-    logBtn.addEventListener('click', function (ev) {
-      try { ev.preventDefault(); ev.stopPropagation(); } catch (e) {}
-      var a = A();
-      closeMenu();
-      setTimeout(function () {
-        try {
-          var act = A();
-          if (act && typeof act.diagUnifiedOpenSheet === 'function') act.diagUnifiedOpenSheet(isAdmin() ? 'admin' : 'sheet');
-          else if (act && typeof act.openDiagLogSheet === 'function') act.openDiagLogSheet(isAdmin() ? 'admin' : 'sheet');
-        } catch (e) {}
-      }, 30);
-    }, true);
 
     admBtn.addEventListener('click', function (ev) {
       try { ev.preventDefault(); ev.stopPropagation(); } catch (e) {}

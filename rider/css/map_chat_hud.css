@@ -757,3 +757,9 @@ html.mch-typing #app #screen-map #map-ui > #beta-report-btn.brb-fab { display: n
 }
 /* kb-inset 방식(WebView 가 안 줄어들고 visualViewport 만 줄어드는 경우)에도 채팅 패널이 키보드 바로 위에 붙도록 */
 html.kb-open #map-chat-hud { bottom: calc(var(--mch-bottom, 8px) + var(--kb-inset, 0px)) !important; }
+
+/* ═══════════ v4.3.139 P0 — WebView 키보드 닫힘 후 100dvh 고착(아래 검은 빈칸) 자가 치유 ═══════════
+   #app 높이는 JS(js/map_chat_hud.js mchViewportGuard)가 실제 레이아웃 뷰포트(window.innerHeight)로
+   맞춘 --app-h 를 우선 사용한다. --app-h 가 없으면 기존 100dvh 그대로(무회귀).
+   · inset-fallback(네이티브 패딩 미적용 기기)의 calc(100dvh - --sat - --sab) !important 는 그대로 유지된다. */
+html #app { height: var(--app-h, 100dvh); }

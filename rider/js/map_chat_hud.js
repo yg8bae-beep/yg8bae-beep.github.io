@@ -79,6 +79,9 @@ let mchPosCache = { box: '', logMax: -1, tight: false };
 let mchBound = false;
 let mchTyping = false;
 let mchBlurT = 0;
+/* v4.3.139 P0 — 한글 IME 조합 추적(조합 중 value 변경·blur 금지) + 전송 후 정리 타이머 */
+let mchComposing = false;
+let mchAfterSendT = 0;
 let mchCompactOn = false;
 let mchCompactHidden = [];
 let mchCompactMO = null;
@@ -879,6 +882,48 @@ async function mchOpenCrewAttach(mode) {
 }
 window.__mchOpenCrewAttach = mchOpenCrewAttach;
 
+/* v4.3.139 P0 — 한글 IME 조합 상태 판별 */
+function mchIsComposing(inp) {
+  if (mchComposing) return true;
+  try { return !!(inp && inp.isComposing === true); } catch (e) { return false; }
+}
+
+/* v4.3.139 P0 — 전송 성공 후 입력칸 정리(조합 안전 순서).
+ *   v4.3.137 은 inp.value='' 를 먼저 지우고 곧바로 inp.blur() 했다. 한글 조합('ㅋㅋㅋ' 밑줄 상태) 중에
+ *   value 를 바꾸면 Chromium 이 조합을 강제로 끊고, 그 상태의 blur 가 삼성 키보드 등에서 조합을
+ *   compositionend 없이 끝내 버려 (1) 키보드가 사라진 채 입력 불능, (2) WebView 높이(dvh)/visualViewport 가
+ *   키보드 열림 크기로 고착돼 화면 아래가 검은 빈칸으로 굳는다.
+ *   → 순서를 뒤집는다: ① blur 먼저(IME 조합 커밋·InputConnection 정상 종료) ② 다음 프레임에 value 정리
+ *     (보낸 글이 그대로일 때만 · 새 입력·조합 중이면 건드리지 않음) ③ 타이핑 상태 해제·위치 재계산. */
+function mchFinishSentInput(inp, sentText) {
+  if (!inp) return;
+  const sent = String(sentText == null ? '' : sentText);
+  try { if (document.activeElement === inp) inp.blur(); } catch (e) {}
+  try { mchSetTyping(false); } catch (e) {}
+  try { mchPosition(); } catch (e) {}
+  const clear = (delay) => {
+    clearTimeout(mchAfterSendT);
+    mchAfterSendT = setTimeout(() => {
+      mchAfterSendT = 0;
+      let waiting = false;
+      try {
+        if (document.activeElement === inp) return;              /* 사용자가 바로 다시 눌러 입력 중이면 손대지 않음 */
+        if (mchIsComposing(inp)) {
+          /* blur 로 조합이 이미 끝났는데 compositionend 가 유실된 경우 자가 복구, 조합이 살아 있으면 잠시 더 기다림 */
+          mchComposing = false;
+          if (mchIsComposing(inp)) waiting = true;
+        }
+        if (waiting) { clear(60); return; }
+        const cur = String(inp.value || '').trim();
+        if (cur === '' || cur === sent) inp.value = '';
+      } catch (e) {}
+      try { mchUpdateSendState(); } catch (e) {}
+      try { mchPosition(); } catch (e) {}
+    }, delay == null ? 28 : delay);
+  };
+  clear();
+}
+
 async function mchDoSend() {
   if (mchSending) return;
   const inp = mchEls.input;
@@ -896,16 +941,12 @@ async function mchDoSend() {
       new Promise((resolve) => setTimeout(() => resolve({ ok: false, reason: 'timeout' }), 10000)),
     ]);
     if (res && res.ok) {
-      inp.value = '';
       mchNewCount = 0;
       mchLogSig = '';
       mchRender('sent');
-      /* v4.3.137 — 전송 직후 키보드·포커스 해제 후 지도 화면 복귀 (입력칸 재포커스 금지) */
-      try { inp.blur(); } catch (e) {}
-      try { const ae = document.activeElement; if (ae && ae !== document.body && typeof ae.blur === 'function') ae.blur(); } catch (e) {}
-      try { mchSetTyping(false); } catch (e) {}
-      try { if (window.__rider && window.__rider.actions && window.__rider.actions.hideSoftKeyboard) window.__rider.actions.hideSoftKeyboard(); } catch (e) {}
-      try { mchPosition(); } catch (e) {}
+      /* v4.3.139 P0 — v4.3.137 '전송 후 blur' 회귀 수리: value 를 먼저 지우지 않고 blur(조합 커밋) → 다음 프레임에 정리.
+         (전송 직후 키보드·포커스 해제 후 지도 화면 복귀 · 입력칸 재포커스 금지 유지) */
+      mchFinishSentInput(inp, text);
     } else if (!res || res.reason === 'timeout') {
        
       try {
@@ -1001,7 +1042,10 @@ function mchBind() {
   });
 
   if (mchEls.input) {
-    mchEls.input.addEventListener('input', mchUpdateSendState);
+    /* v4.3.139 P0 — 조합 추적: 조합 중에는 value·blur 를 건드리지 않는다(전송 후 정리는 mchFinishSentInput) */
+    mchEls.input.addEventListener('compositionstart', () => { mchComposing = true; });
+    mchEls.input.addEventListener('compositionend', () => { mchComposing = false; mchUpdateSendState(); });
+    mchEls.input.addEventListener('input', (e) => { if (e && e.isComposing === false) mchComposing = false; mchUpdateSendState(); });
     mchEls.input.addEventListener('focus', () => {
       clearTimeout(mchBlurT);
       if (mchNewCount > 0) { mchNewCount = 0; mchUpdateBadges(); }
@@ -1009,6 +1053,7 @@ function mchBind() {
     });
     mchEls.input.addEventListener('blur', () => {
       clearTimeout(mchBlurT);
+      mchComposing = false;   /* blur 는 IME 조합을 끝낸다 — compositionend 가 유실돼도 조합 플래그가 굳지 않게 */
       mchBlurT = setTimeout(() => {
         if (document.activeElement !== mchEls.input) mchSetTyping(false);
       }, 220);
@@ -1272,3 +1317,70 @@ function mchBoot() {
 }
 
 mchBoot();
+
+/* ═══════ v4.3.139 P0 — WebView 키보드 닫힘 후 높이 고착(아래 검은 빈칸) 자가 치유 ═══════
+ *   · #app{height:100dvh} 는 IME 상태가 얼어붙은 WebView(삼성 키보드 + 조합 중 blur 등)에서 키보드가
+ *     내려간 뒤에도 줄어든 값으로 남아, 화면 아래 ~40%가 html 배경(#08090B) 검은 빈칸으로 굳는다.
+ *   · 실제 레이아웃 뷰포트(window.innerHeight)를 --app-h 로 주입해 #app 높이를 항상 맞춘다.
+ *       - 키보드가 WebView 자체를 줄인 경우(adjustResize·인셋 패딩): innerHeight 도 줄어들어 그대로 맞음
+ *       - WebView 는 그대로고 visualViewport 만 줄어드는 경우: innerHeight 는 전체 높이 → 기존 kb-open 로직이 처리
+ *       - inset-fallback(네이티브 패딩 미적용)에서는 기존 calc(100dvh - --sat - --sab) 를 건드리지 않는다.
+ *   · CSS: html #app { height: var(--app-h, 100dvh); } (css/map_chat_hud.css) */
+(function mchViewportGuard() {
+  if (window.__mchViewportGuard) return;
+  const root = document.documentElement;
+  let last = -1;
+  let raf = 0;
+  function target() {
+    let h = 0;
+    try { h = Math.round(window.innerHeight || root.clientHeight || 0); } catch (e) { h = 0; }
+    return h > 120 ? h : 0;
+  }
+  function apply() {
+    raf = 0;
+    const h = target();
+    if (!h) return;
+    try {
+      if (root.classList.contains('inset-fallback')) {
+        if (last !== -2) { last = -2; root.style.removeProperty('--app-h'); }
+        return;
+      }
+      const cur = root.style.getPropertyValue('--app-h');
+      if (h !== last || cur !== h + 'px') {
+        last = h;
+        root.style.setProperty('--app-h', h + 'px');
+      }
+      const app = document.getElementById('app');
+      if (app) {
+        const r = app.getBoundingClientRect();
+        if (r.height > 1 && Math.abs(r.height - h) > 1.5) {
+          /* 높이 값이 맞는데도 레이아웃이 안 따라온 경우(WebView 리사이즈 버그) — 강제 리플로우 후 재적용 */
+          void app.offsetHeight;
+          root.style.setProperty('--app-h', h + 'px');
+        }
+      }
+    } catch (e) {}
+  }
+  function sched() {
+    if (raf) return;
+    try { raf = requestAnimationFrame(apply); } catch (e) { raf = 0; apply(); }
+  }
+  const later = (ms) => { try { setTimeout(sched, ms); } catch (e) {} };
+  window.addEventListener('resize', sched, { passive: true });
+  window.addEventListener('orientationchange', () => { later(60); later(300); }, { passive: true });
+  window.addEventListener('focus', sched, { passive: true });
+  window.addEventListener('blur', () => { later(0); later(200); }, { passive: true });
+  window.addEventListener('pageshow', sched, { passive: true });
+  document.addEventListener('visibilitychange', () => { sched(); later(120); later(420); });
+  document.addEventListener('focusin', () => { sched(); later(120); later(360); }, true);
+  document.addEventListener('focusout', () => { sched(); later(80); later(260); later(600); }, true);
+  document.addEventListener('compositionend', () => { sched(); later(120); later(360); }, true);
+  try {
+    const vv = window.visualViewport;
+    if (vv) { vv.addEventListener('resize', sched); vv.addEventListener('scroll', sched); }
+  } catch (e) {}
+  /* 감시 — 키보드가 내려갔는데 높이가 안 돌아온 경우를 0.5초 안에 되돌린다(값이 다를 때만 씀 · 저렴) */
+  try { setInterval(sched, 500); } catch (e) {}
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sched); else sched();
+  window.__mchViewportGuard = { apply: apply, target: target };
+})();
