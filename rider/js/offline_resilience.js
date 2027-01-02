@@ -15,7 +15,7 @@
   var W = window, D = document;
   if (W.MXMNet && W.MXMNet.version) return;
 
-  var VERSION = "4.3.134";
+  var VERSION = "4.3.135";
   var DEFAULT_API_BASE = "https://mxm-rider-api.mxm-rider.workers.dev";
   var LS_OUTBOX = "mxm_net_outbox_v1";
   var LS_LEGACY_DIAG = "rider_diag_queue_v1";
@@ -79,6 +79,8 @@
     var c = String(err.code || "");
     if (c === "NETWORK" || c === "TIMEOUT" || c === "EWOFFLINE") return true;
     var st = +err.status || 0;
+    /* v4.3.135 TB-602: 토큰 갱신 실패(REFRESH_FAILED)가 5xx·429·상태 미상이면 transient 로 보아 outbox 를 지우지 않는다 */
+    if (c === "REFRESH_FAILED" && (st === 0 || st >= 500 || st === 429)) return true;
     if (st >= 500 || st === 408 || st === 425 || st === 429) return true;
     if (/^http_5\d\d$/.test(c) || c === "rate_limited") return true;
     return false;
