@@ -545,7 +545,7 @@
       var ld = document.querySelector('#drive-seg [data-drivetab="ledger"]');
       if (ld) ld.classList.toggle("hidden", m === "casual");
       var sp = document.querySelector('#tabbar [data-screen="drive"] span');
-      if (sp) sp.textContent = m === "casual" ? "기록" : "장부";
+      if (sp) sp.textContent = "장부";
     } catch (e3) {}
   }
 

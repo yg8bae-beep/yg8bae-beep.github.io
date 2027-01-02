@@ -1,0 +1,504 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.136 — UX 1차 폴리시 (대기업 바이브 · 커뮤니티 말풍선 리디자인)
+   ───────────────────────────────────────────────────────────────────────────
+   · 마지막에 로드되어 기존 규칙 위에 덧댄다. 정상 기능·JS 계약·이벤트는 그대로.
+   · 범위
+     1) 장부 탭 위 빈 노란 원(hidden 배지) 버그
+     2) 커뮤니티 채팅 목록 상단 내비 다이어트(뉴스·2차탭 접기) + 방 카드 2줄화
+     3) 채팅방 헤더·경고 배너·입장 안내·입력창·정책 줄 정돈
+     4) 말풍선(상대/내/연속/시스템/날짜) — 카카오톡·토스풍 주간·야간
+     5) 설정: 중복 값 배지 숨김 · 글씨 크기 버튼 자체를 실제 크기 미리보기 ·
+        체크박스 → 스위치 · 골드 그라데이션 버튼 위계 정리
+     6) 홈: 오류 FAB 발광 제거·톤다운, 360 헤더 제목 고정(JS)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 0) hidden 배지 버그 (장부 탭 위 빈 노란 원) ───────────────────────── */
+.ma-tab-badge[hidden], .ma-tile-badge[hidden], .ma-hd-badge[hidden] { display: none !important; }
+
+/* ── 0-b) 테마 토큰(말풍선) ─────────────────────────────────────────────── */
+html[data-theme="light"] {
+  --ux-room-bg: #F3F0E8;
+  --ux-bub-other-bg: #FFFFFF;
+  --ux-bub-other-bd: rgba(15, 23, 42, .08);
+  --ux-bub-other-ink: #14171C;
+  --ux-bub-mine-bg: #F8C94A;
+  --ux-bub-mine-bd: rgba(140, 95, 0, .20);
+  --ux-bub-mine-ink: #1A1405;
+  --ux-sys-bg: #ECE9DE;
+  --ux-sys-bd: rgba(15, 23, 42, .06);
+}
+html[data-theme="dark"] {
+  --ux-room-bg: #0F1216;
+  --ux-bub-other-bg: #1E232B;
+  --ux-bub-other-bd: rgba(255, 255, 255, .07);
+  --ux-bub-other-ink: #F2F4F7;
+  --ux-bub-mine-bg: #EFBF3E;
+  --ux-bub-mine-bd: rgba(0, 0, 0, .25);
+  --ux-bub-mine-ink: #1A1405;
+  --ux-sys-bg: #1A1E25;
+  --ux-sys-bd: rgba(255, 255, 255, .05);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   1) 커뮤니티 > 채팅 목록 — 내비 4겹 → 1줄, 방이 첫 화면에 바로 보이게
+   ═══════════════════════════════════════════════════════════════════════ */
+/* (1-a) 채팅 탭을 보고 있을 때만: 뉴스 띠와 2차(피드·크루·지역방·랭킹) 줄 접기
+         — 뉴스는 게시판(피드) 탭에 그대로 있고, 크루방/지역 채팅은 아래 3단 탭에 그대로 있다. */
+html body #app #screens #screen-chat.chat-listview:has(#cc-view-seg [data-cc-view="chat"].on) > #chat-news-wrap { display: none !important; }
+html body #app #screens #screen-chat.chat-listview:has(#cc-view-seg [data-cc-view="chat"].on) #mxcs-gtabs { display: none !important; }
+
+/* (1-b) 1단 탭바: 높이만 슬림하게 (터치 44px 유지) */
+html body #app #screens #screen-chat.chat-listview:has(#cc-view-seg [data-cc-view="chat"].on) .cc-head.cc-head-tabs {
+  padding: 4px 10px 4px !important; min-height: 48px !important; height: 48px !important;
+  gap: 6px !important; align-items: center !important; border-bottom: 1px solid var(--line) !important;
+}
+html body #app #screens #screen-chat.chat-listview:has(#cc-view-seg [data-cc-view="chat"].on) .cc-head.cc-head-tabs .cc-view-seg.seg {
+  min-height: 42px !important; height: 42px !important; padding: 2px !important; border-radius: 13px !important;
+  background: var(--surface-2) !important; border: 1px solid var(--line) !important;
+}
+html body #app #screens #screen-chat.chat-listview:has(#cc-view-seg [data-cc-view="chat"].on) .cc-head.cc-head-tabs .cc-view-seg .cc-view-btn {
+  height: 38px !important; min-height: 38px !important; border-radius: 10px !important;
+  font-size: calc(14.5px * var(--font-scale, 1)) !important; font-weight: 800 !important;
+}
+html body #app #screens #screen-chat.chat-listview:has(#cc-view-seg [data-cc-view="chat"].on) .cc-head.cc-head-tabs .cc-view-seg .cc-view-btn.on {
+  background: var(--surface) !important; color: var(--text) !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .10) !important;
+}
+
+/* (1-c) 3단 탭(최근 대화·크루방·지역 채팅 + 검색): 한 줄 유지, 여백만 슬림 */
+html body #app #screens #screen-chat.chat-listview:has(#cc-view-seg [data-cc-view="chat"].on) .cc-sort-row.cc-tab-row {
+  height: 42px !important; min-height: 42px !important; border-bottom: 1px solid var(--line) !important;
+}
+html body #app #screens #screen-chat.chat-listview:has(#cc-view-seg [data-cc-view="chat"].on) .cc-sort-row.cc-tab-row .cc-sort {
+  height: 40px !important; min-height: 40px !important; font-size: min(calc(13px * var(--font-scale, 1)), 14px) !important;
+}
+
+/* (1-d) 방장·회장 인증 카드 → 한 줄 슬림 칩 */
+html body #app #screens #screen-chat.chat-listview:has(#cc-view-seg [data-cc-view="chat"].on) .cc-host-bar {
+  display: flex !important; margin: 6px 14px 2px !important; gap: 6px !important;
+}
+html body #app #screens #screen-chat.chat-listview:has(#cc-view-seg [data-cc-view="chat"].on) .cc-host-btn {
+  flex: 0 1 auto !important; min-height: 34px !important; flex-direction: row !important;
+  align-items: center !important; gap: 6px !important; padding: 0 11px !important; border-radius: 10px !important;
+  background: var(--surface) !important; border: 1px solid var(--line) !important;
+}
+html body #app #screens #screen-chat.chat-listview:has(#cc-view-seg [data-cc-view="chat"].on) .cc-host-btn b {
+  font-size: calc(12px * var(--font-scale, 1)) !important; font-weight: 800 !important; color: var(--text) !important;
+}
+html body #app #screens #screen-chat.chat-listview:has(#cc-view-seg [data-cc-view="chat"].on) .cc-host-btn small {
+  font-size: calc(11px * var(--font-scale, 1)) !important; font-weight: 600 !important; color: var(--muted) !important;
+}
+
+/* (1-e) 전체 채팅방 헤더 한 줄 슬림 */
+html body #app #screens #screen-chat.chat-listview:has(#cc-view-seg [data-cc-view="chat"].on) .cc-sec-head {
+  min-height: 34px !important; margin: 2px 14px 4px !important;
+}
+html body #app #screens #screen-chat.chat-listview:has(#cc-view-seg [data-cc-view="chat"].on) .cc-sec-tools .cc-sort-toggle {
+  height: 32px !important; min-height: 32px !important; padding: 0 10px !important; border-radius: 9px !important;
+}
+
+/* (1-f) 방 카드: 2줄(이름·미리보기) + 인원 1곳만, 파란 강조·컬러 바 제거 */
+html body #app #screens #screen-chat.chat-listview:not(.k29-friends) .cc-row .cc-people { display: none !important; }
+html body #app #screens #screen-chat.chat-listview:not(.k29-friends) .cc-row .cc-kbar { display: none !important; }
+html body #app #screens #screen-chat.chat-listview:not(.k29-friends) .cc-row {
+  padding: 11px 14px !important; gap: 11px !important; border-radius: 16px !important;
+  background: var(--surface) !important; border: 1px solid var(--line) !important;
+}
+html body #app #screens #screen-chat.chat-listview:not(.k29-friends) .cc-row .cc-av {
+  width: 44px !important; height: 44px !important; border-radius: 14px !important;
+  background: var(--gold-soft) !important; color: var(--gold-ink) !important;
+  border: 1px solid rgba(245, 184, 46, .28) !important;
+}
+html body #app #screens #screen-chat.chat-listview:not(.k29-friends) .cc-row .cc-av.cc-av-nat {
+  background: var(--surface-2) !important; color: var(--gold-ink) !important; border-color: var(--line) !important;
+}
+html body #app #screens #screen-chat.chat-listview:not(.k29-friends) .cc-row .cc-tag.cc-ktag {
+  background: var(--surface-2) !important; color: var(--muted) !important;
+}
+html body #app #screens #screen-chat.chat-listview:not(.k29-friends) .cc-row .cc-tag.cc-tag-cur {
+  background: var(--gold-soft) !important; color: var(--gold-ink) !important;
+}
+html body #app #screens #screen-chat.chat-listview:not(.k29-friends) .cc-row .cc-members {
+  color: var(--muted) !important; font-weight: 700 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   2) 채팅방 — 헤더 · 경고 배너 · 입장 안내 · 입력창 · 정책 줄
+   ═══════════════════════════════════════════════════════════════════════ */
+/* (2-a) 헤더: 뒤로 · 방 이름·인원 · (설정) · (알림) 만 남긴다 */
+html body #app #screens #screen-chat:not(.chat-listview) > .chat-head#chat-head {
+  min-height: 52px !important; padding: 4px 8px !important; gap: 4px !important;
+  align-items: center !important; flex-wrap: nowrap !important;
+  background: var(--surface) !important; border-bottom: 1px solid var(--line) !important;
+}
+html body #app #screens #screen-chat:not(.chat-listview) .chat-head .chat-back-btn {
+  height: 44px !important; min-height: 44px !important; padding: 0 8px 0 2px !important;
+  background: transparent !important; border: 0 !important; gap: 0 !important;
+  font-size: calc(14px * var(--font-scale, 1)) !important; font-weight: 700 !important; color: var(--text) !important;
+}
+html body #app #screens #screen-chat:not(.chat-listview) #chat-room-info.chat-room-info {
+  gap: 5px !important; align-items: center !important; min-width: 0 !important;
+}
+html body #app #screens #screen-chat:not(.chat-listview) #chat-room-info .ch-kind-chip { display: none !important; }
+html body #app #screens #screen-chat:not(.chat-listview) #chat-room-info #room-leave-head[data-action="chat-back-list"] { display: none !important; }
+html body #app #screens #screen-chat:not(.chat-listview) #chat-room-info .ch-name {
+  font-size: calc(16px * var(--font-scale, 1)) !important; font-weight: 800 !important; letter-spacing: -.02em !important; color: var(--text) !important;
+}
+html body #app #screens #screen-chat:not(.chat-listview) #chat-room-info .ch-cnt {
+  font-size: calc(12.5px * var(--font-scale, 1)) !important; font-weight: 700 !important; color: var(--muted) !important;
+}
+html body #app #screens #screen-chat:not(.chat-listview) #chat-room-info .ch-act.ch-menu {
+  width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
+  border: 0 !important; background: transparent !important; color: var(--text) !important;
+}
+html body #app #screens #screen-chat:not(.chat-listview) #chat-room-info .ch-act.ch-leave:not([data-action="chat-back-list"]) {
+  height: 34px !important; min-height: 34px !important; padding: 0 8px !important;
+  background: transparent !important; border: 1px solid var(--line) !important; color: var(--muted) !important;
+  font-size: calc(12px * var(--font-scale, 1)) !important; font-weight: 700 !important; gap: 2px;
+}
+html body #app #screens #screen-chat:not(.chat-listview) #chat-head > .mxcb-mute-wrap .mxcb-mute-btn {
+  width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
+  border: 0 !important; background: transparent !important; border-radius: 12px !important;
+}
+
+/* (2-b) 분홍 경고 배너 → 한 줄 슬림 배너 */
+html body #app #screens #screen-chat #region-chat-notice.notice-strip {
+  margin: 4px 10px 2px !important; padding: 4px 10px !important; gap: 5px !important;
+  min-height: 0 !important; border-radius: 8px !important; align-items: center !important;
+  background: rgba(217, 45, 45, .07) !important;
+  border: 1px solid rgba(217, 45, 45, .18) !important;
+}
+html body #app #screens #screen-chat #region-chat-notice > span { display: inline-flex !important; flex: 0 0 auto; align-items: center; margin: 0 !important; padding: 0 !important; }
+html body #app #screens #screen-chat #region-chat-notice svg { width: 13px !important; height: 13px !important; }
+html body #app #screens #screen-chat #region-chat-notice .rcn-txt {
+  min-width: 0 !important; font-size: clamp(11px, calc(11.5px * var(--font-scale, 1)), 13px) !important;
+  font-weight: 600 !important; line-height: 1.3 !important; white-space: nowrap !important;
+  overflow: hidden !important; text-overflow: ellipsis !important;
+}
+html[data-theme="light"] body #app #screens #screen-chat #region-chat-notice .rcn-txt { color: #B42318 !important; }
+html[data-theme="dark"] body #app #screens #screen-chat #region-chat-notice .rcn-txt { color: #FFB4B4 !important; }
+html[data-theme="dark"] body #app #screens #screen-chat #region-chat-notice.notice-strip {
+  background: rgba(242, 85, 85, .10) !important; border-color: rgba(242, 85, 85, .22) !important;
+}
+
+/* 튜토리얼 ? 버튼 — 채팅방에서는 작게·눈에 덜 띄게 */
+html body #app #screens #screen-chat > .og-qbtn-chat-room {
+  width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
+  font-size: 15px !important; right: 10px !important; bottom: 104px !important;
+  background: var(--surface-2) !important; border-color: var(--line) !important;
+  box-shadow: none !important; opacity: .86;
+}
+
+/* (2-c) 말풍선 공통 */
+html body #app #screens #chat-list.chat-list {
+  gap: 7px !important; padding: 10px 12px 6px !important;
+  background: var(--ux-room-bg) !important;
+}
+html body #app #screens #chat-list .chat-date-sep { display: flex !important; justify-content: center !important; margin: 6px 0 0 !important; }
+html body #app #screens #chat-list .chat-date-sep span {
+  display: inline-block; padding: 3px 12px !important; border-radius: 999px !important;
+  background: var(--ux-sys-bg) !important; border: 1px solid var(--ux-sys-bd) !important;
+  color: var(--muted) !important; font-size: 11.5px !important; font-weight: 600 !important; line-height: 1.4 !important;
+}
+
+/* 시스템 메시지: 가운데 회색 알약 */
+html body #app #screens #chat-list > .msg-sys {
+  align-self: center !important; margin: 2px auto !important; padding: 5px 13px !important;
+  max-width: 92% !important; border-radius: 999px !important;
+  background: var(--ux-sys-bg) !important; border: 1px solid var(--ux-sys-bd) !important;
+  box-shadow: none !important; color: var(--muted) !important;
+  font-size: max(11px, calc(11.5px * var(--font-scale, 1))) !important; font-weight: 600 !important;
+  line-height: 1.4 !important; text-align: center !important;
+}
+
+/* 입장 안내 카드 → 한 번만, 슬림 시스템 알약 */
+html body #app #screens #chat-list > .room-notice.cc-room-notice {
+  align-self: center !important; display: inline-flex !important; align-items: center !important;
+  margin: 2px auto 2px !important; padding: 5px 12px !important; max-width: 94% !important;
+  border-radius: 999px !important; border: 1px solid var(--ux-sys-bd) !important;
+  background: var(--ux-sys-bg) !important;
+  font-size: max(11px, calc(11.5px * var(--font-scale, 1))) !important; font-weight: 600 !important;
+  line-height: 1.4 !important; color: var(--muted) !important; text-align: center !important;
+}
+html body #app #screens #chat-list > .room-notice.cc-room-notice .cc-nt-txt { display: inline !important; }
+html body #app #screens #chat-list > .room-notice.cc-room-notice .cc-nt-txt svg {
+  width: 12px !important; height: 12px !important; vertical-align: -1px !important; color: var(--gold) !important;
+}
+html body #app #screens #chat-list > .room-notice.cc-room-notice .cc-nt-txt b { color: var(--text) !important; font-weight: 800 !important; }
+
+/* (2-d) 메시지 행 — flex-wrap으로 [닉네임] / [말풍선][시각] 배치 */
+html body #app #screens #chat-list .msg-row { gap: 7px !important; align-items: flex-start !important; }
+html body #app #screens #chat-list .msg-row > .msg-avatar,
+html body #app #screens #chat-list .msg-row > .msg-av-btn .msg-avatar {
+  width: 32px !important; height: 32px !important; font-size: 14px !important;
+}
+html body #app #screens #chat-list .msg-row .msg-col {
+  display: flex !important; flex-direction: row !important; flex-wrap: wrap !important;
+  align-items: flex-end !important; column-gap: 6px !important; row-gap: 0 !important;
+  flex: 1 1 auto !important; width: 100% !important; max-width: calc(100% - 39px) !important; min-width: 0 !important;
+}
+html body #app #screens #chat-list .msg-row.mine .msg-col {
+  flex: 1 1 auto !important; flex-direction: row-reverse !important; align-items: flex-end !important;
+  width: auto !important; max-width: 88% !important;
+}
+html body #app #screens #chat-list .msg-row.cont { margin-top: -5px !important; }
+
+/* 닉네임 줄: 프로필 칩 대신 이름만 */
+html body #app #screens #chat-list .msg-row .msg-name {
+  flex: 0 0 100% !important; width: 100% !important; margin: 0 2px 4px !important;
+  max-width: 100% !important; min-width: 0 !important;
+}
+html body #app #screens #chat-list .msg-row.mine .msg-name { display: none !important; }
+html body #app #screens #chat-list .msg-row.cont .msg-name { display: none !important; }
+html body #app #screens #chat-list .msg-row.cont > .msg-av-btn,
+html body #app #screens #chat-list .msg-row.cont > .msg-avatar { visibility: hidden !important; }
+html body #app #screens #chat-list .msg-row .msg-name .ps-ac {
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  padding: 0 !important; gap: 0 !important; min-height: 0 !important; max-width: 100% !important;
+}
+html body #app #screens #chat-list .msg-row .msg-name .ps-ac::after { display: none !important; }
+html body #app #screens #chat-list .msg-row .msg-name .ps-ac .ps-ac-av,
+html body #app #screens #chat-list .msg-row .msg-name .ps-ac .ps-ac-sub,
+html body #app #screens #chat-list .msg-row .msg-name .ps-ac-cap { display: none !important; }
+html body #app #screens #chat-list .msg-row .msg-name .ps-ac .ps-ac-nm {
+  font-size: calc(13px * var(--font-scale, 1)) !important; font-weight: 700 !important;
+  color: var(--muted) !important; letter-spacing: -.01em !important;
+}
+html body #app #screens #chat-list .msg-row .msg-name .msg-gu {
+  font-size: calc(11px * var(--font-scale, 1)) !important; font-weight: 600 !important;
+  color: var(--dim) !important; background: transparent !important; border: 0 !important; padding: 0 !important;
+}
+
+/* 상대 말풍선 */
+html body #app #screens #chat-list .msg-row:not(.mine) .msg-bubble,
+html body #app #screens #chat-list .msg-row:not(.mine) .msg-bubble.bb-region {
+  background: var(--ux-bub-other-bg) !important; background-image: none !important;
+  color: var(--ux-bub-other-ink) !important;
+  border: 1px solid var(--ux-bub-other-bd) !important;
+  border-radius: 18px 18px 18px 5px !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .05) !important;
+  padding: 8px 12px !important;
+  font-size: calc(15px * var(--font-scale, 1)) !important; font-weight: 500 !important; line-height: 1.5 !important;
+  word-break: keep-all !important; overflow-wrap: anywhere !important;
+}
+/* 내 말풍선 — 기본 스킨(bb_standard)만 카카오옐로우 플랫으로. 유료 말풍선 스킨은 그대로 둔다. */
+html body #app #screens #chat-list .msg-row.mine .msg-bubble.bb-bb_standard,
+html[data-econ-bubble="bb_standard"] body #app #screens #chat-list .msg-row.mine .msg-bubble {
+  background: var(--ux-bub-mine-bg) !important; background-image: none !important;
+  color: var(--ux-bub-mine-ink) !important;
+  border: 1px solid var(--ux-bub-mine-bd) !important;
+  border-radius: 18px 18px 5px 18px !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .06) !important;
+  padding: 8px 12px !important;
+  font-size: calc(15px * var(--font-scale, 1)) !important; font-weight: 500 !important; line-height: 1.5 !important;
+  word-break: keep-all !important; overflow-wrap: anywhere !important;
+}
+html body #app #screens #chat-list .msg-row:not(.mine) .msg-bubble { max-width: calc(100% - 70px) !important; min-width: 0 !important; }
+html body #app #screens #chat-list .msg-row.mine .msg-bubble { max-width: calc(100% - 44px) !important; min-width: 0 !important; }
+html body #app #screens #chat-list .msg-row.mine .msg-col > .msg-media,
+html body #app #screens #chat-list .msg-row.mine .msg-col > .msg-voice,
+html body #app #screens #chat-list .msg-row.mine .msg-col > .msg-pin { max-width: calc(100% - 46px) !important; }
+html body #app #screens #chat-list .msg-row .msg-link-card { flex: 0 0 100% !important; }
+
+/* 시각 · 신고 */
+html body #app #screens #chat-list .msg-row .msg-time {
+  flex: 0 0 auto !important; align-self: flex-end !important;
+  display: inline-flex !important; align-items: center !important; gap: 4px !important;
+  margin: 0 0 2px !important; font-size: calc(11.5px * var(--font-scale, 1)) !important;
+  font-weight: 600 !important; color: var(--dim) !important; line-height: 1.2 !important; white-space: nowrap !important;
+}
+html body #app #screens #chat-list .msg-row .msg-report {
+  margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important;
+  color: var(--dim) !important; font-size: calc(11px * var(--font-scale, 1)) !important; font-weight: 600 !important;
+  text-decoration: underline !important; text-underline-offset: 2px;
+}
+
+/* (2-e) 입력창 · 전송 · 정책 줄 */
+html body #app #screens #screen-chat .chat-compose {
+  gap: 6px !important; padding: 6px 8px !important; background: var(--surface) !important;
+  border-top: 1px solid var(--line) !important;
+}
+html body #app #screens #screen-chat .chat-compose #chat-input {
+  height: 42px !important; border-radius: 21px !important; padding: 0 14px !important;
+  background: var(--surface-2) !important; border: 1px solid var(--line) !important;
+  font-size: calc(15.5px * var(--font-scale, 1)) !important; font-weight: 500 !important; color: var(--text) !important;
+}
+html body #app #screens #screen-chat .chat-compose #chat-input::placeholder { color: var(--dim) !important; font-weight: 500 !important; }
+html body #app #screens #screen-chat .chat-compose #btn-chat-send.send-btn,
+html body #app #screens #screen-chat.chat-region .chat-compose #btn-chat-send.send-btn {
+  width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important;
+  border-radius: 50% !important; background: var(--gold) !important; background-image: none !important;
+  color: var(--on-gold) !important; border: 0 !important;
+}
+html body #app #screens #screen-chat > .chat-policy-line {
+  min-height: 0 !important; height: auto !important; padding: 4px 8px 5px !important;
+  font-size: max(10.5px, calc(11px * var(--font-scale, 1))) !important; font-weight: 600 !important; opacity: 1 !important;
+  line-height: 1.3 !important; background: var(--surface) !important; border-top: 1px solid var(--line) !important;
+  color: var(--dim) !important;
+}
+html body #app #screens #screen-chat > .chat-policy-line b { color: var(--muted) !important; font-weight: 700 !important; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   3) 설정 — 값 배지 정리 · 글씨 크기 실제 크기 버튼 · 스위치 · 버튼 위계
+   ═══════════════════════════════════════════════════════════════════════ */
+/* (3-a) 카드 우상단 중복 값 배지 숨김 (값은 바로 아래 컨트롤이 보여준다) */
+html body #app #screen-settings #st-hud-badge,
+html body #app #screen-settings #st-role-badge,
+html body #app #screen-settings #st-vehicle-badge,
+html body #app #screen-settings #st-theme-badge,
+html body #app #screen-settings #st-font-badge,
+html body #app #screen-settings #st-board-badge,
+html body #app #screen-settings #st-hand-badge,
+html body #app #screen-settings #st-fuel-badge,
+html body #app #screen-settings #st-cam-badge,
+html body #app #screen-settings #st-sound-badge { display: none !important; }
+html body #app #screen-settings #st-overlay-perm-badge {
+  background: var(--surface-2) !important; color: var(--muted) !important; box-shadow: none !important; font-weight: 700 !important;
+}
+
+/* (3-b) 글씨 크기: 버튼 라벨 자체를 실제 배수 크기로 (0.9× / 1.0× / 1.25×, 기준 15px) */
+html body #app #screen-settings #st-font-card .card-head { margin-bottom: 8px !important; }
+html body #app #screen-settings #st-font-seg.font-scale-seg {
+  display: flex !important; align-items: stretch !important; gap: 4px !important;
+  padding: 4px !important; border-radius: 14px !important; background: var(--surface-2) !important; border: 1px solid var(--line) !important;
+}
+html body #app #screen-settings #st-font-seg.font-scale-seg > button {
+  flex: 1 1 0 !important; min-width: 0 !important; min-height: 64px !important; height: 64px !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
+  gap: 3px !important; padding: 6px 2px !important; border-radius: 11px !important; line-height: 1.1 !important;
+}
+html body #app #screen-settings #st-font-seg.font-scale-seg > button b {
+  display: block !important; font-weight: 800 !important; letter-spacing: -.03em !important;
+  line-height: 1.1 !important; white-space: nowrap !important;
+}
+html body #app #screen-settings #st-font-seg.font-scale-seg > button[data-font-scale="small"] b { font-size: 13px !important; }
+html body #app #screen-settings #st-font-seg.font-scale-seg > button[data-font-scale="medium"] b { font-size: 15px !important; }
+html body #app #screen-settings #st-font-seg.font-scale-seg > button[data-font-scale="large"] b { font-size: 18.75px !important; }
+html body #app #screen-settings #st-font-seg.font-scale-seg > button small {
+  font-size: 11px !important; font-weight: 600 !important; opacity: .7 !important; white-space: nowrap !important;
+}
+html body #app #screen-settings #st-font-seg.font-scale-seg > button.on {
+  background: var(--surface) !important; box-shadow: 0 1px 3px rgba(16, 24, 40, .12) !important;
+}
+html body #app #screen-settings #st-font-seg.font-scale-seg > button.on small { opacity: .85 !important; }
+
+/* (3-c) 주기적 백업 알림 체크박스 → 커스텀 스위치 (브라우저 기본 파란 체크 제거) */
+html body #app #screen-settings label.stf-sw.stf-sw-chk {
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  gap: 10px !important; min-height: 48px !important; width: 100% !important; margin: 8px 0 0 !important;
+  padding: 0 4px 0 2px !important; background: transparent !important; border: 0 !important;
+}
+html body #app #screen-settings label.stf-sw.stf-sw-chk .stf-sw-lbl {
+  flex: 1 1 auto !important; min-width: 0 !important; font-size: calc(14px * var(--font-scale, 1)) !important;
+  font-weight: 700 !important; color: var(--text) !important; line-height: 1.3 !important;
+}
+html body #app #screen-settings #st-backup-remind.stf-chk {
+  -webkit-appearance: none !important; appearance: none !important; position: relative !important;
+  flex: 0 0 auto !important; width: 48px !important; height: 28px !important; min-width: 48px !important;
+  border-radius: 14px !important; background-color: #C7CBD3 !important; border: 1px solid transparent !important;
+  margin: 0 !important; padding: 0 !important; outline: none; transition: background-color .16s ease;
+}
+html[data-theme="dark"] body #app #screen-settings #st-backup-remind.stf-chk { background-color: #3A3F49 !important; }
+html body #app #screen-settings #st-backup-remind.stf-chk::after {
+  content: "" !important; position: absolute !important; top: 2px !important; left: 2px !important;
+  width: 22px !important; height: 22px !important; border-radius: 50% !important;
+  background: #FFFFFF !important; box-shadow: 0 1px 3px rgba(0, 0, 0, .3) !important; transition: transform .16s ease;
+}
+html body #app #screen-settings #st-backup-remind.stf-chk:checked { background-color: var(--gold) !important; }
+html body #app #screen-settings #st-backup-remind.stf-chk:checked::after { transform: translateX(20px) !important; }
+
+/* 시작 사운드 체크박스: 라벨 왼쪽 + 스위치 오른쪽 한 줄 */
+html body #app #screen-settings #st-sound-card .check-row {
+  display: flex !important; flex-direction: row-reverse !important; align-items: center !important;
+  justify-content: space-between !important; gap: 10px !important; min-height: 48px !important;
+  padding: 6px 4px 6px 2px !important; background: transparent !important; border-radius: 0 !important; margin-bottom: 4px !important;
+}
+html body #app #screen-settings #st-sound-card .check-row .cr-txt {
+  flex: 1 1 auto !important; min-width: 0 !important; font-size: calc(14px * var(--font-scale, 1)) !important;
+  font-weight: 700 !important; color: var(--text) !important; line-height: 1.3 !important;
+}
+html body #app #screen-settings #st-sound-card .check-row .cr-txt small {
+  font-size: calc(11.5px * var(--font-scale, 1)) !important; font-weight: 500 !important; color: var(--muted) !important; margin-top: 2px !important;
+}
+
+/* (3-d) 설정 버튼 위계: 골드 그라데이션 제거·플랫, 보조 동작은 고스트로 */
+html body #app #screen-settings .btn-primary {
+  background-image: none !important; background-color: var(--gold) !important; color: var(--on-gold) !important;
+  box-shadow: none !important; border: 1px solid rgba(0, 0, 0, .06) !important;
+}
+html body #app #screen-settings .btn-primary:active { filter: brightness(.96); }
+html body #app #screen-settings #og-set-btn,
+html body #app #screen-settings #st-cam-open,
+html body #app #screen-settings #st-backup-export,
+html body #app #screen-settings #st-import-pick,
+html body #app #screen-settings #st-dev-note,
+html body #app #screen-settings #st-report {
+  background: var(--surface-2) !important; background-image: none !important; color: var(--text) !important;
+  border: 1px solid var(--line-2) !important; box-shadow: none !important; font-weight: 800 !important;
+}
+html body #app #screen-settings #st-perm-card .pg-ask {
+  background: var(--gold-soft) !important; background-image: none !important; color: var(--gold-ink) !important;
+  border: 1px solid rgba(245, 184, 46, .45) !important; box-shadow: none !important;
+}
+
+/* (3-e) 글씨 크기 미리보기 시트 — 하단 닫기 버튼은 보조 버튼으로 */
+html body #modal-root .fpp-apply.fpp-close {
+  background: var(--surface-2) !important; background-image: none !important; color: var(--text) !important;
+  box-shadow: none !important; border: 1px solid var(--line-2) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   4) 홈 — 오류 FAB 발광 제거·톤다운 (기능·위치 유지)
+   ═══════════════════════════════════════════════════════════════════════ */
+html body #app #screens #screen-map #map-ui > #beta-report-btn.brb-fab {
+  background: var(--surface) !important; background-image: none !important;
+  color: #B42318 !important; border: 1px solid rgba(180, 35, 24, .26) !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .08) !important; border-radius: 14px !important;
+}
+html[data-theme="dark"] body #app #screens #screen-map #map-ui > #beta-report-btn.brb-fab {
+  background: #1B1F26 !important; color: #FF9B9B !important; border-color: rgba(255, 155, 155, .24) !important;
+}
+html body #app #screens #screen-map #map-ui > #beta-report-btn.brb-fab .brb-ico { color: inherit !important; filter: none !important; }
+html body #app #screens #screen-map #map-ui > #beta-report-btn.brb-fab .brb-lbl { color: inherit !important; text-shadow: none !important; }
+html body #app #screens #screen-map #map-ui > #beta-report-btn.brb-fab::after { display: none !important; animation: none !important; content: none !important; }
+
+/* 360 헤더 제목 안전 여백 */
+html body #app #topbar .brand-name#hdr-brand-name { white-space: nowrap !important; }
+
+/* ===== v4.3.136: 업데이트 배너 — 문서 흐름 배치(헤더·상단 현황판 가림 0) + 버전 문구 잘림 0 ===== */
+html body #app > .apk-upd-banner {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 8px 10px 2px !important;
+  padding: 9px 10px 9px 12px !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+  gap: 8px !important;
+  z-index: 1 !important;
+}
+html body #app > .apk-upd-banner:active { transform: scale(.985) !important; }
+html body #app > .apk-upd-banner > div { min-width: 0 !important; flex: 1 1 auto !important; display: block !important; }
+html body #app > .apk-upd-banner b {
+  display: block !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+  line-height: 1.3 !important;
+}
+html body #app > .apk-upd-banner span {
+  display: block !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+  word-break: keep-all !important;
+  line-height: 1.35 !important;
+}
+html body #app > .apk-upd-banner span.apk-upd-latest { color: inherit !important; font-weight: 800 !important; }
+html body #app > .apk-upd-banner em { flex: 0 0 auto !important; white-space: nowrap !important; }
