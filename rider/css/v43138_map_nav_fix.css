@@ -1,0 +1,34 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.138 P1-3 · 지도 메뉴 서랍(펼침) — 항목이 서랍 높이 안에 맞춰 줄어들어
+   닫기 푸터·하단 탭바 위로 넘치지 않게 한다. (1열 유지 · 기준 44px)
+   - 문제: 항목이 flex:0 0 44px 고정이라 360×640 처럼 서랍 max-height 가 작은
+     화면에서 마지막 항목(fab-rest·fab-mapopts)의 레이아웃 박스가 서랍 밖
+     닫기 푸터/탭바까지 내려가 겹침(탭바 104×39px · 닫기 104×36px)으로 잡혔다.
+   - 해결: 항목을 shrink 허용(flex:0 1 44px · min-height:32px)으로 두면 서랍
+     max-height 안에서만 자동 축소돼 전 항목이 스크롤 없이 한 화면에 들어온다.
+     공간이 충분한 화면(360×780·393×790 일반 등)은 그대로 44px 유지.
+   - 로그 분석기 행(.mch-menu-row, 2줄)은 44px 고정(글자 잘림 방지).
+   - 서랍 패딩-바텀 0: 마지막 항목이 푸터에 닿지 않게(스크롤 영역 = 서랍 높이).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* 항목(로그 분석기·관리자 도구 행 제외): 서랍 높이가 모자라면 균등 축소 */
+html[data-theme][data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open#map-fabs > .map-ctl.map-ctl:not(.mch-menu-row),
+html[data-theme][data-theme] body #app #screen-map #map-ui .map-mid > #map-fabs.open#map-fabs > .map-ctl.map-ctl:not(.mch-menu-row) {
+  flex: 0 1 44px !important;
+  min-height: 32px !important; /* 360×640(≈33.2px)까지만 축소 · 그보다 짧은 화면은 스크롤 폴백 */
+  height: auto !important;
+  max-height: 44px !important;
+}
+
+/* 로그 분석기(2줄) 행: 44px 고정 유지 */
+html[data-theme][data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open#map-fabs > .mch-menu-row {
+  flex: 0 0 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+}
+
+/* 서랍 컨테이너: 아래 패딩 제거(마지막 항목이 푸터/탭바를 넘지 않도록) */
+html[data-theme][data-theme] body #app #screen-map.menu-open #map-ui .map-mid > #map-fabs.open#map-fabs {
+  padding-bottom: 0 !important;
+}

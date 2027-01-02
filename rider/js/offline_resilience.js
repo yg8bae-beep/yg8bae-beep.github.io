@@ -15,7 +15,7 @@
   var W = window, D = document;
   if (W.MXMNet && W.MXMNet.version) return;
 
-  var VERSION = "4.3.137";
+  var VERSION = "4.3.138";
   var DEFAULT_API_BASE = "https://mxm-rider-api.mxm-rider.workers.dev";
   var LS_OUTBOX = "mxm_net_outbox_v1";
   var LS_LEGACY_DIAG = "rider_diag_queue_v1";

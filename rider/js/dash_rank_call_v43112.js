@@ -250,11 +250,11 @@
       + '<div class="mlo-sec-lbl">배달 앱</div><div class="mlo-chips" role="radiogroup" aria-label="콜맵 배달 앱">' + chipsH + '</div>'
       + '<div class="mlo-sec-lbl">표시 반경</div><div class="mlo-chips" role="radiogroup" aria-label="콜맵 표시 반경">' + chipsR + '</div>'
       + '<div class="drc-heat-note">' + (heatOn ? '지금 콜맵 ON — 짧게 누르면 OFF' : '지금 콜맵 OFF — 짧게 누르면 ON')
-      + ' · 최근 2시간 콜 알림 기준 주문 밀집 구역을 표시해요.</div>'
+      + ' · 최근 24시간 실제 픽업(픽업 완료 알림 1건 = +1) 기준으로 지역을 육각형으로 보여줘요.</div>'
       + '</div>';
     rider.openSheet({
       title: '콜맵 · 세부 옵션',
-      desc: '지도 주문 밀집 열지도 — 짧게 누르면 콜맵 ON/OFF',
+      desc: '지도 실제 픽업 히트맵 — 짧게 누르면 콜맵 ON/OFF',
       sheetClass: 'sheet-mlo',
       body: body,
       onMount: function (el, close) {
@@ -291,7 +291,7 @@
     var btn = D.getElementById('fab-heat');
     if (!host || !btn) return;
     DRC.lpBound = true;
-    try { btn.setAttribute('aria-label', '콜맵 — 짧게 누르면 주문량 표시 ON/OFF, 길게 누르면 세부 옵션'); } catch (e) {}
+    try { btn.setAttribute('aria-label', '콜맵 — 짧게 누르면 실제 픽업 히트맵 ON/OFF, 길게 누르면 세부 옵션'); } catch (e) {}
     var timer = null, sx = 0, sy = 0, active = false, fired = false;
 
     function clear() { if (timer) { clearTimeout(timer); timer = null; } }

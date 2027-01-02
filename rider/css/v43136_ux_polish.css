@@ -1019,3 +1019,62 @@ html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud .mch-b
 #modal-root .sheet.sheet-goal .sheet-body { padding-top: 2px !important; }
 #modal-root .sheet.sheet-goal #goal-save { margin-top: 10px !important; height: 48px !important; min-height: 48px !important; }
 #modal-root .sheet.sheet-goal #goal-clear { margin-top: 6px !important; height: 44px !important; min-height: 44px !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.138 콜 히트맵(헥사곤) — 우측 세로 슬림 범례 카드 (제보/퀘스트 버튼과 겹침 0 슬롯)
+   · 슬롯: right 8 · top 222 (퀘스트 칩 bottom 214 아래 ~ 내비 버튼 top 470/480 위)
+   · 짧은 화면(max-height:700px, 예: 360×640)은 접힘 칩 1개 → 탭하면 하단 시트에서 전체 설정
+   ═══════════════════════════════════════════════════════════════════════════ */
+#app #screen-map .map-ui #heat-legend{position:absolute !important;left:auto !important;right:8px !important;top:161px !important;bottom:auto !important;width:auto !important;max-width:calc(100% - 16px);margin:0 !important;padding:0 !important;z-index:1150 !important;display:flex !important;flex-direction:column !important;align-items:flex-end !important;gap:0 !important;pointer-events:none !important;}
+#app #screen-map .map-ui #heat-legend.hidden{display:none !important;}
+#app #screen-map .map-ui #heat-legend .hl-card{pointer-events:auto;width:152px !important;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;padding:7px 8px 8px;border-radius:16px;background:rgba(12,14,19,.90);border:1px solid rgba(255,255,255,.14);color:#F5F3EC;box-shadow:0 8px 22px rgba(0,0,0,.38);-webkit-backdrop-filter:none;backdrop-filter:none;max-width:none !important;margin:0 !important;}
+html[data-theme="light"] #app #screen-map .map-ui #heat-legend .hl-card{background:rgba(255,255,255,.93);border-color:rgba(15,17,20,.14);color:#0F1114;}
+#app #screen-map .map-ui #heat-legend .hl-head{display:flex;align-items:center;gap:5px;font-size:calc(10.5px * var(--font-scale,1));font-weight:900;line-height:1.1;white-space:nowrap;}
+#app #screen-map .map-ui #heat-legend .hl-dot{width:7px;height:7px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 2px rgba(34,197,94,.24);flex:0 0 auto;display:inline-block;}
+#app #screen-map .map-ui #heat-legend .hl-title{font-weight:900;letter-spacing:-.02em;}
+#app #screen-map .map-ui #heat-legend .hl-total{display:flex;align-items:baseline;gap:2px;line-height:1;color:#7DD3FC;font-variant-numeric:tabular-nums;white-space:nowrap;}
+#app #screen-map .map-ui #heat-legend .hl-total b{font-size:calc(20px * var(--font-scale,1));font-weight:900;letter-spacing:-.02em;line-height:1;}
+#app #screen-map .map-ui #heat-legend .hl-total span{font-size:calc(10.5px * var(--font-scale,1));font-weight:800;}
+html[data-theme="light"] #app #screen-map .map-ui #heat-legend .hl-total{color:#075985;}
+#app #screen-map .map-ui #heat-legend .hl-sub{font-size:calc(9px * var(--font-scale,1));font-weight:800;line-height:1.15;color:#C3CAD6;white-space:nowrap;}
+html[data-theme="light"] #app #screen-map .map-ui #heat-legend .hl-sub{color:#3D4654;}
+#app #screen-map .map-ui #heat-legend .hl-where{font-size:calc(9px * var(--font-scale,1));font-weight:800;line-height:1.15;color:#9AA6B8;white-space:nowrap;}
+html[data-theme="light"] #app #screen-map .map-ui #heat-legend .hl-where{color:#55606F;}
+#app #screen-map .map-ui #heat-legend .hl-bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 4px;margin-top:3px;align-items:center;}
+#app #screen-map .map-ui #heat-legend .hl-bin{display:flex;align-items:center;gap:6px;font-size:calc(9.5px * var(--font-scale,1));font-weight:800;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums;color:#E8ECF2;}
+html[data-theme="light"] #app #screen-map .map-ui #heat-legend .hl-bin{color:#1B2230;}
+#app #screen-map .map-ui #heat-legend .hl-sw{width:16px;height:11px;border-radius:3px;border:1px solid;display:inline-block;flex:0 0 auto;box-sizing:border-box;opacity:.9;}
+#app #screen-map .map-ui #heat-legend .hl-empty{font-size:calc(9.5px * var(--font-scale,1));font-weight:700;line-height:1.35;color:#B8C0CE;white-space:normal;margin-top:2px;}
+html[data-theme="light"] #app #screen-map .map-ui #heat-legend .hl-empty{color:#4B5563;}
+#app #screen-map .map-ui #heat-legend .hl-radius{display:flex;margin-top:3px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.20);box-sizing:border-box;}
+#app #screen-map .map-ui #heat-legend .hl-rbtn{flex:1 1 0;min-width:44px;height:44px !important;min-height:44px !important;display:flex;align-items:center;justify-content:center;padding:0;font-size:calc(10.5px * var(--font-scale,1));font-weight:900;letter-spacing:-.02em;color:#F5F3EC !important;background:rgba(255,255,255,.06) !important;border:0 !important;border-left:1px solid rgba(255,255,255,.16) !important;border-radius:0 !important;line-height:1 !important;white-space:nowrap;box-shadow:none !important;opacity:1 !important;filter:none !important;}
+#app #screen-map .map-ui #heat-legend .hl-rbtn:first-child{border-left:0 !important;}
+#app #screen-map .map-ui #heat-legend .hl-rbtn.on{background:#E5B935 !important;color:#111318 !important;border-left-color:rgba(255,231,166,.6) !important;opacity:1 !important;}
+html[data-theme="light"] #app #screen-map .map-ui #heat-legend .hl-radius{border-color:rgba(15,17,20,.24);}
+html[data-theme="light"] #app #screen-map .map-ui #heat-legend .hl-rbtn{color:#181D26 !important;background:#FFFFFF !important;border-left-color:rgba(15,17,20,.16) !important;}
+html[data-theme="light"] #app #screen-map .map-ui #heat-legend .hl-rbtn.on{background:#E5B935 !important;color:#111318 !important;}
+#app #screen-map .map-ui #heat-legend .hl-chip{display:none;}
+@media (max-height:700px){
+  #app #screen-map .map-ui #heat-legend .hl-card{display:none !important;}
+  #app #screen-map .map-ui #heat-legend .hl-chip{pointer-events:auto;display:flex;align-items:center;gap:5px;min-height:44px;height:44px;padding:0 12px;border-radius:14px;background:rgba(12,14,19,.90);border:1px solid rgba(255,255,255,.14);color:#F5F3EC;box-shadow:0 8px 22px rgba(0,0,0,.38);font-size:calc(10.5px * var(--font-scale,1));font-weight:900;white-space:nowrap;}
+  #app #screen-map .map-ui #heat-legend .hl-chip b{color:#7DD3FC;font-size:calc(13px * var(--font-scale,1));font-weight:900;font-variant-numeric:tabular-nums;line-height:1;}
+  #app #screen-map .map-ui #heat-legend .hl-chip em{font-style:normal;font-size:calc(9px * var(--font-scale,1));font-weight:800;color:#9AA6B8;}
+  html[data-theme="light"] #app #screen-map .map-ui #heat-legend .hl-chip{background:rgba(255,255,255,.93);border-color:rgba(15,17,20,.14);color:#0F1114;}
+  html[data-theme="light"] #app #screen-map .map-ui #heat-legend .hl-chip b{color:#075985;}
+  html[data-theme="light"] #app #screen-map .map-ui #heat-legend .hl-chip em{color:#55606F;}
+}
+/* 콜 히트맵 상세 시트 · 범례 시트 내부 */
+#modal-root .hl-sheet-sw{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:calc(11.5px * var(--font-scale,1));font-weight:800;}
+#modal-root .hl-sh-bins{display:flex;flex-direction:column;gap:4px;margin:8px 0 10px;padding:10px 12px;border-radius:14px;background:var(--surface-2);}
+#modal-root .hl-sh-bin{display:flex;align-items:center;gap:8px;font-size:calc(11.5px * var(--font-scale,1));font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;}
+#modal-root .hl-sh-sec{font-size:calc(11.5px * var(--font-scale,1));font-weight:800;color:var(--muted);margin:10px 2px 6px;}
+#modal-root .hl-sh-row{display:flex;gap:6px;}
+#modal-root .hl-sh-btn{flex:1 1 0;min-width:44px;height:44px;min-height:44px;border-radius:13px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--text);font-size:calc(12px * var(--font-scale,1));font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;}
+#modal-root .hl-sh-btn.on{background:#E5B935;border-color:#B98A12;color:#111318;}
+
+#modal-root .hl-sheet-sw .hl-sw,
+#modal-root .hl-sh-bin .hl-sw{width:18px;height:13px;border-radius:3px;border:1px solid;display:inline-block;flex:0 0 auto;box-sizing:border-box;opacity:.9;}
+
+/* v4.3.138 사용자 확정(2027-01-02): 5km 버튼 글자가 우측 테두리에 닿지 않도록 오른쪽 패딩 +2px (범례 카드·360×640 시트 공통) */
+#app #screen-map .map-ui #heat-legend .hl-rbtn{padding-right:2px !important;}
+#modal-root .hl-sh-btn{padding-right:2px;}

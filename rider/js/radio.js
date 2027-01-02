@@ -27,6 +27,10 @@ const LS_VOL = "rider_radio_vol_v1";
 const LS_LAST = "rider_radio_last_v1";
  
 export const RADIO_PLAY_DEBOUNCE_MS = 120;
+/* v4.3.138 (채널 전환 멈춤): 연결 대기 창 · 자동 재연결 상한 · 네이티브 자체 재시도(retrying) 대기 창 상한 */
+export const RADIO_LOAD_TIMEOUT_MS = 7000;
+export const RADIO_AUTO_RECONNECT_MAX = 1;
+export const RADIO_NATIVE_WAIT_MAX = 7;
 const RADIO_ART_FILE = "../icons/icon-192.png";
 function radioArtUrl() {
   try { return new URL(RADIO_ART_FILE, import.meta.url).href; } catch (e) { return ""; }
@@ -56,6 +60,11 @@ export class RadioStation {
     this._lastNativeErrSeq = 0;
     this._lastErrKey = "";
     this._lastErrAt = 0;
+    /* v4.3.138: 채널 전환 세대 토큰 — 늦게 도착한 이전 채널 상태/타이머가 새 채널을 덮지 않게 */
+    this._reconnects = 0;
+    this._nativeWaitWindows = 0;
+    this._nativeRetrying = false;
+    this._nativeRetryAt = 0;
     this.st = {
       channelId: null,
       name: "",
@@ -138,6 +147,10 @@ export class RadioStation {
     this.st.byName = byName || this.st.byName || "";
     this.st.at = Date.now();
     this._errRetry = 0;
+    this._reconnects = 0;
+    this._nativeWaitWindows = 0;
+    this._nativeRetrying = false;
+    this._nativeRetryAt = 0;
     this._persist();
 
     const seq = ++this._playSeq;
@@ -171,13 +184,59 @@ export class RadioStation {
         this._loadTimer = null;
         if (seq !== this._playSeq || this.st.channelId !== id) return;
         if (this.st.status !== "loading") return;
-        this.st.error = "연결이 지연되고 있어요 — 다시 누르거나 다른 채널로 넘겨 보세요";
-        this.st.status = "error";
-        this.st.playing = false;
-        try { toast(this.st.error, "err"); } catch (e) {}
-        this._emit();
-      }, 7000);
+        this._recoverStalledLoad(seq, id);
+      }, RADIO_LOAD_TIMEOUT_MS);
     } catch (e) {}
+  }
+  /* v4.3.138 (채널 전환 멈춤): 로딩이 끝나지 않았을 때의 복구 —
+   *  ① 네이티브가 자체 재시도(retrying) 중이면 그 창을 한 번 더 기다린다(중복 재요청 0 · 최대 RADIO_NATIVE_WAIT_MAX 창)
+   *  ② 아니면 같은 세대(seq)에서 즉시 재요청 1회(재연결) — 이전 prepare/버퍼링은 네이티브 playSeq 가 취소
+   *  ③ 그래도 안 되면 오류 문구 + 토스트 */
+  _recoverStalledLoad(seq, id) {
+    if (seq !== this._playSeq || this.st.channelId !== id || this.st.status !== "loading") return;
+    const ch = radioChannelById(id);
+    if (!ch) return;
+    const nativeBusy = this.st.engine === "native" && this._nativeRetrying === true && (Date.now() - (this._nativeRetryAt || 0)) < 12000;
+    if (nativeBusy) {
+      if (this._nativeWaitWindows < RADIO_NATIVE_WAIT_MAX) {
+        this._nativeWaitWindows += 1;
+        this._armLoadWatchdog(seq, id);
+        return;
+      }
+    } else if (this.st.engine === "native" && this._hasNative() && this._reconnects < RADIO_AUTO_RECONNECT_MAX) {
+      this._reconnects += 1;
+      this.st.error = "";
+      this.st.status = "loading";
+      this.st.playing = false;
+      this._emit();
+      this._armLoadWatchdog(seq, id);
+      this._startPlaybackNow(ch);
+      return;
+    }
+    this._failLoad("연결이 지연되고 있어요 — 다시 누르거나 다른 채널로 넘겨 보세요");
+  }
+  _failLoad(msg) {
+    this._clearLoadWatchdog();
+    this.st.error = msg;
+    this.st.status = "error";
+    this.st.playing = false;
+    this._nativeRetrying = false;
+    try { toast(this.st.error, "err"); } catch (e) {}
+    this._emit();
+  }
+  /* v4.3.138 (채널 전환 멈춤): 로딩 중에 같은 채널의 'idle' 상태가 오면(= 서비스가 중간에 내려갔거나 직전 세대가 끊김)
+   *  화면을 '대기'로 떨구지 않고 같은 세대에서 즉시 재요청한다. 상한을 넘으면 오류로 끝낸다. */
+  _reviveFromIdle(ch) {
+    if (!ch || this.st.channelId !== ch.id) return;
+    if (this.st.engine !== "native" || !this._hasNative()) return;
+    if (this._reconnects >= RADIO_AUTO_RECONNECT_MAX + 1) { this._failLoad("연결이 끊겼어요 — 다시 눌러 주세요"); return; }
+    this._reconnects += 1;
+    this.st.status = "loading";
+    this.st.playing = false;
+    this.st.error = "";
+    this._emit();
+    this._armLoadWatchdog(this._playSeq, ch.id);
+    this._startPlaybackNow(ch);
   }
   _clearPlayTimer() {
     if (this._playTimer != null) {
@@ -190,7 +249,8 @@ export class RadioStation {
   _startPlaybackNow(ch) {
     if (this._hasNative()) {
       try {
-        if (this._nativeLastId && this._nativeLastId !== ch.id && typeof this.native.radioStop === "function") { try { this.native.radioStop(); } catch (e0) {} }
+        /* v4.3.138 (채널 전환 멈춤): 채널 전환 때 native.radioStop()(서비스 정지→onDestroy→재onCreate)을 먼저 부르지 않는다.
+         *  ACTION_PLAY 하나로 서비스 안에서 playSeq 세대를 올리고 이전 MediaPlayer 를 즉시 reset→setDataSource→prepareAsync 로 갈아끼운다. */
         const ok = this.native.radioPlay(ch.streamUrl, ch.name, ch.genre, ch.hls ? "1" : "0");
         if (ok !== false) {
           this._nativeLastId = ch.id;
@@ -356,6 +416,10 @@ export class RadioStation {
     this._clearLoadWatchdog();
     this._nativeLastId = null;
     this._playSeq += 1;
+    this._reconnects = 0;
+    this._nativeWaitWindows = 0;
+    this._nativeRetrying = false;
+    this._nativeRetryAt = 0;
     if (this._hasNative()) {
       try { this.native.radioStop(); } catch (e) {}
     }
@@ -452,12 +516,23 @@ export class RadioStation {
     try {
       const s = typeof json === "string" ? JSON.parse(json) : json;
       if (!s) return;
-       
-      const chMismatch = !!(s.name && this.st.name && s.name !== this.st.name);
+      /* v4.3.138 (채널 전환 세대 매칭): 새 네이티브(state.url 포함)는 스트림 주소로 정확히 비교 — 이전 채널의 늦은 상태(무음/idle)를 버린다.
+       *  구버전 네이티브(url 없음)는 기존처럼 이름(s.name) 비교로 폴백. */
+      const cur = this.st.channelId ? radioChannelById(this.st.channelId) : null;
+      const hasUrl = typeof s.url === "string" && s.url.length > 0;
+      let chMismatch = false;
+      if (cur && hasUrl) chMismatch = !!(cur.streamUrl && s.url !== cur.streamUrl);
+      else chMismatch = !!(s.name && this.st.name && s.name !== this.st.name);
+      const wasLoading = this.st.status === "loading";
       if (!chMismatch) {
-        if (typeof s.playing === "boolean") this.st.playing = s.playing;
-        if (s.status) this.st.status = s.status;
+        /* v4.3.138: 이미 오류로 끝난 채널에 뒤늦게 오는 idle 은 무시(오류 문구 유지) — 사용자가 다시 누르기 전까지 오류 화면 유지 */
+        const keepError = s.status === "idle" && this.st.status === "error";
+        if (typeof s.playing === "boolean" && !keepError) this.st.playing = s.playing;
+        if (s.status && !keepError) this.st.status = s.status;
         if (s.status === "playing" || s.status === "paused" || s.status === "error") this._clearLoadWatchdog();
+        if (s.status === "error" || s.status === "playing" || s.status === "paused") { this._nativeRetrying = false; }
+        else if (s.retrying === true) { this._nativeRetrying = true; this._nativeRetryAt = Date.now(); }
+        else { this._nativeRetrying = false; }
         if (s.status === "error") {
           const msg = String(s.error || "").trim() || "스트림에 연결하지 못했어요 — 다시 누르거나 다른 채널을 눌러보세요";
           const seq = Number(s.errorSeq) || 0;
@@ -485,6 +560,10 @@ export class RadioStation {
       if (s.nav && Number(s.navSeq) && Number(s.navSeq) !== this._lastNavSeq) {
         this._lastNavSeq = Number(s.navSeq);
         if (this.st.channelId) this.skip(s.nav === "prev" ? -1 : 1);
+      }
+      /* v4.3.138 (채널 전환 멈춤): 로딩 중에 같은 채널의 'idle' 이 오면 화면을 '대기'로 떨구지 않고 즉시 재요청한다. */
+      if (!chMismatch && wasLoading && s.status === "idle" && !s.playing && !s.stopped && cur) {
+        this._reviveFromIdle(cur);   /* stopped=true(사용자 정지)면 되살리지 않는다 */
       }
       this._emit();
     } catch (e) {}
