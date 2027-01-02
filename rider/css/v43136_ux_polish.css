@@ -269,9 +269,12 @@ html body #app #screens #chat-list .msg-row .msg-name .msg-gu {
   color: var(--dim) !important; background: transparent !important; border: 0 !important; padding: 0 !important;
 }
 
-/* 상대 말풍선 */
-html body #app #screens #chat-list .msg-row:not(.mine) .msg-bubble,
-html body #app #screens #chat-list .msg-row:not(.mine) .msg-bubble.bb-region {
+/* 상대 말풍선 — 기본(플랫) 말풍선에만 적용한다.
+   v4.3.137 P1 수리: 유료 말풍선 스킨(.bb-bb_<스킨>, .bb-rar-*, .fx-bubble)은 이 규칙을 받지 않아
+   기존 등급 그라데이션·세트 테두리·fx 시트가 100% 그대로 보존된다. (기본 .bb-bb_standard · .bb-region · 무스킨만 플랫) */
+html body #app #screens #chat-list .msg-row:not(.mine) .msg-bubble.bb-region,
+html body #app #screens #chat-list .msg-row:not(.mine) .msg-bubble.bb-bb_standard,
+html body #app #screens #chat-list .msg-row:not(.mine) .msg-bubble:not(.fx-bubble):not([class*="bb-bb_"]):not([class*="bb-rar-"]):not(.bb-region) {
   background: var(--ux-bub-other-bg) !important; background-image: none !important;
   color: var(--ux-bub-other-ink) !important;
   border: 1px solid var(--ux-bub-other-bd) !important;
@@ -502,3 +505,517 @@ html body #app > .apk-upd-banner span {
 }
 html body #app > .apk-upd-banner span.apk-upd-latest { color: inherit !important; font-weight: 800 !important; }
 html body #app > .apk-upd-banner em { flex: 0 0 auto !important; white-space: nowrap !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.137 — 현황판(HUD) 슬림화 · 접기 버튼 명확화 · 일반/배달 모드별 현황판
+   ───────────────────────────────────────────────────────────────────────────
+   · 카드 총높이 96px 유지: r1 44 + r2 28 + r3 18 + 패딩 4 + 보더 2 = 96
+   · r2(배차·수락·완료·취소율)가 주인공 — r3(MAX·RPM·오늘 +0)는 박스·테두리 없는 슬림 보조 줄
+   · 우측 44×44: #map-io-fold(상세 ∨) + #map-io-foldline(접기∧/펼치기∨) — 장갑 터치
+   · 일반 라이더 모드(riderMode=general): 금액·배차 대신 오늘 주행(km)·주행·최고·스탬프
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) 2줄째(배차 4지표 / 일반 3지표) — 높이 28px, 주인공 ── */
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r2,
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r2g {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+  box-sizing: border-box !important;
+  width: calc(100% - 50px) !important;
+  height: 28px !important; min-height: 28px !important; max-height: 28px !important;
+  margin: 0 !important; padding: 0 !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r2 .h27-stats#map-stage-bar {
+  height: 28px !important; min-height: 28px !important; max-height: 28px !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r2 .h27-stats#map-stage-bar .mio-cell {
+  height: 28px !important; min-height: 28px !important; max-height: 28px !important;
+  gap: 3px !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r2 .h27-stats#map-stage-bar .mio-cell small {
+  font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 12.5px)) !important;
+  font-weight: 600 !important;
+  color: rgba(245, 243, 236, 0.68) !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r2 .h27-stats#map-stage-bar .mio-cell small {
+  color: rgba(15, 17, 20, 0.70) !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r2 .h27-stats#map-stage-bar .mio-cell b {
+  font-size: max(14px, min(calc(14px * var(--font-scale, 1)), 16px)) !important;
+}
+@media (max-width: 374px) {
+  html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r2 .h27-stats#map-stage-bar .mio-cell b {
+    font-size: max(14px, min(calc(14px * var(--font-scale, 1)), 15px)) !important;
+  }
+}
+
+/* ── 2) 일반 라이더 모드 지표(주행 · 최고 · 스탬프) ── */
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r2g .h27-statsg {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  gap: 0 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  height: 28px !important; min-height: 28px !important; max-height: 28px !important;
+  margin: 0 !important; padding: 0 !important;
+  overflow: visible !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r2g .h27g-cell {
+  position: relative !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: baseline !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+  height: 28px !important; min-height: 28px !important; max-height: 28px !important;
+  margin: 0 !important; padding: 0 1px !important;
+  box-sizing: border-box !important;
+  background: transparent !important; border: 0 !important;
+  white-space: nowrap !important; line-height: 1 !important;
+  cursor: pointer !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r2g .h27g-cell small {
+  display: inline-block !important;
+  font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 12.5px)) !important;
+  font-weight: 600 !important; line-height: 1 !important; letter-spacing: -0.2px !important;
+  color: rgba(245, 243, 236, 0.68) !important; white-space: nowrap !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r2g .h27g-cell small {
+  color: rgba(15, 17, 20, 0.70) !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r2g .h27g-cell b {
+  display: inline-block !important;
+  font-size: max(14px, min(calc(14px * var(--font-scale, 1)), 15px)) !important;
+  font-weight: 700 !important; line-height: 1 !important; letter-spacing: -0.2px !important;
+  color: #F5F5F7 !important; font-variant-numeric: tabular-nums !important; white-space: nowrap !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r2g .h27g-cell b {
+  color: #0F141C !important;
+}
+
+/* 일반 라이더 히어로(오늘 주행 km) · 주행 시간 */
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-ghero {
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 5px !important;
+  flex: 0 0 auto !important;
+  height: 44px !important; min-height: 44px !important;
+  margin: 0 !important; padding: 0 !important;
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  color: inherit !important; font: inherit !important; cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+  white-space: nowrap !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-ghero .h27-gk-lbl {
+  font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 12.5px)) !important;
+  font-weight: 600 !important; line-height: 1.2 !important; letter-spacing: -0.1px !important;
+  color: rgba(245, 243, 236, 0.68) !important; white-space: nowrap !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-ghero .h27-gk-lbl {
+  color: rgba(15, 17, 20, 0.68) !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-ghero .h27-gk-unit {
+  font-style: normal !important;
+  font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 13px)) !important;
+  font-weight: 600 !important; margin-left: 2px !important;
+  color: rgba(245, 243, 236, 0.72) !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-ghero .h27-gk-unit {
+  color: rgba(15, 17, 20, 0.70) !important;
+}
+
+/* ── 3) 3줄째 — MAX · RPM · 오늘 +0 : 박스·테두리 없는 슬림 보조 줄 (높이 18px) ── */
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 {
+  gap: 5px !important;
+  width: calc(100% - 50px) !important;
+  height: 18px !important; min-height: 18px !important; max-height: 18px !important;
+  overflow: visible !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-chip {
+  flex: 0 0 auto !important;
+  height: auto !important; min-height: 0 !important; max-height: none !important;
+  margin: 0 !important; padding: 0 !important;
+  gap: 4px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-ck {
+  font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 12.5px)) !important;
+  font-weight: 600 !important; line-height: 1 !important; letter-spacing: 0 !important;
+  color: rgba(245, 243, 236, 0.60) !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-ck {
+  color: rgba(15, 17, 20, 0.68) !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-chip b {
+  font-size: max(12px, min(calc(12.5px * var(--font-scale, 1)), 13px)) !important;
+  font-weight: 700 !important; line-height: 1 !important;
+  color: #F5F5F7 !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-chip b {
+  color: #0F141C !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-pdot {
+  display: inline-block !important;
+  font-style: normal !important;
+  font-size: 12px !important; font-weight: 600 !important; line-height: 1 !important;
+  margin: 0 !important;
+  color: rgba(245, 243, 236, 0.34) !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-pdot {
+  color: rgba(15, 17, 20, 0.34) !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-tk {
+  display: inline-block !important;
+  font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 12.5px)) !important;
+  font-weight: 600 !important; line-height: 1 !important;
+  color: rgba(245, 243, 236, 0.60) !important; white-space: nowrap !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-tk {
+  color: rgba(15, 17, 20, 0.68) !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-today#map-rpm-today {
+  padding: 0 !important;
+  height: auto !important; min-height: 0 !important; max-height: none !important;
+  background: transparent !important;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 12.5px)) !important;
+  font-weight: 700 !important; line-height: 1 !important;
+  color: #4ADE9B !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-today#map-rpm-today {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #047857 !important;
+}
+/* 아이템샵 히트영역 — 슬림 r3(높이 18px)에 맞춘 28px(칩 위아래 여유) · r2 통계 탭(현황판 상세)을 가리지 않도록 위로 6px만 확장 */
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-r3 .h27-points-hit {
+  top: -6px !important; bottom: auto !important;
+  height: 28px !important; min-height: 28px !important;
+  left: -4px !important; right: 0 !important;
+}
+
+/* ── 4) 상세 버튼(#map-io-fold) — 44×44, 또렷한 표면 + '상세' 라벨 ── */
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-more {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  place-items: center !important;
+  gap: 1px !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 12px !important;
+  color: #F5F5F7 !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-more {
+  background: rgba(15, 23, 42, 0.05) !important;
+  border-color: rgba(15, 23, 42, 0.13) !important;
+  color: #0F141C !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-more svg {
+  width: 16px !important; height: 16px !important; margin: 0 !important;
+  stroke-width: 2.2 !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-more .h27-more-t {
+  display: block !important;
+  font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 12.5px)) !important;
+  font-weight: 700 !important; line-height: 1 !important; letter-spacing: -0.1px !important;
+  white-space: nowrap !important;
+  color: inherit !important;
+}
+
+/* ── 5) 한 줄 접기/펼치기 버튼(#map-io-foldline) — 44×44, r2+r3 우측 열 ── */
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-foldline {
+  position: absolute !important;
+  right: 3px !important;
+  top: 48px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  width: 44px !important; min-width: 44px !important; max-width: 44px !important;
+  height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+  margin: 0 !important; padding: 0 !important;
+  box-sizing: border-box !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: none !important;
+  color: #F5F5F7 !important;
+  font: inherit !important;
+  cursor: pointer !important;
+  z-index: 6 !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-foldline {
+  background: rgba(15, 23, 42, 0.05) !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+  color: #0F141C !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-foldline:active {
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+html[data-theme="light"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-foldline:active {
+  background: rgba(15, 23, 42, 0.12) !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-foldline svg {
+  display: block !important;
+  width: 16px !important; height: 16px !important; margin: 0 !important;
+  stroke-width: 2.4 !important;
+  color: inherit !important;
+}
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-foldline .h27-fl-txt {
+  display: block !important;
+  font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 12.5px)) !important;
+  font-weight: 700 !important; line-height: 1 !important; letter-spacing: -0.1px !important;
+  white-space: nowrap !important;
+  color: inherit !important;
+}
+
+/* ── 6) 접힘(.io-folded) — 진짜 1줄 48px: 접기 버튼은 우상단 '펼치기'로, 상세 버튼은 숨김 ── */
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard.io-folded .h27-r2g { display: none !important; }
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard.io-folded .h27-foldline { top: 3px !important; }
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard.io-folded #map-io-fold { display: none !important; }
+html[data-theme] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard.io-folded .h27-r1 { padding-right: 48px !important; }
+
+/* ── 7) 모드별 현황판 — 배달 라이더 / 일반 라이더 ── */
+html[data-rider-mode="general"] body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-delonly { display: none !important; }
+html:not([data-rider-mode="general"]) body #app #screen-map .map-ui #map-top #map-iocard.hud27#map-iocard#map-iocard#map-iocard .h27-genonly { display: none !important; }
+
+/* ── 8) v4.3.137 P1 — 현황판 상세 시트 [운행 장부 열기 · 한 줄로 접기] 줄을 시트 하단 푸터로 고정
+      (unified_hud.js 가 .h27s-actions 를 .sheet-body 밖 .sheet 직계 자식으로 옮긴다 · 잘림 0 · 본문 가림 0) ── */
+#modal-root .sheet.hud27-sheet > .h27s-actions {
+  flex: 0 0 auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin: 6px 0 0 !important;
+  padding: 8px 0 calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+  position: relative !important;
+  z-index: 6 !important;
+  background: transparent !important;
+}
+#modal-root .sheet.hud27-sheet > .h27s-actions .h27s-btn { min-height: 44px !important; }
+#modal-root .sheet.hud27-sheet > .sheet-body { padding-bottom: 6px !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.137 — 실기기 17:35 스크린샷 레이아웃·정렬 정밀 보정
+   ───────────────────────────────────────────────────────────────────────────
+   ① 안내 토스트(#map-feature-tips): 본문 + [×] 를 한 박스로(테두리·배경 1개, 높이 34)
+   ② 좌측 플로팅(제보/메뉴/오류) 56×56 r16 통일 ↔ 우측 퀘스트 칩 56 r16 로 칼각 정렬
+   ③ 하단 채팅 미니 카드: 머리줄 좌우 대칭(6px)·칩/···/접기 같은 높이 34 · 입력줄 4요소 36 통일 · 말풍선 슬림
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 안내 토스트 — 한 박스 (pill + ×) ── */
+html body #map-feature-tips {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+  height: 34px !important; min-height: 34px !important; max-height: 34px !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  background: rgba(15, 17, 20, 0.95) !important;
+  border: 1px solid rgba(229, 185, 53, 0.26) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.20) !important;
+  overflow: hidden !important;
+}
+html body #map-feature-tips.mft-off { display: none !important; }
+html[data-theme="light"] body #map-feature-tips {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(180, 134, 36, 0.30) !important;
+  box-shadow: 0 3px 10px rgba(15, 17, 20, 0.10) !important;
+}
+html body #map-feature-tips .mft-pill {
+  flex: 1 1 auto !important;
+  width: auto !important; min-width: 0 !important;
+  height: 100% !important; min-height: 0 !important; max-height: none !important;
+  padding: 0 4px 0 10px !important;
+  gap: 6px !important;
+  border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important;
+  color: #F5F3EC !important;
+}
+html[data-theme="light"] body #map-feature-tips .mft-pill {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; color: #14171C !important;
+}
+html body #map-feature-tips .mft-close {
+  flex: 0 0 40px !important;
+  width: 40px !important; min-width: 40px !important;
+  height: 100% !important; min-height: 0 !important; max-height: none !important;
+  margin: 0 !important; padding: 0 !important;
+  display: grid !important; place-items: center !important;
+  border: 0 !important; border-left: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important;
+  color: inherit !important;
+}
+html[data-theme="light"] body #map-feature-tips .mft-close {
+  background: transparent !important; box-shadow: none !important;
+  border: 0 !important; border-left: 1px solid rgba(15, 23, 42, 0.10) !important;
+  color: #14171C !important;
+}
+html body #map-feature-tips .mft-close::after { inset: -5px 0 !important; }
+html body #map-feature-tips .mft-close svg { width: 13px !important; height: 13px !important; }
+html body #map-feature-tips .mft-ico { flex: 0 0 auto !important; }
+html body #map-feature-tips .mft-text {
+  font-size: max(12px, min(calc(11.5px * var(--font-scale, 1)), 13px)) !important;
+  line-height: 1.15 !important;
+}
+
+/* ── ② 좌측 플로팅 56×56 r16 통일 + 우측 퀘스트 칩 56 r16 정렬 ── */
+html body #app #screens #screen-map #map-ui > #beta-report-btn.brb-fab {
+  width: 56px !important; min-width: 56px !important; max-width: 56px !important;
+  height: 56px !important; min-height: 56px !important; max-height: 56px !important;
+  border-radius: 16px !important;
+  gap: 2px !important;
+}
+/* 퀘스트 칩: 높이 44 유지(근처 단속 카메라 알약 256px 고정 슬롯과 겹침 0 · L03 잠금) · 라운드 16 · 좌측 56px FAB 열과 중심선 정렬 */
+html[data-theme][data-theme] body #app #screens #screen-map #qr-hud { margin-top: 6px !important; }
+html[data-theme][data-theme] body #app #screens #screen-map .qr-chip {
+  height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+  border-radius: 16px !important;
+  padding: 0 12px 0 10px !important;
+  gap: 7px !important;
+  font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 14px)) !important;
+}
+html[data-theme][data-theme] body #app #screens #screen-map .qr-chip::after { border-radius: 18px !important; }
+
+/* ── ③ 하단 채팅 미니 카드 (#map-chat-hud) ── */
+/* 머리줄: 높이 36, 좌우 5px 대칭(카드 테두리 포함 6px = 입력줄과 같은 선) */
+html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud:not(.collapsed) .mch-head {
+  height: 36px !important; min-height: 36px !important; max-height: 36px !important;
+  padding: 0 5px 0 5px !important;
+  gap: 4px !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+}
+/* 방 칩 · ··· · 접기 = 모두 같은 높이 34 · 같은 라운드 10 · 같은 중심선 */
+html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud:not(.collapsed) .mch-chips .mch-chip {
+  height: 34px !important; min-height: 34px !important; max-height: 34px !important;
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 13.5px)) !important;
+}
+html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud:not(.collapsed) .mch-more {
+  flex: 0 0 34px !important;
+  width: 34px !important; min-width: 34px !important; max-width: 34px !important;
+  height: 34px !important; min-height: 34px !important; max-height: 34px !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+}
+html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud:not(.collapsed) .mch-fold {
+  height: 34px !important; min-height: 34px !important; max-height: 34px !important;
+  min-width: 34px !important;
+  padding: 0 10px 0 8px !important;
+  gap: 3px !important;
+  border-radius: 10px !important;
+}
+/* 입력줄: [카메라][갤러리][입력][보내기] = 전부 높이 36 · gap 4 · 좌우 6px 대칭 */
+html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud .mch-compose {
+  padding: 1px 5px 5px !important;
+  gap: 4px !important;
+  align-items: center !important;
+}
+html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud .mch-compose .mch-att,
+html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud .mch-compose .mch-input,
+html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud .mch-compose .mch-send {
+  height: 36px !important; min-height: 36px !important; max-height: 36px !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
+}
+html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud .mch-compose .mch-att {
+  flex: 0 0 36px !important; width: 36px !important; min-width: 36px !important;
+  display: grid !important; place-items: center !important;
+}
+html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud .mch-compose .mch-input {
+  flex: 1 1 auto !important; min-width: 0 !important;
+  padding: 0 10px !important;
+  font-size: max(12px, min(calc(13px * var(--font-scale, 1)), 14.5px)) !important;
+}
+html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud .mch-compose .mch-send {
+  flex: 0 0 40px !important; width: 40px !important; min-width: 40px !important;
+  display: grid !important; place-items: center !important;
+}
+/* 말풍선 한 줄 슬림 — 높이·여백 축소로 지도 가시 영역 확보 */
+html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud .mch-log {
+  gap: 2px !important;
+  padding: 0 3px 1px !important;
+  font-size: max(12px, min(calc(11.5px * var(--font-scale, 1)), 13px)) !important;
+  line-height: 1.28 !important;
+}
+html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud .mch-msg,
+html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud .mch-msg.mine {
+  padding: 0 7px !important;
+  border-radius: 8px !important;
+  line-height: 1.28 !important;
+}
+html[data-theme][data-theme] body #app #screens #screen-map #map-chat-hud .mch-body {
+  padding: 0 3px 1px !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.3.137 — 오늘 목표 시트(.sheet-goal) 정렬·잘림 수리
+   · 금액/건수 프리셋 = 4열 균등 그리드 (360~393dp 잘림 0 · 좌우 칼각)
+   · 금액 입력은 콤마 표기(200,000) — 저장 파싱은 숫자만 추출
+   · 상단 [닫기] 버튼은 44px 터치 유지, 여백만 슬림하게
+   ═══════════════════════════════════════════════════════════════════════════ */
+#modal-root .sheet.sheet-goal .goal-quick-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  width: 100% !important;
+  margin: 6px 0 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+#modal-root .sheet.sheet-goal .goal-quick-grid .chip {
+  width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+  height: 40px !important; min-height: 40px !important; max-height: 40px !important;
+  margin: 0 !important; padding: 0 4px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  box-sizing: border-box !important;
+  border-radius: 12px !important;
+  font-size: max(12px, min(calc(12.5px * var(--font-scale, 1)), 14px)) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#modal-root .sheet.sheet-goal .field { margin-top: 8px !important; }
+#modal-root .sheet.sheet-goal .field:first-child { margin-top: 0 !important; }
+#modal-root .sheet.sheet-goal .field label { font-size: max(12px, min(calc(12.5px * var(--font-scale, 1)), 13px)) !important; font-weight: 800 !important; }
+#modal-root .sheet.sheet-goal #goal-input,
+#modal-root .sheet.sheet-goal #goal-count-input {
+  height: 48px !important; min-height: 48px !important;
+  padding: 0 12px !important;
+  font-size: max(16px, min(calc(18px * var(--font-scale, 1)), 20px)) !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: 0.01em !important;
+}
+#modal-root .sheet.sheet-goal .sheet-top-close {
+  height: 44px !important; min-height: 44px !important;
+  margin: 0 0 4px !important;
+  font-size: max(13px, min(calc(14px * var(--font-scale, 1)), 15px)) !important;
+}
+#modal-root .sheet.sheet-goal .sheet-head { margin: 0 0 2px !important; padding: 0 !important; }
+#modal-root .sheet.sheet-goal .sheet-head h2 { font-size: max(17px, min(calc(18px * var(--font-scale, 1)), 20px)) !important; }
+#modal-root .sheet.sheet-goal .sheet-desc { margin: 0 0 8px !important; font-size: max(12px, min(calc(12px * var(--font-scale, 1)), 12.5px)) !important; line-height: 1.35 !important; }
+#modal-root .sheet.sheet-goal .sheet-body { padding-top: 2px !important; }
+#modal-root .sheet.sheet-goal #goal-save { margin-top: 10px !important; height: 48px !important; min-height: 48px !important; }
+#modal-root .sheet.sheet-goal #goal-clear { margin-top: 6px !important; height: 44px !important; min-height: 44px !important; }

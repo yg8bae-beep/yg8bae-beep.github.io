@@ -15,7 +15,7 @@
     { t: "제보를 누르면 사고·도로 위험을 지금 위치에 알려요", act: "safety" },
     { t: "지도 아래 오류 버튼으로 불편한 점을 한 번에 보내요", act: "error" },
     { t: "메뉴의 핀업을 끄면 저장한 핀이 지도에서 숨겨져요", act: "menu" },
-    { t: "현황판 오른쪽 화살표를 누르면 한 줄로 접거나 펼쳐요", act: "ioFold" },
+    { t: "현황판 오른쪽 [접기] 버튼을 누르면 한 줄로 접거나 펼쳐요", act: "ioFold" },
     { t: "과속 버튼을 길게 누르면 과속 카메라 세부 옵션이 열려요" },
     { t: "핀업을 길게 누르면 지도에 놓을 곳을 고르는 핀 놓기 모드가 열려요" },
     { t: "과속 버튼을 한 번 누르면 과속 카메라 핀을 끄거나 켜요" },
@@ -156,7 +156,7 @@
         safety: "#fab-safety",
         error: "#map-log-btn",
         menu: "#fab-menu-toggle",
-        ioFold: "#map-io-fold",
+        ioFold: "#map-io-foldline",
         rank: "#map-rank-btn",
         weather: "#map-weather"
       };

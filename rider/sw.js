@@ -1,4 +1,4 @@
-const CACHE="maximum-rider-shell-v177";
+const CACHE="maximum-rider-shell-v178";
 /* v4.3.134 P1-1 — install 원자성: 필수 코어(index.html/app.js/cameras) 실패 시 skipWaiting 보류 · 부분 실패 시 구 캐시 폴백 보존 */
 const CACHE_PREFIX="maximum-rider-shell-";
 const isCoreShellUrl=(u)=>u==="./index.html"||u==="./js/app.js"||u.startsWith("./data/cameras/");

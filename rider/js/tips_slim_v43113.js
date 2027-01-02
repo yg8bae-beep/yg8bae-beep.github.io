@@ -12,7 +12,7 @@
     rest: "#fab-rest", settings: "#btn-settings", drive: "#tab-drive",
     ledger: '#tabbar [data-screen="drive"]', neighborhood: '#tabbar [data-screen="neighborhood"]',
     community: '#tabbar [data-screen="chat"]', chatFold: "#mch-fold", chatMore: "#mch-more",
-    fuel: "#fab-energy", ioFold: "#map-io-fold", heat: "#fab-heat"
+    fuel: "#fab-energy", ioFold: "#map-io-foldline", heat: "#fab-heat"
   };
 
   var appliedSig = "";

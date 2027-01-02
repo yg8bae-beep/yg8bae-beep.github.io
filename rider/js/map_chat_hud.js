@@ -900,7 +900,12 @@ async function mchDoSend() {
       mchNewCount = 0;
       mchLogSig = '';
       mchRender('sent');
-      try { inp.focus({ preventScroll: true }); } catch (e) {}
+      /* v4.3.137 — 전송 직후 키보드·포커스 해제 후 지도 화면 복귀 (입력칸 재포커스 금지) */
+      try { inp.blur(); } catch (e) {}
+      try { const ae = document.activeElement; if (ae && ae !== document.body && typeof ae.blur === 'function') ae.blur(); } catch (e) {}
+      try { mchSetTyping(false); } catch (e) {}
+      try { if (window.__rider && window.__rider.actions && window.__rider.actions.hideSoftKeyboard) window.__rider.actions.hideSoftKeyboard(); } catch (e) {}
+      try { mchPosition(); } catch (e) {}
     } else if (!res || res.reason === 'timeout') {
        
       try {

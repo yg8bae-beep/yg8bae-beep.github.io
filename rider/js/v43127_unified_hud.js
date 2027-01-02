@@ -87,6 +87,9 @@
     var promoOn = !!(promo && !promo.classList.contains("hidden"));
     var promoN = txt(g("map-promo-count")) || "0";
     var gross = g("map-gross-gap");
+    var generalMode = false; try { generalMode = D.documentElement.dataset.riderMode === "general"; } catch (eG) {}
+    var gTimeEl = g("map-g-time"), gMaxEl = g("map-g-max"), gStampEl = g("map-g-stamp");
+    var gTotalTxt = "0km"; try { var sbk = W.__rider && W.__rider.state && W.__rider.state.bike; if (sbk && sbk.totalKm != null) gTotalTxt = Math.round(+sbk.totalKm || 0).toLocaleString("ko-KR") + "km"; } catch (eT) {}
     var barFill = D.querySelector("#map-goal-row .h27-bar > b");
     var rate = barFill ? parseFloat(barFill.style.width || "0") || 0 : 0;
     return {
@@ -95,6 +98,13 @@
       rate: rate,
       work: txt(g("map-work-time")),
       km: txt(g("map-sum-km")),
+      general: generalMode,
+      gwork: txt(g("map-gen-time")) || txt(g("map-work-time")),
+      gkm: txt(g("map-hero-km")) || "0km",
+      gtime: gTimeEl ? (txt(gTimeEl.querySelector("b")) || "0분") : "0분",
+      gmax: gMaxEl ? (txt(gMaxEl.querySelector("b")) || "0km/h") : "0km/h",
+      gstamp: gStampEl ? (txt(gStampEl.querySelector("b")) || "0/74") : "0/74",
+      gtotal: gTotalTxt,
       cells: cells,
       veh: txt(g("map-veh-txt")) || "오토바이",
       vehSvg: vsvg ? vsvg.outerHTML : "",
@@ -133,19 +143,36 @@
       var grid = d.cells.map(function (c) {
         return '<div class="h27s-cell"><small>' + esc(c.label) + '</small><b>' + esc(c.val) + '</b></div>';
       }).join("");
-      var body = '<div class="h27s" id="hud27-sheet">' +
-        '<div class="h27s-hero">' +
-          '<div class="h27s-amt">' + esc(d.amt) + '</div>' +
-          '<div class="h27s-goalline"><span class="h27s-goalbar" aria-hidden="true"><i style="width:' + (d.rate || 0) + '%"></i></span><span>' + esc(d.goalTxt || "오늘 목표") + '</span></div>' +
-          '<div class="h27s-kv"><span>운행 <b>' + esc(d.work) + '</b></span><i>·</i><span>주행 <b>' + esc(d.km) + '</b></span></div>' +
-        '</div>' +
-        (d.gross ? '<div class="h27s-note">' + esc(d.gross) + '</div>' : "") +
-        '<div class="h27s-cap">배달 수치</div>' +
-        '<div class="h27s-grid">' + grid + '</div>' +
+      /* v4.3.137 — 일반 라이더 모드: 배달 수치 대신 오늘 주행 기록(주행 시간·최고 속도·스탬프·누적) */
+      var genGrid = [
+        { label: "주행 시간", val: d.gtime }, { label: "최고 속도", val: d.gmax },
+        { label: "카페 스탬프", val: d.gstamp }, { label: "누적 주행", val: d.gtotal }
+      ].map(function (c) {
+        return '<div class="h27s-cell"><small>' + esc(c.label) + '</small><b>' + esc(c.val) + '</b></div>';
+      }).join("");
+      var heroHTML;
+      if (d.general) {
+        heroHTML = '<div class="h27s-hero">' +
+            '<div class="h27s-amt">' + esc(d.gkm) + '</div>' +
+            '<div class="h27s-kv"><span>오늘 주행</span><i>·</i><span>주행 시간 <b>' + esc(d.gwork) + '</b></span></div>' +
+          '</div>' +
+          '<div class="h27s-cap">오늘 주행 기록</div>' +
+          '<div class="h27s-grid">' + genGrid + '</div>';
+      } else {
+        heroHTML = '<div class="h27s-hero">' +
+            '<div class="h27s-amt">' + esc(d.amt) + '</div>' +
+            '<div class="h27s-goalline"><span class="h27s-goalbar" aria-hidden="true"><i style="width:' + (d.rate || 0) + '%"></i></span><span>' + esc(d.goalTxt || "오늘 목표") + '</span></div>' +
+            '<div class="h27s-kv"><span>운행 <b>' + esc(d.work) + '</b></span><i>·</i><span>주행 <b>' + esc(d.km) + '</b></span></div>' +
+          '</div>' +
+          (d.gross ? '<div class="h27s-note">' + esc(d.gross) + '</div>' : "") +
+          '<div class="h27s-cap">배달 수치</div>' +
+          '<div class="h27s-grid">' + grid + '</div>';
+      }
+      var body = '<div class="h27s" id="hud27-sheet">' + heroHTML +
         '<div class="h27s-cap">차량 · 날씨 · 포인트</div>' +
         '<div class="h27s-tiles">' + tiles + '</div>' +
         '<div class="h27s-actions">' +
-          '<button class="h27s-btn" type="button" id="h27s-ledger">운행 장부 열기</button>' +
+          '<button class="h27s-btn" type="button" id="h27s-ledger">' + (d.general ? "운행 기록 열기" : "운행 장부 열기") + '</button>' +
           '<button class="h27s-btn h27s-btn-ghost" type="button" id="h27s-fold">한 줄로 접기</button>' +
         '</div>' +
       '</div>';
@@ -159,9 +186,15 @@
       if (detailOpen()) return true;
       var body = buildDetailBody();
       R.openSheet({
-        title: "현황판 상세", desc: "오늘 운행·배달 요약 — 눌러서 바로 바꿔요",
+        title: "현황판 상세", desc: (D.documentElement.dataset.riderMode === "general" ? "오늘 주행 요약 — 눌러서 바로 바꿔요" : "오늘 운행·배달 요약 — 눌러서 바로 바꿔요"),
         sheetClass: "hud27-sheet", body: body,
         onMount: function (el, close) {
+          try {
+            /* v4.3.137 P1 — [운행 장부 열기 · 한 줄로 접기] 줄을 스크롤 본문(.sheet-body) 밖 시트 하단 푸터로 옮긴다
+               (스크롤 아래로 잘리지 않고, 본문 콘텐츠를 가리지도 않는다) */
+            var _act0 = el.querySelector(".h27s-actions");
+            if (_act0 && _act0.parentElement && _act0.parentElement !== el) el.appendChild(_act0);
+          } catch (eAct) {}
           try {
             var wb = el.querySelector("#h27s-weather");
             if (wb) wb.addEventListener("click", function (ev) {
@@ -173,7 +206,11 @@
             if (lb) lb.addEventListener("click", function (ev) {
               ev.preventDefault(); ev.stopPropagation();
               try { close(); } catch (e0) {}
-              setTimeout(function () { var b = byId("map-sum-bar"); if (b) b.click(); }, 90);
+              setTimeout(function () {
+                var b = byId("map-sum-bar");
+                if (b && b.offsetParent === null) b = byId("map-stage-km") || byId("map-sum-bar-gen") || b;
+                if (b) b.click();
+              }, 90);
             });
             var fb = el.querySelector("#h27s-fold");
             if (fb) fb.addEventListener("click", function (ev) {
@@ -194,7 +231,7 @@
     try {
       if (isFolded()) return;
       API.passFold = true;
-      var b = byId("map-io-fold");
+      var b = byId("map-io-foldline") || byId("map-io-fold");
       if (b) b.click();
       setTimeout(function () { API.passFold = false; normFoldUi(); }, 120);
     } catch (e) { API.passFold = false; }
@@ -216,7 +253,7 @@
         if (!detailOpen()) openDetail();
         return;
       }
-      var row2 = t.closest("#map-iocard.hud27 .h27-r2, #map-iocard.hud27 .h27-r3");
+      var row2 = t.closest("#map-iocard.hud27 .h27-r2, #map-iocard.hud27 .h27-r2g, #map-iocard.hud27 .h27-r3");
       if (row2 && !t.closest("button,a")) {
         ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
         if (!detailOpen()) openDetail();
